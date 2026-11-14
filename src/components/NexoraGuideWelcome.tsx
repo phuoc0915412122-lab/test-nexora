@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Sparkles, MessageCircle, Volume2, VolumeX, X, ArrowRight, Compass, HelpCircle, CheckCircle2 } from 'lucide-react';
+import { Volume2, VolumeX, ArrowRight, Compass, CheckCircle2 } from 'lucide-react';
 import { sfx } from '../services/soundEffects';
 
 interface NexoraGuideWelcomeProps {
@@ -11,24 +11,25 @@ interface NexoraGuideWelcomeProps {
 
 export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   onExploreMajors,
-  onTakeTest,
-  onOpenAIChat
+  onTakeTest
 }) => {
-  // Check if user has already dismissed or interacted
-  const [isVisible, setIsVisible] = useState(() => {
+  // Check if user has already entered the site during this session
+  const [hasEntered, setHasEntered] = useState(() => {
     try {
-      const dismissed = sessionStorage.getItem('nexora_guide_dismissed');
-      return dismissed !== 'true';
+      return sessionStorage.getItem('nexora_visual_novel_entered') === 'true';
     } catch {
-      return true;
+      return false;
     }
   });
 
-  const [step, setStep] = useState<1 | 2>(1); // Step 1: Greeting ("Xin chào"), Step 2: "Bạn đã xác định ngành nghề chưa?"
+  const [step, setStep] = useState<1 | 2>(1); // Step 1: Xin chào, Step 2: Bạn đã xác định ngành nghề chưa?
   const [isMuted, setIsMuted] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [typedText, setTypedText] = useState('');
 
-  // Play voice synthesis greeting in Vietnamese
+  const fullTextStep1 = "Xin chào bạn! Mình là hướng dẫn viên của Nexora. Rất vui được đồng hành cùng bạn trên con đường chọn ngành và chọn trường đại học.";
+  const fullTextStep2 = "Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?";
+
+  // Voice synthesis
   const speakText = (text: string) => {
     if (isMuted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
@@ -36,16 +37,11 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'vi-VN';
       utterance.rate = 1.0;
-      utterance.pitch = 1.25; // cute friendly tone
+      utterance.pitch = 1.25;
 
-      // Try finding Vietnamese voice
       const voices = window.speechSynthesis.getVoices();
       const viVoice = voices.find(v => v.lang.includes('vi') || v.lang.includes('VN'));
       if (viVoice) utterance.voice = viVoice;
-
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
 
       window.speechSynthesis.speak(utterance);
     } catch (e) {
@@ -53,231 +49,206 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
     }
   };
 
+  // Typewriter effect like Visual Novel
   useEffect(() => {
-    if (!isVisible) return;
-    // Auto voice on step change after short mount delay
-    const timer = setTimeout(() => {
+    if (hasEntered) return;
+    const targetText = step === 1 ? fullTextStep1 : fullTextStep2;
+    setTypedText('');
+    let idx = 0;
+
+    const interval = setInterval(() => {
+      idx++;
+      setTypedText(targetText.slice(0, idx));
+      if (idx >= targetText.length) {
+        clearInterval(interval);
+      }
+    }, 25);
+
+    const voiceTimer = setTimeout(() => {
       if (step === 1) {
         speakText('Xin chào bạn! Mình là hướng dẫn viên của Nexora.');
       } else {
         speakText('Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?');
       }
-    }, 600);
+    }, 350);
 
     return () => {
-      clearTimeout(timer);
+      clearInterval(interval);
+      clearTimeout(voiceTimer);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
     };
-  }, [step, isVisible, isMuted]);
+  }, [step, hasEntered, isMuted]);
 
-  const handleDismiss = () => {
+  const handleFinishIntro = (action?: 'test' | 'explore') => {
     try {
-      sessionStorage.setItem('nexora_guide_dismissed', 'true');
+      sessionStorage.setItem('nexora_visual_novel_entered', 'true');
+      sfx.playUiClick();
     } catch {}
-    setIsVisible(false);
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    setHasEntered(true);
+
+    if (action === 'test' && onTakeTest) {
+      onTakeTest();
+    } else if (action === 'explore' && onExploreMajors) {
+      onExploreMajors();
+    }
   };
 
-  const handleNextToQuestion = () => {
-    try { sfx.playUiClick(); } catch {}
-    setStep(2);
-  };
-
-  if (!isVisible) {
-    // Floating mini button to summon guide back
+  // If already entered, render small discrete floating button
+  if (hasEntered) {
     return (
       <motion.button
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         onClick={() => {
-          setIsVisible(true);
+          setHasEntered(false);
           setStep(2);
         }}
-        className="fixed bottom-6 right-6 z-50 p-2 rounded-full bg-[#121824]/90 border border-cyan-500/40 shadow-xl shadow-cyan-950/50 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2 text-xs font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
-        title="Gặp hướng dẫn viên Nexora"
+        className="fixed bottom-5 right-5 z-50 p-1.5 pr-3 rounded-full bg-[#0D121D]/90 border border-cyan-500/30 shadow-lg shadow-cyan-950/40 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2 text-[11px] font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
+        title="Gặp lại Hướng dẫn viên"
       >
         <img
           src="/texture/guide_greeting_waving.png"
-          alt="Nexora Guide"
-          className="w-8 h-8 rounded-full object-cover border border-cyan-400/50"
+          alt="Guide"
+          className="w-6 h-6 object-contain"
         />
-        <span className="hidden sm:inline font-semibold pr-2">Hướng dẫn viên</span>
+        <span className="font-semibold text-slate-300 group-hover:text-cyan-300 transition-colors">Hướng dẫn viên</span>
       </motion.button>
     );
   }
 
+  // Visual Novel Fullscreen Screen Mode (Like 'The Nonexistence of You and Me')
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 pointer-events-none flex items-end sm:items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.95 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="pointer-events-auto relative w-full max-w-lg rounded-2xl bg-[#0B0F17]/95 border border-cyan-500/40 shadow-2xl shadow-cyan-950/80 p-5 sm:p-6 backdrop-blur-xl overflow-hidden"
-        >
-          {/* Top subtle glow bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-400" />
+      <div className="fixed inset-0 z-[100] flex flex-col justify-between items-center bg-[#05070B] overflow-hidden select-none">
+        {/* Subtle background ambient glow */}
+        <div className="absolute inset-0 bg-radial from-cyan-950/25 via-[#05070B]/90 to-[#05070B] pointer-events-none" />
 
-          {/* Close & Mute Controls */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-cyan-400" />
-                <span>NEXORA GUIDE</span>
-              </span>
-              {isSpeaking && (
-                <span className="text-[10px] text-emerald-400 font-mono animate-pulse flex items-center gap-1">
-                  <Volume2 className="w-3 h-3" />
-                  <span>Đang nói...</span>
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMuted(!isMuted);
-                  if (!isMuted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                  }
-                }}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
-                title={isMuted ? 'Bật giọng nói' : 'Tắt giọng nói'}
-              >
-                {isMuted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-cyan-400" />}
-              </button>
-              <button
-                type="button"
-                onClick={handleDismiss}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
-                title="Đóng bảng hướng dẫn"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        {/* Top Control Bar: Discrete & Clean */}
+        <header className="relative z-10 w-full max-w-4xl px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <span className="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="tracking-wider uppercase font-semibold text-cyan-300">Nexora Prologue</span>
           </div>
 
-          {/* Content Layout */}
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-            {/* Guide Avatar */}
-            <div className="relative shrink-0">
-              <motion.div
-                key={step}
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="relative"
-              >
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-b from-cyan-950/40 to-blue-950/20 border-2 border-cyan-400/50 p-1 shadow-lg shadow-cyan-500/20 overflow-hidden flex items-center justify-center">
-                  <img
-                    src={step === 1 ? "/texture/guide_greeting_waving.png" : "/texture/guide_curious_ask.png"}
-                    alt="Nexora Assistant"
-                    className="w-full h-full object-cover object-top rounded-xl"
-                  />
-                </div>
-                {/* Status pulse dot */}
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#0B0F17] animate-ping" />
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#0B0F17]" />
-              </motion.div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMuted(!isMuted);
+                if (!isMuted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                  window.speechSynthesis.cancel();
+                }
+              }}
+              className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-cyan-300 border border-white/10 transition-colors cursor-pointer"
+              title={isMuted ? 'Bật giọng nói' : 'Tắt giọng nói'}
+            >
+              {isMuted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-cyan-400" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleFinishIntro()}
+              className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white border border-white/10 text-xs font-mono transition-colors cursor-pointer"
+            >
+              Bỏ qua &rarr;
+            </button>
+          </div>
+        </header>
+
+        {/* Center: Cutout Transparent Character Sprite */}
+        <main className="relative z-10 flex-1 flex items-end justify-center w-full max-w-3xl pb-2">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, y: 35, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: 'spring', damping: 20, stiffness: 200 }}
+            className="relative flex items-end justify-center drop-shadow-[0_15px_30px_rgba(0,240,255,0.18)]"
+          >
+            <img
+              src={step === 1 ? "/texture/guide_greeting_waving.png" : "/texture/guide_curious_ask.png"}
+              alt="Nexora Guide"
+              className="max-h-[52vh] sm:max-h-[60vh] object-contain pointer-events-none transition-all duration-300 filter drop-shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+            />
+          </motion.div>
+        </main>
+
+        {/* Bottom: Visual Novel Dialogue & Choice Box */}
+        <footer className="relative z-20 w-full max-w-3xl px-4 sm:px-6 pb-6">
+          <div className="relative rounded-2xl bg-[#090D15]/95 border border-cyan-500/40 shadow-2xl shadow-black/90 p-5 sm:p-6 backdrop-blur-2xl">
+            {/* Character Name Tag */}
+            <div className="absolute -top-3 left-6 px-3 py-0.5 rounded-md bg-cyan-500 text-slate-950 font-mono text-[11px] font-black uppercase tracking-wider shadow-md shadow-cyan-500/30">
+              Hướng Dẫn Viên
             </div>
 
-            {/* Dialog Text & Actions */}
-            <div className="flex-1 text-center sm:text-left space-y-3">
+            {/* Dialogue Text with Typing Cursor */}
+            <div className="min-h-[56px] text-sm sm:text-base text-slate-100 font-sans leading-relaxed tracking-wide pt-1">
+              <span>{typedText}</span>
+              <span className="inline-block w-1.5 h-4 ml-1 bg-cyan-400 animate-pulse align-middle" />
+            </div>
+
+            {/* Interaction Options */}
+            <div className="pt-4 border-t border-slate-800/80 mt-3 flex flex-col sm:flex-row items-center justify-end gap-2.5">
               {step === 1 ? (
-                <>
-                  <div className="space-y-1">
-                    <h3 className="text-lg font-bold text-white flex items-center justify-center sm:justify-start gap-1.5">
-                      <span>Xin chào bạn!</span>
-                      <span className="text-xl">👋</span>
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                      Chào mừng bạn đến với <strong className="text-cyan-400">NEXORA 2026</strong> — Cổng thông tin cố vấn hướng nghiệp và tuyển sinh đại học chuẩn kiểm toán quốc gia.
-                    </p>
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={handleNextToQuestion}
-                      className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 cursor-pointer group"
-                    >
-                      <span>Tiếp tục</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                  </div>
-                </>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sfx.playUiClick();
+                    setStep(2);
+                  }}
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm font-mono transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 cursor-pointer group"
+                >
+                  <span>Tiếp tục</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </button>
               ) : (
-                <>
-                  <div className="space-y-1">
-                    <h3 className="text-base sm:text-lg font-bold text-white flex items-center justify-center sm:justify-start gap-1.5">
-                      <span>Bạn đã xác định được ngành nghề chưa?</span>
-                      <HelpCircle className="w-4 h-4 text-cyan-400" />
-                    </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      Đừng lo nếu bạn vẫn đang băn khoăn nhé, mình có thể hỗ trợ bạn theo 2 hướng dưới đây:
-                    </p>
-                  </div>
-
-                  {/* Options */}
-                  <div className="grid grid-cols-1 gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleDismiss();
-                        if (onTakeTest) onTakeTest();
-                      }}
-                      className="w-full p-2.5 rounded-xl bg-cyan-950/30 hover:bg-cyan-900/40 border border-cyan-500/30 text-left transition-colors flex items-center justify-between cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
-                          <Compass className="w-4 h-4" />
+                <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleFinishIntro('test')}
+                    className="w-full px-4 py-3 rounded-xl bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/40 text-left transition-all flex items-center justify-between cursor-pointer group hover:border-cyan-400"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Compass className="w-4 h-4 text-cyan-400 group-hover:rotate-45 transition-transform" />
+                      <div>
+                        <div className="text-xs font-bold text-white group-hover:text-cyan-300">
+                          Chưa, mình đang phân vân
                         </div>
-                        <div>
-                          <div className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
-                            Chưa, mình đang phân vân
-                          </div>
-                          <div className="text-[11px] text-slate-400">
-                            Làm bài test Holland RIASEC để tìm ngành phù hợp
-                          </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          Làm bài trắc nghiệm Holland RIASEC
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-cyan-400 group-hover:translate-x-1 transition-transform" />
-                    </button>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleDismiss();
-                        if (onExploreMajors) onExploreMajors();
-                      }}
-                      className="w-full p-2.5 rounded-xl bg-emerald-950/30 hover:bg-emerald-900/40 border border-emerald-500/30 text-left transition-colors flex items-center justify-between cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
-                          <CheckCircle2 className="w-4 h-4" />
+                  <button
+                    type="button"
+                    onClick={() => handleFinishIntro('explore')}
+                    className="w-full px-4 py-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 text-left transition-all flex items-center justify-between cursor-pointer group hover:border-emerald-400"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <div>
+                        <div className="text-xs font-bold text-white group-hover:text-emerald-300">
+                          Đã có định hướng rồi
                         </div>
-                        <div>
-                          <div className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
-                            Đã có định hướng rồi
-                          </div>
-                          <div className="text-[11px] text-slate-400">
-                            Tra cứu tổ hợp, điểm chuẩn và triển vọng ngành
-                          </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          Vào tra cứu tổ hợp & điểm chuẩn
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-emerald-400 group-hover:translate-x-1 transition-transform" />
-                    </button>
-                  </div>
-                </>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
               )}
             </div>
           </div>
-        </motion.div>
+        </footer>
       </div>
     </AnimatePresence>
   );
