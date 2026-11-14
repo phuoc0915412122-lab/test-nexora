@@ -272,6 +272,27 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     activeSelectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [activeTab, hasMajorChoice]);
 
+  // Listen to visual novel guide choice events
+  useEffect(() => {
+    const handleGuideChoice = (e: Event) => {
+      const customEvent = e as CustomEvent<{ action: 'test' | 'explore' }>;
+      if (customEvent.detail?.action === 'test') {
+        setHasMajorChoice('NO');
+        setStep1Phase('holland');
+        setActiveTab('tab-major');
+      } else if (customEvent.detail?.action === 'explore') {
+        setHasMajorChoice('YES');
+        setStep1Phase('profile');
+        setActiveTab('tab-major');
+      }
+    };
+
+    window.addEventListener('nexora_guide_select', handleGuideChoice);
+    return () => {
+      window.removeEventListener('nexora_guide_select', handleGuideChoice);
+    };
+  }, []);
+
   // Priority score calculation under TT 06/2026
   const basePriority = useMemo(() => {
     return calculateBasePriority30(priorityRegion, priorityObject, 2026, 2026);

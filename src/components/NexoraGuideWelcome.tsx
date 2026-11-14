@@ -85,6 +85,11 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
     }
     setHasEntered(true);
 
+    // Dispatch global event to sync Scientific4TabPortal
+    if (action) {
+      window.dispatchEvent(new CustomEvent('nexora_guide_select', { detail: { action } }));
+    }
+
     if (action === 'test' && onTakeTest) {
       onTakeTest();
     } else if (action === 'explore' && onExploreMajors) {
