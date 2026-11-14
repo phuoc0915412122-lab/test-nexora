@@ -13,14 +13,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   onExploreMajors,
   onTakeTest
 }) => {
-  // Check if user has already entered the site during this session
-  const [hasEntered, setHasEntered] = useState(() => {
-    try {
-      return sessionStorage.getItem('nexora_visual_novel_entered') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  // Always show greeting prologue when entering/refreshing website as requested
+  const [hasEntered, setHasEntered] = useState(false);
 
   const [step, setStep] = useState<1 | 2>(1); // Step 1: Xin chào, Step 2: Bạn đã xác định ngành nghề chưa?
   const [isMuted, setIsMuted] = useState(false);
