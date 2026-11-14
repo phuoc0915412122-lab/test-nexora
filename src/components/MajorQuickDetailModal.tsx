@@ -150,40 +150,73 @@ export const MajorQuickDetailModal: React.FC<MajorQuickDetailModalProps> = ({
             const prospect = resolveAuditedCareerProspects(record.audited_major_name, record.institution_code, schoolName);
             return (
               <div className="p-4 rounded-xl bg-[#0E131E] border border-[#262838] space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-xs font-bold text-white flex items-center gap-1.5 font-mono">
                     <TrendingUp className="w-4 h-4 text-[#10B981]" />
                     <span>Cơ Hội Nghề Nghiệp &amp; Triển Vọng Thị Trường:</span>
                   </h4>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
                     {prospect.sectorTitle}
                   </span>
                 </div>
+
+                {/* Salary benchmark preview */}
+                {prospect.salaryRange && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-black/40 border border-emerald-500/20 text-[11px] font-mono">
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">Mới ra trường (0–1 năm):</span>
+                      <strong className="text-emerald-300 font-bold">{prospect.salaryRange.fresher}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">Trung cấp (2–4 năm):</span>
+                      <strong className="text-cyan-300 font-bold">{prospect.salaryRange.midLevel}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-400 block text-[10px]">Chuyên gia (&gt;5 năm):</span>
+                      <strong className="text-amber-300 font-bold">{prospect.salaryRange.senior}</strong>
+                    </div>
+                  </div>
+                )}
+
                 <p className="text-xs leading-relaxed text-slate-100">
                   {prospect.prospectSummary}
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 border-t border-[#1E2536] text-[11px]">
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#1E2536] text-[11px]">
                   <div>
-                    <span className="text-slate-400 font-semibold block mb-1">🎯 Vị trí việc làm tiêu biểu:</span>
-                    <ul className="space-y-0.5 text-slate-300">
-                      {prospect.directlyRelatedJobs.slice(0, 3).map((job, idx) => (
-                        <li key={idx} className="flex items-center gap-1">
-                          <span className="text-emerald-400">•</span> {job}
+                    <span className="text-emerald-400 font-bold block mb-1">🎯 Vị trí việc làm tiêu biểu:</span>
+                    <ul className="space-y-1 text-slate-200">
+                      {prospect.directlyRelatedJobs.map((job, idx) => (
+                        <li key={idx} className="flex items-start gap-1.5">
+                          <span className="text-emerald-400 shrink-0">•</span> <span>{job}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <span className="text-slate-400 font-semibold block mb-1">🏢 Đơn vị tuyển dụng trọng điểm:</span>
-                    <ul className="space-y-0.5 text-slate-300">
-                      {prospect.employers.slice(0, 3).map((emp, idx) => (
-                        <li key={idx} className="flex items-center gap-1">
-                          <span className="text-cyan-400">•</span> {emp}
+                    <span className="text-cyan-400 font-bold block mb-1">🏢 Đơn vị tuyển dụng trọng điểm:</span>
+                    <ul className="space-y-1 text-slate-200">
+                      {prospect.employers.map((emp, idx) => (
+                        <li key={idx} className="flex items-start gap-1.5">
+                          <span className="text-cyan-400 shrink-0">•</span> <span>{emp}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
+
+                {prospect.keySkills && prospect.keySkills.length > 0 && (
+                  <div className="pt-2 border-t border-[#1E2536] text-[11px]">
+                    <span className="text-amber-400 font-bold block mb-1">⚡ Kỹ năng cốt lõi cần chuẩn bị:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {prospect.keySkills.map((skill, idx) => (
+                        <span key={idx} className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-200 border border-amber-500/20 text-[10px] font-mono">
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })()}

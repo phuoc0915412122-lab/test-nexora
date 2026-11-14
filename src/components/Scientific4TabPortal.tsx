@@ -17,6 +17,7 @@ import seedData from '../data/seed_data.json';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { getRegionFromProvinceCity } from '../services/unifiedSearchEngine';
 import { CAREER_CATALOG, getMajorAdmissionRecords, getSectorTuitionBenchmark } from '../services/careerCatalog';
+import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { RiasecAssessment } from './RiasecAssessment';
 import {
   RIASEC_CODES,
@@ -1532,6 +1533,28 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                     )}
 
                                     {/* Thang đo tỷ trọng thành phần cho từng gợi ý */}
+                                    {(() => {
+                                      const prospect = resolveAuditedCareerProspects(major.name, 'NX_PORTAL');
+                                      return (
+                                        <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                                          <div className="flex items-center justify-between text-[11px] font-mono">
+                                            <span className="text-emerald-400 font-bold flex items-center gap-1">
+                                              <span>💼 Triển vọng:</span>
+                                              <span className="text-slate-300 font-normal">{prospect.sectorTitle}</span>
+                                            </span>
+                                            {prospect.salaryRange && (
+                                              <span className="text-cyan-300 font-bold bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-800/40">
+                                                {prospect.salaryRange.fresher}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <div className="text-[11px] text-slate-400">
+                                            <span className="text-slate-300 font-semibold">Vị trí: </span>
+                                            <span>{prospect.directlyRelatedJobs.slice(0, 2).join(' • ')}</span>
+                                          </div>
+                                        </div>
+                                      );
+                                    })()}
                                     <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
                                       <span>RIASEC: <strong className="text-amber-300">{riasecScore}%</strong></span>
                                       <span>Năng lực học tập: <strong className="text-emerald-300">{academicScore}%</strong></span>
