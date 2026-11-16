@@ -672,8 +672,15 @@ const CombinationsCatalogView: React.FC<{
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Page Header: Simple Clean Title */}
+      {/* Page Header: Simple Clean Title with Small Subheading Badge */}
       <div className="border-b border-[#262630] pb-4">
+        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-[#888888] mb-1.5 tracking-wider">
+          <span className="text-[#3B82F6] font-bold">HỆ THỐNG TRA CỨU TUYỂN SINH 2026</span>
+          <span className="text-[#444450]">·</span>
+          <span>300 ĐẠI HỌC</span>
+          <span className="text-[#444450]">·</span>
+          <span>219 TỔ HỢP</span>
+        </div>
         <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white tracking-tight">
           Tìm kiếm theo Môn, Tên trường &amp; Địa điểm
         </h1>
