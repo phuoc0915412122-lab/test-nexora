@@ -221,6 +221,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     C: ''
   });
   const [riasecMode, setRiasecMode] = useState<'survey' | 'sliders'>('survey');
+  const [showHollandPurposeInfo, setShowHollandPurposeInfo] = useState(false);
 
   const [careerInterests, setCareerInterests] = useState('');
   const [careerStrengths, setCareerStrengths] = useState('');
@@ -970,60 +971,53 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   </div>
 
                   {/* =========================================================================
-                      KHỐI DẪN NHẬP & KHAI BÁO PHƯƠNG PHÁP HƯỚNG NGHIỆP (DECLARATION & RATIONALE)
+                      KHỐI HƯỚNG DẪN MỤC ĐÍCH & CÁCH DÙNG KẾT QUẢ HOLLAND (GỌN GÀNG, BẤM VÀO MỚI HIỆN)
                       ========================================================================= */}
-                  <div className="rounded-xl border border-blue-500/30 bg-blue-950/20 p-4 sm:p-5 space-y-3.5 shadow-sm">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="rounded-xl border border-blue-500/20 bg-blue-950/20 overflow-hidden shadow-sm">
+                    <button
+                      type="button"
+                      onClick={() => setShowHollandPurposeInfo(!showHollandPurposeInfo)}
+                      className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-blue-900/20 transition-colors cursor-pointer group"
+                    >
                       <div className="flex items-center gap-2">
-                        <span className="flex h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
-                        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-blue-300">
-                          Khai báo mục đích &amp; Quy trình xử lý dữ liệu hướng nghiệp
-                        </h3>
+                        <span className="text-blue-400 text-sm">💡</span>
+                        <span className="text-xs font-mono font-bold text-blue-300 group-hover:text-blue-200">
+                          Mục đích làm trắc nghiệm &amp; Cách sử dụng kết quả
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400 bg-[#0A0D14] px-2 py-0.5 rounded border border-slate-800">
+                          O*NET IPSF
+                        </span>
                       </div>
-                      <span className="text-[11px] font-mono text-slate-400 bg-[#0A0D14] px-2.5 py-0.5 rounded border border-slate-800">
-                        Chuẩn tâm trắc O*NET IPSF
+                      <span className="text-xs font-mono text-blue-400 group-hover:text-blue-300 flex items-center gap-1">
+                        {showHollandPurposeInfo ? 'Thu gọn ▲' : 'Bấm xem chi tiết ▼'}
                       </span>
-                    </div>
+                    </button>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-                      {/* Cột 1: Vì sao cần xác định Mật mã Holland? */}
-                      <div className="rounded-lg bg-[#0A0D14]/90 p-4 border border-slate-800 space-y-2">
-                        <div className="flex items-center gap-2 text-white">
-                          <span className="text-base">📌</span>
-                          <h4 className="text-sm font-bold text-blue-200">Tại sao bạn cần làm bước này?</h4>
+                    {showHollandPurposeInfo && (
+                      <div className="p-4 pt-1 border-t border-blue-500/20 grid grid-cols-1 md:grid-cols-2 gap-3 bg-[#0A0D14]/70">
+                        {/* Cột 1: Tại sao bạn cần làm bước này? */}
+                        <div className="rounded-lg bg-[#0F1420] p-3 border border-slate-800 space-y-1.5">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-blue-200">
+                            <span>📌</span>
+                            <span>Tại sao cần làm bước này?</span>
+                          </div>
+                          <p className="text-xs text-slate-300 leading-relaxed">
+                            Định vị 6 nhóm thiên hướng tính cách nghề nghiệp chuẩn quốc tế O*NET (RIASEC), giúp bạn nhận diện thế mạnh sở thích cốt lõi thay vì chọn ngành theo trào lưu cảm tính.
+                          </p>
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">
-                          Mô hình Holland (RIASEC) là công cụ tâm trắc học chuẩn quốc tế giúp lượng hóa 6 nhóm tính cách nghề nghiệp: <em>Thực tế (R), Nghiên cứu (I), Nghệ thuật (A), Xã hội (S), Quản lý (E), Nghiệp vụ (C)</em>. Bước này giúp bóc tách <strong>thiên hướng sở thích cốt lõi</strong> sâu bên trong, hạn chế việc chọn ngành cảm tính theo trào lưu ngắn hạn.
-                        </p>
-                      </div>
 
-                      {/* Cột 2: Sau khi có kết quả sẽ làm gì? */}
-                      <div className="rounded-lg bg-[#0A0D14]/90 p-4 border border-slate-800 space-y-2">
-                        <div className="flex items-center gap-2 text-white">
-                          <span className="text-base">🎯</span>
-                          <h4 className="text-sm font-bold text-emerald-300">Sau khi có kết quả sẽ làm gì?</h4>
+                        {/* Cột 2: Sau khi có kết quả sẽ làm gì? */}
+                        <div className="rounded-lg bg-[#0F1420] p-3 border border-slate-800 space-y-1.5">
+                          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                            <span>🎯</span>
+                            <span>Kết quả sẽ dùng làm gì?</span>
+                          </div>
+                          <p className="text-xs text-slate-300 leading-relaxed">
+                            Mật mã 3 chữ cái đỉnh (như IRC, SAE...) làm dữ liệu đầu vào kết hợp cùng điểm thi và năng lực cá nhân để thuật toán AI đối chiếu tự động với 300+ ngành đại học.
+                          </p>
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">
-                          Hệ thống tự động trích xuất <strong>Mật mã 3 chữ cái đỉnh</strong> (ví dụ: <span className="font-mono text-emerald-300 font-bold">IRC</span>, <span className="font-mono text-emerald-300 font-bold">SAE</span>) làm <strong>Dữ liệu đầu vào (Input 1)</strong>. Ở màn hình kế tiếp, mật mã này sẽ kết hợp với <em>Sở thích, Thế mạnh, Điểm yếu cần tránh</em> và <em>Điểm thi THPT</em> để chạy ma trận tương quan Pearson đối chiếu 300+ ngành đại học.
-                        </p>
                       </div>
-                    </div>
-
-                    {/* Dòng lộ trình tóm lược 3 bước */}
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-blue-500/20 text-xs text-slate-400">
-                      <span className="font-mono font-semibold text-blue-300">Lộ trình chuyển tiếp:</span>
-                      <span className="flex items-center gap-1 text-slate-200 font-medium">
-                        <span className="font-mono text-blue-400">1.</span> Lấy Mật mã Holland
-                      </span>
-                      <span className="text-slate-500">→</span>
-                      <span className="flex items-center gap-1 text-slate-200 font-medium">
-                        <span className="font-mono text-blue-400">2.</span> Điền Hồ sơ, Thế mạnh &amp; Điểm yếu
-                      </span>
-                      <span className="text-slate-500">→</span>
-                      <span className="flex items-center gap-1 text-slate-200 font-medium">
-                        <span className="font-mono text-blue-400">3.</span> Gợi ý Top ngành, Tổ hợp &amp; Chọn Trường
-                      </span>
-                    </div>
+                    )}
                   </div>
 
                   {/* Chuyển đổi: Trắc nghiệm 60 câu vs Tự chỉnh 6 miền */}
