@@ -672,72 +672,71 @@ const CombinationsCatalogView: React.FC<{
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#262630] pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1.5">
-            <span className="text-[#3B82F6] font-bold">HỆ THỐNG TRA CỨU TUYỂN SINH 2026</span>
-            <span>·</span>
-            <span>300 ĐẠI HỌC</span>
-            <span>·</span>
-            <span>219 TỔ HỢP</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white tracking-tight">
-            Tìm kiếm theo Môn, Tên trường &amp; Địa điểm
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-200 mt-1 max-w-2xl leading-relaxed font-normal">
-            Hệ thống phân tích ma trận dữ liệu tuyển sinh tự động: Kết hợp lọc theo nhiều môn học, tên ngành/trường không phân biệt dấu và khu vực địa lý trên toàn quốc.
-          </p>
-        </div>
+      {/* Page Header: Simple Clean Title */}
+      <div className="border-b border-[#262630] pb-4">
+        <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white tracking-tight">
+          Tìm kiếm theo Môn, Tên trường &amp; Địa điểm
+        </h1>
+      </div>
 
-        {/* View Switcher Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#121316] border border-[#262630] rounded-xl shrink-0">
-          <button
-            onClick={() => setActiveTab('combos')}
-            className={`px-3 py-1.5 text-xs font-mono rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'combos'
-                ? 'bg-[#2563EB] text-white font-bold shadow-md'
-                : 'text-slate-200 hover:text-white font-medium'
-            }`}
-          >
-            <span>📋 Tổ hợp môn</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-semibold text-slate-200">
-              {comboResults.length}
-            </span>
-          </button>
-          <button
-            onClick={() => setActiveTab('schools')}
-            className={`px-3 py-1.5 text-xs font-mono rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'schools'
-                ? 'bg-[#2563EB] text-white font-bold shadow-md'
-                : 'text-slate-200 hover:text-white font-medium'
-            }`}
-          >
-            <span>🏛️ Trường ĐH</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-semibold text-slate-200">
-              {schoolResults.length}
-            </span>
-          </button>
-          <button
-            onClick={() => setActiveTab('majors')}
-            className={`px-3 py-1.5 text-xs font-mono rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeTab === 'majors'
-                ? 'bg-[#2563EB] text-white font-bold shadow-md'
-                : 'text-slate-200 hover:text-white font-medium'
-            }`}
-          >
-            <span>🎓 Ngành đào tạo</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-black/30 font-semibold text-slate-200">
-              {majorResults.length}
-            </span>
-          </button>
-        </div>
+      {/* Large Horizontal Tab Bar: Tổ hợp môn - Trường Đại học - Ngành đào tạo */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 bg-[#121316] border border-[#262630] rounded-2xl shadow-xl">
+        <button
+          onClick={() => setActiveTab('combos')}
+          className={`w-full py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
+            activeTab === 'combos'
+              ? 'bg-[#2563EB] text-white font-bold shadow-lg shadow-blue-600/30 border border-blue-400/40'
+              : 'text-slate-300 hover:text-white hover:bg-white/5 font-medium'
+          }`}
+        >
+          <span className="text-lg">📋</span>
+          <span>Tổ hợp môn</span>
+          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${
+            activeTab === 'combos' ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
+          }`}>
+            {comboResults.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('schools')}
+          className={`w-full py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
+            activeTab === 'schools'
+              ? 'bg-[#2563EB] text-white font-bold shadow-lg shadow-blue-600/30 border border-blue-400/40'
+              : 'text-slate-300 hover:text-white hover:bg-white/5 font-medium'
+          }`}
+        >
+          <span className="text-lg">🏛️</span>
+          <span>Trường Đại học</span>
+          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${
+            activeTab === 'schools' ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
+          }`}>
+            {schoolResults.length}
+          </span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('majors')}
+          className={`w-full py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
+            activeTab === 'majors'
+              ? 'bg-[#2563EB] text-white font-bold shadow-lg shadow-blue-600/30 border border-blue-400/40'
+              : 'text-slate-300 hover:text-white hover:bg-white/5 font-medium'
+          }`}
+        >
+          <span className="text-lg">🎓</span>
+          <span>Ngành đào tạo</span>
+          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${
+            activeTab === 'majors' ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
+          }`}>
+            {majorResults.length}
+          </span>
+        </button>
       </div>
 
       {/* Unified Multi-Criteria Filter Console */}
       <div className="p-4 sm:p-5 bg-[#121316] border border-[#262630] rounded-2xl space-y-4 shadow-xl">
         {/* Row 1: Search by Name / Keyword / Combo Code */}
-        <div className="space-y-2.5">
+        <div>
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="relative flex-1 w-full">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3B82F6]" />
@@ -767,40 +766,6 @@ const CombinationsCatalogView: React.FC<{
                 <span>Xóa bộ lọc</span>
               </button>
             )}
-          </div>
-
-          {/* Quick Search Suggestion Pills */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs font-mono">
-            <span className="text-[11px] text-[#8E929F] flex items-center gap-1 mr-1">
-              <Sparkles className="w-3 h-3 text-amber-400" />
-              <span>Gợi ý tìm nhanh:</span>
-            </span>
-            {[
-              { label: 'A00', q: 'A00' },
-              { label: 'A01', q: 'A01' },
-              { label: 'D01', q: 'D01' },
-              { label: 'Toán Lý Hóa', q: 'toán lý hóa' },
-              { label: 'Toán Văn Anh', q: 'toán văn anh' },
-              { label: 'Văn Sử Địa', q: 'văn sử địa' },
-              { label: 'Toán Tin (X06)', q: 'toán tin' },
-              { label: 'GDPT Mới (GDKT&PL)', q: 'kinh tế pháp luật' },
-            ].map((pill) => {
-              const isSelected = searchWord.toLowerCase() === pill.q.toLowerCase();
-              return (
-                <button
-                  key={pill.label}
-                  type="button"
-                  onClick={() => setSearchWord(pill.q)}
-                  className={`px-2 py-0.5 rounded-md text-[11px] border transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#2563EB] text-white border-[#3B82F6] font-bold shadow-sm'
-                      : 'bg-[#181922] text-[#93C5FD] border-[#2A2B36] hover:border-[#3B82F6]/60 hover:text-white'
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              );
-            })}
           </div>
         </div>
 
