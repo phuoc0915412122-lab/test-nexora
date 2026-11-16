@@ -1,6 +1,7 @@
 import seedData from '../data/seed_data.json';
 import { LearnerProfile, AIAnalysisRecommendation } from '../types';
 import { VERIFIED_PROGRAMS_DATABASE } from '../data/verifiedAdmissionDatabase';
+import { retrieveRelevantWebData } from './knowledgeRetriever';
 
 const formatProgramTuition = (program: (typeof VERIFIED_PROGRAMS_DATABASE)[number]) => {
   const amount = program.tuitionMlnYear === 0
@@ -23,6 +24,7 @@ export interface ChatMessage {
 
 const LOCAL_KEY_STORAGE = 'nexora_gemini_api_key';
 const LOCAL_GROQ_KEY_STORAGE = 'nexora_groq_api_key';
+const LOCAL_DEEPSEEK_KEY_STORAGE = 'nexora_deepseek_api_key';
 const LOCAL_PACING_DELAY_STORAGE = 'nexora_request_delay_ms';
 const LOCAL_AI_PROVIDER_STORAGE = 'nexora_ai_provider';
 export const LOCAL_SUPREME_MODE_STORAGE = 'nexora_supreme_mode';
@@ -80,6 +82,27 @@ export const setStoredGroqKey = (key: string): void => {
   } catch {}
 };
 
+export const getStoredDeepSeekKey = (): string => {
+  try {
+    const saved = localStorage.getItem(LOCAL_DEEPSEEK_KEY_STORAGE);
+    if (saved && saved.trim().length >= 10) {
+      return saved.trim();
+    }
+  } catch {}
+  return '';
+};
+
+export const setStoredDeepSeekKey = (key: string): void => {
+  try {
+    const trimmed = key.trim();
+    if (trimmed) {
+      localStorage.setItem(LOCAL_DEEPSEEK_KEY_STORAGE, trimmed);
+    } else {
+      localStorage.removeItem(LOCAL_DEEPSEEK_KEY_STORAGE);
+    }
+  } catch {}
+};
+
 export const getStoredSupremeMode = (): boolean => {
   try {
     const saved = localStorage.getItem(LOCAL_SUPREME_MODE_STORAGE);
@@ -127,19 +150,20 @@ export const setStoredPacingDelay = (ms: number): void => {
   } catch {}
 };
 
-export const getStoredAiProvider = (): 'gemini' | 'groq' => {
+export const getStoredAiProvider = (): 'gemini' | 'groq' | 'deepseek' => {
   try {
     const saved = localStorage.getItem(LOCAL_AI_PROVIDER_STORAGE);
-    if (saved === 'groq' || saved === 'gemini') return saved;
+    if (saved === 'groq' || saved === 'gemini' || saved === 'deepseek') return saved;
   } catch {}
   try {
+    if (getStoredDeepSeekKey()) return 'deepseek';
     if (getStoredApiKey()) return 'gemini';
     if (getStoredGroqKey()) return 'groq';
   } catch {}
   return 'gemini';
 };
 
-export const setStoredAiProvider = (p: 'gemini' | 'groq'): void => {
+export const setStoredAiProvider = (p: 'gemini' | 'groq' | 'deepseek'): void => {
   try {
     localStorage.setItem(LOCAL_AI_PROVIDER_STORAGE, p);
   } catch {}
@@ -185,6 +209,30 @@ export async function testGroqApiKey(apiKey: string): Promise<{ success: boolean
     return { success: true, message: 'Kết nối Groq Llama-3.3 thành công! (Mode Supreme đã sẵn sàng)' };
   } catch (err: any) {
     return { success: false, message: err?.message || 'Lỗi mạng khi kiểm tra Groq key' };
+  }
+}
+
+export async function testDeepSeekApiKey(apiKey: string): Promise<{ success: boolean; message: string }> {
+  try {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey.trim()}`
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [{ role: 'user', content: 'Ping. Phản hồi "OK".' }],
+        max_tokens: 10
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return { success: false, message: err?.error?.message || `HTTP ${res.status}: ${err?.message || 'Lỗi kết nối'}` };
+    }
+    return { success: true, message: 'Kết nối DeepSeek API thành công! Mô hình deepseek-chat đã sẵn sàng hỗ trợ.' };
+  } catch (err: any) {
+    return { success: false, message: err?.message || 'Lỗi kết nối mạng đến máy chủ DeepSeek' };
   }
 }
 
@@ -725,6 +773,27 @@ export function buildSmartProfileAnalysis(profile: LearnerProfile): AIAnalysisRe
 export function buildSmartAdvisorReply(userQuestion: string): string {
   const q = (userQuestion || '').toLowerCase();
 
+  // 00. Xử lý câu chào hỏi tự nhiên (Xin chào, Hello, Chào bạn...)
+  if (
+    q === 'xin chào' || 
+    q === 'chào' || 
+    q === 'chào bạn' || 
+    q === 'hello' || 
+    q === 'hi' || 
+    q.startsWith('xin chào') || 
+    q.startsWith('chào bạn')
+  ) {
+    return `Chào bạn! Mình là Trợ lý AI Tham vấn Tuyển sinh & Hướng nghiệp của NEXORA 2026.
+
+Rất vui được hỗ trợ bạn! Mình có thể giúp bạn:
+1. **Định hướng ngành nghề**: Khám phá ngành học phù hợp với sở thích, tính cách và thế mạnh học tập.
+2. **Tra cứu & So sánh trường đại học**: Điểm chuẩn chính thức 2026, học phí thực tế và phương thức xét tuyển của 300 trường ĐH.
+3. **Chiến lược tổ hợp & Vùng an toàn**: Tính toán điểm ưu tiên khu vực, đối tượng và xác suất trúng tuyển.
+4. **Triển vọng việc làm & Mức lương**: Khảo sát nhu cầu tuyển dụng và mức lương khởi điểm thực tế.
+
+Bạn đang quan tâm đến ngành học nào hoặc đang băn khoăn về vấn đề gì trong kỳ thi tuyển sinh sắp tới? Cứ chia sẻ với mình nhé!`;
+  }
+
   // 0A. Trả lời thẳng thắn câu hỏi: AI generate hay thứ có sẵn? Muốn hoạt động như chatbot thông thường & ít từ ngữ AI
   if (
     q.includes('ai generate') || 
@@ -1217,10 +1286,49 @@ export async function callDirectGroqAPI(
   return { text };
 }
 
+export async function callDirectDeepSeekAPI(
+  apiKey: string,
+  messages: { role: string; content: string }[],
+  systemPrompt: string,
+  modelName: string = 'deepseek-chat'
+): Promise<{ text: string }> {
+  const url = 'https://api.deepseek.com/chat/completions';
+  const formatted = [
+    { role: 'system', content: systemPrompt },
+    ...messages.map(m => ({
+      role: m.role === 'model' ? 'assistant' : m.role,
+      content: m.content
+    }))
+  ];
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey.trim()}`
+    },
+    body: JSON.stringify({
+      model: modelName,
+      messages: formatted,
+      temperature: 0.6,
+      max_tokens: 4096
+    })
+  });
+
+  if (!res.ok) {
+    const errJson = await res.json().catch(() => ({}));
+    throw new Error(errJson?.error?.message || `HTTP ${res.status}: ${res.statusText}`);
+  }
+
+  const data = await res.json();
+  const text = data?.choices?.[0]?.message?.content || '';
+  return { text };
+}
+
 export interface AIChatOptions {
   isSupremeMode?: boolean;
   selectedModel?: string;
-  provider?: 'gemini' | 'groq';
+  provider?: 'gemini' | 'groq' | 'deepseek';
 }
 
 export const sendAIChatMessage = async (
@@ -1234,6 +1342,7 @@ export const sendAIChatMessage = async (
   const provider = options?.provider || getStoredAiProvider();
   const geminiApiKey = getStoredApiKey();
   const groqApiKey = getStoredGroqKey();
+  const deepseekApiKey = getStoredDeepSeekKey();
 
   let systemPrompt = isSupreme ? SUPREME_CAREER_COUNSELOR_PROMPT : STANDARD_CAREER_COUNSELOR_PROMPT;
   if (profile) {
@@ -1268,9 +1377,31 @@ export const sendAIChatMessage = async (
 ${groundedData.reply}
 === HẾT DỮ LIỆU THỰC CHỨNG ===
 BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp các số liệu thống kê thực tế, tỷ lệ làm trái ngành, mức lương và điều kiện tuyển sinh trong phần dữ liệu thực chứng trên.`;
+  } else {
+    // Tự động truy xuất từ CSDL 300 trường & 7.110 ngành của website
+    const webContext = retrieveRelevantWebData(lastMsg);
+    if (webContext) {
+      systemPrompt += `\n\n${webContext}\nBẮT BUỘC: Hãy ưu tiên sử dụng dữ liệu kiểm toán chính thức của Nexora ở trên để giải đáp chuẩn xác nhất cho người dùng.`;
+    }
   }
 
-  // 1. Direct Google Gemini REST API (Client-side, 0 latency, Vercel-ready)
+  // 1. Direct DeepSeek API (Client-side, fast & smart)
+  if (provider === 'deepseek' && deepseekApiKey) {
+    try {
+      const result = await callDirectDeepSeekAPI(deepseekApiKey, messages, systemPrompt, 'deepseek-chat');
+      if (result.text && result.text.trim()) {
+        return {
+          reply: result.text,
+          sources: [{ title: 'DeepSeek Chat (V3) AI Engine & CSDL Tuyển sinh Nexora 2026', url: 'https://www.deepseek.com' }],
+          modelUsed: `deepseek-chat (DeepSeek V3) ${isSupreme ? '⚡ MODE SUPREME (Grounded)' : ''}`
+        };
+      }
+    } catch (err: any) {
+      console.warn('Direct DeepSeek API call failed:', err);
+    }
+  }
+
+  // 2. Direct Google Gemini REST API (Client-side, 0 latency, Vercel-ready)
   if (provider === 'gemini' && geminiApiKey) {
     try {
       const result = await callDirectGeminiAPI(geminiApiKey, messages, systemPrompt, selectedModel);
@@ -1343,8 +1474,8 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
 
   // 5. Fallback to Local Smart Advisor Engine
   const localReply = buildSmartAdvisorReply(lastMsg);
-  const supremeNotice = !geminiApiKey && !groqApiKey
-    ? `\n\n*(Mẹo: Bạn có thể cài đặt API Key Google Gemini hoặc Groq ở góc trên để trò chuyện thời gian thực và hỏi đáp không giới hạn)*`
+  const supremeNotice = !geminiApiKey && !groqApiKey && !deepseekApiKey
+    ? `\n\n*(Mẹo: Bạn có thể cài đặt API Key DeepSeek, Google Gemini hoặc Groq ở nút Cài đặt để trò chuyện thời gian thực và hỏi đáp không giới hạn)*`
     : '';
 
   return {

@@ -20,12 +20,15 @@ import {
   setStoredApiKey, 
   getStoredGroqKey,
   setStoredGroqKey,
+  getStoredDeepSeekKey,
+  setStoredDeepSeekKey,
   getStoredAiProvider,
   setStoredAiProvider,
   getStoredSelectedModel,
   setStoredSelectedModel,
   testGeminiApiKey,
   testGroqApiKey,
+  testDeepSeekApiKey,
   sendAIChatMessage, 
   ChatMessage 
 } from '../services/geminiService';
@@ -94,7 +97,8 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
   const [showKeyConfig, setShowKeyConfig] = useState(false);
   const [customKey, setCustomKey] = useState('');
   const [customGroqKey, setCustomGroqKey] = useState('');
-  const [aiProvider, setAiProvider] = useState<'gemini' | 'groq'>('gemini');
+  const [customDeepSeekKey, setCustomDeepSeekKey] = useState('');
+  const [aiProvider, setAiProvider] = useState<'gemini' | 'groq' | 'deepseek'>('gemini');
   const [selectedModel, setSelectedModel] = useState<string>('gemini-3.1-flash-lite');
   const [testKeyStatus, setTestKeyStatus] = useState<{ testing: boolean; message: string; success?: boolean } | null>(null);
 
@@ -105,6 +109,7 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
   useEffect(() => {
     setCustomKey(getStoredApiKey());
     setCustomGroqKey(getStoredGroqKey());
+    setCustomDeepSeekKey(getStoredDeepSeekKey());
     setAiProvider(getStoredAiProvider());
     setSelectedModel(getStoredSelectedModel());
   }, []);
@@ -441,10 +446,9 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
         provider: aiProvider
       });
 
-      // Verify response adherence to 3 blocks
+      // Use AI reply if it returns text; only use deterministic template if empty
       let botReply = res.reply;
-      if (!botReply.includes('[HỒ SƠ ĐÃ LƯU]') || !botReply.includes('[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]')) {
-        // Fallback to deterministic clean formatting
+      if (!botReply || !botReply.trim()) {
         botReply = generateDeterministicReply(text.trim(), profile);
       }
 
@@ -481,6 +485,13 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
       }
       const res = await testGeminiApiKey(customKey, selectedModel);
       setTestKeyStatus({ testing: false, message: res.message, success: res.success });
+    } else if (aiProvider === 'deepseek') {
+      if (!customDeepSeekKey.trim()) {
+        setTestKeyStatus({ testing: false, message: 'Vui lòng nhập DeepSeek API Key (sk-...)', success: false });
+        return;
+      }
+      const res = await testDeepSeekApiKey(customDeepSeekKey);
+      setTestKeyStatus({ testing: false, message: res.message, success: res.success });
     } else {
       if (!customGroqKey.trim()) {
         setTestKeyStatus({ testing: false, message: 'Vui lòng nhập Groq API Key', success: false });
@@ -494,6 +505,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
   const handleSaveSettings = () => {
     setStoredApiKey(customKey);
     setStoredGroqKey(customGroqKey);
+    setStoredDeepSeekKey(customDeepSeekKey);
     setStoredAiProvider(aiProvider);
     setStoredSelectedModel(selectedModel);
     setShowKeyConfig(false);
@@ -502,7 +514,9 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
 
   if (!isOpen) return null;
 
-  const hasConfiguredKey = (aiProvider === 'gemini' && !!customKey) || (aiProvider === 'groq' && !!customGroqKey);
+  const hasConfiguredKey = (aiProvider === 'gemini' && !!customKey) || 
+    (aiProvider === 'groq' && !!customGroqKey) || 
+    (aiProvider === 'deepseek' && !!customDeepSeekKey);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center items-center p-0 sm:p-5 bg-black/85 backdrop-blur-md">
@@ -590,6 +604,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                       onChange={(e) => setAiProvider(e.target.value as any)}
                       className="w-full bg-[#0E1117] border border-slate-600 rounded-lg p-2 text-white text-xs focus:outline-none focus:border-blue-500"
                     >
+                      <option value="deepseek">DeepSeek (V3 Chat)</option>
                       <option value="gemini">Google Gemini (Khuyên dùng)</option>
                       <option value="groq">Groq Llama 3.3</option>
                     </select>
@@ -597,13 +612,17 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-mono text-slate-300">
-                      {aiProvider === 'gemini' ? 'Google Gemini API Key:' : 'Groq API Key:'}
+                      {aiProvider === 'deepseek' ? 'DeepSeek API Key:' : aiProvider === 'gemini' ? 'Google Gemini API Key:' : 'Groq API Key:'}
                     </label>
                     <input
                       type="password"
-                      value={aiProvider === 'gemini' ? customKey : customGroqKey}
-                      onChange={(e) => aiProvider === 'gemini' ? setCustomKey(e.target.value) : setCustomGroqKey(e.target.value)}
-                      placeholder={aiProvider === 'gemini' ? 'AIzaSy...' : 'gsk_...'}
+                      value={aiProvider === 'deepseek' ? customDeepSeekKey : aiProvider === 'gemini' ? customKey : customGroqKey}
+                      onChange={(e) => {
+                        if (aiProvider === 'deepseek') setCustomDeepSeekKey(e.target.value);
+                        else if (aiProvider === 'gemini') setCustomKey(e.target.value);
+                        else setCustomGroqKey(e.target.value);
+                      }}
+                      placeholder={aiProvider === 'deepseek' ? 'sk-...' : aiProvider === 'gemini' ? 'AIzaSy...' : 'gsk_...'}
                       className="w-full bg-[#0E1117] border border-slate-600 rounded-lg p-2 text-white text-xs font-mono focus:outline-none focus:border-blue-500"
                     />
                   </div>
