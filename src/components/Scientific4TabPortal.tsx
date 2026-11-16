@@ -284,7 +284,11 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       } else if (customEvent.detail?.action === 'explore') {
         setHasMajorChoice('YES');
         setStep1Phase('profile');
-        setActiveTab('tab-major');
+        if (onNavigateToCombos) {
+          onNavigateToCombos();
+        } else {
+          setActiveTab('tab-combo');
+        }
       }
     };
 
@@ -292,7 +296,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     return () => {
       window.removeEventListener('nexora_guide_select', handleGuideChoice);
     };
-  }, []);
+  }, [onNavigateToCombos]);
 
   // Priority score calculation under TT 06/2026
   const basePriority = useMemo(() => {
@@ -906,8 +910,14 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               onClick={() => {
                 sfx.playUiClick();
                 setHasMajorChoice('YES');
+                setStep1Phase('profile');
+                if (onNavigateToCombos) {
+                  onNavigateToCombos();
+                } else {
+                  setActiveTab('tab-combo');
+                }
               }}
-              className="px-5 py-3 border border-blue-500 bg-blue-950/70 text-white font-bold hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              className="px-5 py-3 border border-blue-500 bg-blue-950/70 text-white font-bold hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 cursor-pointer"
             >
               Có
             </button>
@@ -916,8 +926,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               onClick={() => {
                 sfx.playUiClick();
                 setHasMajorChoice('NO');
+                setStep1Phase('holland');
+                setActiveTab('tab-major');
               }}
-              className="px-5 py-3 border border-slate-700 bg-[#141923] text-slate-200 font-bold hover:border-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              className="px-5 py-3 border border-slate-700 bg-[#141923] text-slate-200 font-bold hover:border-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
             >
               Chưa
             </button>

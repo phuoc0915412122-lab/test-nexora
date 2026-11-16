@@ -209,6 +209,21 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     setPendingRoute(null);
   };
 
+  // Listen to visual novel guide choice events:
+  // When user selects "Có" (already has a direction), navigate to "to-hop" (Tra Cứu Tổ Hợp)
+  useEffect(() => {
+    const handleGuideChoice = (e: Event) => {
+      const customEvent = e as CustomEvent<{ action: 'test' | 'explore' }>;
+      if (customEvent.detail?.action === 'explore') {
+        navigateTo('to-hop');
+      } else if (customEvent.detail?.action === 'test') {
+        navigateTo('home');
+      }
+    };
+    window.addEventListener('nexora_guide_select', handleGuideChoice);
+    return () => window.removeEventListener('nexora_guide_select', handleGuideChoice);
+  }, []);
+
 
   // All active universities
   const allInstitutions = AUDITED_INSTITUTIONS_300;
