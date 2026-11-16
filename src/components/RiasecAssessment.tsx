@@ -9,24 +9,27 @@ import {
   scoreRiasecAnswers
 } from '../services/assessment/recommendationEngine';
 import type { RiasecAnswers, RiasecProfile } from '../services/assessment/recommendationEngine';
+import { CheckCircle2, ChevronRight, ChevronLeft, RotateCcw, Sparkles, Award } from 'lucide-react';
+import { sfx } from '../services/soundEffects';
 
 const STORAGE_KEY = 'nexora_riasec_responses_v1';
 const QUESTIONS_PER_PAGE = 6;
-const RESPONSE_LABELS = [
-  'Rất không thích',
-  'Không thích',
-  'Phân vân',
-  'Thích',
-  'Rất thích'
+
+const RESPONSE_OPTIONS = [
+  { value: 1, label: 'Rất không thích', shortLabel: 'Rất ghét', icon: '👎', color: 'hover:border-rose-500/60 active:bg-rose-950/40' },
+  { value: 2, label: 'Không thích', shortLabel: 'Không thích', icon: '✕', color: 'hover:border-amber-500/60 active:bg-amber-950/40' },
+  { value: 3, label: 'Phân vân', shortLabel: 'Phân vân', icon: '—', color: 'hover:border-slate-400 active:bg-slate-800' },
+  { value: 4, label: 'Thích', shortLabel: 'Thích', icon: '✓', color: 'hover:border-sky-400 active:bg-sky-950/40' },
+  { value: 5, label: 'Rất thích', shortLabel: 'Rất thích', icon: '⭐', color: 'hover:border-emerald-400 active:bg-emerald-950/40' }
 ] as const;
 
 const DIMENSION_LABELS: Record<(typeof RIASEC_CODES)[number], string> = {
-  R: 'Thực tế',
-  I: 'Nghiên cứu',
-  A: 'Nghệ thuật',
-  S: 'Xã hội',
-  E: 'Quản lý',
-  C: 'Nghiệp vụ'
+  R: 'Thực tế (Realistic)',
+  I: 'Nghiên cứu (Investigative)',
+  A: 'Nghệ thuật (Artistic)',
+  S: 'Xã hội (Social)',
+  E: 'Quản lý (Enterprising)',
+  C: 'Nghiệp vụ (Conventional)'
 };
 
 function readStoredAnswers(): RiasecAnswers {
@@ -55,9 +58,7 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
-    } catch {
-      // The assessment remains usable when browser storage is unavailable.
-    }
+    } catch {}
     const profile = scoreRiasecAnswers(answers);
     callbackRef.current(profile.isComplete ? profile : null);
   }, [answers]);
@@ -76,193 +77,226 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
     : 0;
 
   const setResponse = (questionId: string, answer: number) => {
+    sfx.playUiClick();
     setAnswers((previous) => ({ ...previous, [questionId]: answer }));
     setPageError('');
   };
 
   const goNext = () => {
     if (!pageComplete) {
-      setPageError('Bạn hãy trả lời đủ 6 câu trong trang này để tiếp tục.');
+      setPageError('Bạn hãy chọn mức độ cho đủ cả 6 câu trong phần này trước khi chuyển trang nhé.');
       return;
     }
+    sfx.playUiClick();
     setPageError('');
     setPageIndex((previous) => Math.min(pageCount - 1, previous + 1));
   };
 
-  const handleKeyboardShortcut = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    const questionId = target.closest<HTMLElement>('[data-riasec-question]')?.dataset.riasecQuestion;
-    if (questionId && /^[1-5]$/.test(event.key)) {
-      event.preventDefault();
-      setResponse(questionId, Number(event.key));
-      return;
-    }
-    if (event.target === event.currentTarget && event.key === 'ArrowRight') {
-      event.preventDefault();
-      goNext();
-    }
-    if (event.target === event.currentTarget && event.key === 'ArrowLeft') {
-      event.preventDefault();
-      setPageError('');
-      setPageIndex((previous) => Math.max(0, previous - 1));
-    }
+  const goPrevious = () => {
+    sfx.playUiClick();
+    setPageError('');
+    setPageIndex((previous) => Math.max(0, previous - 1));
   };
 
   const resetAssessment = () => {
-    setAnswers({});
-    setPageIndex(0);
-    setPageError('');
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // No action needed when browser storage is unavailable.
+    sfx.playUiClick();
+    if (window.confirm('Bạn có chắc chắn muốn làm lại bài trắc nghiệm từ đầu?')) {
+      setAnswers({});
+      setPageIndex(0);
+      setPageError('');
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
     }
   };
 
   return (
-    <details className="rounded-xl border border-slate-700 bg-[#141923] p-4">
-      <summary className="cursor-pointer text-base font-semibold text-white">
-        Khảo sát sở thích nghề nghiệp RIASEC (60 câu)
-        <span className="ml-2 text-sm font-normal text-slate-300">
-          {profile.isComplete ? '· Đã hoàn tất' : `· ${profile.answeredCount}/${profile.questionCount} câu`}
-        </span>
-      </summary>
-
-      <div className="mt-4 space-y-4" onKeyDown={handleKeyboardShortcut}>
-        <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-sm text-amber-100">
-          {RIASEC_PROFILE_NOTICE} Kết quả dùng để khám phá sở thích; không phải chẩn đoán hay xác suất thành công.
-        </div>
-
+    <div className="rounded-2xl border border-cyan-500/25 bg-[#0D121D]/95 p-4 sm:p-6 shadow-xl backdrop-blur-md">
+      {/* Header bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>
-          <div className="flex items-center justify-between text-sm text-slate-300">
-            <span>Tiến độ trả lời</span>
-            <span>{profile.answeredCount}/{profile.questionCount}</span>
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
+            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+              Trắc Nghiệm Sở Thích Nghề Nghiệp (Holland RIASEC 60 Câu)
+            </h3>
           </div>
-          <div
-            className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800"
-            role="progressbar"
-            aria-label="Tiến độ khảo sát RIASEC"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progressPercent}
-          >
-            <div className="h-full rounded-full bg-blue-400 transition-all" style={{ width: `${progressPercent}%` }} />
-          </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Đánh giá sở thích tự nhiên để phát hiện năng lực và ngành học phù hợp nhất.
+          </p>
         </div>
 
-        {profile.isComplete && (
-          <section className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4" aria-live="polite">
-            <h4 className="font-bold text-white">Hồ sơ sở thích đã hoàn tất</h4>
-            <p className="mt-1 text-sm text-slate-200">
-              {profileHasVariation
-                ? <>Các chiều cao hơn trung bình hồ sơ: {profile.dominantDimensions.map((code) => `${code} · ${DIMENSION_LABELS[code]}`).join(' / ')}</>
-                : 'Các chiều sở thích hiện khá cân bằng; hệ thống không tự gán một nhóm nổi trội.'}
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {RIASEC_CODES.map((code) => (
-                <div key={code} className="rounded-lg bg-black/20 px-3 py-2 text-sm text-slate-200">
-                  <span className="font-bold text-white">{code} · {DIMENSION_LABELS[code]}</span>
-                  <span className="float-right tabular-nums">{profile.scores[code].toFixed(0)}/100</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {visibleQuestions.length > 0 && (
-          <>
-            <div
-              className="flex items-center justify-between rounded-lg border border-slate-700 bg-[#0E1117] p-3 text-sm text-slate-300"
-              tabIndex={0}
-              aria-label={`Trang ${safePageIndex + 1} trên ${pageCount}. Dùng phím mũi tên trái phải để chuyển trang.`}
+        <div className="flex items-center gap-3">
+          <div className="px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-500/40 text-cyan-300 font-mono text-xs font-semibold">
+            {profile.isComplete ? 'Đã hoàn thành 60/60' : `Tiến độ: ${profile.answeredCount}/60 (${progressPercent}%)`}
+          </div>
+          {profile.answeredCount > 0 && (
+            <button
+              type="button"
+              onClick={resetAssessment}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/80 transition-colors"
+              title="Làm lại từ đầu"
             >
-              <span>Trang {safePageIndex + 1}/{pageCount}</span>
-              <span>Phím 1–5 để chọn mức độ yêu thích</span>
-            </div>
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
 
-            {visibleQuestions.map((question, localIndex) => {
-              const questionNumber = safePageIndex * QUESTIONS_PER_PAGE + localIndex + 1;
+      {/* Modern Slim Progress Bar */}
+      <div className="mt-4">
+        <div className="w-full h-1.5 bg-slate-800/80 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-cyan-500 via-sky-400 to-emerald-400 transition-all duration-300 ease-out rounded-full"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Completed Results Card */}
+      {profile.isComplete && (
+        <div className="mt-5 p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/20 shadow-inner">
+          <div className="flex items-center gap-2.5 text-emerald-400 font-bold text-sm sm:text-base">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <span>Mật mã RIASEC của bạn đã xác lập thành công!</span>
+          </div>
+          <p className="text-xs text-slate-300 mt-1">
+            {profileHasVariation
+              ? `Nhóm thế mạnh nổi trội nhất của bạn: ${profile.dominantDimensions.map(code => `${code} (${DIMENSION_LABELS[code]})`).join(' · ')}`
+              : 'Các chỉ số sở thích của bạn khá cân bằng trên cả 6 lĩnh vực.'}
+          </p>
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+            {RIASEC_CODES.map((code) => {
+              const isDominant = profile.dominantDimensions.includes(code);
               return (
-                <fieldset
-                  key={question.id}
-                  data-riasec-question={question.id}
-                  className="rounded-xl border border-slate-700 bg-[#0E1117] p-4"
-                  aria-keyshortcuts="1 2 3 4 5"
+                <div
+                  key={code}
+                  className={`p-2.5 rounded-lg border text-center transition-all ${
+                    isDominant
+                      ? 'border-emerald-400/80 bg-emerald-900/30 text-white shadow-sm'
+                      : 'border-slate-800 bg-[#0A0E17]/60 text-slate-400'
+                  }`}
                 >
-                  <legend className="max-w-full px-1 text-sm font-semibold leading-6 text-white">
-                    {questionNumber}. {question.text}
-                  </legend>
-                  <div className="mt-3 grid grid-cols-5 gap-2">
-                    {RESPONSE_LABELS.map((label, index) => {
-                      const value = index + 1;
-                      const checked = answers[question.id] === value;
-                      return (
-                        <label key={value} className="cursor-pointer text-center">
-                          <input
-                            type="radio"
-                            name={question.id}
-                            value={value}
-                            checked={checked}
-                            onChange={() => setResponse(question.id, value)}
-                            aria-label={`${label} (${value} trên 5)`}
-                            className="peer sr-only"
-                          />
-                          <span className={`flex min-h-11 items-center justify-center rounded-lg border px-1 text-xs font-semibold transition-colors sm:text-sm ${
-                            checked
-                              ? 'border-blue-400 bg-blue-600 text-white'
-                              : 'border-slate-700 bg-[#141923] text-slate-300 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 hover:border-blue-400'
-                          }`}>
-                            {value}
-                          </span>
-                          <span className="mt-1 block text-[10px] leading-4 text-slate-400 sm:text-xs">{label}</span>
-                        </label>
-                      );
-                    })}
+                  <div className="text-[11px] font-mono font-bold text-slate-300">
+                    {code} · {DIMENSION_LABELS[code].split(' ')[0]}
                   </div>
-                </fieldset>
+                  <div className={`text-base font-extrabold mt-0.5 ${isDominant ? 'text-emerald-300' : 'text-slate-300'}`}>
+                    {profile.scores[code].toFixed(0)}đ
+                  </div>
+                </div>
               );
             })}
+          </div>
+        </div>
+      )}
 
-            {pageError && <p role="alert" className="text-sm text-amber-200">{pageError}</p>}
+      {/* Page Question Cards */}
+      <div className="mt-5 space-y-3.5">
+        <div className="flex items-center justify-between text-xs font-mono text-slate-400 px-1">
+          <span>Phần {safePageIndex + 1} / {pageCount}</span>
+          <span>Chọn 1 trong 5 mức độ phù hợp</span>
+        </div>
 
-            <div className="flex flex-wrap justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setPageError('');
-                  setPageIndex((previous) => Math.max(0, previous - 1));
-                }}
-                disabled={safePageIndex === 0}
-                className="min-h-11 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Trang trước
-              </button>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={resetAssessment}
-                  className="min-h-11 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-slate-200 hover:bg-slate-800"
-                >
-                  Làm lại
-                </button>
-                {safePageIndex < pageCount - 1 ? (
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-500"
-                  >
-                    Trang tiếp theo
-                  </button>
-                ) : (
-                  <span className="flex min-h-11 items-center rounded-lg bg-slate-800 px-4 text-sm font-semibold text-slate-300">
-                    {profile.isComplete ? 'Đã lưu hồ sơ' : 'Trả lời đủ câu để hoàn tất'}
-                  </span>
-                )}
+        {visibleQuestions.map((question, localIndex) => {
+          const questionNumber = safePageIndex * QUESTIONS_PER_PAGE + localIndex + 1;
+          const currentVal = answers[question.id];
+          const isAnswered = isValidRiasecAnswer(currentVal);
+
+          return (
+            <div
+              key={question.id}
+              className={`p-3.5 sm:p-4 rounded-xl border transition-all ${
+                isAnswered
+                  ? 'border-cyan-500/30 bg-[#0B1019]/90'
+                  : 'border-slate-800 bg-[#0A0D15]/80 hover:border-slate-700'
+              }`}
+            >
+              {/* Question text */}
+              <div className="flex items-start gap-2.5">
+                <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono font-bold shrink-0 mt-0.5 ${
+                  isAnswered ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-400'
+                }`}>
+                  {questionNumber}
+                </span>
+                <span className="text-sm font-medium text-slate-100 leading-snug">
+                  {question.text}
+                </span>
+              </div>
+
+              {/* Simplified, elegant 5-point choice buttons */}
+              <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
+                {RESPONSE_OPTIONS.map((opt) => {
+                  const selected = currentVal === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setResponse(question.id, opt.value)}
+                      className={`group relative flex flex-col items-center justify-center py-2 px-1 rounded-lg border text-center transition-all cursor-pointer ${
+                        selected
+                          ? 'border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-md shadow-cyan-950/60 ring-1 ring-cyan-400'
+                          : 'border-slate-800/90 bg-[#121824]/60 text-slate-300 hover:border-slate-600 hover:bg-[#151D2C]'
+                      }`}
+                    >
+                      <span className={`text-xs sm:text-sm font-bold ${selected ? 'text-cyan-300 scale-110' : 'text-slate-400 group-hover:text-slate-200'}`}>
+                        {opt.value}
+                      </span>
+                      <span className={`text-[10px] sm:text-[11px] leading-tight mt-0.5 truncate w-full ${
+                        selected ? 'font-semibold text-cyan-200' : 'text-slate-400 group-hover:text-slate-300'
+                      }`}>
+                        {opt.shortLabel}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
-          </>
-        )}
+          );
+        })}
       </div>
-    </details>
+
+      {/* Validation alert */}
+      {pageError && (
+        <div className="mt-4 p-3 rounded-lg bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs flex items-center gap-2">
+          <span>⚠️</span>
+          <span>{pageError}</span>
+        </div>
+      )}
+
+      {/* Navigation Footer */}
+      <div className="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={goPrevious}
+          disabled={safePageIndex === 0}
+          className="px-4 py-2 rounded-xl border border-slate-700 hover:border-slate-600 bg-slate-900/60 hover:bg-slate-800 text-xs font-semibold text-slate-300 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Phần trước</span>
+        </button>
+
+        <div className="flex items-center gap-2">
+          {safePageIndex < pageCount - 1 ? (
+            <button
+              type="button"
+              onClick={goNext}
+              className={`px-5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-lg ${
+                pageComplete
+                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 shadow-cyan-500/20'
+                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+              }`}
+            >
+              <span>Phần tiếp theo</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <div className="px-4 py-2 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 font-bold text-xs flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>Đã hoàn thành toàn bộ câu hỏi</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };

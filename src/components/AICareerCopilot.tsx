@@ -44,9 +44,11 @@ interface AICareerCopilotProps {
 }
 
 export interface SavedDossierProfile {
+  stream: 'Tự nhiên' | 'Xã hội' | 'Khai phóng' | 'Chưa xác định';
   major: string;
   majorCode?: string;
   combo: string;
+  combos?: string[];
   score: string;
   targetJob: string;
   strengths: string;
@@ -54,8 +56,10 @@ export interface SavedDossierProfile {
 }
 
 const INITIAL_PROFILE: SavedDossierProfile = {
+  stream: 'Chưa xác định',
   major: 'Chưa xác định',
   combo: 'Chưa xác định',
+  combos: [],
   score: '',
   targetJob: 'Chưa xác định',
   strengths: 'Chưa có dữ liệu',
@@ -150,7 +154,8 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
   const initSession = () => {
     setProfile(INITIAL_PROFILE);
     const initialText = `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Ngành: Chưa xác định
+- Khối ngành: Chưa xác định
+- Ngành học: Chưa xác định
 - Tổ hợp & Điểm dự kiến: Chưa xác định
 - Việc làm mục tiêu: Chưa xác định
 - Thế mạnh/Sở thích ghi nhận: Chưa có dữ liệu
@@ -158,12 +163,16 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
 ---
 
 💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
-Chào bạn. Hệ thống bắt đầu quy trình tham vấn hướng nghiệp & chiến lược tuyển sinh 4 bước: (1) Xác định Ngành ➔ (2) Chọn Tổ hợp môn ➔ (3) Định hướng Việc làm ➔ (4) Đối chiếu & Phân tích chuỗi ảnh hưởng. Mọi quyết định sẽ được lưu vào hồ sơ phía trên và ràng buộc logic với các bước tiếp theo.
+Chào bạn! Hệ thống bắt đầu quy trình tham vấn hướng nghiệp & tuyển sinh 4 bước linh hoạt, không gò bó:
+1️⃣ **Khối ngành định hướng & Ngành học**: Khám phá thiên hướng giữa **Khối Tự nhiên** (STEM/Kỹ thuật/CNTT), **Khối Xã hội** (Kinh tế/Luật/Báo chí), hay **Khối Khai phóng & Nghệ thuật** (Nghệ thuật/Thiết kế/Âm nhạc N00-N05) để chọn ngành thế mạnh.
+2️⃣ **Tùy chỉnh linh hoạt Tổ hợp môn**: Tự do lựa chọn hoặc ghép nhiều tổ hợp (A, B, C, D, N00-N05, H, V, X...) & Mức điểm dự kiến.
+3️⃣ **Định hướng Việc làm mục tiêu**.
+4️⃣ **Báo cáo Chuỗi ảnh hưởng (Domino Effect) & Đối chiếu trường đại học**.
 
 ---
 
 👉 **[CÂU HỎI TIẾP THEO]**
-Bạn đã chọn được Ngành học chưa? (Nếu có, hãy nhập tên ngành. Nếu chưa, hãy cho biết sở thích, môn học thế mạnh và mục tiêu của bạn).`;
+Trước hết, bạn có thiên hướng về **Khối Tự nhiên**, **Khối Xã hội** hay **Khối Khai phóng & Nghệ thuật**? (Hoặc nếu đã có ngành và tổ hợp mong muốn, bạn hãy nhập tự do ngay tại đây nhé!)`;
 
     setMessages([
       {
@@ -189,58 +198,85 @@ Bạn đã chọn được Ngành học chưa? (Nếu có, hãy nhập tên ngà
     const updated = { ...currentProf };
     const lower = userText.toLowerCase();
 
+    // Stream recognition across any step
+    if (lower.includes('khai phóng') || lower.includes('nghệ thuật') || lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('thiết kế') || lower.includes('mỹ thuật') || lower.includes('kiến trúc')) {
+      updated.stream = 'Khai phóng';
+    } else if (lower.includes('xã hội') || lower.includes('kinh tế') || lower.includes('kinh doanh') || lower.includes('luật') || lower.includes('báo chí') || lower.includes('truyền thông') || lower.includes('ngôn ngữ')) {
+      updated.stream = 'Xã hội';
+    } else if (lower.includes('tự nhiên') || lower.includes('stem') || lower.includes('kỹ thuật') || lower.includes('công nghệ') || lower.includes('cntt') || lower.includes('y khoa') || lower.includes('y dược') || lower.includes('khoa học')) {
+      updated.stream = 'Tự nhiên';
+    }
+
     // STEP 1: Major identification
     if (updated.currentStep === 1) {
       // Check if user specified a major from catalog
       const catalog = seedData.majorCatalogLevelIV || [];
       const matchedMajor = catalog.find(m => 
         lower.includes(m.name.toLowerCase()) || 
-        lower.includes(m.codeTT09)
+        (m.codeTT09 && lower.includes(m.codeTT09))
       );
 
       if (matchedMajor) {
         updated.major = matchedMajor.name;
         updated.majorCode = matchedMajor.codeTT09;
         updated.currentStep = 2;
+      } else if (lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('nhạc cụ') || lower.includes('xướng âm')) {
+        updated.major = 'Thanh nhạc & Biểu diễn Âm nhạc';
+        updated.majorCode = '7210205';
+        updated.stream = 'Khai phóng';
+        updated.currentStep = 2;
+      } else if (lower.includes('thiết kế đồ họa') || lower.includes('đồ họa') || lower.includes('mỹ thuật')) {
+        updated.major = 'Thiết kế đồ họa & Mỹ thuật số';
+        updated.majorCode = '7210403';
+        updated.stream = 'Khai phóng';
+        updated.currentStep = 2;
+      } else if (lower.includes('kiến trúc')) {
+        updated.major = 'Kiến trúc công trình';
+        updated.majorCode = '7580101';
+        updated.stream = 'Khai phóng';
+        updated.currentStep = 2;
       } else if (lower.includes('kinh tế') || lower.includes('kinh doanh') || lower.includes('marketing')) {
         updated.major = 'Quản trị kinh doanh / Marketing';
         updated.majorCode = '7340115';
+        updated.stream = 'Xã hội';
         updated.currentStep = 2;
-      } else if (lower.includes('cntt') || lower.includes('công nghệ thông tin') || lower.includes('it') || lower.includes('lập trình')) {
-        updated.major = 'Công nghệ thông tin';
+      } else if (lower.includes('cntt') || lower.includes('công nghệ thông tin') || lower.includes('it') || lower.includes('lập trình') || lower.includes('phần mềm')) {
+        updated.major = 'Công nghệ thông tin & Khoa học máy tính';
         updated.majorCode = '7480201';
+        updated.stream = 'Tự nhiên';
         updated.currentStep = 2;
-      } else if (lower.includes('y ') || lower.includes('y khoa') || lower.includes('bác sĩ')) {
-        updated.major = 'Y khoa';
+      } else if (lower.includes('y ') || lower.includes('y khoa') || lower.includes('bác sĩ') || lower.includes('dược')) {
+        updated.major = 'Y khoa (Đa khoa)';
         updated.majorCode = '7720101';
+        updated.stream = 'Tự nhiên';
         updated.currentStep = 2;
       } else if (lower.includes('ngôn ngữ anh') || lower.includes('tiếng anh')) {
         updated.major = 'Ngôn ngữ Anh';
         updated.majorCode = '7220201';
+        updated.stream = 'Xã hội';
         updated.currentStep = 2;
       } else if (lower.includes('truyền thông') || lower.includes('báo chí')) {
-        updated.major = 'Truyền thông đa phương tiện';
+        updated.major = 'Báo chí & Truyền thông đa phương tiện';
         updated.majorCode = '7320104';
-        updated.currentStep = 2;
-      } else if (lower.includes('thiết kế đồ họa') || lower.includes('đồ họa') || lower.includes('vẽ')) {
-        updated.major = 'Thiết kế đồ họa';
-        updated.majorCode = '7210403';
+        updated.stream = 'Xã hội';
         updated.currentStep = 2;
       } else if (lower.includes('luật')) {
-        updated.major = 'Luật kinh tế';
+        updated.major = 'Luật kinh tế / Luật thương mại';
         updated.majorCode = '7380107';
+        updated.stream = 'Xã hội';
         updated.currentStep = 2;
       } else {
-        // User provided interests/strengths
+        // User provided interests/strengths or picked a stream
         updated.strengths = userText.slice(0, 100);
       }
     }
-    // STEP 2: Combo & Expected Score
+    // STEP 2: Combo & Expected Score (Supports ANY combination: N00-N05, H00, V00, C00, D01, A00, A01, etc.)
     else if (updated.currentStep === 2) {
-      const comboRegex = /\b([a-d][0-9]{2})\b/i;
-      const matchCombo = userText.match(comboRegex);
-      if (matchCombo) {
-        updated.combo = matchCombo[1].toUpperCase();
+      const comboMatches = Array.from(userText.matchAll(/\b([A-Za-z][0-9]{2})\b/gi)).map(m => m[1].toUpperCase());
+      if (comboMatches.length > 0) {
+        const uniqueCombos = Array.from(new Set(comboMatches));
+        updated.combos = uniqueCombos;
+        updated.combo = uniqueCombos.join(', ');
       }
 
       const scoreRegex = /([123][0-9](?:[.,][0-9]{1,2})?)\s*(?:đ|điểm)?/i;
@@ -273,10 +309,23 @@ Bạn đã chọn được Ngành học chưa? (Nếu có, hãy nhập tên ngà
         // Major is now determined, move to step 2
         const catalog = seedData.majorCatalogLevelIV || [];
         const majorInfo = catalog.find(m => m.name === prof.major || m.codeTT09 === prof.majorCode);
-        const combos = majorInfo?.admissionsCombos?.join(', ') || 'A00, A01, D01';
+        
+        let combos = majorInfo?.admissionsCombos?.join(', ');
+        if (!combos) {
+          if (prof.stream === 'Khai phóng' || prof.major.includes('Âm nhạc')) {
+            combos = 'N00, N01, N02, N03, N04, N05';
+          } else if (prof.major.includes('Thiết kế') || prof.major.includes('Kiến trúc')) {
+            combos = 'H00, V00, V01, D01';
+          } else if (prof.stream === 'Xã hội') {
+            combos = 'C00, D01, D14, D15, A01';
+          } else {
+            combos = 'A00, A01, B00, D01, X06';
+          }
+        }
 
         return `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Ngành: ${prof.major}
+- Khối ngành: ${prof.stream || 'Tự nhiên / Xã hội / Khai phóng'}
+- Ngành học: ${prof.major}
 - Tổ hợp & Điểm dự kiến: Chưa xác định
 - Việc làm mục tiêu: Chưa xác định
 - Thế mạnh/Sở thích ghi nhận: ${prof.strengths}
@@ -284,36 +333,41 @@ Bạn đã chọn được Ngành học chưa? (Nếu có, hãy nhập tên ngà
 ---
 
 💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
-Hệ thống đã ghi nhận ngành mục tiêu là **${prof.major}**.
-Theo quy chế tuyển sinh, ngành này chủ yếu xét tuyển qua các tổ hợp: **${combos}**.
-Để tối ưu hóa cơ hội vào trường đại học phù hợp, chúng ta cần xác định tổ hợp thế mạnh và điểm thi dự kiến.
+Hệ thống đã ghi nhận ngành mục tiêu là **${prof.major}** (thuộc khối ${prof.stream}).
+Theo quy chế tuyển sinh quốc gia, ngành này có các tổ hợp xét tuyển tiêu biểu: **${combos}**.
+Bạn hoàn toàn có thể chọn 1 tổ hợp hoặc đăng ký nhiều tổ hợp song song để tối đa hóa cơ hội trúng tuyển.
 
 ---
 
 👉 **[CÂU HỎI TIẾP THEO]**
-Bạn đã chọn được tổ hợp môn xét tuyển chưa? (Nếu chưa, hãy nhập môn thế mạnh và mức điểm dự kiến của bạn).`;
+Bạn dự định xét tuyển theo tổ hợp môn nào (VD: ${combos.split(', ').slice(0, 3).join(', ')}) và mức điểm thi/học bạ dự kiến khoảng bao nhiêu?`;
       } else {
-        // Recommend 2-3 majors based on strengths
+        // Recommend 2-3 majors based on stream and strengths
         const lower = userText.toLowerCase();
-        let rec1 = 'Công nghệ thông tin', rec2 = 'Kỹ thuật điều khiển và tự động hóa';
-        let reason = 'Tư duy tính toán và logic mạnh';
+        let rec1 = 'Công nghệ thông tin & Trí tuệ nhân tạo (AI)', rec2 = 'Kỹ thuật Phần mềm';
+        let reason = 'Tư duy logic, giải thuật và năng lực công nghệ';
+        let suggestedStream = prof.stream || 'Tự nhiên';
 
-        if (lower.includes('văn') || lower.includes('viết') || lower.includes('anh') || lower.includes('xã hội')) {
-          rec1 = 'Truyền thông đa phương tiện';
-          rec2 = 'Ngôn ngữ Anh';
-          reason = 'Thế mạnh ngôn ngữ, biểu đạt và tư duy xã hội';
-        } else if (lower.includes('kinh tế') || lower.includes('tiền') || lower.includes('giao tiếp')) {
-          rec1 = 'Quản trị kinh doanh';
-          rec2 = 'Marketing';
-          reason = 'Năng động, nhạy bén thị trường và kỹ năng tương tác';
+        if (suggestedStream === 'Khai phóng' || lower.includes('nghệ thuật') || lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('vẽ')) {
+          suggestedStream = 'Khai phóng & Nghệ thuật';
+          rec1 = 'Thanh nhạc & Biểu diễn Âm nhạc (Xét tổ hợp N00 - N05)';
+          rec2 = 'Thiết kế đồ họa & Nghệ thuật thị giác (Xét tổ hợp H00, V00, D01)';
+          reason = 'Thiên hướng thẩm mỹ, cảm thụ âm thanh, sáng tạo không gian và nghệ thuật tự do';
+        } else if (suggestedStream === 'Xã hội' || lower.includes('văn') || lower.includes('sử') || lower.includes('địa') || lower.includes('kinh tế') || lower.includes('luật') || lower.includes('báo chí')) {
+          suggestedStream = 'Khoa học Xã hội & Kinh tế';
+          rec1 = 'Quản trị kinh doanh & Kinh doanh quốc tế (Tổ hợp D01, A01, C00)';
+          rec2 = 'Báo chí & Truyền thông đa phương tiện (Tổ hợp C00, D01, D14, R00)';
+          reason = 'Khả năng biểu đạt ngôn ngữ, kết nối con người và tư duy thị trường nhạy bén';
         } else if (lower.includes('hóa') || lower.includes('sinh') || lower.includes('y')) {
-          rec1 = 'Y khoa';
-          rec2 = 'Dược học';
-          reason = 'Kiến thức sinh học, hóa học và thiên hướng chăm sóc sức khỏe';
+          suggestedStream = 'Khoa học Tự nhiên & Sức khỏe';
+          rec1 = 'Y khoa & Răng Hàm Mặt (Tổ hợp B00)';
+          rec2 = 'Dược học & Công nghệ Sinh học (Tổ hợp B00, A00, D07)';
+          reason = 'Năng khiếu khoa học tự nhiên và định hướng chăm sóc sức khỏe cộng đồng';
         }
 
         return `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Ngành: Chưa xác định (Đang gợi ý)
+- Khối ngành: ${suggestedStream}
+- Ngành học: Chưa xác định (Đang gợi ý)
 - Tổ hợp & Điểm dự kiến: Chưa xác định
 - Việc làm mục tiêu: Chưa xác định
 - Thế mạnh/Sở thích ghi nhận: ${userText.slice(0, 80)}
@@ -321,30 +375,31 @@ Bạn đã chọn được tổ hợp môn xét tuyển chưa? (Nếu chưa, hã
 ---
 
 💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
-Dựa trên thông tin bạn chia sẻ ("${userText.slice(0, 60)}"), hệ thống nhận diện điểm mạnh: **${reason}**.
-Đề xuất 2 ngành học có độ tương thích cao nhất:
-1. **${rec1}**: Phù hợp năng lực cốt lõi, cơ hội việc làm rộng mở tại các thành phố lớn.
-2. **${rec2}**: Ứng dụng thực tế cao, thu nhập và nhu cầu tuyển dụng ổn định.
+Dựa trên thiên hướng bạn chia sẻ ("${userText.slice(0, 60)}"), hệ thống nhận diện thế mạnh: **${reason}**.
+Đề xuất 2 định hướng ngành học phù hợp nhất:
+1. **${rec1}**: Phát huy tối đa năng khiếu tự nhiên, chương trình đào tạo uy tín và nhu cầu tuyển dụng bền vững.
+2. **${rec2}**: Môi trường làm việc đa dạng, linh hoạt, khả năng ứng dụng thực tế cao.
 
 ---
 
 👉 **[CÂU HỎI TIẾP THEO]**
-Bạn muốn chốt ngành nào trong 2 ngành trên (hoặc chọn 1 ngành khác) để chuyển sang Bước 2 chọn tổ hợp môn?`;
+Bạn muốn chọn ngành nào trong các gợi ý trên, hoặc muốn thử sức ở một ngành khác để chuyển sang Bước 2 chọn tổ hợp môn?`;
       }
     }
 
     if (prof.currentStep === 2) {
       const comboStr = prof.score ? `${prof.combo} - ${prof.score} điểm` : prof.combo;
       const scoreNum = parseFloat(prof.score || '24');
-      let tierComment = 'nhóm trường Top giữa uy tín (ĐH Công nghiệp, Giao thông vận tải, Thương mại)';
+      let tierComment = 'nhóm trường Top giữa uy tín';
       if (scoreNum >= 26) {
-        tierComment = 'nhóm trường Top đầu (ĐHBK Hà Nội, ĐH Ngoại thương, ĐH Kinh tế Quốc dân, ĐHQG)';
+        tierComment = 'nhóm trường Top đầu (ĐH Bách Khoa, Nhạc viện TP.HCM / Học viện Âm nhạc QG, ĐH Ngoại thương, ĐH Kinh tế Quốc dân, ĐHQG)';
       } else if (scoreNum < 22) {
         tierComment = 'nhóm trường có ngưỡng an toàn cao, đảm bảo tỷ lệ trúng tuyển vững chắc';
       }
 
       return `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Ngành: ${prof.major}
+- Khối ngành: ${prof.stream || 'Tự nhiên / Xã hội / Khai phóng'}
+- Ngành học: ${prof.major}
 - Tổ hợp & Điểm dự kiến: ${comboStr}
 - Việc làm mục tiêu: Chưa xác định
 - Thế mạnh/Sở thích ghi nhận: ${prof.strengths}
@@ -354,17 +409,18 @@ Bạn muốn chốt ngành nào trong 2 ngành trên (hoặc chọn 1 ngành kh�
 💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
 Hệ thống đã lưu tổ hợp **${prof.combo}** với mức điểm dự kiến **${prof.score ? prof.score + 'đ' : 'khoảng 24-26đ'}** cho ngành **${prof.major}**.
 Với mức điểm này, bạn có cơ hội cạnh tranh thuận lợi vào **${tierComment}**.
-Nếu giữ nguyên tổ hợp này, cơ hội tại các trường công lập trọng điểm là rất khả thi.
+Quy chế tuyển sinh hiện hành bảo đảm bạn có thể xét nhiều nguyện vọng mà không bị phân biệt đối xử giữa các thứ tự nguyện vọng.
 
 ---
 
 👉 **[CÂU HỎI TIẾP THEO]**
-Bạn đã nhắm tới vị trí công việc cụ thể nào sau khi ra trường chưa? (Nếu chưa, bạn thích môi trường làm việc như thế nào: văn phòng chuyên nghiệp, nghiên cứu độc lập, hay tự do sáng tạo)?`;
+Bạn đã nhắm tới vị trí công việc cụ thể nào sau khi tốt nghiệp chưa? (Ví dụ: nghệ sĩ biểu diễn, chuyên viên phân tích, kỹ sư, nhà sáng tạo nội dung, hay môi trường tự do sáng tạo)?`;
     }
 
     if (prof.currentStep === 3) {
       return `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Ngành: ${prof.major}
+- Khối ngành: ${prof.stream || 'Tự nhiên / Xã hội / Khai phóng'}
+- Ngành học: ${prof.major}
 - Tổ hợp & Điểm dự kiến: ${prof.combo} ${prof.score ? `(${prof.score}đ)` : ''}
 - Việc làm mục tiêu: ${prof.targetJob}
 - Thế mạnh/Sở thích ghi nhận: ${prof.strengths}
@@ -373,8 +429,8 @@ Bạn đã nhắm tới vị trí công việc cụ thể nào sau khi ra trư�
 
 💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
 Hệ thống xác nhận vị trí việc làm mục tiêu: **${prof.targetJob}**.
-Vị trí này hoàn toàn đồng bộ với chương trình đào tạo của ngành **${prof.major}** và được củng cố bởi tổ hợp xét tuyển **${prof.combo}**.
-Đủ 3 yếu tố nền tảng để kích hoạt phân tích chuỗi ảnh hưởng.
+Vị trí này gắn liền chặt chẽ với chuẩn đầu ra của ngành **${prof.major}** và được củng cố bởi tổ hợp môn xét tuyển **${prof.combo}**.
+Đã hoàn tất 3 trụ cột thông tin để kích hoạt phân tích chuỗi ảnh hưởng.
 
 ---
 
@@ -385,7 +441,8 @@ Bạn có muốn hệ thống tiến hành đối chiếu toàn diện và xuấ
     // Step 4: Domino Effect What-If Analysis
     const comboScoreDisplay = prof.score ? `${prof.combo} (${prof.score} điểm)` : prof.combo;
     return `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Ngành: ${prof.major}
+- Khối ngành: ${prof.stream || 'Tự nhiên / Xã hội / Khai phóng'}
+- Ngành học: ${prof.major}
 - Tổ hợp & Điểm dự kiến: ${comboScoreDisplay}
 - Việc làm mục tiêu: ${prof.targetJob}
 - Thế mạnh/Sở thích ghi nhận: ${prof.strengths}
@@ -400,17 +457,17 @@ Bạn có muốn hệ thống tiến hành đối chiếu toàn diện và xuấ
    - ✅ **Mục tiêu nghề nghiệp**: Vị trí "${prof.targetJob}" nằm trong khung năng lực chuẩn đầu ra của ngành này.
 
 2. **Chuỗi ảnh hưởng (What-If Analysis)**:
-   - **[Ngành ➔ Trường & Điểm chuẩn]**: Với mức điểm ${prof.score || 'dự kiến'}, 3-4 cơ sở đào tạo khả thi nhất gồm:
-     • *Nhóm Mơ ước/Top đầu*: Điểm chuẩn tham chiếu 2025 dao động cao hơn 0.5 - 1.0đ. Cần nỗ lực tối đa ở môn chính.
+   - **[Ngành ➔ Trường & Điểm chuẩn]**: Với mức điểm ${prof.score || 'dự kiến'}, các cơ sở đào tạo khả thi nhất gồm:
+     • *Nhóm Mơ ước/Top đầu*: Điểm chuẩn tham chiếu cao hơn 0.5 - 1.0đ. Cần nỗ lực tối đa ở môn năng khiếu hoặc môn chính.
      • *Nhóm Vừa sức (Mục tiêu chính)*: Điểm chuẩn nằm trong biên độ an toàn, xác suất đỗ 75% - 85%.
-     • *Nhóm An toàn*: Điểm chuẩn thấp hơn ≥ 1.5đ, đảm bảo chắc chắn có vé vào đại học.
-   - **[Tổ hợp ➔ Cạnh tranh]**: Tổ hợp ${prof.combo} là tổ hợp truyền thống có số lượng chỉ tiêu lớn nhất tại các trường đại học, không lo bị lép vế trước các phương thức xét tuyển sớm.
-   - **[Ngành + Trường ➔ Việc làm]**: Học ngành ${prof.major} tại phân khúc trường đã chọn sẽ tạo lợi thế hồ sơ rõ rệt khi xin việc làm "${prof.targetJob}", với mức thu nhập khởi điểm dự kiến 12 - 20 triệu/tháng theo số liệu GSO.
+     • *Nhóm An toàn*: Điểm chuẩn thấp hơn ≥ 1.5đ, đảm bảo chắc chắn trúng tuyển đại học.
+   - **[Tổ hợp ➔ Cạnh tranh]**: Tổ hợp ${prof.combo} tạo lợi thế rõ rệt khi xét tuyển vào đúng các trường chuyên ngành.
+   - **[Ngành + Trường ➔ Việc làm]**: Học ngành ${prof.major} tại các trường uy tín sẽ mở ra cơ hội phát triển nghề nghiệp vững vàng cho vị trí "${prof.targetJob}".
 
 ---
 
 👉 **[CÂU HỎI TIẾP THEO]**
-Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi cơ hội trường học, hoặc cần giải đáp chi tiết về học phí không?`;
+Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi cơ hội trường học, hoặc cần giải đáp chi tiết về học phí và học bổng không?`;
   };
 
   const handleSend = async (textToSend?: string) => {
@@ -519,8 +576,9 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
     (aiProvider === 'deepseek' && !!customDeepSeekKey);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center items-center p-0 sm:p-5 bg-black/85 backdrop-blur-md">
+    <div data-lenis-prevent className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center items-center p-0 sm:p-5 bg-black/85 backdrop-blur-md">
       <motion.div
+        data-lenis-prevent
         initial={{ opacity: 0, scale: 0.98, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.98, y: 12 }}
@@ -542,7 +600,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-normal">
-                Xác định Ngành ➔ Chọn Tổ Hợp ➔ Định Hướng Việc Làm ➔ Phân Tích Chuỗi Ảnh Hưởng
+                Xác định Khối &amp; Ngành ➔ Tùy Chọn Tổ Hợp ➔ Định Hướng Việc Làm ➔ Phân Tích Chuỗi Ảnh Hưởng
               </p>
             </div>
           </div>
@@ -659,7 +717,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
         </AnimatePresence>
 
         {/* 📌 [HỒ SƠ ĐÃ LƯU] — PINNED PERSISTENT DOSSIER CARD */}
-        <div className="bg-[#121622] border-b border-slate-800 px-5 py-3 shrink-0">
+        <div className="bg-[#121622] border-b border-slate-800 px-4 sm:px-5 py-2.5 shrink-0">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-mono font-bold text-slate-400 tracking-wider uppercase flex items-center gap-1.5">
               <span>📌</span>
@@ -672,8 +730,17 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
-            <div className="p-2.5 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+            <div className="p-2 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
+              <div className="text-[10px] font-mono text-cyan-400 flex items-center gap-1">
+                <span>Khối ngành:</span>
+              </div>
+              <div className="font-bold text-xs text-cyan-300 truncate" title={profile.stream}>
+                {profile.stream || 'Chưa xác định'}
+              </div>
+            </div>
+
+            <div className="p-2 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
               <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
                 <GraduationCap className="w-3 h-3 text-blue-400" />
                 <span>1. Ngành học:</span>
@@ -683,7 +750,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
+            <div className="p-2 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
               <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
                 <Layers className="w-3 h-3 text-emerald-400" />
                 <span>2. Tổ hợp &amp; Điểm:</span>
@@ -693,20 +760,20 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
+            <div className="p-2 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
               <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
                 <Briefcase className="w-3 h-3 text-amber-400" />
-                <span>3. Việc làm mục tiêu:</span>
+                <span>3. Việc làm:</span>
               </div>
               <div className="font-bold text-xs text-white truncate" title={profile.targetJob}>
                 {profile.targetJob}
               </div>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5">
+            <div className="p-2 rounded-xl bg-[#0A0D14] border border-slate-800/90 space-y-0.5 col-span-2 md:col-span-1">
               <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3 text-purple-400" />
-                <span>4. Thế mạnh ghi nhận:</span>
+                <span>4. Thế mạnh:</span>
               </div>
               <div className="font-bold text-xs text-slate-300 truncate" title={profile.strengths}>
                 {profile.strengths}
@@ -715,8 +782,13 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
           </div>
         </div>
 
-        {/* Message Thread (Classical typography & 3-block structure) */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-[#0A0D14]">
+        {/* Message Thread (Classical typography & 3-block structure with native wheel & middle mouse scroll) */}
+        <div
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4 bg-[#0A0D14]"
+          style={{ overscrollBehavior: 'contain' }}
+        >
           {messages.map((msg) => {
             const isUser = msg.role === 'user';
 
@@ -812,52 +884,59 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
         </div>
 
         {/* Quick Decision Chips (Flowchart branches) */}
-        <div className="px-4 py-2 bg-[#0E121A] border-t border-slate-800 flex items-center gap-2 overflow-x-auto">
+        <div data-lenis-prevent className="px-4 py-2 bg-[#0E121A] border-t border-slate-800 flex items-center gap-2 overflow-x-auto">
           <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider shrink-0">Gợi ý nhanh:</span>
 
           {profile.currentStep === 1 && (
             <>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi đã chọn được ngành Công nghệ thông tin')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
+                onClick={() => handleSend('Tôi có thiên hướng về Khối Khai phóng (Nghệ thuật, Thiết kế, Âm nhạc N00-N05)')}
+                className="px-2.5 py-1 rounded-lg bg-pink-950/70 hover:bg-pink-900 border border-pink-500/40 text-pink-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Công nghệ thông tin
+                🎨 Khối Khai phóng (Nghệ thuật/Âm nhạc)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi có thiên hướng về Khối Xã hội (Kinh tế, Luật, Báo chí, Truyền thông)')}
+                className="px-2.5 py-1 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                ⚖️ Khối Xã hội (Kinh tế/Luật/Báo chí)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi có thiên hướng về Khối Tự nhiên (STEM, Kỹ thuật, CNTT, Y Dược)')}
+                className="px-2.5 py-1 rounded-lg bg-blue-950/70 hover:bg-blue-900 border border-blue-500/40 text-blue-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🌾 Khối Tự nhiên (STEM/CNTT/Kỹ thuật)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi muốn chọn ngành Thanh nhạc & Biểu diễn Âm nhạc')}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🎵 Ngành Âm nhạc (N00-N05)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi muốn chọn ngành Thiết kế đồ họa')}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🖌️ Thiết kế đồ họa (H00/V00)
               </button>
               <button
                 type="button"
                 onClick={() => handleSend('Tôi chọn ngành Quản trị kinh doanh')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Quản trị kinh doanh
+                📊 Quản trị kinh doanh
               </button>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi chọn ngành Y khoa')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
+                onClick={() => handleSend('Tôi chọn ngành Công nghệ thông tin')}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Y khoa
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSend('Tôi chọn ngành Truyền thông đa phương tiện')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
-              >
-                Truyền thông đa phương tiện
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSend('Tôi chưa chọn được ngành, tôi mạnh môn Toán và Tin, thích làm việc với công nghệ')}
-                className="px-2.5 py-1 rounded-lg bg-blue-950/80 hover:bg-blue-900 border border-blue-500/40 text-blue-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
-              >
-                Gợi ý theo: Mạnh Toán, Tin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSend('Tôi chưa chọn được ngành, tôi mạnh môn Ngữ văn và Tiếng Anh, thích sáng tạo')}
-                className="px-2.5 py-1 rounded-lg bg-purple-950/80 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
-              >
-                Gợi ý theo: Mạnh Văn, Anh
+                💻 Công nghệ thông tin
               </button>
             </>
           )}
@@ -866,10 +945,31 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
             <>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi chọn tổ hợp A00, điểm dự kiến 26.5 điểm')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
+                onClick={() => handleSend('Tôi chọn tổ hợp N00 (Ngữ văn, Âm nhạc 1, Âm nhạc 2), điểm dự kiến 25.0 điểm')}
+                className="px-2.5 py-1 rounded-lg bg-pink-950/80 hover:bg-pink-900 border border-pink-500/40 text-pink-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Tổ hợp A00 (26.5đ)
+                Tổ hợp N00 (25.0đ)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi chọn tổ hợp N01 (Ngữ văn, Xướng âm, Biểu diễn nhạc cụ), điểm dự kiến 26.0 điểm')}
+                className="px-2.5 py-1 rounded-lg bg-pink-950/80 hover:bg-pink-900 border border-pink-500/40 text-pink-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Tổ hợp N01 (26.0đ)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi chọn xét đồng thời 2 tổ hợp N00 và N01, điểm dự kiến 25.5 điểm')}
+                className="px-2.5 py-1 rounded-lg bg-purple-950/80 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Ghép N00 + N01
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi chọn tổ hợp C00, điểm dự kiến 26.0 điểm')}
+                className="px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Tổ hợp C00 (26.0đ)
               </button>
               <button
                 type="button"
@@ -880,6 +980,13 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
               </button>
               <button
                 type="button"
+                onClick={() => handleSend('Tôi chọn tổ hợp A00, điểm dự kiến 26.5 điểm')}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Tổ hợp A00 (26.5đ)
+              </button>
+              <button
+                type="button"
                 onClick={() => handleSend('Tôi chọn tổ hợp A01, điểm dự kiến 27.0 điểm')}
                 className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
@@ -887,7 +994,14 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
               </button>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi chưa chọn được tổ hợp, điểm dự kiến khoảng 24 điểm, hãy đề xuất tổ hợp tối ưu')}
+                onClick={() => handleSend('Tôi chọn tổ hợp H00 (Ngữ văn, Vẽ 1, Vẽ 2), điểm dự kiến 24.5 điểm')}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                Tổ hợp H00 (24.5đ)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Hãy đề xuất danh sách tổ hợp tối ưu nhất cho ngành của tôi')}
                 className="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
                 Đề xuất tổ hợp tối ưu
@@ -899,24 +1013,45 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
             <>
               <button
                 type="button"
+                onClick={() => handleSend('Tôi muốn làm Nghệ sĩ biểu diễn / Giảng viên âm nhạc')}
+                className="px-2.5 py-1 rounded-lg bg-pink-950/70 hover:bg-pink-900 border border-pink-500/40 text-pink-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🎵 Nghệ sĩ / Giảng viên âm nhạc
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi muốn làm Nhà thiết kế sáng tạo / UI-UX / Game Artist')}
+                className="px-2.5 py-1 rounded-lg bg-purple-950/70 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🎨 Thiết kế / Nghệ thuật thị giác
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi muốn làm Chuyên viên Truyền thông & Quan hệ công chúng (PR)')}
+                className="px-2.5 py-1 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                📢 Truyền thông &amp; Báo chí
+              </button>
+              <button
+                type="button"
                 onClick={() => handleSend('Tôi muốn làm Kỹ sư phần mềm')}
                 className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Kỹ sư phần mềm
+                💻 Kỹ sư phần mềm
               </button>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi muốn làm Chuyên viên phân tích dữ liệu')}
+                onClick={() => handleSend('Tôi muốn làm Chuyên viên phân tích kinh doanh / Tài chính')}
                 className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Chuyên viên phân tích dữ liệu
+                📊 Phân tích Kinh doanh
               </button>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi chưa xác định vị trí, tôi thích môi trường văn phòng năng động')}
-                className="px-2.5 py-1 rounded-lg bg-amber-950/80 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+                onClick={() => handleSend('Tôi chưa xác định vị trí, tôi thích môi trường tự do sáng tạo')}
+                className="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                Thích văn phòng năng động
+                Môi trường tự do sáng tạo
               </button>
             </>
           )}

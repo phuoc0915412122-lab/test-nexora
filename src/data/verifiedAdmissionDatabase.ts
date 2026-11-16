@@ -1180,6 +1180,76 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "description": "Thanh nhạc, Biểu diễn nhạc cụ truyền thống & phương Tây, Sư phạm Âm nhạc."
   },
   {
+    "code": "N01",
+    "name": "Ngữ văn, Xướng âm, Biểu diễn nhạc cụ",
+    "subjects": [
+      "Ngữ văn",
+      "Xướng âm",
+      "Biểu diễn nhạc cụ"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 36,
+    "benchmarkRange": "21.0 - 28.0",
+    "description": "Biểu diễn nhạc cụ phương Tây (Piano, Violin, Cello...), Nhạc cụ dân tộc truyền thống."
+  },
+  {
+    "code": "N02",
+    "name": "Ngữ văn, Ký xướng âm, Hát hoặc Biểu diễn nhạc cụ",
+    "subjects": [
+      "Ngữ văn",
+      "Ký xướng âm",
+      "Hát hoặc Nhạc cụ"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 30,
+    "benchmarkRange": "19.5 - 26.5",
+    "description": "Sư phạm Âm nhạc, Nhạc nhẹ ứng dụng và Quản lý nghệ thuật biểu diễn."
+  },
+  {
+    "code": "N03",
+    "name": "Ngữ văn, Ghi âm & Biên tập âm nhạc, Xướng âm",
+    "subjects": [
+      "Ngữ văn",
+      "Ghi âm & Biên tập",
+      "Xướng âm"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 25,
+    "benchmarkRange": "20.5 - 27.0",
+    "description": "Kỹ thuật Âm thanh, Sản xuất âm nhạc (Music Production), Biên tập âm thanh đài truyền hình."
+  },
+  {
+    "code": "N04",
+    "name": "Ngữ văn, Năng khiếu Thuyết minh, Năng khiếu Âm nhạc",
+    "subjects": [
+      "Ngữ văn",
+      "NK Thuyết minh",
+      "NK Âm nhạc"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 22,
+    "benchmarkRange": "19.0 - 25.5",
+    "description": "MC Âm nhạc, Biên tập viên sự kiện và Quản lý sản phẩm nghệ thuật âm nhạc."
+  },
+  {
+    "code": "N05",
+    "name": "Ngữ văn, Xướng âm, Chuyên môn Âm nhạc",
+    "subjects": [
+      "Ngữ văn",
+      "Xướng âm",
+      "Chuyên môn Âm nhạc"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 28,
+    "benchmarkRange": "20.0 - 27.0",
+    "description": "Sáng tác âm nhạc, Lý luận và Phê bình âm nhạc học, Chỉ huy dàn hợp xướng."
+  },
+  {
     "code": "S00",
     "name": "Ngữ văn, Năng khiếu Sân khấu 1, Năng khiếu Sân khấu 2",
     "subjects": [

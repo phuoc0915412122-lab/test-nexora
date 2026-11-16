@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Volume2, VolumeX, ArrowRight, Compass, CheckCircle2 } from 'lucide-react';
+import { Volume2, VolumeX, ArrowRight, Compass, CheckCircle2, MessageSquare, Sparkles } from 'lucide-react';
 import { sfx } from '../services/soundEffects';
 
 interface NexoraGuideWelcomeProps {
@@ -11,17 +11,28 @@ interface NexoraGuideWelcomeProps {
 
 export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   onExploreMajors,
-  onTakeTest
+  onTakeTest,
+  onOpenAIChat
 }) => {
   // Always show greeting prologue when entering/refreshing website as requested
   const [hasEntered, setHasEntered] = useState(false);
 
-  const [step, setStep] = useState<1 | 2>(1); // Step 1: Xin chào, Step 2: Bạn đã xác định ngành nghề chưa?
+  // Step 1: Xin chào
+  // Step 2: Bạn đã xác định ngành nghề chưa?
+  // Step 3: Chưa xác định -> Cười và động viên làm trắc nghiệm thế mạnh
+  // Step 4: Đã xác định -> Cười và chuyển đến tra cứu tổ hợp
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [isMuted, setIsMuted] = useState(false);
   const [typedText, setTypedText] = useState('');
 
+  // Floating guide cheerful chat popup state
+  const [isGuideChatPopupOpen, setIsGuideChatPopupOpen] = useState(false);
+  const popupTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const fullTextStep1 = "Xin chào bạn! Mình là hướng dẫn viên của Nexora. Rất vui được đồng hành cùng bạn trên con đường chọn ngành và chọn trường đại học.";
   const fullTextStep2 = "Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?";
+  const fullTextStep3 = "Không sao, tôi sẽ giúp bạn! Trước hết hãy trả lời vài câu hỏi dưới đây để tôi xác định được thế mạnh của bạn nhé.";
+  const fullTextStep4 = "Tuyệt vời! Hãy cùng mình tra cứu tổ hợp môn, điểm chuẩn và xây dựng chiến lược nguyện vọng tối ưu nhé!";
 
   // Voice synthesis
   const speakText = (text: string) => {
@@ -46,7 +57,20 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   // Typewriter effect like Visual Novel
   useEffect(() => {
     if (hasEntered) return;
-    const targetText = step === 1 ? fullTextStep1 : fullTextStep2;
+    let targetText = fullTextStep1;
+    let voiceSpeech = 'Xin chào bạn! Mình là hướng dẫn viên của Nexora.';
+
+    if (step === 2) {
+      targetText = fullTextStep2;
+      voiceSpeech = 'Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?';
+    } else if (step === 3) {
+      targetText = fullTextStep3;
+      voiceSpeech = 'Không sao, tôi sẽ giúp bạn! Trước hết hãy trả lời vài câu hỏi dưới đây để tôi xác định được thế mạnh của bạn nhé.';
+    } else if (step === 4) {
+      targetText = fullTextStep4;
+      voiceSpeech = 'Tuyệt vời! Cùng mình khám phá ngay nhé!';
+    }
+
     setTypedText('');
     let idx = 0;
 
@@ -56,15 +80,11 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
       if (idx >= targetText.length) {
         clearInterval(interval);
       }
-    }, 25);
+    }, 22);
 
     const voiceTimer = setTimeout(() => {
-      if (step === 1) {
-        speakText('Xin chào bạn! Mình là hướng dẫn viên của Nexora.');
-      } else {
-        speakText('Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?');
-      }
-    }, 350);
+      speakText(voiceSpeech);
+    }, 300);
 
     return () => {
       clearInterval(interval);
@@ -97,28 +117,105 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
     }
   };
 
-  // If already entered, render small discrete floating button
+  // Triggered when user clicks floating Guide button on bottom-right:
+  // "sau khi bấm vào hướng dẫn viên hiện ra với ảnh chào, vui mừng, rồi hỏi xem bạn cần giúp gì hãy chat với tôi nhé sau đó là biến mất và bảng tham vấn hiện ra"
+  const handleFloatingGuideClick = () => {
+    sfx.playUiClick();
+    setIsGuideChatPopupOpen(true);
+    speakText("Bạn cần giúp gì, hãy chat với tôi nhé!");
+
+    if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+
+    // Smoothly transition to AICareerCopilot after 1.8 seconds
+    popupTimerRef.current = setTimeout(() => {
+      setIsGuideChatPopupOpen(false);
+      if (onOpenAIChat) {
+        onOpenAIChat();
+      }
+    }, 1800);
+  };
+
+  const handlePopupImmediateOpenChat = () => {
+    if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
+    setIsGuideChatPopupOpen(false);
+    if (onOpenAIChat) {
+      onOpenAIChat();
+    }
+  };
+
+  // If already entered, render small discrete floating button and temporary cheerful popup
   if (hasEntered) {
     return (
-      <motion.button
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        onClick={() => {
-          setHasEntered(false);
-          setStep(2);
-        }}
-        className="fixed bottom-5 right-5 z-50 p-1.5 pr-3 rounded-full bg-[#0D121D]/90 border border-cyan-500/30 shadow-lg shadow-cyan-950/40 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2 text-[11px] font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
-        title="Gặp lại Hướng dẫn viên"
-      >
-        <img
-          src="/texture/guide_greeting_waving.png"
-          alt="Guide"
-          className="w-6 h-6 object-contain"
-        />
-        <span className="font-semibold text-slate-300 group-hover:text-cyan-300 transition-colors">Hướng dẫn viên</span>
-      </motion.button>
+      <>
+        {/* Floating Guide Button */}
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          onClick={handleFloatingGuideClick}
+          className="fixed bottom-5 right-5 z-50 p-1.5 pr-3.5 rounded-full bg-[#0D121D]/95 border border-cyan-500/40 shadow-xl shadow-cyan-950/50 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2.5 text-xs font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
+          title="Bấm để được Hướng dẫn viên tham vấn"
+        >
+          <div className="relative">
+            <img
+              src="/texture/guide_happy_smiling.png"
+              alt="Guide"
+              className="w-7 h-7 object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.5)] group-hover:scale-110 transition-transform"
+            />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          </div>
+          <span className="font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">
+            Hướng dẫn viên
+          </span>
+        </motion.button>
+
+        {/* Cheerful Guide Greeting Popup (Disappears after 1.8s and opens AI Chat) */}
+        <AnimatePresence>
+          {isGuideChatPopupOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: 30, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.9 }}
+              transition={{ type: 'spring', damping: 22, stiffness: 280 }}
+              onClick={handlePopupImmediateOpenChat}
+              className="fixed bottom-20 right-5 z-50 max-w-sm rounded-2xl bg-[#090D15]/95 border border-cyan-400/60 shadow-2xl shadow-cyan-950/80 p-4 backdrop-blur-2xl cursor-pointer group hover:border-cyan-300"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="relative shrink-0">
+                  <img
+                    src="/texture/guide_happy_smiling.png"
+                    alt="Guide Smiling"
+                    className="w-14 h-14 object-contain filter drop-shadow-[0_0_12px_rgba(56,189,248,0.4)] animate-bounce"
+                    style={{ animationDuration: '2s' }}
+                  />
+                  <div className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded bg-cyan-500 text-[9px] font-bold text-slate-950 uppercase font-mono">
+                    AI
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+                    <Sparkles className="w-3 h-3 text-cyan-300" />
+                    <span>Nexora Guide</span>
+                  </div>
+                  <div className="text-sm font-bold text-white mt-0.5 leading-snug">
+                    Bạn cần giúp gì, hãy chat với tôi nhé!
+                  </div>
+                  <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
+                    <MessageSquare className="w-3 h-3 text-cyan-400" />
+                    <span>Đang mở bảng tham vấn tuyển sinh...</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </>
     );
   }
+
+  // Determine which sprite to display in fullscreen visual novel mode
+  const currentSprite = (step === 3 || step === 4)
+    ? "/texture/guide_happy_smiling.png"
+    : (step === 2 ? "/texture/guide_curious_ask.png" : "/texture/guide_greeting_waving.png");
 
   // Visual Novel Fullscreen Screen Mode (Like 'The Nonexistence of You and Me')
   return (
@@ -169,9 +266,9 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
             className="relative flex items-end justify-center drop-shadow-[0_15px_30px_rgba(0,240,255,0.18)]"
           >
             <img
-              src={step === 1 ? "/texture/guide_greeting_waving.png" : "/texture/guide_curious_ask.png"}
+              src={currentSprite}
               alt="Nexora Guide"
-              className="max-h-[52vh] sm:max-h-[60vh] object-contain pointer-events-none transition-all duration-300 filter drop-shadow-[0_0_20px_rgba(56,189,248,0.2)]"
+              className="max-h-[52vh] sm:max-h-[60vh] object-contain pointer-events-none transition-all duration-300 filter drop-shadow-[0_0_20px_rgba(56,189,248,0.25)]"
             />
           </motion.div>
         </main>
@@ -192,7 +289,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
 
             {/* Interaction Options */}
             <div className="pt-4 border-t border-slate-800/80 mt-3 flex flex-col sm:flex-row items-center justify-end gap-2.5">
-              {step === 1 ? (
+              {step === 1 && (
                 <button
                   type="button"
                   onClick={() => {
@@ -204,11 +301,16 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
                   <span>Tiếp tục</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
-              ) : (
+              )}
+
+              {step === 2 && (
                 <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <button
                     type="button"
-                    onClick={() => handleFinishIntro('test')}
+                    onClick={() => {
+                      sfx.playUiClick();
+                      setStep(3); // Transition to "Không sao tôi sẽ giúp bạn..." with smiling sprite
+                    }}
                     className="w-full px-4 py-3 rounded-xl bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/40 text-left transition-all flex items-center justify-between cursor-pointer group hover:border-cyan-400"
                   >
                     <div className="flex items-center gap-2.5">
@@ -218,7 +320,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
                           Chưa, mình đang phân vân
                         </div>
                         <div className="text-[10px] text-slate-400 font-mono">
-                          Làm bài trắc nghiệm Holland RIASEC
+                          Cần hướng dẫn viên hỗ trợ định vị thế mạnh
                         </div>
                       </div>
                     </div>
@@ -227,21 +329,52 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => handleFinishIntro('explore')}
+                    onClick={() => {
+                      sfx.playUiClick();
+                      setStep(4); // Transition to "Tuyệt vời..." with smiling sprite
+                    }}
                     className="w-full px-4 py-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 text-left transition-all flex items-center justify-between cursor-pointer group hover:border-emerald-400"
                   >
                     <div className="flex items-center gap-2.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                       <div>
                         <div className="text-xs font-bold text-white group-hover:text-emerald-300">
-                          Đã có định hướng rồi
+                          Có, đã có định hướng rồi
                         </div>
                         <div className="text-[10px] text-slate-400 font-mono">
-                          Vào tra cứu tổ hợp & điểm chuẩn
+                          Vào tra cứu tổ hợp môn & điểm chuẩn
                         </div>
                       </div>
                     </div>
                     <ArrowRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="w-full flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleFinishIntro('test')}
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm font-mono transition-all shadow-xl shadow-cyan-500/30 flex items-center justify-center gap-2.5 cursor-pointer group"
+                  >
+                    <Compass className="w-4 h-4 text-slate-950 group-hover:rotate-45 transition-transform" />
+                    <span>Bắt đầu làm trắc nghiệm thế mạnh (Holland RIASEC)</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              )}
+
+              {step === 4 && (
+                <div className="w-full flex items-center justify-end">
+                  <button
+                    type="button"
+                    onClick={() => handleFinishIntro('explore')}
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-xs sm:text-sm font-mono transition-all shadow-xl shadow-emerald-500/30 flex items-center justify-center gap-2.5 cursor-pointer group"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-slate-950" />
+                    <span>Vào tra cứu tổ hợp &amp; chiến lược tuyển sinh</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </button>
                 </div>
               )}
