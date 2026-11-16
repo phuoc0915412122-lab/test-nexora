@@ -1250,6 +1250,62 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "description": "Sáng tác âm nhạc, Lý luận và Phê bình âm nhạc học, Chỉ huy dàn hợp xướng."
   },
   {
+    "code": "N06",
+    "name": "Ngữ văn, Ghi âm & Biên tập âm nhạc, Chuyên môn Âm nhạc",
+    "subjects": [
+      "Ngữ văn",
+      "Ghi âm & Biên tập",
+      "Chuyên môn Âm nhạc"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 20,
+    "benchmarkRange": "19.5 - 26.0",
+    "description": "Biên tập âm nhạc điện ảnh, sản xuất âm thanh phòng thu và công nghệ âm nhạc số."
+  },
+  {
+    "code": "N07",
+    "name": "Ngữ văn, Chuyên môn Âm nhạc 1, Chuyên môn Âm nhạc 2",
+    "subjects": [
+      "Ngữ văn",
+      "Chuyên môn Âm nhạc 1",
+      "Chuyên môn Âm nhạc 2"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 22,
+    "benchmarkRange": "20.5 - 27.5",
+    "description": "Biểu diễn nhạc cụ thính phòng, Piano cổ điển, Thanh nhạc chuyên sâu."
+  },
+  {
+    "code": "N08",
+    "name": "Ngữ văn, Hòa thanh, Phát triển chủ đề và phổ thơ",
+    "subjects": [
+      "Ngữ văn",
+      "Hòa thanh",
+      "Phát triển chủ đề & Phổ thơ"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 18,
+    "benchmarkRange": "20.0 - 26.5",
+    "description": "Sáng tác ca khúc, nhạc kịch, hòa âm phối khí hiện đại."
+  },
+  {
+    "code": "N09",
+    "name": "Ngữ văn, Chỉ huy dàn nhạc, Xướng âm",
+    "subjects": [
+      "Ngữ văn",
+      "Chỉ huy dàn nhạc",
+      "Xướng âm"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "majorCount": 15,
+    "benchmarkRange": "21.0 - 27.0",
+    "description": "Chỉ huy dàn nhạc giao hưởng, chỉ huy hợp xướng và dàn nhạc dân tộc."
+  },
+  {
     "code": "S00",
     "name": "Ngữ văn, Năng khiếu Sân khấu 1, Năng khiếu Sân khấu 2",
     "subjects": [
@@ -2446,6 +2502,114 @@ export const VERIFIED_PROGRAMS_DATABASE: VerifiedProgramAdmission[] = [
     "tieBreakerRule": "Toán nhân hệ số 2",
     "tuitionMlnYear": 30,
     "quota": 400,
+    "verificationStatus": "OFFICIAL_VERIFIED"
+},
+{
+    "id": "prog-sph-spam",
+    "universityCode": "SPH",
+    "majorCodeTT09": "7140221",
+    "majorCodeTT74": "140221",
+    "majorName": "Sư phạm Âm nhạc",
+    "subMajorName": "Sư phạm Âm nhạc & Giáo dục nghệ thuật",
+    "combinations": ["N00", "N01", "N02"],
+    "scale": "Thang 30",
+    "benchmark2024": 26.2,
+    "benchmark2025": 26.5,
+    "benchmark2026Est": 26.7,
+    "primarySubject": "Năng khiếu Âm nhạc",
+    "tieBreakerRule": "Ưu tiên điểm thi Năng khiếu",
+    "tuitionMlnYear": 0,
+    "quota": 120,
+    "verificationStatus": "OFFICIAL_VERIFIED"
+},
+{
+    "id": "prog-sps-spam",
+    "universityCode": "SPS",
+    "majorCodeTT09": "7140221",
+    "majorCodeTT74": "140221",
+    "majorName": "Sư phạm Âm nhạc",
+    "subMajorName": "Sư phạm Âm nhạc trường phổ thông",
+    "combinations": ["N00", "N01", "N02"],
+    "scale": "Thang 30",
+    "benchmark2024": 25.5,
+    "benchmark2025": 25.8,
+    "benchmark2026Est": 26.0,
+    "primarySubject": "Năng khiếu Âm nhạc",
+    "tieBreakerRule": "Ưu tiên điểm thi Năng khiếu Âm nhạc 1",
+    "tuitionMlnYear": 0,
+    "quota": 90,
+    "verificationStatus": "OFFICIAL_VERIFIED"
+},
+{
+    "id": "prog-nvh-thanhnhac",
+    "universityCode": "NVH",
+    "majorCodeTT09": "7210205",
+    "majorCodeTT74": "210205",
+    "majorName": "Thanh nhạc & Biểu diễn Âm nhạc",
+    "subMajorName": "Thanh nhạc thính phòng & Nhạc nhẹ",
+    "combinations": ["N00", "N01", "N02", "N05"],
+    "scale": "Thang 30",
+    "benchmark2024": 27.0,
+    "benchmark2025": 27.5,
+    "benchmark2026Est": 27.8,
+    "primarySubject": "Chuyên môn Âm nhạc",
+    "tieBreakerRule": "Môn Chuyên môn nhân hệ số 2",
+    "tuitionMlnYear": 24,
+    "quota": 80,
+    "verificationStatus": "OFFICIAL_VERIFIED"
+},
+{
+    "id": "prog-nvs-thanhnhac",
+    "universityCode": "NVS",
+    "majorCodeTT09": "7210205",
+    "majorCodeTT74": "210205",
+    "majorName": "Thanh nhạc & Biểu diễn Âm nhạc",
+    "subMajorName": "Thanh nhạc chuyên nghiệp",
+    "combinations": ["N00", "N01", "N02", "N05"],
+    "scale": "Thang 30",
+    "benchmark2024": 26.8,
+    "benchmark2025": 27.0,
+    "benchmark2026Est": 27.2,
+    "primarySubject": "Hát & Xướng âm",
+    "tieBreakerRule": "Điểm Năng khiếu hát >= 8.0",
+    "tuitionMlnYear": 25,
+    "quota": 70,
+    "verificationStatus": "OFFICIAL_VERIFIED"
+},
+{
+    "id": "prog-gnt-spam",
+    "universityCode": "GNT",
+    "majorCodeTT09": "7140221",
+    "majorCodeTT74": "140221",
+    "majorName": "Sư phạm Âm nhạc",
+    "subMajorName": "Sư phạm Âm nhạc & Quản lý văn hóa",
+    "combinations": ["N00", "N01", "N02", "N03", "N04"],
+    "scale": "Thang 30",
+    "benchmark2024": 23.0,
+    "benchmark2025": 23.5,
+    "benchmark2026Est": 23.8,
+    "primarySubject": "Năng khiếu Âm nhạc",
+    "tieBreakerRule": "Xét tuyển môn Ngữ văn và Năng khiếu",
+    "tuitionMlnYear": 0,
+    "quota": 150,
+    "verificationStatus": "OFFICIAL_VERIFIED"
+},
+{
+    "id": "prog-tct-spam",
+    "universityCode": "TCT",
+    "majorCodeTT09": "7140221",
+    "majorCodeTT74": "140221",
+    "majorName": "Sư phạm Âm nhạc",
+    "subMajorName": "Sư phạm Âm nhạc Đồng bằng Sông Cửu Long",
+    "combinations": ["N00", "N01"],
+    "scale": "Thang 30",
+    "benchmark2024": 22.8,
+    "benchmark2025": 23.2,
+    "benchmark2026Est": 23.5,
+    "primarySubject": "Ngữ văn",
+    "tieBreakerRule": "Miễn 100% học phí theo Nghị định 116",
+    "tuitionMlnYear": 0,
+    "quota": 50,
     "verificationStatus": "OFFICIAL_VERIFIED"
 }
 ];

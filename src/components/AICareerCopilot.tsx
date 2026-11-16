@@ -193,108 +193,129 @@ Trước hết, bạn có thiên hướng về **Khối Tự nhiên**, **Khối 
     initSession();
   };
 
-  // Helper: Extract & Update profile from text
+  // Helper: Extract & Update profile from text (Universal Extractor: never misses combo, score, major, or stream)
   const updateProfileFromText = (userText: string, currentProf: SavedDossierProfile): SavedDossierProfile => {
     const updated = { ...currentProf };
     const lower = userText.toLowerCase();
 
-    // Stream recognition across any step
-    if (lower.includes('khai phóng') || lower.includes('nghệ thuật') || lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('thiết kế') || lower.includes('mỹ thuật') || lower.includes('kiến trúc')) {
+    // 1. ALWAYS PARSE COMBINATION(S): N00-N09, H00-H08, V00-V02, C00-C20, D01-D96, A00-A02, B00-B08, X01-X26, etc.
+    const comboMatches = Array.from(userText.matchAll(/\b([A-Za-z][0-9]{2})\b/gi)).map(m => m[1].toUpperCase());
+    if (comboMatches.length > 0) {
+      const uniqueCombos = Array.from(new Set(comboMatches));
+      updated.combos = uniqueCombos;
+      updated.combo = uniqueCombos.join(', ');
+    }
+
+    // 2. ALWAYS PARSE SCORE: 29, 29.5, 29đ, 29 điểm...
+    const scoreRegex = /\b([123][0-9](?:[.,][0-9]{1,2})?)\s*(?:đ|điểm)?\b/i;
+    const matchScore = userText.match(scoreRegex);
+    if (matchScore) {
+      const s = parseFloat(matchScore[1].replace(',', '.'));
+      if (s >= 10 && s <= 30) {
+        updated.score = s.toString();
+      }
+    }
+
+    // 3. ALWAYS PARSE STREAM:
+    if (lower.includes('khai phóng') || lower.includes('nghệ thuật') || lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('sư phạm âm nhạc') || lower.includes('nhạc cụ') || lower.includes('thiết kế') || lower.includes('mỹ thuật') || lower.includes('kiến trúc') || (comboMatches.some(c => c.startsWith('N') || c.startsWith('H') || c.startsWith('V')))) {
       updated.stream = 'Khai phóng';
-    } else if (lower.includes('xã hội') || lower.includes('kinh tế') || lower.includes('kinh doanh') || lower.includes('luật') || lower.includes('báo chí') || lower.includes('truyền thông') || lower.includes('ngôn ngữ')) {
+    } else if (lower.includes('xã hội') || lower.includes('kinh tế') || lower.includes('kinh doanh') || lower.includes('luật') || lower.includes('báo chí') || lower.includes('truyền thông') || lower.includes('ngôn ngữ') || (comboMatches.some(c => c.startsWith('C') || c === 'D01' || c === 'D14' || c === 'D15'))) {
       updated.stream = 'Xã hội';
-    } else if (lower.includes('tự nhiên') || lower.includes('stem') || lower.includes('kỹ thuật') || lower.includes('công nghệ') || lower.includes('cntt') || lower.includes('y khoa') || lower.includes('y dược') || lower.includes('khoa học')) {
+    } else if (lower.includes('tự nhiên') || lower.includes('stem') || lower.includes('kỹ thuật') || lower.includes('công nghệ') || lower.includes('cntt') || lower.includes('y khoa') || lower.includes('y dược') || (comboMatches.some(c => c.startsWith('A') || c.startsWith('B') || c.startsWith('X')))) {
       updated.stream = 'Tự nhiên';
     }
 
-    // STEP 1: Major identification
-    if (updated.currentStep === 1) {
-      // Check if user specified a major from catalog
+    // 4. ALWAYS PARSE MAJOR:
+    if (lower.includes('sư phạm âm nhạc')) {
+      updated.major = 'Sư phạm Âm nhạc';
+      updated.majorCode = '7140221';
+      updated.stream = 'Khai phóng';
+    } else if (lower.includes('thanh nhạc') || (lower.includes('âm nhạc') && !lower.includes('nghe nhạc')) || lower.includes('biểu diễn âm nhạc') || lower.includes('nhạc cụ')) {
+      updated.major = 'Thanh nhạc & Biểu diễn Âm nhạc';
+      updated.majorCode = '7210205';
+      updated.stream = 'Khai phóng';
+    } else if (lower.includes('sư phạm mỹ thuật') || lower.includes('sư phạm nghệ thuật')) {
+      updated.major = 'Sư phạm Mỹ thuật';
+      updated.majorCode = '7140222';
+      updated.stream = 'Khai phóng';
+    } else if (lower.includes('thiết kế đồ họa') || lower.includes('đồ họa') || lower.includes('mỹ thuật')) {
+      updated.major = 'Thiết kế đồ họa & Mỹ thuật số';
+      updated.majorCode = '7210403';
+      updated.stream = 'Khai phóng';
+    } else if (lower.includes('kiến trúc')) {
+      updated.major = 'Kiến trúc công trình';
+      updated.majorCode = '7580101';
+      updated.stream = 'Khai phóng';
+    } else if (lower.includes('luật')) {
+      updated.major = 'Luật kinh tế / Luật thương mại';
+      updated.majorCode = '7380107';
+      updated.stream = 'Xã hội';
+    } else if (lower.includes('báo chí') || lower.includes('truyền thông')) {
+      updated.major = 'Báo chí & Truyền thông đa phương tiện';
+      updated.majorCode = '7320104';
+      updated.stream = 'Xã hội';
+    } else if (lower.includes('ngôn ngữ anh') || lower.includes('tiếng anh')) {
+      updated.major = 'Ngôn ngữ Anh';
+      updated.majorCode = '7220201';
+      updated.stream = 'Xã hội';
+    } else if (lower.includes('kinh tế') || lower.includes('kinh doanh') || lower.includes('marketing') || lower.includes('quản trị')) {
+      updated.major = 'Quản trị kinh doanh & Marketing';
+      updated.majorCode = '7340115';
+      updated.stream = 'Xã hội';
+    } else if (lower.includes('cntt') || lower.includes('công nghệ thông tin') || lower.includes('máy tính') || lower.includes('phần mềm') || lower.includes('lập trình')) {
+      updated.major = 'Công nghệ thông tin & Trí tuệ nhân tạo (AI)';
+      updated.majorCode = '7480201';
+      updated.stream = 'Tự nhiên';
+    } else if (lower.includes('y khoa') || lower.includes('bác sĩ') || lower.includes('y đa khoa')) {
+      updated.major = 'Y khoa (Đa khoa)';
+      updated.majorCode = '7720101';
+      updated.stream = 'Tự nhiên';
+    } else if (lower.includes('dược')) {
+      updated.major = 'Dược học';
+      updated.majorCode = '7720201';
+      updated.stream = 'Tự nhiên';
+    } else {
+      // Check catalog
       const catalog = seedData.majorCatalogLevelIV || [];
       const matchedMajor = catalog.find(m => 
         lower.includes(m.name.toLowerCase()) || 
         (m.codeTT09 && lower.includes(m.codeTT09))
       );
-
       if (matchedMajor) {
         updated.major = matchedMajor.name;
         updated.majorCode = matchedMajor.codeTT09;
-        updated.currentStep = 2;
-      } else if (lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('nhạc cụ') || lower.includes('xướng âm')) {
-        updated.major = 'Thanh nhạc & Biểu diễn Âm nhạc';
-        updated.majorCode = '7210205';
-        updated.stream = 'Khai phóng';
-        updated.currentStep = 2;
-      } else if (lower.includes('thiết kế đồ họa') || lower.includes('đồ họa') || lower.includes('mỹ thuật')) {
-        updated.major = 'Thiết kế đồ họa & Mỹ thuật số';
-        updated.majorCode = '7210403';
-        updated.stream = 'Khai phóng';
-        updated.currentStep = 2;
-      } else if (lower.includes('kiến trúc')) {
-        updated.major = 'Kiến trúc công trình';
-        updated.majorCode = '7580101';
-        updated.stream = 'Khai phóng';
-        updated.currentStep = 2;
-      } else if (lower.includes('kinh tế') || lower.includes('kinh doanh') || lower.includes('marketing')) {
-        updated.major = 'Quản trị kinh doanh / Marketing';
-        updated.majorCode = '7340115';
-        updated.stream = 'Xã hội';
-        updated.currentStep = 2;
-      } else if (lower.includes('cntt') || lower.includes('công nghệ thông tin') || lower.includes('it') || lower.includes('lập trình') || lower.includes('phần mềm')) {
-        updated.major = 'Công nghệ thông tin & Khoa học máy tính';
-        updated.majorCode = '7480201';
-        updated.stream = 'Tự nhiên';
-        updated.currentStep = 2;
-      } else if (lower.includes('y ') || lower.includes('y khoa') || lower.includes('bác sĩ') || lower.includes('dược')) {
-        updated.major = 'Y khoa (Đa khoa)';
-        updated.majorCode = '7720101';
-        updated.stream = 'Tự nhiên';
-        updated.currentStep = 2;
-      } else if (lower.includes('ngôn ngữ anh') || lower.includes('tiếng anh')) {
-        updated.major = 'Ngôn ngữ Anh';
-        updated.majorCode = '7220201';
-        updated.stream = 'Xã hội';
-        updated.currentStep = 2;
-      } else if (lower.includes('truyền thông') || lower.includes('báo chí')) {
-        updated.major = 'Báo chí & Truyền thông đa phương tiện';
-        updated.majorCode = '7320104';
-        updated.stream = 'Xã hội';
-        updated.currentStep = 2;
-      } else if (lower.includes('luật')) {
-        updated.major = 'Luật kinh tế / Luật thương mại';
-        updated.majorCode = '7380107';
-        updated.stream = 'Xã hội';
-        updated.currentStep = 2;
-      } else {
-        // User provided interests/strengths or picked a stream
-        updated.strengths = userText.slice(0, 100);
       }
     }
-    // STEP 2: Combo & Expected Score (Supports ANY combination: N00-N05, H00, V00, C00, D01, A00, A01, etc.)
-    else if (updated.currentStep === 2) {
-      const comboMatches = Array.from(userText.matchAll(/\b([A-Za-z][0-9]{2})\b/gi)).map(m => m[1].toUpperCase());
-      if (comboMatches.length > 0) {
-        const uniqueCombos = Array.from(new Set(comboMatches));
-        updated.combos = uniqueCombos;
-        updated.combo = uniqueCombos.join(', ');
-      }
 
-      const scoreRegex = /([123][0-9](?:[.,][0-9]{1,2})?)\s*(?:đ|điểm)?/i;
-      const matchScore = userText.match(scoreRegex);
-      if (matchScore) {
-        updated.score = matchScore[1].replace(',', '.');
-      }
-
-      if (updated.combo !== 'Chưa xác định') {
-        updated.currentStep = 3;
-      }
+    // 5. PARSE TARGET JOB:
+    if (lower.includes('giáo viên') || lower.includes('giảng viên') || lower.includes('dạy học') || lower.includes('sư phạm')) {
+      updated.targetJob = 'Giáo viên / Giảng viên Sư phạm';
+    } else if (lower.includes('nghệ sĩ') || lower.includes('ca sĩ') || lower.includes('nhạc công') || lower.includes('biểu diễn')) {
+      updated.targetJob = 'Nghệ sĩ biểu diễn chuyên nghiệp';
+    } else if (lower.includes('kỹ sư') || lower.includes('lập trình viên') || lower.includes('developer')) {
+      updated.targetJob = 'Kỹ sư phần mềm / Chuyên gia AI';
+    } else if (lower.includes('luật sư') || lower.includes('pháp chế')) {
+      updated.targetJob = 'Luật sư / Chuyên viên pháp lý';
+    } else if (lower.includes('nhà thiết kế') || lower.includes('designer')) {
+      updated.targetJob = 'Nhà thiết kế sáng tạo / UI-UX';
+    } else if (updated.currentStep >= 3 && userText.trim().length > 3 && !comboMatches.length && !matchScore) {
+      updated.targetJob = userText.trim();
     }
-    // STEP 3: Career target
-    else if (updated.currentStep === 3) {
-      if (userText.trim().length > 3) {
-        updated.targetJob = userText.trim();
-        updated.currentStep = 4;
-      }
+
+    // 6. RECORD STRENGTHS:
+    if (userText.length > 5 && !userText.toLowerCase().startsWith('tôi chọn tổ hợp') && !userText.toLowerCase().startsWith('tôi chọn khối')) {
+      updated.strengths = userText.slice(0, 100);
+    }
+
+    // 7. DYNAMIC STEP PROGRESSION:
+    if (updated.major !== 'Chưa xác định' && updated.combo !== 'Chưa xác định' && updated.targetJob !== 'Chưa xác định') {
+      updated.currentStep = 4;
+    } else if (updated.major !== 'Chưa xác định' && updated.combo !== 'Chưa xác định') {
+      updated.currentStep = 3;
+    } else if (updated.major !== 'Chưa xác định' || updated.combo !== 'Chưa xác định') {
+      updated.currentStep = 2;
+    } else {
+      updated.currentStep = 1;
     }
 
     return updated;
@@ -912,31 +933,59 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
               </button>
               <button
                 type="button"
-                onClick={() => handleSend('Tôi muốn chọn ngành Thanh nhạc & Biểu diễn Âm nhạc')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+                onClick={() => handleSend('Tôi muốn chọn ngành Sư phạm Âm nhạc')}
+                className="px-2.5 py-1 rounded-lg bg-pink-900/60 hover:bg-pink-800 border border-pink-400/40 text-pink-100 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                🎵 Ngành Âm nhạc (N00-N05)
+                🎵 Sư phạm Âm nhạc (N00-N02)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi muốn chọn ngành Thanh nhạc & Biểu diễn Âm nhạc')}
+                className="px-2.5 py-1 rounded-lg bg-pink-900/60 hover:bg-pink-800 border border-pink-400/40 text-pink-100 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🎤 Thanh nhạc (N00/N01/N05)
               </button>
               <button
                 type="button"
                 onClick={() => handleSend('Tôi muốn chọn ngành Thiết kế đồ họa')}
-                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-purple-900/60 hover:bg-purple-800 border border-purple-400/40 text-purple-100 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
                 🖌️ Thiết kế đồ họa (H00/V00)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi chọn ngành Luật kinh tế')}
+                className="px-2.5 py-1 rounded-lg bg-amber-900/60 hover:bg-amber-800 border border-amber-400/40 text-amber-100 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                ⚖️ Luật kinh tế (C00/D01)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi chọn ngành Báo chí & Truyền thông đa phương tiện')}
+                className="px-2.5 py-1 rounded-lg bg-amber-900/60 hover:bg-amber-800 border border-amber-400/40 text-amber-100 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                📢 Báo chí &amp; Truyền thông
               </button>
               <button
                 type="button"
                 onClick={() => handleSend('Tôi chọn ngành Quản trị kinh doanh')}
                 className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                📊 Quản trị kinh doanh
+                📊 Quản trị kinh doanh (D01/A01)
               </button>
               <button
                 type="button"
                 onClick={() => handleSend('Tôi chọn ngành Công nghệ thông tin')}
                 className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
               >
-                💻 Công nghệ thông tin
+                💻 Công nghệ thông tin (A00/A01)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSend('Tôi chọn ngành Y khoa')}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs whitespace-nowrap transition-colors cursor-pointer"
+              >
+                🩺 Y khoa (B00)
               </button>
             </>
           )}

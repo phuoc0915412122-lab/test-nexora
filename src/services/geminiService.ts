@@ -2733,7 +2733,101 @@ YÊU CẦU ĐỀ XUẤT (BẮT BUỘC):
   const systemPrompt = `Bạn là Chuyên gia Cố vấn Tuyển sinh Đại học & Phân bổ Nguyện vọng Cấp cao của NX NEXORA (Bộ dữ liệu Tuyển sinh 2026).
 Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đề xuất các trường đại học CHUẨN XÁC VỀ CHUYÊN MÔN, ĐÚNG VÙNG MIỀN và THỰC TẾ ĐIỂM CHUẨN tại Việt Nam. Không bao giờ đưa ra trường không có ngành đào tạo tương thích.`;
 
-  // 1. Try Live Gemini API call
+  // 1. Try Live DeepSeek API call if key configured
+  const deepseekKey = getStoredDeepSeekKey();
+  if (deepseekKey) {
+    try {
+      const dsPrompt = `${systemPrompt}\n\n${userPrompt}\n\nTrả về DUY NHẤT một chuỗi JSON hợp lệ theo đúng cấu trúc schema đã yêu cầu. Không thêm văn bản giải thích.`;
+      const res = await callDirectDeepSeekAPI(
+        deepseekKey,
+        [{ role: 'user', content: dsPrompt }],
+        systemPrompt,
+        'deepseek-chat'
+      );
+      const rawText = res.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const m = cleaned.match(/\{[\s\S]*\}/);
+        if (m) parsed = JSON.parse(m[0]);
+      }
+      if (parsed && Array.isArray(parsed.schools) && parsed.schools.length > 0) {
+        return {
+          success: true,
+          headline: parsed.headline || `Đề xuất trường đào tạo ngành ${params.majorName} (DeepSeek V3)`,
+          summary: parsed.summary || 'Phân tầng nguyện vọng tuyển sinh thực tế theo điểm số và học phí.',
+          schools: parsed.schools.map((s: any) => ({
+            code: String(s.code || '').toUpperCase().trim(),
+            name: String(s.name || ''),
+            city: String(s.city || ''),
+            region: (s.region || params.region || 'ALL') as any,
+            tier: (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn') ? s.tier : 'Vừa sức',
+            benchmark: Number(s.benchmark) || 24.5,
+            margin: typeof s.margin === 'number' ? s.margin : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - (Number(s.benchmark) || 24.5)).toFixed(1)) : null),
+            estimatedTuitionMln: Number(s.estimatedTuitionMln) || 25,
+            isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : ((Number(s.estimatedTuitionMln) || 25) <= (params.maxTuition || 80)),
+            matchScore: Number(s.matchScore) || 94,
+            fitReason: String(s.fitReason || 'Trường có chương trình đào tạo uy tín.'),
+            programHighlights: s.programHighlights ? String(s.programHighlights) : undefined
+          })),
+          modelUsed: 'DeepSeek-V3 Live AI'
+        };
+      }
+    } catch (e) {
+      console.warn('DeepSeek university recommendation attempt failed:', e);
+    }
+  }
+
+  // 1b. Try Live Groq API call if key configured
+  const groqKey = getStoredGroqKey();
+  if (groqKey) {
+    try {
+      const groqPrompt = `${systemPrompt}\n\n${userPrompt}\n\nTrả về DUY NHẤT một chuỗi JSON hợp lệ theo đúng cấu trúc schema đã yêu cầu. Không thêm văn bản giải thích.`;
+      const res = await callDirectGroqAPI(
+        groqKey,
+        [{ role: 'user', content: groqPrompt }],
+        systemPrompt,
+        'llama-3.3-70b-versatile'
+      );
+      const rawText = res.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const m = cleaned.match(/\{[\s\S]*\}/);
+        if (m) parsed = JSON.parse(m[0]);
+      }
+      if (parsed && Array.isArray(parsed.schools) && parsed.schools.length > 0) {
+        return {
+          success: true,
+          headline: parsed.headline || `Đề xuất trường đào tạo ngành ${params.majorName} (Groq Llama-3.3)`,
+          summary: parsed.summary || 'Phân tầng nguyện vọng tuyển sinh thực tế theo điểm số và học phí.',
+          schools: parsed.schools.map((s: any) => ({
+            code: String(s.code || '').toUpperCase().trim(),
+            name: String(s.name || ''),
+            city: String(s.city || ''),
+            region: (s.region || params.region || 'ALL') as any,
+            tier: (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn') ? s.tier : 'Vừa sức',
+            benchmark: Number(s.benchmark) || 24.5,
+            margin: typeof s.margin === 'number' ? s.margin : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - (Number(s.benchmark) || 24.5)).toFixed(1)) : null),
+            estimatedTuitionMln: Number(s.estimatedTuitionMln) || 25,
+            isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : ((Number(s.estimatedTuitionMln) || 25) <= (params.maxTuition || 80)),
+            matchScore: Number(s.matchScore) || 92,
+            fitReason: String(s.fitReason || 'Trường có chương trình đào tạo uy tín.'),
+            programHighlights: s.programHighlights ? String(s.programHighlights) : undefined
+          })),
+          modelUsed: 'Groq Llama-3.3-70B Live AI'
+        };
+      }
+    } catch (e) {
+      console.warn('Groq university recommendation attempt failed:', e);
+    }
+  }
+
+  // 1c. Try Live Gemini API call
   for (const currentKey of keysToTry) {
     const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
     for (const model of candidateModels) {
@@ -2800,343 +2894,686 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     }
   }
 
-  // 2. Deterministic Domain-Verified Local Fallback
+  // 2. Deterministic Domain-Verified Multi-Major, Region & Budget Fallback
   const majorLower = (params.majorName || '').toLowerCase();
   const reg = (params.region || 'ALL').toUpperCase();
   const candScore = typeof params.candidateScore === 'number' ? params.candidateScore : 25.4;
   const maxT = params.maxTuition || 80;
 
-  let localPool: GeneratedUniversityRecommendation[] = [];
+  // Identify domain of the requested major
+  const isMusicArts = majorLower.includes('âm nhạc') || majorLower.includes('thanh nhạc') || majorLower.includes('nhạc cụ') || majorLower.includes('nghệ thuật') || majorLower.includes('mỹ thuật') || majorLower.includes('thiết kế đồ họa') || majorLower.includes('hội họa') || majorLower.includes('biểu diễn') || majorLower.includes('kiến trúc');
+  const isLaw = majorLower.includes('luật') || majorLower.includes('pháp');
+  const isJournalismMedia = majorLower.includes('báo chí') || majorLower.includes('truyền thông') || majorLower.includes('quan hệ công chúng') || majorLower.includes('quảng cáo') || majorLower.includes('media');
+  const isHealth = majorLower.includes('y ') || majorLower.includes('y khoa') || majorLower.includes('dược') || majorLower.includes('điều dưỡng') || majorLower.includes('nha') || majorLower.includes('y tế');
+  const isBusiness = majorLower.includes('kinh tế') || majorLower.includes('quản trị') || majorLower.includes('tài chính') || majorLower.includes('marketing') || majorLower.includes('kế toán') || majorLower.includes('thương mại') || majorLower.includes('logistics') || majorLower.includes('ngân hàng');
+  const isPedagogy = majorLower.includes('sư phạm') || majorLower.includes('giáo dục') || majorLower.includes('tiểu học') || majorLower.includes('mầm non');
 
-  const isIT = majorLower.includes('công nghệ thông tin') || majorLower.includes('máy tính') || majorLower.includes('phần mềm') || majorLower.includes('vi mạch') || majorLower.includes('bán dẫn') || majorLower.includes('ai') || majorLower.includes('trí tuệ nhân tạo') || majorLower.includes('việt - nhật') || majorLower.includes('việt nhật');
-
-  if (isIT) {
-    if (reg === 'TRUNG' || reg === 'ALL') {
-      localPool.push(
-        {
-          code: 'DDK',
-          name: 'Trường Đại Học Bách Khoa – Đại Học Đà Nẵng',
-          city: 'Đà Nẵng',
-          region: 'TRUNG',
-          tier: candScore < 25.0 ? 'Mơ ước' : (candScore <= 26.5 ? 'Vừa sức' : 'An toàn'),
-          benchmark: 25.5,
-          margin: Number((candScore - 25.5).toFixed(1)),
-          estimatedTuitionMln: 28,
-          isBudgetFeasible: 28 <= maxT,
-          matchScore: 96,
-          fitReason: 'Khoa Công nghệ Thông tin hàng đầu miền Trung, có chương trình CNTT Việt - Nhật đào tạo chuyên sâu tiếng Nhật và liên kết thực tập với các tập đoàn công nghệ lớn tại Nhật Bản.',
-          programHighlights: 'Chuẩn đầu ra JLPT N3, học bổng doanh nghiệp Nhật Bản'
-        },
-        {
-          code: 'VKU',
-          name: 'Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn – ĐH Đà Nẵng',
-          city: 'Đà Nẵng',
-          region: 'TRUNG',
-          tier: candScore < 23.5 ? 'Mơ ước' : (candScore <= 25.0 ? 'Vừa sức' : 'An toàn'),
-          benchmark: 24.0,
-          margin: Number((candScore - 24.0).toFixed(1)),
-          estimatedTuitionMln: 22,
-          isBudgetFeasible: 22 <= maxT,
-          matchScore: 94,
-          fitReason: 'Trường đại học công lập chuyên sâu CNTT lớn nhất miền Trung, có mã ngành CNTT định hướng thị trường Nhật Bản với phòng lab hiện đại và học phí hợp lý.',
-          programHighlights: 'Chuyên ngành định hướng Nhật Bản, 100% sinh viên có việc làm'
-        },
-        {
-          code: 'FPT',
-          name: 'Trường Đại Học FPT Đà Nẵng',
-          city: 'Đà Nẵng',
-          region: 'TRUNG',
-          tier: candScore < 20.5 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 21.0,
-          margin: Number((candScore - 21.0).toFixed(1)),
-          estimatedTuitionMln: 35,
-          isBudgetFeasible: 35 <= maxT,
-          matchScore: 92,
-          fitReason: 'Doanh nghiệp FPT bảo trợ trực tiếp, chương trình CNTT tiếng Nhật kết nối thẳng sang FPT Japan tại Tokyo, sinh viên đi OJT thực tập từ năm thứ 3.',
-          programHighlights: 'Cơ hội làm việc trực tiếp tại Nhật Bản, môi trường 100% tiếng Anh/Nhật'
-        },
-        {
-          code: 'DSK',
-          name: 'Trường Đại Học Sư Phạm Kỹ Thuật – Đại Học Đà Nẵng',
-          city: 'Đà Nẵng',
-          region: 'TRUNG',
-          tier: candScore < 22.0 ? 'Mơ ước' : (candScore <= 23.5 ? 'Vừa sức' : 'An toàn'),
-          benchmark: 22.5,
-          margin: Number((candScore - 22.5).toFixed(1)),
-          estimatedTuitionMln: 20,
-          isBudgetFeasible: 20 <= maxT,
-          matchScore: 88,
-          fitReason: 'Đào tạo kỹ sư CNTT và hệ thống nhúng theo định hướng ứng dụng thực tế, mạng lưới doanh nghiệp CNTT tại Đà Nẵng rộng mở.',
-          programHighlights: 'Học phí thấp theo quy định trường công lập'
-        },
-        {
-          code: 'DHT',
-          name: 'Trường Đại Học Khoa Học – Đại Học Huế',
-          city: 'Thừa Thiên Huế',
-          region: 'TRUNG',
-          tier: candScore < 19.0 ? 'Mơ ước' : 'An toàn',
-          benchmark: 19.5,
-          margin: Number((candScore - 19.5).toFixed(1)),
-          estimatedTuitionMln: 18,
-          isBudgetFeasible: 18 <= maxT,
-          matchScore: 86,
-          fitReason: 'Khoa CNTT có bề dày đào tạo lâu năm tại miền Trung, điểm chuẩn an toàn cao và chi phí sinh hoạt tại Huế rất tiết kiệm.',
-          programHighlights: 'Mức điểm chuẩn tham chiếu an toàn, môi trường học thuật thanh bình'
-        },
-        {
-          code: 'TSN',
-          name: 'Trường Đại Học Nha Trang',
-          city: 'Khánh Hòa',
-          region: 'TRUNG',
-          tier: candScore < 20.0 ? 'Mơ ước' : 'An toàn',
-          benchmark: 21.0,
-          margin: Number((candScore - 21.0).toFixed(1)),
-          estimatedTuitionMln: 19,
-          isBudgetFeasible: 19 <= maxT,
-          matchScore: 85,
-          fitReason: 'Trường đại học công lập trọng điểm khu vực Nam Trung Bộ, đào tạo ngành Công nghệ thông tin và Kỹ thuật phần mềm vững chắc.',
-          programHighlights: 'Khuôn viên ven biển hiện đại, ký túc xá rộng rãi'
-        }
-      );
-    }
-
-    if (reg === 'BAC') {
-      localPool.push(
-        {
-          code: 'BKA',
-          name: 'Đại Học Bách Khoa Hà Nội',
-          city: 'Hà Nội',
-          region: 'BAC',
-          tier: candScore < 27.0 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 27.5,
-          margin: Number((candScore - 27.5).toFixed(1)),
-          estimatedTuitionMln: 32,
-          isBudgetFeasible: 32 <= maxT,
-          matchScore: 98,
-          fitReason: 'Chương trình CNTT Việt - Nhật (IT-E6) tại Bách Khoa Hà Nội là chương trình đào tạo kỹ sư công nghệ sang Nhật Bản uy tín nhất cả nước.',
-          programHighlights: '100% việc làm, các tập đoàn Rakuten, Line, Yahoo Japan tuyển dụng trực tiếp'
-        },
-        {
-          code: 'QHI',
-          name: 'Trường Đại học Công nghệ – ĐHQGHN',
-          city: 'Hà Nội',
-          region: 'BAC',
-          tier: candScore < 26.5 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 26.8,
-          margin: Number((candScore - 26.8).toFixed(1)),
-          estimatedTuitionMln: 35,
-          isBudgetFeasible: 35 <= maxT,
-          matchScore: 96,
-          fitReason: 'Cơ sở đào tạo khoa học máy tính hàng đầu ĐHQGHN với chuẩn nghiên cứu quốc tế.',
-          programHighlights: 'Đội ngũ giáo sư đầu ngành, phòng nghiên cứu AI trọng điểm'
-        },
-        {
-          code: 'BVH',
-          name: 'Học Viện Công Nghệ Bưu Chính Viễn Thông',
-          city: 'Hà Nội',
-          region: 'BAC',
-          tier: candScore < 25.0 ? 'Mơ ước' : (candScore <= 26.2 ? 'Vừa sức' : 'An toàn'),
-          benchmark: 25.5,
-          margin: Number((candScore - 25.5).toFixed(1)),
-          estimatedTuitionMln: 28,
-          isBudgetFeasible: 28 <= maxT,
-          matchScore: 92,
-          fitReason: 'Đào tạo kỹ sư CNTT và An toàn thông tin gắn liền với các tập đoàn viễn thông và công nghệ.',
-          programHighlights: 'Hợp tác đối tác công nghệ quốc tế, tỷ lệ thực tập sớm cao'
-        },
-        {
-          code: 'KMA',
-          name: 'Học Viện Kỹ Thuật Mật Mã',
-          city: 'Hà Nội',
-          region: 'BAC',
-          tier: candScore < 24.0 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 24.5,
-          margin: Number((candScore - 24.5).toFixed(1)),
-          estimatedTuitionMln: 20,
-          isBudgetFeasible: 20 <= maxT,
-          matchScore: 90,
-          fitReason: 'Chuyên sâu giải thuật và an ninh mạng với mức học phí cực kỳ tiết kiệm.',
-          programHighlights: 'Học phí thấp, đào tạo chuyên sâu bảo mật'
-        },
-        {
-          code: 'DCN',
-          name: 'Trường Đại Học Công Nghiệp Hà Nội',
-          city: 'Hà Nội',
-          region: 'BAC',
-          tier: candScore < 23.0 ? 'Mơ ước' : 'An toàn',
-          benchmark: 23.5,
-          margin: Number((candScore - 23.5).toFixed(1)),
-          estimatedTuitionMln: 24,
-          isBudgetFeasible: 24 <= maxT,
-          matchScore: 88,
-          fitReason: 'Chương trình đào tạo CNTT có tiếng Nhật tăng cường, liên kết xuất khẩu kỹ sư sang Nhật Bản.',
-          programHighlights: 'Nhiều học bổng hợp tác doanh nghiệp Nhật Bản'
-        }
-      );
-    }
-
-    if (reg === 'NAM') {
-      localPool.push(
-        {
-          code: 'QSC',
-          name: 'Trường Đại học Công nghệ Thông tin – ĐHQG-HCM',
-          city: 'TP. Hồ Chí Minh',
-          region: 'NAM',
-          tier: candScore < 26.5 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 27.2,
-          margin: Number((candScore - 27.2).toFixed(1)),
-          estimatedTuitionMln: 38,
-          isBudgetFeasible: 38 <= maxT,
-          matchScore: 98,
-          fitReason: 'Trường đại học chuyên ngành CNTT số 1 phía Nam, có chương trình CNTT chuẩn Nhật Bản và liên kết trực tiếp các đối tác Tokyo.',
-          programHighlights: 'Đối tác chiến lược doanh nghiệp Nhật Bản, 100% có việc làm'
-        },
-        {
-          code: 'QSB',
-          name: 'Trường Đại học Bách Khoa – ĐHQG-HCM',
-          city: 'TP. Hồ Chí Minh',
-          region: 'NAM',
-          tier: candScore < 26.2 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 26.8,
-          margin: Number((candScore - 26.8).toFixed(1)),
-          estimatedTuitionMln: 35,
-          isBudgetFeasible: 35 <= maxT,
-          matchScore: 97,
-          fitReason: 'Kỹ sư CNTT Bách Khoa có thương hiệu tuyển dụng vượt trội trên toàn quốc và quốc tế.',
-          programHighlights: 'Kiểm định quốc tế ABET, văn bằng kỹ sư danh giá'
-        },
-        {
-          code: 'SPK',
-          name: 'Trường Đại Học Sư Phạm Kỹ Thuật TP.HCM',
-          city: 'TP. Hồ Chí Minh',
-          region: 'NAM',
-          tier: candScore < 24.5 ? 'Mơ ước' : (candScore <= 26.0 ? 'Vừa sức' : 'An toàn'),
-          benchmark: 25.0,
-          margin: Number((candScore - 25.0).toFixed(1)),
-          estimatedTuitionMln: 30,
-          isBudgetFeasible: 30 <= maxT,
-          matchScore: 93,
-          fitReason: 'Đào tạo CNTT thực hành chuyên sâu, sinh viên thành thạo kỹ năng phần mềm và tiếng Nhật.',
-          programHighlights: 'Cơ sở vật chất hiện đại, xưởng thực hành chất lượng cao'
-        },
-        {
-          code: 'QST',
-          name: 'Trường Đại học Khoa học Tự nhiên – ĐHQG-HCM',
-          city: 'TP. Hồ Chí Minh',
-          region: 'NAM',
-          tier: candScore < 24.5 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 25.2,
-          margin: Number((candScore - 25.2).toFixed(1)),
-          estimatedTuitionMln: 32,
-          isBudgetFeasible: 32 <= maxT,
-          matchScore: 92,
-          fitReason: 'Cái nôi đào tạo lập trình thuật toán và công nghệ phần mềm hàng đầu miền Nam.',
-          programHighlights: 'Thành tích Olympic tin học xuất sắc, nền tảng toán học sâu sắc'
-        }
-      );
-    }
-
-    if (reg === 'DBSCL') {
-      localPool.push(
-        {
-          code: 'TCT',
-          name: 'Trường Đại Học Cần Thơ',
-          city: 'Cần Thơ',
-          region: 'DBSCL',
-          tier: candScore < 23.0 ? 'Mơ ước' : 'Vừa sức',
-          benchmark: 23.5,
-          margin: Number((candScore - 23.5).toFixed(1)),
-          estimatedTuitionMln: 24,
-          isBudgetFeasible: 24 <= maxT,
-          matchScore: 94,
-          fitReason: 'Trường đại học trọng điểm quốc gia lớn nhất vùng Tây Nam Bộ với khoa CNTT uy tín cao.',
-          programHighlights: 'Học phí trường công lập ưu đãi, trung tâm công nghệ miền Tây'
-        },
-        {
-          code: 'KCC',
-          name: 'Trường Đại Học Kỹ Thuật - Công Nghệ Cần Thơ',
-          city: 'Cần Thơ',
-          region: 'DBSCL',
-          tier: candScore < 20.5 ? 'Mơ ước' : 'An toàn',
-          benchmark: 21.0,
-          margin: Number((candScore - 21.0).toFixed(1)),
-          estimatedTuitionMln: 20,
-          isBudgetFeasible: 20 <= maxT,
-          matchScore: 88,
-          fitReason: 'Đào tạo kỹ thuật công nghệ thông tin định hướng ứng dụng thực tiễn.',
-          programHighlights: 'Học phí thấp, hỗ trợ sinh viên vùng ĐBSCL'
-        }
-      );
-    }
+  interface CandidateSchoolSeed {
+    code: string;
+    name: string;
+    city: string;
+    region: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+    benchmark: number;
+    estimatedTuitionMln: number;
+    fitReason: string;
+    programHighlights: string;
+    matchScore: number;
   }
 
-  // Fallback for non-IT or general majors
-  if (localPool.length === 0) {
-    localPool = [
+  let domainSeeds: CandidateSchoolSeed[] = [];
+
+  if (isMusicArts) {
+    domainSeeds = [
       {
-        code: 'DDK',
-        name: 'Trường Đại Học Bách Khoa – Đại Học Đà Nẵng',
-        city: 'Đà Nẵng',
-        region: 'TRUNG',
-        tier: 'Vừa sức',
-        benchmark: 25.0,
-        margin: Number((candScore - 25.0).toFixed(1)),
-        estimatedTuitionMln: 28,
-        isBudgetFeasible: 28 <= maxT,
-        matchScore: 92,
-        fitReason: `Trường đại học kỹ thuật công lập uy tín hàng đầu miền Trung, có chương trình đào tạo chuẩn cho ngành ${params.majorName}.`,
-        programHighlights: 'Kiểm định chất lượng quốc tế HCERES'
+        code: 'SPH',
+        name: 'Trường Đại Học Sư Phạm Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 24.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Khoa Nghệ thuật đào tạo Sư phạm Âm nhạc & Mỹ thuật đầu ngành phía Bắc, chính sách miễn 100% học phí và hỗ trợ sinh hoạt phí 3.63 triệu/tháng (Nghị định 116).',
+        programHighlights: 'Miễn 100% học phí, cấp sinh hoạt phí',
+        matchScore: 98
       },
       {
-        code: 'VKU',
-        name: 'Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn – ĐH Đà Nẵng',
-        city: 'Đà Nẵng',
-        region: 'TRUNG',
-        tier: 'Vừa sức',
-        benchmark: 24.0,
-        margin: Number((candScore - 24.0).toFixed(1)),
+        code: 'NVH',
+        name: 'Học Viện Âm Nhạc Quốc Gia Việt Nam',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 25.5,
         estimatedTuitionMln: 22,
-        isBudgetFeasible: 22 <= maxT,
-        matchScore: 90,
-        fitReason: 'Đào tạo chuyên môn công nghệ tiên tiến với học phí ưu đãi.',
-        programHighlights: 'Cơ sở hạ tầng tài trợ ODA Hàn Quốc'
+        fitReason: 'Cái nôi âm nhạc hàn lâm và biểu diễn nghệ thuật thanh nhạc số 1 cả nước với bề dày uy tín đỉnh cao.',
+        programHighlights: 'Giảng viên là NSND, NSƯT đầu ngành',
+        matchScore: 97
       },
       {
-        code: 'FPT',
-        name: 'Trường Đại Học FPT Đà Nẵng',
+        code: 'GNT',
+        name: 'Trường ĐH Sư Phạm Nghệ Thuật Trung Ương',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 22.0,
+        estimatedTuitionMln: 18,
+        fitReason: 'Trường chuyên biệt quốc gia về đào tạo giáo viên âm nhạc, hội họa và thiết kế mỹ thuật ứng dụng.',
+        programHighlights: 'Chuyên sâu sư phạm nghệ thuật và âm nhạc',
+        matchScore: 95
+      },
+      {
+        code: 'KTA',
+        name: 'Trường Đại Học Kiến Trúc Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 24.0,
+        estimatedTuitionMln: 26,
+        fitReason: 'Khoa Mỹ thuật ứng dụng đào tạo Thiết kế đồ họa danh giá bậc nhất miền Bắc.',
+        programHighlights: 'Xưởng thực hành đồ họa số và studio hiện đại',
+        matchScore: 93
+      },
+      {
+        code: 'DDS',
+        name: 'Trường Đại Học Sư Phạm – Đại Học Đà Nẵng',
         city: 'Đà Nẵng',
         region: 'TRUNG',
-        tier: 'Vừa sức',
+        benchmark: 22.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Cơ sở đào tạo cử nhân Sư phạm Âm nhạc trọng điểm miền Trung, miễn học phí theo Nghị định 116/2020/NĐ-CP.',
+        programHighlights: 'Miễn 100% học phí, hỗ trợ sinh hoạt phí hàng tháng',
+        matchScore: 96
+      },
+      {
+        code: 'HVA',
+        name: 'Học Viện Âm Nhạc Huế',
+        city: 'Thừa Thiên Huế',
+        region: 'TRUNG',
         benchmark: 21.0,
-        margin: Number((candScore - 21.0).toFixed(1)),
-        estimatedTuitionMln: 35,
-        isBudgetFeasible: 35 <= maxT,
-        matchScore: 88,
-        fitReason: 'Đào tạo gắn kết doanh nghiệp, tăng cường ngoại ngữ chuyên ngành.',
-        programHighlights: '100% cơ hội thực tập doanh nghiệp'
+        estimatedTuitionMln: 18,
+        fitReason: 'Trung tâm đào tạo biểu diễn âm nhạc truyền thống và thính phòng lớn nhất dải đất miền Trung.',
+        programHighlights: 'Không gian âm nhạc cố đô, chi phí sinh hoạt hợp lý',
+        matchScore: 92
+      },
+      {
+        code: 'KTS',
+        name: 'Trường Đại Học Kiến Trúc Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 20.0,
+        estimatedTuitionMln: 28,
+        fitReason: 'Đào tạo ngành Thiết kế đồ họa và Kiến trúc định hướng ứng dụng thực tế và thị trường sáng tạo.',
+        programHighlights: 'Hợp tác trực tiếp doanh nghiệp thiết kế và studio truyền thông',
+        matchScore: 89
+      },
+      {
+        code: 'SPS',
+        name: 'Trường Đại Học Sư Phạm TP.HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 24.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Khoa Nghệ thuật Sư phạm Âm nhạc top đầu miền Nam, miễn toàn bộ học phí và trợ cấp sinh hoạt theo NĐ 116.',
+        programHighlights: 'Miễn học phí, mạng lưới trường thực tập rộng khắp',
+        matchScore: 98
+      },
+      {
+        code: 'NVS',
+        name: 'Nhạc Viện TP. Hồ Chí Minh',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 25.0,
+        estimatedTuitionMln: 24,
+        fitReason: 'Trung tâm đào tạo biểu diễn âm nhạc, thanh nhạc và chỉ huy biểu diễn nghệ thuật hàng đầu miền Nam.',
+        programHighlights: 'Sân khấu hòa nhạc chuẩn quốc tế, hợp tác nhạc viện nước ngoài',
+        matchScore: 96
+      },
+      {
+        code: 'MTS',
+        name: 'Trường Đại Học Mỹ Thuật TP.HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 23.5,
+        estimatedTuitionMln: 22,
+        fitReason: 'Khoa Mỹ thuật ứng dụng và Hội họa truyền thống danh tiếng miền Nam.',
+        programHighlights: 'Môi trường đào tạo nghệ thuật tự do và sáng tạo',
+        matchScore: 94
+      },
+      {
+        code: 'TCT',
+        name: 'Trường Đại Học Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 22.0,
+        estimatedTuitionMln: 0,
+        fitReason: 'Khoa Sư phạm đào tạo Sư phạm Nghệ thuật - Âm nhạc chất lượng cao cho toàn vùng Tây Nam Bộ, miễn học phí NĐ 116.',
+        programHighlights: 'Trường đại học trọng điểm quốc gia vùng Đồng bằng Sông Cửu Long',
+        matchScore: 94
+      }
+    ];
+  } else if (isLaw) {
+    domainSeeds = [
+      {
+        code: 'LPH',
+        name: 'Trường Đại Học Luật Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 26.5,
+        estimatedTuitionMln: 28,
+        fitReason: 'Cơ sở đào tạo cán bộ pháp luật lớn nhất cả nước, thương hiệu uy tín số một trong hệ thống tư pháp Việt Nam.',
+        programHighlights: 'Mạng lưới tòa án, viện kiểm sát và hãng luật đối tác rộng lớn',
+        matchScore: 98
+      },
+      {
+        code: 'QSK',
+        name: 'Trường Đại học Luật – ĐHQGHN',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 26.0,
+        estimatedTuitionMln: 25,
+        fitReason: 'Trung tâm nghiên cứu và đào tạo cử nhân luật định hướng chuẩn hóa quốc tế của ĐHQG Hà Nội.',
+        programHighlights: 'Đội ngũ giáo sư, tiến sĩ đầu ngành pháp lý',
+        matchScore: 95
+      },
+      {
+        code: 'DHA',
+        name: 'Trường Đại Học Luật – Đại Học Huế',
+        city: 'Thừa Thiên Huế',
+        region: 'TRUNG',
+        benchmark: 21.0,
+        estimatedTuitionMln: 19,
+        fitReason: 'Trường đại học công lập đào tạo luật học lớn nhất khu vực miền Trung, học phí tiết kiệm và chuẩn đầu ra nghiêm ngặt.',
+        programHighlights: 'Học phí công lập ưu đãi, an toàn điểm số',
+        matchScore: 94
+      },
+      {
+        code: 'DDQ',
+        name: 'Trường Đại Học Kinh Tế – Đại Học Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 24.0,
+        estimatedTuitionMln: 26,
+        fitReason: 'Khoa Luật chuyên sâu ngành Luật Kinh tế và Luật Thương mại quốc tế hàng đầu miền Trung.',
+        programHighlights: 'Thế mạnh giải quyết tranh chấp kinh doanh thương mại',
+        matchScore: 93
+      },
+      {
+        code: 'LPS',
+        name: 'Trường Đại Học Luật TP.HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 26.2,
+        estimatedTuitionMln: 32,
+        fitReason: 'Cơ sở đào tạo cử nhân pháp luật trọng điểm phía Nam, dẫn đầu về Luật Dân sự, Quốc tế và Kinh doanh.',
+        programHighlights: 'Đối tác chiến lược của các hãng luật quốc tế tại TP.HCM',
+        matchScore: 98
+      },
+      {
+        code: 'TCT',
+        name: 'Trường Đại Học Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 23.5,
+        estimatedTuitionMln: 22,
+        fitReason: 'Khoa Luật ĐH Cần Thơ đào tạo nguồn nhân lực tư pháp chủ lực cho toàn bộ 13 tỉnh thành Tây Nam Bộ.',
+        programHighlights: 'Học phí công lập thấp, chương trình bám sát thực tiễn ĐBSCL',
+        matchScore: 94
+      }
+    ];
+  } else if (isJournalismMedia) {
+    domainSeeds = [
+      {
+        code: 'HBT',
+        name: 'Học Viện Báo Chí Và Tuyên Truyền',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 26.8,
+        estimatedTuitionMln: 22,
+        fitReason: 'Cái nôi báo chí truyền thông hàng đầu cả nước, đào tạo nhà báo, biên tập viên và chuyên gia truyền thông xuất sắc.',
+        programHighlights: 'Hệ thống đài truyền hình thực hành, tỷ lệ có việc làm sớm rất cao',
+        matchScore: 98
+      },
+      {
+        code: 'QHX',
+        name: 'Trường Đại học Khoa học Xã hội và Nhân văn – ĐHQGHN',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 26.5,
+        estimatedTuitionMln: 24,
+        fitReason: 'Viện Đào tạo Báo chí và Truyền thông uy tín với đội ngũ chuyên gia truyền thông và nghiên cứu đa phương tiện hàng đầu.',
+        programHighlights: 'Nền tảng học thuật sâu rộng kết hợp thực hành báo chí số',
+        matchScore: 96
       },
       {
         code: 'DHT',
         name: 'Trường Đại Học Khoa Học – Đại Học Huế',
         city: 'Thừa Thiên Huế',
         region: 'TRUNG',
-        tier: 'An toàn',
-        benchmark: 19.5,
-        margin: Number((candScore - 19.5).toFixed(1)),
+        benchmark: 20.0,
         estimatedTuitionMln: 18,
-        isBudgetFeasible: 18 <= maxT,
-        matchScore: 86,
-        fitReason: 'Bề dày học thuật truyền thống, chi phí đào tạo tiết kiệm.',
-        programHighlights: 'Mức điểm an toàn cho hồ sơ'
+        fitReason: 'Khoa Báo chí và Truyền thông bề dày đào tạo tại miền Trung, mức điểm chuẩn an toàn cao cho thí sinh.',
+        programHighlights: 'Học phí tiết kiệm, liên kết đài truyền hình địa phương',
+        matchScore: 90
+      },
+      {
+        code: 'DDC',
+        name: 'Trường Đại Học Sư Phạm – Đại Học Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 22.5,
+        estimatedTuitionMln: 20,
+        fitReason: 'Đào tạo ngành Báo chí và Truyền thông đa phương tiện năng động tại trung tâm thành phố Đà Nẵng.',
+        programHighlights: 'Phòng studio đa phương tiện hiện đại',
+        matchScore: 92
+      },
+      {
+        code: 'QSX',
+        name: 'Trường Đại học Khoa học Xã hội và Nhân văn – ĐHQG-HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 26.5,
+        estimatedTuitionMln: 28,
+        fitReason: 'Khoa Báo chí và Truyền thông hàng đầu miền Nam, liên kết chặt chẽ với các cơ quan báo chí và công ty truyền thông lớn tại TP.HCM.',
+        programHighlights: 'Studio truyền thông số hiện đại, cơ hội thực tập sớm',
+        matchScore: 98
+      },
+      {
+        code: 'TCT',
+        name: 'Trường Đại Học Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 23.0,
+        estimatedTuitionMln: 22,
+        fitReason: 'Đào tạo Truyền thông đa phương tiện chất lượng cao cho vùng Đồng bằng Sông Cửu Long.',
+        programHighlights: 'Học phí ưu đãi trường công lập trọng điểm',
+        matchScore: 92
+      }
+    ];
+  } else if (isHealth) {
+    domainSeeds = [
+      {
+        code: 'HMU',
+        name: 'Trường Đại Học Y Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 28.0,
+        estimatedTuitionMln: 55,
+        fitReason: 'Trường đại học y khoa danh giá số 1 Việt Nam, đào tạo bác sĩ đa khoa và chuyên khoa đầu ngành.',
+        programHighlights: 'Bệnh viện thực hành tuyến trung ương danh tiếng',
+        matchScore: 99
+      },
+      {
+        code: 'DKH',
+        name: 'Trường Đại Học Dược Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 25.5,
+        estimatedTuitionMln: 35,
+        fitReason: 'Cơ sở đào tạo dược sĩ đại học và nghiên cứu phát triển dược phẩm hàng đầu cả nước.',
+        programHighlights: 'Trung tâm nghiên cứu dược liệu quốc gia',
+        matchScore: 96
+      },
+      {
+        code: 'DHY',
+        name: 'Trường Đại Học Y - Dược – Đại Học Huế',
+        city: 'Thừa Thiên Huế',
+        region: 'TRUNG',
+        benchmark: 25.5,
+        estimatedTuitionMln: 45,
+        fitReason: 'Trung tâm y tế chuyên sâu của miền Trung với hệ thống bệnh viện trường đại học hiện đại.',
+        programHighlights: 'Bệnh viện Trường ĐH Y Dược Huế quy mô lớn',
+        matchScore: 96
+      },
+      {
+        code: 'DDK',
+        name: 'Khoa Y Dược – Đại Học Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 24.5,
+        estimatedTuitionMln: 38,
+        fitReason: 'Cơ sở đào tạo y đa khoa, dược học công lập phát triển mạnh mẽ tại Đà Nẵng.',
+        programHighlights: 'Thực tập tại các bệnh viện đa khoa lớn của TP Đà Nẵng',
+        matchScore: 92
+      },
+      {
+        code: 'YDS',
+        name: 'Đại Học Y Dược TP. Hồ Chí Minh',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 27.5,
+        estimatedTuitionMln: 60,
+        fitReason: 'Trường đại học y dược đầu ngành phía Nam với bề dày học thuật và hệ thống bệnh viện thực hành lớn.',
+        programHighlights: 'Thương hiệu bác sĩ uy tín hàng đầu miền Nam',
+        matchScore: 99
+      },
+      {
+        code: 'YCT',
+        name: 'Trường Đại Học Y Dược Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 24.5,
+        estimatedTuitionMln: 42,
+        fitReason: 'Cơ sở đào tạo y dược sĩ trọng điểm quốc gia lớn nhất toàn vùng Tây Nam Bộ.',
+        programHighlights: 'Hệ thống bệnh viện trường khang trang hiện đại',
+        matchScore: 95
+      }
+    ];
+  } else if (isBusiness) {
+    domainSeeds = [
+      {
+        code: 'KHA',
+        name: 'Trường Đại Học Kinh Tế Quốc Dân',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 27.2,
+        estimatedTuitionMln: 28,
+        fitReason: 'Cái nôi đào tạo kinh tế, quản trị và tài chính hàng đầu phía Bắc với mạng lưới cựu sinh viên doanh nhân hùng hậu.',
+        programHighlights: 'Kiểm định ACBSP, đối tác doanh nghiệp top Fortune 500',
+        matchScore: 98
+      },
+      {
+        code: 'NTH',
+        name: 'Trường Đại Học Ngoại Thương',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 27.8,
+        estimatedTuitionMln: 32,
+        fitReason: 'Thương hiệu hàng đầu về kinh tế đối ngoại, thương mại quốc tế và marketing năng động bậc nhất Việt Nam.',
+        programHighlights: 'Môi trường sinh viên năng động, kỹ năng ngoại ngữ xuất sắc',
+        matchScore: 99
+      },
+      {
+        code: 'TMA',
+        name: 'Trường Đại Học Thương Mại',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 25.5,
+        estimatedTuitionMln: 24,
+        fitReason: 'Chuyên sâu thương mại, e-commerce, logistics và quản trị chuỗi cung ứng với mức học phí hợp lý.',
+        programHighlights: 'Chuyên ngành thương mại điện tử hàng đầu',
+        matchScore: 94
+      },
+      {
+        code: 'DDQ',
+        name: 'Trường Đại Học Kinh Tế – Đại Học Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 24.5,
+        estimatedTuitionMln: 26,
+        fitReason: 'Trường đại học đào tạo kinh tế, tài chính và quản trị kinh doanh số 1 miền Trung.',
+        programHighlights: 'Mạng lưới đối tác doanh nghiệp miền Trung rộng mở',
+        matchScore: 96
+      },
+      {
+        code: 'DHK',
+        name: 'Trường Đại Học Kinh Tế – Đại Học Huế',
+        city: 'Thừa Thiên Huế',
+        region: 'TRUNG',
+        benchmark: 20.5,
+        estimatedTuitionMln: 20,
+        fitReason: 'Đào tạo kinh tế công lập bề dày tại miền Trung với học phí tiết kiệm và chỉ tiêu ổn định.',
+        programHighlights: 'Chi phí sinh hoạt thấp, chỉ tiêu xét tuyển rộng mở',
+        matchScore: 90
+      },
+      {
+        code: 'UEH',
+        name: 'Đại Học Kinh Tế TP. Hồ Chí Minh',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 26.5,
+        estimatedTuitionMln: 35,
+        fitReason: 'Đại học đa ngành top đầu kinh tế phía Nam, chuẩn quốc tế với hệ sinh thái khởi nghiệp sáng tạo mạnh mẽ.',
+        programHighlights: 'Xếp hạng top 500 đại học thế giới, kiểm định FIBAA',
+        matchScore: 98
+      },
+      {
+        code: 'TCT',
+        name: 'Trường Đại Học Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 23.5,
+        estimatedTuitionMln: 22,
+        fitReason: 'Khoa Kinh tế đào tạo nhân lực tài chính, quản trị và nông nghiệp kinh doanh chủ lực vùng ĐBSCL.',
+        programHighlights: 'Học phí ưu đãi, trung tâm kinh tế Tây Nam Bộ',
+        matchScore: 93
+      }
+    ];
+  } else if (isPedagogy) {
+    domainSeeds = [
+      {
+        code: 'SPH',
+        name: 'Trường Đại Học Sư Phạm Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 26.0,
+        estimatedTuitionMln: 0,
+        fitReason: 'Trường sư phạm trọng điểm quốc gia số 1 cả nước, đào tạo giáo viên chuẩn mực cao, miễn 100% học phí theo NĐ 116.',
+        programHighlights: 'Miễn 100% học phí, cấp sinh hoạt phí',
+        matchScore: 99
+      },
+      {
+        code: 'DDS',
+        name: 'Trường Đại Học Sư Phạm – Đại Học Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 23.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Cái nôi sư phạm lớn nhất miền Trung, miễn học phí và trợ cấp sinh hoạt phí cho sinh viên sư phạm theo quy định.',
+        programHighlights: 'Miễn học phí theo Nghị định 116',
+        matchScore: 96
+      },
+      {
+        code: 'SPS',
+        name: 'Trường Đại Học Sư Phạm TP.HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 25.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Trường sư phạm trọng điểm quốc gia phía Nam, đào tạo đội ngũ nhà giáo chuẩn mực cho cả khu vực.',
+        programHighlights: 'Miễn học phí 100%, chất lượng đào tạo hàng đầu',
+        matchScore: 98
+      },
+      {
+        code: 'TCT',
+        name: 'Trường Đại Học Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 23.0,
+        estimatedTuitionMln: 0,
+        fitReason: 'Khoa Sư phạm ĐH Cần Thơ đào tạo giáo viên các cấp cho toàn vùng ĐBSCL với chính sách hỗ trợ tối đa.',
+        programHighlights: 'Miễn 100% học phí cho ngành sư phạm',
+        matchScore: 95
+      }
+    ];
+  } else {
+    // Default / IT / Engineering / Technology
+    domainSeeds = [
+      {
+        code: 'BKA',
+        name: 'Đại Học Bách Khoa Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 27.5,
+        estimatedTuitionMln: 32,
+        fitReason: 'Đầu tàu kỹ thuật và công nghệ thông tin cả nước, chương trình chuẩn kiểm định quốc tế ABET và ASIIN.',
+        programHighlights: '100% việc làm, cựu sinh viên dẫn dắt giới công nghệ',
+        matchScore: 99
+      },
+      {
+        code: 'QHI',
+        name: 'Trường Đại học Công nghệ – ĐHQGHN',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 26.8,
+        estimatedTuitionMln: 35,
+        fitReason: 'Cơ sở đào tạo khoa học máy tính và AI chuẩn mực nghiên cứu quốc tế của ĐHQG Hà Nội.',
+        programHighlights: 'Phòng thí nghiệm trọng điểm quốc gia về AI & IoT',
+        matchScore: 97
+      },
+      {
+        code: 'BVH',
+        name: 'Học Viện Công Nghệ Bưu Chính Viễn Thông',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 25.5,
+        estimatedTuitionMln: 28,
+        fitReason: 'Đào tạo kỹ sư CNTT và An toàn thông tin gắn liền các tập đoàn viễn thông và công nghệ lớn.',
+        programHighlights: 'Mạng lưới doanh nghiệp công nghệ tuyển dụng trực tiếp',
+        matchScore: 94
+      },
+      {
+        code: 'DDK',
+        name: 'Trường Đại Học Bách Khoa – Đại Học Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 25.5,
+        estimatedTuitionMln: 28,
+        fitReason: 'Khoa Công nghệ Thông tin hàng đầu miền Trung, có chương trình đào tạo chuẩn và liên kết hợp tác doanh nghiệp sâu rộng.',
+        programHighlights: 'Kiểm định chất lượng quốc tế HCERES, chuẩn đầu ra cao',
+        matchScore: 96
+      },
+      {
+        code: 'VKU',
+        name: 'Trường Đại học Công nghệ Thông tin & Truyền thông Việt - Hàn – ĐH Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 24.0,
+        estimatedTuitionMln: 22,
+        fitReason: 'Trường đại học công lập chuyên sâu CNTT và truyền thông lớn nhất miền Trung với học phí ưu đãi và lab hiện đại.',
+        programHighlights: 'Hạ tầng tài trợ ODA Hàn Quốc, chuyên ngành định hướng thực chiến',
+        matchScore: 94
+      },
+      {
+        code: 'FPT',
+        name: 'Trường Đại Học FPT Đà Nẵng',
+        city: 'Đà Nẵng',
+        region: 'TRUNG',
+        benchmark: 21.0,
+        estimatedTuitionMln: 35,
+        fitReason: 'Doanh nghiệp FPT bảo trợ trực tiếp, chương trình đào tạo gắn liền dự án phần mềm và ngoại ngữ chuyên ngành.',
+        programHighlights: '100% sinh viên làm đồ án thực tế và thực tập OJT',
+        matchScore: 91
+      },
+      {
+        code: 'DHT',
+        name: 'Trường Đại Học Khoa Học – Đại Học Huế',
+        city: 'Thừa Thiên Huế',
+        region: 'TRUNG',
+        benchmark: 19.5,
+        estimatedTuitionMln: 18,
+        fitReason: 'Khoa CNTT có bề dày đào tạo toán - tin lâu năm tại miền Trung, mức điểm chuẩn an toàn cao cho hồ sơ.',
+        programHighlights: 'Mức điểm chuẩn tham chiếu an toàn, học phí tiết kiệm',
+        matchScore: 88
+      },
+      {
+        code: 'QSC',
+        name: 'Trường Đại học Công nghệ Thông tin – ĐHQG-HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 27.2,
+        estimatedTuitionMln: 38,
+        fitReason: 'Trường đại học chuyên ngành CNTT số 1 phía Nam, mũi nhọn về trí tuệ nhân tạo, khoa học dữ liệu và an toàn thông tin.',
+        programHighlights: 'Đối tác chiến lược các tập đoàn công nghệ toàn cầu',
+        matchScore: 98
+      },
+      {
+        code: 'QSB',
+        name: 'Trường Đại học Bách Khoa – ĐHQG-HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 26.8,
+        estimatedTuitionMln: 35,
+        fitReason: 'Kỹ sư CNTT Bách Khoa có thương hiệu tuyển dụng vượt trội trên toàn quốc và quốc tế.',
+        programHighlights: 'Kiểm định quốc tế ABET, chuẩn đào tạo kỹ sư danh giá',
+        matchScore: 97
+      },
+      {
+        code: 'SPK',
+        name: 'Trường Đại Học Sư Phạm Kỹ Thuật TP.HCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 25.0,
+        estimatedTuitionMln: 30,
+        fitReason: 'Đào tạo kỹ sư CNTT và kỹ thuật máy tính thực hành chuyên sâu, sinh viên thành thạo kỹ năng công nghệ ứng dụng.',
+        programHighlights: 'Cơ sở vật chất xưởng thực hành chất lượng cao',
+        matchScore: 93
+      },
+      {
+        code: 'TCT',
+        name: 'Trường Đại Học Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 23.5,
+        estimatedTuitionMln: 24,
+        fitReason: 'Trường đại học trọng điểm quốc gia lớn nhất vùng Tây Nam Bộ với khoa CNTT uy tín cao.',
+        programHighlights: 'Học phí công lập ưu đãi, trung tâm công nghệ miền Tây',
+        matchScore: 94
+      },
+      {
+        code: 'KCC',
+        name: 'Trường Đại Học Kỹ Thuật - Công Nghệ Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 21.0,
+        estimatedTuitionMln: 20,
+        fitReason: 'Đào tạo kỹ thuật công nghệ thông tin định hướng ứng dụng thực tiễn với chi phí tiết kiệm.',
+        programHighlights: 'Học phí thấp, hỗ trợ sinh viên vùng ĐBSCL',
+        matchScore: 89
       }
     ];
   }
+
+  // Filter seeds based on user criteria:
+  // 1. Region filter
+  let filtered = reg === 'ALL'
+    ? domainSeeds
+    : domainSeeds.filter(s => s.region === reg);
+
+  // If strict region filter returned fewer than 3 schools, supplement with national options
+  if (filtered.length < 3) {
+    const extras = domainSeeds.filter(s => !filtered.some(f => f.code === s.code));
+    filtered = [...filtered, ...extras];
+  }
+
+  // 2. Budget filter check and tier assignment
+  let localPool: GeneratedUniversityRecommendation[] = filtered.map(s => {
+    const margin = Number((candScore - s.benchmark).toFixed(1));
+    let tier: 'Mơ ước' | 'Vừa sức' | 'An toàn' = 'Vừa sức';
+    if (candScore < s.benchmark - 0.7) {
+      tier = 'Mơ ước';
+    } else if (candScore > s.benchmark + 1.2) {
+      tier = 'An toàn';
+    }
+
+    const isBudgetFeasible = s.estimatedTuitionMln <= maxT;
+
+    return {
+      code: s.code,
+      name: s.name,
+      city: s.city,
+      region: s.region,
+      tier,
+      benchmark: s.benchmark,
+      margin,
+      estimatedTuitionMln: s.estimatedTuitionMln,
+      isBudgetFeasible,
+      matchScore: isBudgetFeasible ? s.matchScore : Math.max(70, s.matchScore - 10),
+      fitReason: s.fitReason,
+      programHighlights: s.programHighlights
+    };
+  });
+
+  // Sort: First feasible budget, then balanced tiers
+  localPool.sort((a, b) => {
+    if (a.isBudgetFeasible !== b.isBudgetFeasible) {
+      return a.isBudgetFeasible ? -1 : 1;
+    }
+    return b.matchScore - a.matchScore;
+  });
+
+  // Cap at 6 best schools
+  localPool = localPool.slice(0, 6);
 
   return {
     success: true,
     modelUsed: 'Hệ thống Đối chiếu Trọng điểm (Quy chuẩn Tuyển sinh 2026)',
     headline: `Đề xuất trường đại học đào tạo ngành ${params.majorName} (${regionLabel})`,
-    summary: 'Phân tầng 3 cấp độ: Mơ ước · Vừa sức · An toàn dựa trên hồ sơ và điều kiện thực tế.',
+    summary: `Phân tầng 3 cấp độ: Mơ ước · Vừa sức · An toàn dựa trên tổ hợp ${params.comboCode || 'chính'}, mức điểm ${candScore.toFixed(1)} và trần học phí ${maxT} triệu/năm.`,
     schools: localPool
   };
 }
