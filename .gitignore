@@ -61,3 +61,7 @@ __pycache__/
 *.pyd
 data/*.wal
 data/*.tmp
+
+# Repomix output
+repomix-output.*
+**/repomix-output.*

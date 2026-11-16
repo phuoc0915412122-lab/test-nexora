@@ -1,7 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Volume2, VolumeX, ArrowRight, Compass, CheckCircle2, MessageSquare, Sparkles } from 'lucide-react';
 import { sfx } from '../services/soundEffects';
+
+// MP3 voice file mapping for each dialogue step
+const VOICE_FILES: Record<number, string> = {
+  1: '/audio/guide_step1.mp3',
+  2: '/audio/guide_step2.mp3',
+  3: '/audio/guide_step3.mp3',
+  4: '/audio/guide_step4.mp3',
+};
 
 interface NexoraGuideWelcomeProps {
   onExploreMajors?: () => void;
@@ -29,47 +37,46 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   const [isGuideChatPopupOpen, setIsGuideChatPopupOpen] = useState(false);
   const popupTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Audio ref for custom voice MP3
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const fullTextStep1 = "Xin chào bạn! Mình là hướng dẫn viên của Nexora. Rất vui được đồng hành cùng bạn trên con đường chọn ngành và chọn trường đại học.";
   const fullTextStep2 = "Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?";
   const fullTextStep3 = "Không sao, tôi sẽ giúp bạn! Trước hết hãy trả lời vài câu hỏi dưới đây để tôi xác định được thế mạnh của bạn nhé.";
   const fullTextStep4 = "Tuyệt vời! Hãy cùng mình tra cứu tổ hợp môn, điểm chuẩn và xây dựng chiến lược nguyện vọng tối ưu nhé!";
 
-  // Voice synthesis
-  const speakText = (text: string) => {
-    if (isMuted || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'vi-VN';
-      utterance.rate = 1.0;
-      utterance.pitch = 1.25;
-
-      const voices = window.speechSynthesis.getVoices();
-      const viVoice = voices.find(v => v.lang.includes('vi') || v.lang.includes('VN'));
-      if (viVoice) utterance.voice = viVoice;
-
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.warn('Voice synthesis error:', e);
+  // Stop current audio playback
+  const stopAudio = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
     }
-  };
+  }, []);
+
+  // Play custom voice MP3 for a given step
+  const playVoice = useCallback((stepNum: number) => {
+    if (isMuted || typeof window === 'undefined') return;
+    stopAudio();
+    const src = VOICE_FILES[stepNum];
+    if (!src) return;
+    try {
+      const audio = new Audio(src);
+      audio.volume = 0.85;
+      audioRef.current = audio;
+      audio.play().catch(e => console.warn('Voice MP3 playback error:', e));
+    } catch (e) {
+      console.warn('Voice MP3 error:', e);
+    }
+  }, [isMuted, stopAudio]);
 
   // Typewriter effect like Visual Novel
   useEffect(() => {
     if (hasEntered) return;
-    let targetText = fullTextStep1;
-    let voiceSpeech = 'Xin chào bạn! Mình là hướng dẫn viên của Nexora.';
-
-    if (step === 2) {
-      targetText = fullTextStep2;
-      voiceSpeech = 'Bạn đã xác định được ngành nghề phù hợp với mình chưa nè?';
-    } else if (step === 3) {
-      targetText = fullTextStep3;
-      voiceSpeech = 'Không sao, tôi sẽ giúp bạn! Trước hết hãy trả lời vài câu hỏi dưới đây để tôi xác định được thế mạnh của bạn nhé.';
-    } else if (step === 4) {
-      targetText = fullTextStep4;
-      voiceSpeech = 'Tuyệt vời! Cùng mình khám phá ngay nhé!';
-    }
+    const targetText = step === 2 ? fullTextStep2
+      : step === 3 ? fullTextStep3
+      : step === 4 ? fullTextStep4
+      : fullTextStep1;
 
     setTypedText('');
     let idx = 0;
@@ -83,15 +90,13 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
     }, 22);
 
     const voiceTimer = setTimeout(() => {
-      speakText(voiceSpeech);
+      playVoice(step);
     }, 300);
 
     return () => {
       clearInterval(interval);
       clearTimeout(voiceTimer);
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopAudio();
     };
   }, [step, hasEntered, isMuted]);
 
@@ -100,9 +105,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
       sessionStorage.setItem('nexora_visual_novel_entered', 'true');
       sfx.playUiClick();
     } catch {}
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopAudio();
     setHasEntered(true);
 
     // Dispatch global event to sync Scientific4TabPortal
@@ -122,7 +125,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   const handleFloatingGuideClick = () => {
     sfx.playUiClick();
     setIsGuideChatPopupOpen(true);
-    speakText("Bạn cần giúp gì, hãy chat với tôi nhé!");
+    // Play a short cheerful voice clip (reuse step 2 as it's the shortest)
+    playVoice(2);
 
     if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
 
@@ -236,8 +240,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
               type="button"
               onClick={() => {
                 setIsMuted(!isMuted);
-                if (!isMuted && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                  window.speechSynthesis.cancel();
+                if (!isMuted) {
+                  stopAudio();
                 }
               }}
               className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-cyan-300 border border-white/10 transition-colors cursor-pointer"
