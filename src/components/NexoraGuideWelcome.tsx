@@ -214,8 +214,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
 
   // Determine which sprite to display in fullscreen visual novel mode
   const currentSprite = (step === 3 || step === 4)
-    ? "/texture/guide_happy_smiling.png?v=5"
-    : (step === 2 ? "/texture/guide_curious_ask.png?v=5" : "/texture/guide_greeting_waving.png?v=5");
+    ? "/texture/guide_happy_smiling.png?v=6"
+    : (step === 2 ? "/texture/guide_curious_ask.png?v=6" : "/texture/guide_greeting_waving.png?v=6");
 
   // Visual Novel Fullscreen Screen Mode (Like 'The Nonexistence of You and Me')
   return (
