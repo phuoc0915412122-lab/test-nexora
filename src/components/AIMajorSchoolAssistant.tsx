@@ -142,9 +142,18 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
       const lower = rawText.toLowerCase();
       let matched = [...records];
 
-      // Filter by point ranges if detected
-      if (lower.includes('21') || lower.includes('22') || lower.includes('23') || lower.includes('24') || lower.includes('25')) {
-        matched = matched.filter(r => r.audited_official_cutoff >= 20.0 && r.audited_official_cutoff <= 26.0);
+      // Extract exact point range from prompt (e.g., "từ 21 đến 24.5 điểm", "21 - 24.5", "22 đến 25")
+      const rangeMatch = lower.match(/(?:từ\s*)?(\d+(?:\.\d+)?)\s*(?:đến|tới|-|–)\s*(\d+(?:\.\d+)?)/);
+      if (rangeMatch) {
+        const minPoint = parseFloat(rangeMatch[1]);
+        const maxPoint = parseFloat(rangeMatch[2]);
+        if (!isNaN(minPoint) && !isNaN(maxPoint)) {
+          const lowerBound = Math.min(minPoint, maxPoint);
+          const upperBound = Math.max(minPoint, maxPoint);
+          matched = matched.filter(r => r.audited_official_cutoff >= lowerBound && r.audited_official_cutoff <= upperBound);
+        }
+      } else if (lower.includes('21') || lower.includes('22') || lower.includes('23') || lower.includes('24') || lower.includes('25')) {
+        matched = matched.filter(r => r.audited_official_cutoff >= 21.0 && r.audited_official_cutoff <= 24.5);
       } else if (lower.includes('cao') || lower.includes('top') || lower.includes('hot')) {
         matched = matched.sort((a, b) => b.audited_official_cutoff - a.audited_official_cutoff);
       }
@@ -187,9 +196,16 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         });
       }
 
-      // If empty after strict filter, fallback to top records in this context
+      // If empty after strict filter, fallback gracefully while respecting point range if defined
       if (matched.length === 0) {
-        matched = records.slice(0, 5);
+        if (rangeMatch) {
+          const minPoint = parseFloat(rangeMatch[1]);
+          const maxPoint = parseFloat(rangeMatch[2]);
+          matched = records.filter(r => r.audited_official_cutoff >= minPoint - 1.0 && r.audited_official_cutoff <= maxPoint + 0.5);
+        }
+        if (matched.length === 0) {
+          matched = records.slice(0, 5);
+        }
       }
 
       // Select top 3 diverse recommendations

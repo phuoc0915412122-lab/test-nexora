@@ -228,8 +228,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [careerWeaknesses, setCareerWeaknesses] = useState('');
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
   const [aiGeneratedMajors, setAiGeneratedMajors] = useState<AIGeneratedMajorRecommendation[]>([]);
-  type Step1NodeKey = 'holland' | 'traits' | 'scores' | 'analysis';
-  const [step1Node, setStep1Node] = useState<Step1NodeKey>('holland');
+  type Step1NodeKey = 'hub' | 'holland' | 'traits' | 'scores';
+  const [step1Node, setStep1Node] = useState<Step1NodeKey>('hub');
   const [step1Phase, setStep1Phase] = useState<'holland' | 'profile'>('holland');
 
   // =========================================================================
@@ -950,6 +950,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const hasHollandData = Boolean(dominantRiasec);
   const hasTraitsData = Boolean(careerInterests.trim() || careerStrengths.trim() || careerWeaknesses.trim());
   const hasScoresData = totalScoresCount > 0;
+  const isHollandDone = hasHollandData;
+  const isTraitsDone = hasTraitsData;
+  const isScoresDone = hasScoresData;
   const readyInputsCount = (hasHollandData ? 1 : 0) + (hasTraitsData ? 1 : 0) + (hasScoresData ? 1 : 0);
 
   return (
@@ -963,222 +966,471 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           {(hasMajorChoice === 'YES' || hasMajorChoice === 'NO') && (
             <div className="space-y-5">
               {/* =========================================================================
-                  HỆ THỐNG VÒNG TRÒN TAM GIÁC THAM SỐ & TRUNG TÂM PHÂN TÍCH (CIRCULAR RADAR HUB)
+                  GIAO DIỆN VÒNG TRÒN CHẨN ĐOÁN (CIRCULAR RADAR HUB: 3 Ô VỆ TINH + 1 Ô TRUNG TÂM)
                   ========================================================================= */}
-              <div className="rounded-3xl border border-slate-800 bg-gradient-to-b from-[#0F1424] via-[#0A0D16] to-[#07090F] p-5 sm:p-7 shadow-2xl relative overflow-hidden space-y-6">
-                {/* Background radial effects */}
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08)_0%,transparent_70%)] pointer-events-none" />
+              {step1Node === 'hub' && (
+                <div className="space-y-6">
+                  <div className="rounded-3xl border border-slate-800 bg-gradient-to-b from-[#0F1424] via-[#0A0D16] to-[#07090F] p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+                    {/* Background radial effects */}
+                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08)_0%,transparent_70%)] pointer-events-none" />
 
-                {/* Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4 relative z-10">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-blue-900/60 text-blue-300 border border-blue-500/30">
-                        CỐ VẤN TUYỂN SINH ĐA CHIỀU 2026
-                      </span>
-                      <span className="text-xs text-slate-400 font-mono">TAM GIÁC THAM SỐ + TRUNG TÂM PHÂN TÍCH</span>
+                    {/* Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4 relative z-10">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-blue-900/60 text-blue-300 border border-blue-500/30">
+                            CỐ VẤN TUYỂN SINH ĐA CHIỀU 2026
+                          </span>
+                          <span className="text-xs text-slate-400 font-mono">VÒNG TRÒN THAM SỐ &amp; CHẨN ĐOÁN</span>
+                        </div>
+                        <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
+                          Hệ Thống Phân Tích &amp; Chẩn Đoán Ngành Học Toàn Diện
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-0.5">
+                          Hệ thống tổng hợp đồng thời cả <strong>3 nguồn thông số</strong> (Mật mã Holland + Sở thích/Điểm yếu + Bảng điểm thi) để đưa ra chẩn đoán khách quan, đa chiều và triệt tiêu mọi thiên lệch.
+                        </p>
+                      </div>
+
+                      {/* Read-only quick badge */}
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-slate-800">
+                        <span className="text-xs text-slate-400 font-mono">Tiến độ nạp dữ liệu:</span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${readyInputsCount === 3 ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-blue-950 text-blue-300 border border-blue-500/30'}`}>
+                          {readyInputsCount}/3 nguồn đã sẵn sàng
+                        </span>
+                      </div>
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
-                      Hệ Thống Phân Tích &amp; Chẩn Đoán Ngành Học Toàn Diện
-                    </h2>
-                    <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-0.5">
-                      Hệ thống tổng hợp đồng thời cả <strong>3 nguồn thông số</strong> (Mật mã Holland + Sở thích/Điểm yếu + Bảng điểm thi) để đưa ra chẩn đoán khách quan, đa chiều và triệt tiêu mọi thiên lệch.
-                    </p>
+
+                    {/* CIRCULAR / RADAR CONSOLE (3 SATELLITES + 1 CENTER CORE) */}
+                    <div className="relative py-4 sm:py-8 flex flex-col items-center justify-center">
+                      <div className="relative w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] flex items-center justify-center select-none">
+                        
+                        {/* SVG Orbit Lines */}
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 460 460">
+                          {/* Outer dotted orbit */}
+                          <circle cx="230" cy="230" r="160" fill="none" stroke="currentColor" className="text-blue-500/20" strokeWidth="2" strokeDasharray="6 6" />
+                          <circle cx="230" cy="230" r="105" fill="none" stroke="currentColor" className="text-slate-700/20" strokeWidth="1" />
+                          
+                          {/* Connecting rays to satellites */}
+                          {/* Ray to Top (Traits): (230, 70) */}
+                          <line x1="230" y1="230" x2="230" y2="70" stroke="currentColor" className={isTraitsDone ? "text-emerald-500/70" : "text-blue-500/30"} strokeWidth="2.5" strokeDasharray="4 4" />
+                          
+                          {/* Ray to Bottom Left (Holland): (90, 320) */}
+                          <line x1="230" y1="230" x2="90" y2="320" stroke="currentColor" className={isHollandDone ? "text-emerald-500/70" : "text-blue-500/30"} strokeWidth="2.5" strokeDasharray="4 4" />
+                          
+                          {/* Ray to Bottom Right (Scores): (370, 320) */}
+                          <line x1="230" y1="230" x2="370" y2="320" stroke="currentColor" className={isScoresDone ? "text-emerald-500/70" : "text-blue-500/30"} strokeWidth="2.5" strokeDasharray="4 4" />
+                        </svg>
+
+                        {/* Ô VỆ TINH 1: TOP (12 giờ) - SỞ THÍCH & ĐIỂM YẾU */}
+                        <div className="absolute top-1 sm:top-2 left-1/2 -translate-x-1/2 z-20">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sfx.playUiClick();
+                              setStep1Node('traits');
+                            }}
+                            className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center p-2 sm:p-3 text-center transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-xl ${
+                              isTraitsDone
+                                ? 'bg-gradient-to-b from-emerald-950/90 to-[#062419] border-2 sm:border-3 border-emerald-400 text-emerald-200 ring-4 ring-emerald-500/30 shadow-emerald-950/60'
+                                : 'bg-[#0f1422] border-2 border-slate-700 hover:border-amber-400 text-white hover:bg-[#141b2e]'
+                            }`}
+                          >
+                            <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm sm:text-base mb-1 ${
+                              isTraitsDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-400'
+                            }`}>
+                              {isTraitsDone ? '✓' : '💡'}
+                            </div>
+                            <span className="text-[11px] sm:text-xs font-bold leading-tight line-clamp-1">
+                              Sở thích &amp; Điểm yếu
+                            </span>
+                            <span className={`text-[9px] sm:text-[10px] font-mono mt-1 font-bold px-1.5 py-0.5 rounded-full ${
+                              isTraitsDone ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
+                            }`}>
+                              {isTraitsDone ? '✓ ĐÃ XONG' : 'Bấm để nạp'}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Ô VỆ TINH 2: BOTTOM-LEFT (7-8 giờ) - MẬT MÃ HOLLAND */}
+                        <div className="absolute bottom-1 sm:bottom-4 left-0 sm:left-4 z-20">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sfx.playUiClick();
+                              setStep1Node('holland');
+                            }}
+                            className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center p-2 sm:p-3 text-center transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-xl ${
+                              isHollandDone
+                                ? 'bg-gradient-to-b from-emerald-950/90 to-[#062419] border-2 sm:border-3 border-emerald-400 text-emerald-200 ring-4 ring-emerald-500/30 shadow-emerald-950/60'
+                                : 'bg-[#0f1422] border-2 border-slate-700 hover:border-blue-400 text-white hover:bg-[#141b2e]'
+                            }`}
+                          >
+                            <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm sm:text-base mb-1 ${
+                              isHollandDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-blue-500/20 text-blue-400'
+                            }`}>
+                              {isHollandDone ? '✓' : '🧭'}
+                            </div>
+                            <span className="text-[11px] sm:text-xs font-bold leading-tight line-clamp-1">
+                              Mật mã Holland
+                            </span>
+                            <span className={`text-[9px] sm:text-[10px] font-mono mt-1 font-bold px-1.5 py-0.5 rounded-full ${
+                              isHollandDone ? `bg-emerald-900/60 text-emerald-300 border border-emerald-500/40` : 'bg-slate-800 text-slate-400'
+                            }`}>
+                              {isHollandDone ? `Mã: ${dominantRiasec}` : 'Bấm để nạp'}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Ô VỆ TINH 3: BOTTOM-RIGHT (4-5 giờ) - ĐIỂM SỐ & NĂNG KHIẾU */}
+                        <div className="absolute bottom-1 sm:bottom-4 right-0 sm:right-4 z-20">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sfx.playUiClick();
+                              setStep1Node('scores');
+                            }}
+                            className={`w-28 h-28 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center p-2 sm:p-3 text-center transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-xl ${
+                              isScoresDone
+                                ? 'bg-gradient-to-b from-emerald-950/90 to-[#062419] border-2 sm:border-3 border-emerald-400 text-emerald-200 ring-4 ring-emerald-500/30 shadow-emerald-950/60'
+                                : 'bg-[#0f1422] border-2 border-slate-700 hover:border-cyan-400 text-white hover:bg-[#141b2e]'
+                            }`}
+                          >
+                            <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm sm:text-base mb-1 ${
+                              isScoresDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-cyan-500/20 text-cyan-400'
+                            }`}>
+                              {isScoresDone ? '✓' : '📊'}
+                            </div>
+                            <span className="text-[11px] sm:text-xs font-bold leading-tight line-clamp-1">
+                              Điểm số &amp; Năng khiếu
+                            </span>
+                            <span className={`text-[9px] sm:text-[10px] font-mono mt-1 font-bold px-1.5 py-0.5 rounded-full ${
+                              isScoresDone ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
+                            }`}>
+                              {isScoresDone ? `${totalScoresCount} môn đã nạp` : 'Tùy chọn'}
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Ô TRUNG TÂM (CENTER CORE): CHẨN ĐOÁN TỔNG HỢP */}
+                        <div className="relative z-30 flex items-center justify-center">
+                          <button
+                            type="button"
+                            disabled={isAnalyzingWithGemini}
+                            onClick={() => {
+                              sfx.playUiClick();
+                              handleRunGeminiAnalysis();
+                            }}
+                            className={`w-36 h-36 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center p-3 sm:p-4 text-center transition-all duration-300 cursor-pointer transform hover:scale-105 shadow-2xl relative overflow-hidden group ${
+                              isAnalyzingWithGemini
+                                ? 'bg-blue-950 border-2 sm:border-3 border-blue-400 text-blue-200 ring-4 ring-blue-500/30'
+                                : hasAnalyzedMajor
+                                ? 'bg-gradient-to-b from-emerald-950 via-[#062419] to-[#03150e] border-2 sm:border-3 border-emerald-400 text-emerald-200 ring-4 ring-emerald-500/40 shadow-emerald-900/60'
+                                : 'bg-gradient-to-b from-indigo-950 via-[#0d142b] to-[#070b18] border-2 sm:border-3 border-indigo-400 text-white ring-4 ring-indigo-500/30 hover:border-indigo-300'
+                            }`}
+                          >
+                            {!hasAnalyzedMajor && !isAnalyzingWithGemini && (
+                              <div className="absolute inset-0 rounded-full bg-indigo-500/10 animate-ping pointer-events-none" />
+                            )}
+
+                            {isAnalyzingWithGemini ? (
+                              <>
+                                <Loader2 className="w-8 h-8 sm:w-10 sm:h-10 animate-spin text-blue-400 mb-1" />
+                                <span className="text-xs sm:text-sm font-bold text-blue-300">Đang chẩn đoán</span>
+                                <span className="text-[9px] sm:text-[10px] text-blue-400/80 font-mono mt-0.5">Tổng hợp 3 nguồn...</span>
+                              </>
+                            ) : hasAnalyzedMajor ? (
+                              <>
+                                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg sm:text-xl mb-1 shadow-inner">
+                                  ✓
+                                </div>
+                                <span className="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                                  CHẨN ĐOÁN
+                                </span>
+                                <span className="text-[9px] sm:text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full mt-1 border border-emerald-500/40">
+                                  ✓ ĐÃ XONG
+                                </span>
+                                <span className="text-[8px] sm:text-[9px] text-emerald-300/80 mt-1">Bấm để chạy lại</span>
+                              </>
+                            ) : (
+                              <>
+                                <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center text-lg sm:text-xl mb-1 shadow-lg shadow-indigo-500/30">
+                                  ⚡
+                                </div>
+                                <span className="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                                  CHẨN ĐOÁN
+                                </span>
+                                <span className="text-[9px] sm:text-[10px] font-mono font-bold text-indigo-300 bg-indigo-900/60 px-2 py-0.5 rounded-full mt-1 border border-indigo-400/30">
+                                  BẤM ĐỂ CHẨN ĐOÁN
+                                </span>
+                                <span className="text-[8px] sm:text-[9px] text-slate-300 mt-1">Tổng hợp 3 thông số</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                      </div>
+
+                      {/* Status prompt */}
+                      <div className="mt-4 text-center space-y-1">
+                        <p className="text-xs sm:text-sm text-slate-300">
+                          {hasAnalyzedMajor ? (
+                            <span className="text-emerald-400 font-semibold">
+                              ✓ Đã hoàn tất chẩn đoán đa chiều. Xem chi tiết báo cáo và 9 ngành gợi ý ở bên dưới.
+                            </span>
+                          ) : (
+                            <span>
+                              💡 Bấm vào <strong>3 ô tròn xung quanh</strong> để nạp thông tin (khi xong sẽ có màu xanh lá), sau đó bấm <strong>ô CHẨN ĐOÁN ở giữa</strong> để nhận kết quả.
+                            </span>
+                          )}
+                        </p>
+                        {analysisError && (
+                          <p className="text-xs text-amber-400 font-medium">{analysisError}</p>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Read-only quick badge */}
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-slate-800">
-                    <span className="text-xs text-slate-400 font-mono">Tiến độ nạp dữ liệu:</span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${readyInputsCount === 3 ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-blue-950 text-blue-300 border border-blue-500/30'}`}>
-                      {readyInputsCount}/3 nguồn đã sẵn sàng
-                    </span>
-                  </div>
-                </div>
+                  {/* KHI CHƯA CHẨN ĐOÁN */}
+                  {!hasAnalyzedMajor && !isAnalyzingWithGemini && (
+                    <div className="rounded-2xl border border-dashed border-slate-700 bg-[#0E1117]/80 p-6 text-center space-y-3">
+                      <div className="w-12 h-12 rounded-full bg-blue-950/60 border border-blue-500/30 flex items-center justify-center mx-auto text-blue-400">
+                        <Sparkles className="w-6 h-6" />
+                      </div>
+                      <div className="space-y-1 max-w-lg mx-auto">
+                        <h4 className="font-bold text-base text-white">Sẵn sàng phân tích hồ sơ &amp; Gợi ý 9 ngành theo AI</h4>
+                        <p className="text-sm text-slate-300 leading-relaxed">
+                          Hệ thống AI sẽ đối chiếu toàn diện <strong>Mật mã Holland (RIASEC)</strong>, <strong>Sở thích &amp; Điểm yếu</strong> cùng <strong>Bảng điểm thi</strong> để xuất 9 ngành tiềm năng nhất cho bạn.
+                        </p>
+                      </div>
+                      <p className="text-xs font-mono text-slate-400">
+                        👉 Bấm vào <strong className="text-indigo-400">“Ô CHẨN ĐOÁN Ở GIỮA”</strong> để kích hoạt phân tích đa chiều.
+                      </p>
+                    </div>
+                  )}
 
-                {/* CIRCULAR / RADAR CONSOLE (3 SATELLITES + 1 CENTER CORE) */}
-                <div className="relative py-2 sm:py-4">
-                  {/* Decorative radar background */}
-                  <div className="hidden lg:block absolute inset-0 pointer-events-none flex items-center justify-center">
-                    <div className="w-[460px] h-[460px] rounded-full border border-blue-500/10 border-dashed animate-[spin_120s_linear_infinite]" />
-                    <div className="absolute w-[300px] h-[300px] rounded-full border border-slate-700/30" />
-                  </div>
-
-                  <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
-                    
-                    {/* VỆ TINH 1: MẬT MÃ HOLLAND */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('holland');
-                      }}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden ${
-                        step1Node === 'holland'
-                          ? 'bg-blue-950/60 border-blue-500 ring-2 ring-blue-500/40 shadow-lg shadow-blue-900/20'
-                          : 'bg-[#121622] border-slate-800 hover:border-slate-700 hover:bg-[#161b2a]'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="w-10 h-10 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-lg shadow-inner">
-                            🧭
-                          </div>
-                          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            dominantRiasec ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-amber-950 text-amber-300 border border-amber-500/30'
-                          }`}>
-                            {dominantRiasec ? `Mã: ${dominantRiasec}` : 'Chưa nạp'}
-                          </span>
-                        </div>
+                  {/* KHI ĐÃ CHẨN ĐOÁN XONG: HIỂN THỊ KẾT QUẢ ĐẦY ĐỦ */}
+                  {hasAnalyzedMajor && (
+                    <div className="rounded-2xl border border-blue-500/40 bg-[#0E1117] p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                         <div>
-                          <h4 className="text-sm font-bold text-white group-hover:text-blue-300 transition-colors">
-                            1. Mật Mã Holland
-                          </h4>
-                          <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">
-                            Định vị 6 nhóm thiên hướng tính cách nghề nghiệp chuẩn O*NET (R - I - A - S - E - C).
+                          <div className="flex items-center gap-2">
+                            <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
+                            <h3 className="text-lg font-bold text-white">Kết quả phân tích &amp; Đề xuất 9 ngành tiềm năng từ AI</h3>
+                          </div>
+                          <p className="text-xs text-slate-300 mt-1">
+                            Phân tích cá nhân hóa đa chiều (Sở thích + Năng lực + Điểm yếu + Bảng điểm + Mật mã Holland).
                           </p>
                         </div>
-                      </div>
-                      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                        <span className="text-slate-400">Tọa độ tính cách</span>
-                        <span className="text-blue-400 font-bold group-hover:translate-x-0.5 transition-transform">
-                          {step1Node === 'holland' ? '● Đang chọn' : 'Tùy chỉnh →'}
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* VỆ TINH 2: SỞ THÍCH / THẾ MẠNH / ĐIỂM YẾU */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('traits');
-                      }}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden ${
-                        step1Node === 'traits'
-                          ? 'bg-blue-950/60 border-blue-500 ring-2 ring-blue-500/40 shadow-lg shadow-blue-900/20'
-                          : 'bg-[#121622] border-slate-800 hover:border-slate-700 hover:bg-[#161b2a]'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-lg shadow-inner">
-                            💡
+                        {/* Thang đo cơ cấu tỷ trọng RIASEC vs Năng lực học tập */}
+                        <div className="p-2.5 rounded-xl bg-[#141923] border border-slate-800 text-xs font-mono space-y-1">
+                          <div className="text-[11px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                            <span>⚖️ Thang đo tỷ trọng gợi ý:</span>
                           </div>
-                          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            hasTraitsData ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
-                          }`}>
-                            {hasTraitsData ? 'Đã nhập hồ sơ' : 'Chưa nhập'}
-                          </span>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors">
-                            2. Sở Thích &amp; Điểm Yếu
-                          </h4>
-                          <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">
-                            Đam mê cá nhân, năng lực thế mạnh và các rào cản/điểm yếu cần chủ động né tránh.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                        <span className="text-slate-400">Hồ sơ cá nhân</span>
-                        <span className="text-amber-400 font-bold group-hover:translate-x-0.5 transition-transform">
-                          {step1Node === 'traits' ? '● Đang chọn' : 'Tùy chỉnh →'}
-                        </span>
-                      </div>
-                    </button>
-
-                    {/* VỆ TINH 3: ĐIỂM SỐ HỌC TẬP & NĂNG KHIẾU */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('scores');
-                      }}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden ${
-                        step1Node === 'scores'
-                          ? 'bg-blue-950/60 border-blue-500 ring-2 ring-blue-500/40 shadow-lg shadow-blue-900/20'
-                          : 'bg-[#121622] border-slate-800 hover:border-slate-700 hover:bg-[#161b2a]'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-lg shadow-inner">
-                            📊
+                          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px]">
+                            <span className="text-blue-300 font-semibold">Sở thích &amp; Thế mạnh: <strong>40%</strong></span>
+                            <span className="text-slate-600 hidden sm:inline">|</span>
+                            <span className="text-emerald-300 font-semibold">Điểm số học tập: <strong>35%</strong></span>
+                            <span className="text-slate-600 hidden sm:inline">|</span>
+                            <span className="text-amber-300 font-semibold">Mật mã Holland: <strong>25%</strong></span>
                           </div>
-                          <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                            hasScoresData ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'
-                          }`}>
-                            {hasScoresData ? `${totalScoresCount} môn đã có điểm` : 'Tùy chọn'}
-                          </span>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">
-                            3. Điểm Số &amp; Năng Khiếu
-                          </h4>
-                          <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">
-                            Điểm thi thực tế 10 môn văn hóa (Toán, Văn, Anh...) và các môn năng khiếu (Vẽ, Nhạc, TT...).
-                          </p>
                         </div>
                       </div>
-                      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
-                        <span className="text-slate-400">Bảng điểm thi</span>
-                        <span className="text-emerald-400 font-bold group-hover:translate-x-0.5 transition-transform">
-                          {step1Node === 'scores' ? '● Đang chọn' : 'Tùy chỉnh →'}
-                        </span>
-                      </div>
-                    </button>
 
-                    {/* Ô TRUNG TÂM: TỔNG HỢP & PHÂN TÍCH CHẨN ĐOÁN (FOCAL CORE NODE) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('analysis');
-                        if (!hasAnalyzedMajor) {
-                          handleRunGeminiAnalysis();
+                      {/* Ô TRA CỨU: NHẬP TÊN HOẶC MÃ NGÀNH */}
+                      <div className="space-y-2">
+                        <label htmlFor="major-search-input" className="sr-only">Nhập tên hoặc mã ngành</label>
+                        <input
+                          id="major-search-input"
+                          type="search"
+                          value={majorSearchQuery}
+                          onChange={(e) => setMajorSearchQuery(e.target.value)}
+                          placeholder="Tra cứu nhanh ngành: Nhập tên hoặc mã ngành chính thức..."
+                          className="min-h-12 w-full rounded-xl border border-slate-700 bg-[#0A0D14] px-4 text-base text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
+                        />
+
+                        {majorSearchQuery.trim() && (
+                          <div className="p-3 rounded-xl border border-slate-700 bg-[#0E1117] max-h-60 overflow-y-auto space-y-2">
+                            {filteredSearchedMajors.length > 0 ? (
+                              filteredSearchedMajors.map((m) => (
+                                <div
+                                  key={m.codeTT09}
+                                  onClick={() => handleSelectMajor(m.codeTT09, 'tab-combo')}
+                                  className="p-2.5 rounded-lg bg-[#141923] hover:bg-blue-900/30 border border-slate-800 hover:border-blue-500/50 flex items-center justify-between cursor-pointer transition-colors"
+                                >
+                                  <div>
+                                    <span className="font-bold text-white text-sm">{m.name}</span>
+                                    <span className="text-xs text-slate-400 ml-2 font-mono">Mã {m.codeTT09}</span>
+                                  </div>
+                                  <span className="text-xs text-blue-400 font-bold">Chọn ngành này →</span>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-sm text-slate-400 py-2 text-center">Không tìm thấy ngành khớp với từ khóa.</p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {(() => {
+                        const displayMajors = aiGeneratedMajors.length > 0 
+                          ? aiGeneratedMajors.slice(0, 9)
+                          : rankedMajors.slice(0, 9).map((m, idx) => ({
+                              id: m.codeTT09,
+                              name: m.name,
+                              codeTT09: m.codeTT09,
+                              reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
+                              advantages: ['Điểm thi các môn thế mạnh vượt trội'],
+                              considerations: ['Cần duy trì phong độ học tập'],
+                              suitableCombos: ['A00', 'A01'],
+                              matchScore: Math.max(80, 98 - idx * 2),
+                              matchTier: idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'),
+                              riasecMatch: idx < 3 ? 92 : 86,
+                              academicMatch: idx < 3 ? 98 : 92
+                            } as AIGeneratedMajorRecommendation));
+
+                        if (displayMajors.length === 0) {
+                          return (
+                            <p className="text-base text-slate-300 py-4 text-center">
+                              Chưa có dữ liệu đề xuất. Hãy bổ sung sở thích, thế mạnh hoặc điểm số rồi bấm “Gợi ý ngành”.
+                            </p>
+                          );
                         }
-                      }}
-                      className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between group relative overflow-hidden sm:col-span-2 lg:col-span-1 ${
-                        step1Node === 'analysis'
-                          ? 'bg-gradient-to-br from-indigo-950 via-blue-950 to-slate-900 border-indigo-400 ring-2 ring-indigo-400/50 shadow-xl shadow-indigo-950/40'
-                          : 'bg-gradient-to-br from-[#151c2e] to-[#0d121f] border-indigo-500/40 hover:border-indigo-400 hover:shadow-lg'
-                      }`}
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-lg text-white shadow-md shadow-blue-500/30">
-                            ⚡
-                          </div>
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 animate-pulse">
-                            Ô TRUNG TÂM
-                          </span>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">
-                            Chẩn Đoán Tổng Hợp
-                          </h4>
-                          <p className="text-xs text-slate-300 line-clamp-2 mt-0.5">
-                            Hệ thống đối chiếu ma trận cả 3 thông số để xuất báo cáo chẩn đoán và gợi ý 9 ngành tối ưu.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="pt-3 border-t border-indigo-500/30 flex items-center justify-between text-xs font-mono">
-                        <span className="text-indigo-300 font-bold">{hasAnalyzedMajor ? '✓ Đã có kết quả' : 'Kích hoạt ngay'}</span>
-                        <span className="text-white font-bold group-hover:translate-x-0.5 transition-transform">
-                          Xem phân tích →
-                        </span>
-                      </div>
-                    </button>
 
-                  </div>
+                        return (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                            {displayMajors.map((major, index) => {
+                              const isTop3 = index < 3;
+                              const isTop6 = index >= 3 && index < 6;
+                              const tierBadge = major.matchTier || (isTop3 ? 'Khuyến nghị hàng đầu' : isTop6 ? 'Tiềm năng cao' : 'Phù hợp tốt');
+                              const tierClass = isTop3 
+                                ? 'bg-blue-950/70 border-blue-500/50 text-blue-300' 
+                                : isTop6 
+                                ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300' 
+                                : 'bg-purple-950/70 border-purple-500/50 text-purple-300';
+                              const matchScore = major.matchScore || Math.max(82, 98 - index * 2);
+                              const riasecScore = major.riasecMatch || (isTop3 ? 92 : 86);
+                              const academicScore = major.academicMatch || (isTop3 ? 98 : 92);
+
+                              return (
+                                <div key={major.codeTT09 || major.id || index} className="rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
+                                  <div className="space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-xs font-bold text-blue-300 font-mono">Gợi ý {index + 1}</span>
+                                      <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold border ${tierClass}`}>
+                                        {tierBadge} ({matchScore}%)
+                                      </span>
+                                    </div>
+
+                                    <div>
+                                      <h4 className="text-lg font-bold text-white">{major.name}</h4>
+                                      <span className="text-xs font-mono text-slate-400 block mt-0.5">
+                                        Mã ngành: {major.codeTT09 || 'Chính thức'} {major.suitableCombos?.length ? `· Tổ hợp: ${major.suitableCombos.join(', ')}` : ''}
+                                      </span>
+                                    </div>
+
+                                    {/* Phân tích lý do cá nhân hóa từ AI */}
+                                    <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                                      {major.reason}
+                                    </p>
+
+                                    {/* Ưu thế và Lưu ý từ AI */}
+                                    {major.advantages && major.advantages.length > 0 && (
+                                      <div className="space-y-1 pt-1 border-t border-slate-800">
+                                        <span className="text-[11px] font-bold text-emerald-400 font-mono uppercase tracking-wider block">Ưu thế cá nhân:</span>
+                                        <ul className="text-xs text-slate-300 space-y-1">
+                                          {major.advantages.map((adv: string, i: number) => (
+                                            <li key={i} className="flex items-start gap-1.5">
+                                              <span className="text-emerald-400">✓</span>
+                                              <span>{adv}</span>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    )}
+
+                                    {major.considerations && major.considerations.length > 0 && (
+                                      <div className="space-y-1 pt-1 border-t border-slate-800">
+                                        <span className="text-[11px] font-bold text-amber-400 font-mono uppercase tracking-wider block">Lưu ý thích ứng:</span>
+                                        <ul className="text-xs text-slate-300 space-y-1">
+                                          {major.considerations.map((con: string, i: number) => (
+                                            <li key={i} className="flex items-start gap-1.5">
+                                              <span className="text-amber-400">⚠️</span>
+                                              <span>{con}</span>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    )}
+
+                                    {/* Thang đo tỷ trọng thành phần cho từng gợi ý */}
+                                    {(() => {
+                                      const prospect = resolveAuditedCareerProspects(major.name, 'NX_PORTAL');
+                                      return (
+                                        <div className="pt-2 border-t border-slate-800 space-y-1.5">
+                                          <div className="flex items-center justify-between text-[11px] font-mono">
+                                            <span className="text-emerald-400 font-bold flex items-center gap-1">
+                                              <span>💼 Triển vọng:</span>
+                                              <span className="text-slate-300 font-normal">{prospect.sectorTitle}</span>
+                                            </span>
+                                            {prospect.salaryRange && (
+                                              <span className="text-cyan-300 font-bold bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-800/40">
+                                                {prospect.salaryRange.fresher}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <div className="text-[11px] text-slate-400">
+                                            <span className="text-slate-300 font-semibold">Vị trí: </span>
+                                            <span>{prospect.directlyRelatedJobs.slice(0, 2).join(' • ')}</span>
+                                          </div>
+                                        </div>
+                                      );
+                                    })()}
+                                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                                      <span>RIASEC: <strong className="text-amber-300">{riasecScore}%</strong></span>
+                                      <span>Năng lực học tập: <strong className="text-emerald-300">{academicScore}%</strong></span>
+                                    </div>
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSelectMajor(major.codeTT09 || major.id, 'tab-combo')}
+                                    className="min-h-11 w-full rounded-lg bg-blue-600 px-4 text-base font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer mt-3 flex items-center justify-center gap-1.5 shadow-md"
+                                  >
+                                    <span>Chọn ngành này →</span>
+                                  </button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
-              </div>
+              )}
 
               {/* =========================================================================
                   PANEL 1: GIAI ĐOẠN LÀM MẬT MÃ HOLLAND (HOLLAND RIASEC CODE)
                   ========================================================================= */}
               {step1Node === 'holland' && (
                 <div className="rounded-2xl border border-slate-800 bg-[#0E1117] p-5 sm:p-7 space-y-6">
+                  {/* Thanh điều hướng quay lại vòng tròn */}
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx.playUiClick();
+                        setStep1Node('hub');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+                    >
+                      <span>← Quay lại Vòng tròn Chẩn đoán</span>
+                    </button>
+                    <span className="text-xs font-mono font-bold text-blue-400 bg-blue-950/60 px-3 py-1 rounded-full border border-blue-500/30">
+                      THAM SỐ 1 / 3: MẬT MÃ HOLLAND
+                    </span>
+                  </div>
+
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
                       <div className="flex items-center gap-2">
@@ -1372,19 +1624,35 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       type="button"
                       onClick={() => {
                         sfx.playUiClick();
-                        setStep1Node('traits');
+                        setStep1Node('hub');
                       }}
                       className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 bg-[#141923] text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
                     >
-                      Sang Bước 2: Điền Sở Thích &amp; Điểm Yếu →
+                      ← Quay lại Vòng tròn Chẩn đoán
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleRunGeminiAnalysis}
-                      className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
-                    >
-                      <span>⚡ Phân Tích &amp; Chẩn Đoán Ngay</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playUiClick();
+                          setStep1Node('hub');
+                        }}
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      >
+                        <span>✓ Hoàn tất &amp; Quay về Vòng tròn</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playUiClick();
+                          handleRunGeminiAnalysis();
+                          setStep1Node('hub');
+                        }}
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      >
+                        <span>⚡ Phân Tích &amp; Chẩn Đoán Ngay</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -1394,6 +1662,23 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   ========================================================================= */}
               {step1Node === 'traits' && (
                 <div className="rounded-2xl border border-slate-800 bg-[#0E1117] p-5 sm:p-7 space-y-6">
+                  {/* Thanh điều hướng quay lại vòng tròn */}
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx.playUiClick();
+                        setStep1Node('hub');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+                    >
+                      <span>← Quay lại Vòng tròn Chẩn đoán</span>
+                    </button>
+                    <span className="text-xs font-mono font-bold text-amber-400 bg-amber-950/60 px-3 py-1 rounded-full border border-amber-500/30">
+                      THAM SỐ 2 / 3: SỞ THÍCH &amp; ĐIỂM YẾU
+                    </span>
+                  </div>
+
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
                       <div className="flex items-center gap-2">
@@ -1480,19 +1765,35 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       type="button"
                       onClick={() => {
                         sfx.playUiClick();
-                        setStep1Node('scores');
+                        setStep1Node('hub');
                       }}
                       className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 bg-[#141923] text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
                     >
-                      Sang Bước 3: Nhập Điểm Thi (Tùy chọn) →
+                      ← Quay lại Vòng tròn Chẩn đoán
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleRunGeminiAnalysis}
-                      className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
-                    >
-                      <span>⚡ Phân Tích &amp; Chẩn Đoán Ngay</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playUiClick();
+                          setStep1Node('hub');
+                        }}
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      >
+                        <span>✓ Hoàn tất &amp; Quay về Vòng tròn</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playUiClick();
+                          handleRunGeminiAnalysis();
+                          setStep1Node('hub');
+                        }}
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      >
+                        <span>⚡ Phân Tích &amp; Chẩn Đoán Ngay</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -1502,6 +1803,23 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   ========================================================================= */}
               {step1Node === 'scores' && (
                 <div className="rounded-2xl border border-slate-800 bg-[#0E1117] p-5 sm:p-7 space-y-6">
+                  {/* Thanh điều hướng quay lại vòng tròn */}
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx.playUiClick();
+                        setStep1Node('hub');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
+                    >
+                      <span>← Quay lại Vòng tròn Chẩn đoán</span>
+                    </button>
+                    <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-500/30">
+                      THAM SỐ 3 / 3: ĐIỂM SỐ &amp; NĂNG KHIẾU
+                    </span>
+                  </div>
+
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
                     <div>
                       <div className="flex items-center gap-2">
@@ -1599,311 +1917,36 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       type="button"
                       onClick={() => {
                         sfx.playUiClick();
-                        setStep1Node('traits');
+                        setStep1Node('hub');
                       }}
                       className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 bg-[#141923] text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
                     >
-                      ← Xem Lại Sở Thích &amp; Điểm Yếu
+                      ← Quay lại Vòng tròn Chẩn đoán
                     </button>
-                    <button
-                      type="button"
-                      onClick={handleRunGeminiAnalysis}
-                      className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
-                    >
-                      <span>⚡ Phân Tích &amp; Chẩn Đoán Ngay</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* =========================================================================
-                  PANEL 4: Ô TRUNG TÂM - TỔNG HỢP VÀ CHẨN ĐOÁN (AI & GROUNDED ENGINE)
-                  ========================================================================= */}
-              {step1Node === 'analysis' && (
-                <div className="space-y-5">
-                  {/* BẢNG TỔNG HỢP 3 THÔNG SỐ ĐẦU VÀO */}
-                  <div className="rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-4 sm:p-5 shadow-lg space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-500/20 pb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse" />
-                        <span className="text-sm font-bold text-white font-mono">MA TRẬN DỮ LIỆU ĐẦU VÀO TỔNG HỢP</span>
-                      </div>
-                      <span className="text-xs font-mono text-indigo-300">
-                        {readyInputsCount}/3 tham số đã sẵn sàng
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="p-3 rounded-xl bg-black/40 border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-slate-400 font-mono">
-                          <span>1. Mật mã Holland:</span>
-                          <button type="button" onClick={() => setStep1Node('holland')} className="text-blue-400 underline cursor-pointer">Sửa</button>
-                        </div>
-                        <p className="font-bold text-white text-sm">
-                          {dominantRiasec ? `Mã: ${dominantRiasec}` : 'Chưa thiết lập'}
-                        </p>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-black/40 border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-slate-400 font-mono">
-                          <span>2. Sở thích &amp; Điểm yếu:</span>
-                          <button type="button" onClick={() => setStep1Node('traits')} className="text-amber-400 underline cursor-pointer">Sửa</button>
-                        </div>
-                        <p className="font-bold text-white text-sm line-clamp-1">
-                          {hasTraitsData ? `${careerInterests || 'Đã có sở thích'} · Tránh: ${careerWeaknesses || 'Chưa nêu'}` : 'Chưa nhập'}
-                        </p>
-                      </div>
-
-                      <div className="p-3 rounded-xl bg-black/40 border border-slate-800 space-y-1">
-                        <div className="flex items-center justify-between text-slate-400 font-mono">
-                          <span>3. Điểm số thi:</span>
-                          <button type="button" onClick={() => setStep1Node('scores')} className="text-emerald-400 underline cursor-pointer">Sửa</button>
-                        </div>
-                        <p className="font-bold text-white text-sm">
-                          {hasScoresData ? `${totalScoresCount} môn đã có điểm` : 'Tùy chọn (Chưa nhập)'}
-                        </p>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playUiClick();
+                          setStep1Node('hub');
+                        }}
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      >
+                        <span>✓ Hoàn tất &amp; Quay về Vòng tròn</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx.playUiClick();
+                          handleRunGeminiAnalysis();
+                          setStep1Node('hub');
+                        }}
+                        className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      >
+                        <span>⚡ Phân Tích &amp; Chẩn Đoán Ngay</span>
+                      </button>
                     </div>
                   </div>
-
-                  {/* NÚT GỢI Ý NGÀNH & ĐIỀU HƯỚNG */}
-                  <div className="flex flex-col items-center justify-center pt-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={isAnalyzingWithGemini}
-                      onClick={handleRunGeminiAnalysis}
-                      className="min-h-12 rounded-xl bg-blue-600 px-8 py-3 text-base font-bold text-white shadow-md transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 cursor-pointer flex items-center justify-center gap-2 shadow-blue-900/30"
-                    >
-                      {isAnalyzingWithGemini ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin text-white" />
-                          <span>Đang tổng hợp 3 thông số &amp; Đối chiếu AI...</span>
-                        </>
-                      ) : (
-                        <span>{hasAnalyzedMajor ? '⚡ Phân tích lại theo 3 thông số' : '⚡ Kích hoạt Phân tích & Gợi ý 9 Ngành'}</span>
-                      )}
-                    </button>
-                    {analysisError && (
-                      <p className="text-xs text-amber-400 font-medium">{analysisError}</p>
-                    )}
-                  </div>
-
-                  {/* Ô TRA CỨU: NHẬP TÊN HOẶC MÃ NGÀNH */}
-                  <div className="space-y-2">
-                    <label htmlFor="major-search-input" className="sr-only">Nhập tên hoặc mã ngành</label>
-                    <input
-                      id="major-search-input"
-                      type="search"
-                      value={majorSearchQuery}
-                      onChange={(e) => setMajorSearchQuery(e.target.value)}
-                      placeholder="Tra cứu nhanh ngành: Nhập tên hoặc mã ngành chính thức..."
-                      className="min-h-12 w-full rounded-xl border border-slate-700 bg-[#0A0D14] px-4 text-base text-white placeholder-slate-400 focus:outline-none focus:border-blue-500"
-                    />
-
-                    {majorSearchQuery.trim() && (
-                      <div className="p-3 rounded-xl border border-slate-700 bg-[#0E1117] max-h-60 overflow-y-auto space-y-2">
-                        {filteredSearchedMajors.length > 0 ? (
-                          filteredSearchedMajors.map((m) => (
-                            <div
-                              key={m.codeTT09}
-                              onClick={() => handleSelectMajor(m.codeTT09, 'tab-combo')}
-                              className="p-2.5 rounded-lg bg-[#141923] hover:bg-blue-900/30 border border-slate-800 hover:border-blue-500/50 flex items-center justify-between cursor-pointer transition-colors"
-                            >
-                              <div>
-                                <span className="font-bold text-white text-sm">{m.name}</span>
-                                <span className="text-xs text-slate-400 ml-2 font-mono">Mã {m.codeTT09}</span>
-                              </div>
-                              <span className="text-xs text-blue-400 font-bold">Chọn ngành này →</span>
-                            </div>
-                          ))
-                        ) : (
-                          <p className="text-sm text-slate-400 py-2 text-center">Không tìm thấy ngành khớp với từ khóa.</p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* HƯỚNG DẪN KHI CHƯA BẤM GỢI Ý NGÀNH */}
-                  {!hasAnalyzedMajor && !isAnalyzingWithGemini && (
-                    <div className="rounded-2xl border border-dashed border-slate-700 bg-[#0E1117]/80 p-6 text-center space-y-3">
-                      <div className="w-12 h-12 rounded-full bg-blue-950/60 border border-blue-500/30 flex items-center justify-center mx-auto text-blue-400">
-                        <Sparkles className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1 max-w-lg mx-auto">
-                        <h4 className="font-bold text-base text-white">Sẵn sàng phân tích hồ sơ &amp; Gợi ý 9 ngành theo AI</h4>
-                        <p className="text-sm text-slate-300 leading-relaxed">
-                          Hệ thống AI sẽ đối chiếu toàn diện <strong>Mật mã Holland (RIASEC)</strong>, <strong>Sở thích</strong>, <strong>Thế mạnh</strong>, <strong>Điểm yếu cần tránh</strong> cùng <strong>Bảng điểm thi</strong> để xuất 9 ngành tiềm năng nhất cho bạn.
-                        </p>
-                      </div>
-                      <p className="text-xs font-mono text-slate-400">
-                        👉 Bấm nút <strong className="text-blue-400">“Kích hoạt Phân tích”</strong> màu xanh ở trên để chạy ma trận đối chiếu.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* KẾT QUẢ GỢI Ý 9 NGÀNH DO AI GENERATE TRỰC TIẾP */}
-                  {hasAnalyzedMajor && (
-                    <div className="rounded-2xl border border-blue-500/40 bg-[#0E1117] p-5 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
-                            <h3 className="text-lg font-bold text-white">Kết quả phân tích &amp; Đề xuất 9 ngành tiềm năng từ AI</h3>
-                          </div>
-                          <p className="text-xs text-slate-300 mt-1">
-                            Phân tích cá nhân hóa đa chiều (Sở thích + Năng lực + Điểm yếu + Bảng điểm + Mật mã Holland).
-                          </p>
-                        </div>
-                        {/* Thang đo cơ cấu tỷ trọng RIASEC vs Năng lực học tập */}
-                        <div className="p-2.5 rounded-xl bg-[#141923] border border-slate-800 text-xs font-mono space-y-1">
-                          <div className="text-[11px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                            <span>⚖️ Thang đo tỷ trọng gợi ý:</span>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px]">
-                            <span className="text-blue-300 font-semibold">Sở thích &amp; Thế mạnh: <strong>40%</strong></span>
-                            <span className="text-slate-600 hidden sm:inline">|</span>
-                            <span className="text-emerald-300 font-semibold">Điểm số học tập: <strong>35%</strong></span>
-                            <span className="text-slate-600 hidden sm:inline">|</span>
-                            <span className="text-amber-300 font-semibold">Mật mã Holland: <strong>25%</strong></span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {(() => {
-                        const displayMajors = aiGeneratedMajors.length > 0 
-                          ? aiGeneratedMajors.slice(0, 9)
-                          : rankedMajors.slice(0, 9).map((m, idx) => ({
-                              id: m.codeTT09,
-                              name: m.name,
-                              codeTT09: m.codeTT09,
-                              reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
-                              advantages: ['Điểm thi các môn thế mạnh vượt trội'],
-                              considerations: ['Cần duy trì phong độ học tập'],
-                              suitableCombos: ['A00', 'A01'],
-                              matchScore: Math.max(80, 98 - idx * 2),
-                              matchTier: idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'),
-                              riasecMatch: idx < 3 ? 92 : 86,
-                              academicMatch: idx < 3 ? 98 : 92
-                            } as AIGeneratedMajorRecommendation));
-
-                        if (displayMajors.length === 0) {
-                          return (
-                            <p className="text-base text-slate-300 py-4 text-center">
-                              Chưa có dữ liệu đề xuất. Hãy bổ sung sở thích, thế mạnh hoặc điểm số rồi bấm “Gợi ý ngành”.
-                            </p>
-                          );
-                        }
-
-                        return (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            {displayMajors.map((major, index) => {
-                              const isTop3 = index < 3;
-                              const isTop6 = index >= 3 && index < 6;
-                              const tierBadge = major.matchTier || (isTop3 ? 'Khuyến nghị hàng đầu' : isTop6 ? 'Tiềm năng cao' : 'Phù hợp tốt');
-                              const tierClass = isTop3 
-                                ? 'bg-blue-950/70 border-blue-500/50 text-blue-300' 
-                                : isTop6 
-                                ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300' 
-                                : 'bg-purple-950/70 border-purple-500/50 text-purple-300';
-                              const matchScore = major.matchScore || Math.max(82, 98 - index * 2);
-                              const riasecScore = major.riasecMatch || (isTop3 ? 92 : 86);
-                              const academicScore = major.academicMatch || (isTop3 ? 98 : 92);
-
-                              return (
-                                <div key={major.codeTT09 || major.id || index} className="rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
-                                  <div className="space-y-2.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-xs font-bold text-blue-300 font-mono">Gợi ý {index + 1}</span>
-                                      <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold border ${tierClass}`}>
-                                        {tierBadge} ({matchScore}%)
-                                      </span>
-                                    </div>
-
-                                    <div>
-                                      <h4 className="text-lg font-bold text-white">{major.name}</h4>
-                                      <span className="text-xs font-mono text-slate-400 block mt-0.5">
-                                        Mã ngành: {major.codeTT09 || 'Chính thức'} {major.suitableCombos?.length ? `· Tổ hợp: ${major.suitableCombos.join(', ')}` : ''}
-                                      </span>
-                                    </div>
-
-                                    {/* Phân tích lý do cá nhân hóa từ AI */}
-                                    <p className="text-sm text-slate-300 leading-relaxed font-sans">
-                                      {major.reason}
-                                    </p>
-
-                                    {/* Ưu thế và Lưu ý từ AI */}
-                                    {major.advantages && major.advantages.length > 0 && (
-                                      <div className="space-y-1 pt-1 border-t border-slate-800">
-                                        <span className="text-[11px] font-bold text-emerald-400 font-mono uppercase tracking-wider block">Ưu thế cá nhân:</span>
-                                        <ul className="text-xs text-slate-300 space-y-1">
-                                          {major.advantages.map((adv: string, i: number) => (
-                                            <li key={i} className="flex items-start gap-1.5">
-                                              <span className="text-emerald-400">✓</span>
-                                              <span>{adv}</span>
-                                            </li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                    )}
-
-                                    {major.considerations && major.considerations.length > 0 && (
-                                      <div className="space-y-1 pt-1 border-t border-slate-800">
-                                        <span className="text-[11px] font-bold text-amber-400 font-mono uppercase tracking-wider block">Lưu ý thích ứng:</span>
-                                        <ul className="text-xs text-slate-300 space-y-1">
-                                          {major.considerations.map((con: string, i: number) => (
-                                            <li key={i} className="flex items-start gap-1.5">
-                                              <span className="text-amber-400">⚠️</span>
-                                              <span>{con}</span>
-                                            </li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                    )}
-
-                                    {/* Thang đo tỷ trọng thành phần cho từng gợi ý */}
-                                    {(() => {
-                                      const prospect = resolveAuditedCareerProspects(major.name, 'NX_PORTAL');
-                                      return (
-                                        <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                                          <div className="flex items-center justify-between text-[11px] font-mono">
-                                            <span className="text-emerald-400 font-bold flex items-center gap-1">
-                                              <span>💼 Triển vọng:</span>
-                                              <span className="text-slate-300 font-normal">{prospect.sectorTitle}</span>
-                                            </span>
-                                            {prospect.salaryRange && (
-                                              <span className="text-cyan-300 font-bold bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-800/40">
-                                                {prospect.salaryRange.fresher}
-                                              </span>
-                                            )}
-                                          </div>
-                                          <div className="text-[11px] text-slate-400">
-                                            <span className="text-slate-300 font-semibold">Vị trí: </span>
-                                            <span>{prospect.directlyRelatedJobs.slice(0, 2).join(' • ')}</span>
-                                          </div>
-                                        </div>
-                                      );
-                                    })()}
-                                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                                      <span>RIASEC: <strong className="text-amber-300">{riasecScore}%</strong></span>
-                                      <span>Năng lực học tập: <strong className="text-emerald-300">{academicScore}%</strong></span>
-                                    </div>
-                                  </div>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSelectMajor(major.codeTT09 || major.id, 'tab-combo')}
-                                    className="min-h-11 w-full rounded-lg bg-blue-600 px-4 text-base font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer mt-3 flex items-center justify-center gap-1.5 shadow-md"
-                                  >
-                                    <span>Chọn ngành này →</span>
-                                  </button>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
                 </div>
               )}
             </div>
