@@ -161,7 +161,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
         >
           <div className="relative">
             <img
-              src="/texture/guide_happy_smiling.png?v=5"
+              src="/texture/guide_cat_happy.png?v=7"
               alt="Guide"
               className="w-7 h-7 object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.5)] group-hover:scale-110 transition-transform"
             />
@@ -186,7 +186,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
               <div className="flex items-center gap-3.5">
                 <div className="relative shrink-0">
                   <img
-                    src="/texture/guide_happy_smiling.png?v=5"
+                    src="/texture/guide_cat_happy.png?v=7"
                     alt="Guide Smiling"
                     className="w-14 h-14 object-contain filter drop-shadow-[0_0_12px_rgba(56,189,248,0.4)] animate-bounce"
                     style={{ animationDuration: '2s' }}
@@ -218,8 +218,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
 
   // Determine which sprite to display in fullscreen visual novel mode
   const currentSprite = (step === 3 || step === 4)
-    ? "/texture/guide_happy_smiling.png?v=6"
-    : (step === 2 ? "/texture/guide_curious_ask.png?v=6" : "/texture/guide_greeting_waving.png?v=6");
+    ? "/texture/guide_cat_happy.png?v=7"
+    : (step === 2 ? "/texture/guide_cat_curious.png?v=7" : "/texture/guide_cat_greeting.png?v=7");
 
   // Visual Novel Fullscreen Screen Mode (Like 'The Nonexistence of You and Me')
   return (
@@ -272,7 +272,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
             <img
               src={currentSprite}
               alt="Nexora Guide"
-              className="max-h-[52vh] sm:max-h-[60vh] object-contain pointer-events-none transition-all duration-300 filter drop-shadow-[0_0_20px_rgba(56,189,248,0.25)]"
+              className="max-h-[46vh] sm:max-h-[52vh] object-contain pointer-events-none transition-all duration-300 filter drop-shadow-[0_0_25px_rgba(251,146,60,0.3)] drop-shadow-[0_0_10px_rgba(56,189,248,0.25)]"
             />
           </motion.div>
         </main>
