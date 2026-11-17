@@ -2759,6 +2759,32 @@ const MajorDetailView: React.FC<{
   );
 };
 
+// Helper to estimate tuition range by sector/name for University List View
+function getSchoolTuitionEstimate(uni: any): { text: string; isSpecial: boolean; color: string } {
+  const sector = uni.primary_sector || '';
+  const name = (uni.official_name || '').toLowerCase();
+
+  if (sector === 'SU_PHAM_GIAO_DUC' || name.includes('sư phạm')) {
+    return { text: 'Miễn 100% học phí (NĐ 116 + 3,63tr/th)', isSpecial: true, color: 'text-emerald-300 bg-emerald-950/60 border-emerald-500/40' };
+  }
+  if (sector === 'CONG_AN_QUAN_DOI' || name.includes('an ninh') || name.includes('cảnh sát') || name.includes('quân sự') || name.includes('quân y') || name.includes('hậu cần')) {
+    return { text: 'Bao cấp 100% ăn ở & học phí', isSpecial: true, color: 'text-cyan-300 bg-cyan-950/60 border-cyan-500/40' };
+  }
+  if (sector === 'Y_DUOC_SUC_KHOE' || name.includes('y dược') || name.includes('y khoa')) {
+    return { text: '32 – 85 triệu/năm', isSpecial: false, color: 'text-amber-300 bg-amber-950/40 border-amber-500/30' };
+  }
+  if (name.includes('quốc tế') || name.includes('rmit') || name.includes('vinuni') || name.includes('fpt') || name.includes('fulbright')) {
+    return { text: '45 – 120 triệu/năm', isSpecial: false, color: 'text-purple-300 bg-purple-950/40 border-purple-500/30' };
+  }
+  if (sector === 'CNTT_BAN_DAN_AI' || sector === 'KY_THUAT_CONG_NGHE') {
+    return { text: '25 – 45 triệu/năm', isSpecial: false, color: 'text-blue-300 bg-blue-950/40 border-blue-500/30' };
+  }
+  if (sector === 'KINH_TE_QUAN_TRI') {
+    return { text: '22 – 40 triệu/năm', isSpecial: false, color: 'text-sky-300 bg-sky-950/40 border-sky-500/30' };
+  }
+  return { text: '20 – 38 triệu/năm', isSpecial: false, color: 'text-slate-200 bg-slate-900/60 border-slate-700/50' };
+}
+
 /**
  * 5. UNIVERSITIES LIST VIEW (Hồ Sơ 300 Trường Đại Học)
  */
@@ -2902,22 +2928,25 @@ const UniversitiesListView: React.FC<{
       </div>
 
       {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {filtered.slice(0, visibleCount).map(uni => {
           const isSaved = savedCodes.includes(uni.code);
+          const tuitionInfo = getSchoolTuitionEstimate(uni);
+          const region = getRegionFromProvinceCity(uni.verified_province_city);
+          const regionText = region === 'BAC' ? 'Miền Bắc' : region === 'NAM' ? 'Miền Nam' : region === 'DBSCL' ? 'ĐBSCL' : 'Miền Trung';
           return (
             <div
               key={uni.code}
               onClick={() => onSelectSchool(uni.code)}
-              className="p-4 bg-[#121316] hover:bg-[#181920] border border-[#22232a] hover:border-[#C6F135] cursor-pointer transition-all flex flex-col justify-between group"
+              className="p-4 bg-[#121316] hover:bg-[#181920] border border-[#22232a] hover:border-[#3B82F6] cursor-pointer transition-all flex flex-col justify-between group rounded-xl shadow-sm hover:shadow-lg"
             >
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-sm text-[#60A5FA] bg-[#2563EB]/15 border border-[#3B82F6]/30 px-2 py-0.5">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono font-bold text-base text-[#60A5FA] bg-[#2563EB]/20 border border-[#3B82F6]/40 px-2.5 py-0.5 rounded">
                     {uni.code}
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-[#888888]">
+                    <span className="text-[10px] font-mono text-slate-400 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50">
                       {uni.institution_status === 'ACTIVE_INDEPENDENT' ? 'Độc lập' : 'Phân hiệu'}
                     </span>
                     <button
@@ -2928,23 +2957,40 @@ const UniversitiesListView: React.FC<{
                       }}
                       className="p-1 hover:text-[#C6F135]"
                     >
-                      <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-[#666666]'}`} />
+                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-[#666666]'}`} />
                     </button>
                   </div>
                 </div>
 
-                <h3 className="font-bold text-white text-sm font-sans group-hover:text-[#C6F135] transition-colors leading-snug">
+                <h3 className="font-bold text-white text-sm sm:text-base font-sans group-hover:text-[#60A5FA] transition-colors leading-snug">
                   {uni.official_name}
                 </h3>
 
-                <p className="text-[11px] text-[#888888] mt-2 line-clamp-2">
+                {/* VỊ TRÍ ĐỊA ĐIỂM DỄ THẤY NỔI BẬT */}
+                <div className="flex items-center gap-1.5 text-xs font-mono text-[#93C5FD] bg-[#172033] border border-[#2B3B59] px-2.5 py-1 rounded-md font-semibold w-fit">
+                  <MapPin className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+                  <span className="text-white font-bold">{uni.verified_province_city || 'Toàn quốc'}</span>
+                  <span className="text-slate-500">·</span>
+                  <span className="text-slate-300 font-normal">{regionText}</span>
+                </div>
+
+                {/* HỌC PHÍ / CHI PHÍ DỰ KIẾN DỄ THẤY NỔI BẬT */}
+                <div className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between ${tuitionInfo.color}`}>
+                  <span className="flex items-center gap-1 text-[11px] font-medium opacity-90">
+                    <DollarSign className="w-3.5 h-3.5 shrink-0" />
+                    <span>Học phí dự kiến:</span>
+                  </span>
+                  <span className="font-bold tracking-tight">{tuitionInfo.text}</span>
+                </div>
+
+                <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed pt-1">
                   {uni.detailed_address_and_history}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#1e1f26] flex items-center justify-between text-[11px] text-[#888888]">
-                <span>{uni.verified_province_city}</span>
-                <span className="text-[#C6F135] font-bold group-hover:translate-x-1 transition-transform">
+              <div className="mt-4 pt-3 border-t border-[#1e1f26] flex items-center justify-between text-xs font-mono">
+                <span className="text-[11px] text-slate-400">Đề án tuyển sinh 2026</span>
+                <span className="text-[#60A5FA] font-bold group-hover:translate-x-1 transition-transform flex items-center gap-1">
                   Hồ sơ trường →
                 </span>
               </div>

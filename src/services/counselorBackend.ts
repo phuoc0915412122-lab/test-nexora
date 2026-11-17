@@ -913,7 +913,8 @@ Hãy phân tích toàn diện và trả về JSON theo đúng định dạng.`;
   const geoVal = typeof scores.geography === 'number' ? scores.geography : 0;
 
   const isStemOriented = mathVal >= 7.5 && (phyVal >= 7.0 || chemVal >= 7.0);
-  const isHumanitiesOriented = litVal >= 7.5 || hisVal >= 7.5 || geoVal >= 7.5;
+  const isSocialOriented = (hasCompleteRiasecProfile && Number(riasec.S) >= 35) || (dominantCode && dominantCode.includes('S')) || litVal >= 7.5 || hisVal >= 7.5 || geoVal >= 7.5;
+  const isHumanitiesOriented = isSocialOriented;
   const isArtisticOriented = hasCompleteRiasecProfile && Number(riasec.A) >= 35;
   const riasecHeadline = hasCompleteRiasecProfile ? ` · RIASEC ${dominantCode}` : '';
 

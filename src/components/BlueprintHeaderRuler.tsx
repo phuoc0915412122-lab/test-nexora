@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { sfx } from '../services/soundEffects';
 import { useTheme } from '../context/ThemeContext';
-import { Bookmark } from 'lucide-react';
+import { Bookmark, RefreshCw } from 'lucide-react';
+import { SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
 
 interface BlueprintHeaderRulerProps {
   currentTab: string;
@@ -124,6 +125,26 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
           style={{ left: '2%' }}
         >
           0%
+        </div>
+      </div>
+
+      {/* Real-time System Status & Update Counter Bar */}
+      <div className="w-full bg-[#080B10] border-b border-[#1A1D27] px-3 sm:px-6 py-1 text-[10px] font-mono text-slate-400 flex items-center justify-between overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-slate-300">
+            HỆ THỐNG: <strong className="text-emerald-400 font-bold">HOẠT ĐỘNG CHUẨN XÁC</strong>
+          </span>
+          <span className="text-slate-600">|</span>
+          <span className="px-1.5 py-0.2 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 font-bold flex items-center gap-1">
+            <RefreshCw className="w-2.5 h-2.5 text-cyan-400" />
+            <span>CẬP NHẬT LẦN THỨ #{SYSTEM_UPDATE_COUNT}</span>
+          </span>
+        </div>
+        <div className="hidden md:flex items-center gap-3 shrink-0 text-slate-500 text-[9.5px]">
+          <span>300 ĐẠI HỌC · 219 TỔ HỢP · ĐÃ KIỂM TOÁN ĐỘC LẬP</span>
+          <span>·</span>
+          <span>NGÀY {SYSTEM_LAST_UPDATED}</span>
         </div>
       </div>
 

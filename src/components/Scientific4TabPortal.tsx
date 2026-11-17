@@ -456,9 +456,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     if (riasecProfile && hasRiasecProfileVariation(riasecProfile)) {
       return riasecProfile;
     }
-    const allFilled = RIASEC_CODES.every((code) => typeof riasecScores[code] === 'number' && Number.isFinite(riasecScores[code]));
-    if (allFilled) {
-      return createRiasecProfileFromNormalizedScores(riasecScores);
+    const normalized: Record<RiasecCode, number> = {
+      R: typeof riasecScores.R === 'number' ? riasecScores.R : 0,
+      I: typeof riasecScores.I === 'number' ? riasecScores.I : 0,
+      A: typeof riasecScores.A === 'number' ? riasecScores.A : 0,
+      S: typeof riasecScores.S === 'number' ? riasecScores.S : 0,
+      E: typeof riasecScores.E === 'number' ? riasecScores.E : 0,
+      C: typeof riasecScores.C === 'number' ? riasecScores.C : 0,
+    };
+    const hasAnyPositive = Object.values(normalized).some((v) => v > 0);
+    if (hasAnyPositive) {
+      return createRiasecProfileFromNormalizedScores(normalized);
     }
     return null;
   }, [riasecProfile, riasecScores]);
@@ -645,72 +653,68 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     if (!currentMajor) return [];
     const combos = validCombosForMajor;
 
+    const COMBO_MAP: Record<string, [string, string, string]> = {
+      A00: ['math', 'physics', 'chemistry'],
+      A01: ['math', 'physics', 'english'],
+      A02: ['math', 'physics', 'biology'],
+      B00: ['math', 'chemistry', 'biology'],
+      B08: ['math', 'biology', 'english'],
+      C00: ['literature', 'history', 'geography'],
+      C01: ['literature', 'math', 'physics'],
+      C02: ['literature', 'math', 'chemistry'],
+      C03: ['literature', 'math', 'history'],
+      C04: ['literature', 'math', 'geography'],
+      C14: ['literature', 'history', 'economicLegal'],
+      C19: ['literature', 'history', 'economicLegal'],
+      C20: ['literature', 'geography', 'economicLegal'],
+      D01: ['math', 'literature', 'english'],
+      D07: ['math', 'chemistry', 'english'],
+      D08: ['math', 'biology', 'english'],
+      D09: ['math', 'history', 'english'],
+      D10: ['math', 'geography', 'english'],
+      D14: ['literature', 'history', 'english'],
+      D15: ['literature', 'geography', 'english'],
+      D66: ['literature', 'economicLegal', 'english'],
+      D78: ['literature', 'history', 'english'],
+      D84: ['math', 'economicLegal', 'english'],
+      X06: ['math', 'informatics', 'english'],
+      // Aptitude combinations
+      H00: ['literature', 'apt_hinhHoa', 'apt_trangTri'],
+      H01: ['math', 'literature', 'apt_hinhHoa'],
+      H02: ['math', 'apt_hinhHoa', 'apt_trangTri'],
+      H04: ['math', 'english', 'apt_veMyThuat'],
+      H06: ['literature', 'english', 'apt_veMyThuat'],
+      V00: ['math', 'physics', 'apt_veMyThuat'],
+      V01: ['math', 'literature', 'apt_veMyThuat'],
+      V02: ['math', 'english', 'apt_veMyThuat'],
+      N00: ['literature', 'apt_thamAm', 'apt_thanhNhac'],
+      N01: ['literature', 'apt_thamAm', 'apt_thanhNhac'],
+      T00: ['math', 'biology', 'apt_theThao'],
+      T01: ['math', 'chemistry', 'apt_theThao'],
+      M00: ['math', 'literature', 'apt_mamNon'],
+      M01: ['literature', 'history', 'apt_mamNon'],
+      R00: ['literature', 'history', 'apt_baoChi'],
+      S00: ['literature', 'apt_dienXuat', 'apt_dienXuat'],
+    };
+
+    const allSubjectScores: Record<string, number | ''> = { ...scores, ...aptitudeScores };
+
     return combos.map((comboCode: string) => {
       // Academic mapping
-      const isArts = ['H00', 'H01', 'V00', 'V01', 'N00', 'N01', 'T00', 'T01', 'M00', 'M01', 'R00', 'S00'].includes(comboCode);
+      const isArts = ['H00', 'H01', 'H02', 'H04', 'H06', 'V00', 'V01', 'V02', 'N00', 'N01', 'T00', 'T01', 'M00', 'M01', 'R00', 'S00'].includes(comboCode);
       let m1 = 0, m2 = 0, m3 = 0;
       let hasData = false;
 
-      if (comboCode === 'A00') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.physics) || 0;
-        m3 = Number(scores.chemistry) || 0;
-        hasData = scores.math !== '' && scores.physics !== '' && scores.chemistry !== '';
-      } else if (comboCode === 'A01') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.physics) || 0;
-        m3 = Number(scores.english) || 0;
-        hasData = scores.math !== '' && scores.physics !== '' && scores.english !== '';
-      } else if (comboCode === 'B00') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.chemistry) || 0;
-        m3 = Number(scores.biology) || 0;
-        hasData = scores.math !== '' && scores.chemistry !== '' && scores.biology !== '';
-      } else if (comboCode === 'C00') {
-        m1 = Number(scores.literature) || 0;
-        m2 = Number(scores.history) || 0;
-        m3 = Number(scores.geography) || 0;
-        hasData = scores.literature !== '' && scores.history !== '' && scores.geography !== '';
-      } else if (comboCode === 'D01') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.literature) || 0;
-        m3 = Number(scores.english) || 0;
-        hasData = scores.math !== '' && scores.literature !== '' && scores.english !== '';
-      } else if (comboCode === 'D07') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.chemistry) || 0;
-        m3 = Number(scores.english) || 0;
-        hasData = scores.math !== '' && scores.chemistry !== '' && scores.english !== '';
-      } else if (comboCode === 'D14') {
-        m1 = Number(scores.literature) || 0;
-        m2 = Number(scores.history) || 0;
-        m3 = Number(scores.english) || 0;
-        hasData = scores.literature !== '' && scores.history !== '' && scores.english !== '';
-      } else if (comboCode === 'H00') {
-        m1 = Number(scores.literature) || 0;
-        m2 = Number(aptitudeScores.apt_hinhHoa) || 0;
-        m3 = Number(aptitudeScores.apt_trangTri) || 0;
-        hasData = scores.literature !== '' && aptitudeScores.apt_hinhHoa !== '' && aptitudeScores.apt_trangTri !== '';
-      } else if (comboCode === 'V00') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.physics) || 0;
-        m3 = Number(aptitudeScores.apt_veMyThuat) || 0;
-        hasData = scores.math !== '' && scores.physics !== '' && aptitudeScores.apt_veMyThuat !== '';
-      } else if (comboCode === 'N00') {
-        m1 = Number(scores.literature) || 0;
-        m2 = Number(aptitudeScores.apt_thamAm) || 0;
-        m3 = Number(aptitudeScores.apt_thanhNhac) || 0;
-        hasData = scores.literature !== '' && aptitudeScores.apt_thamAm !== '' && aptitudeScores.apt_thanhNhac !== '';
-      } else if (comboCode === 'T00') {
-        m1 = Number(scores.math) || 0;
-        m2 = Number(scores.biology) || 0;
-        m3 = Number(aptitudeScores.apt_theThao) || 0;
-        hasData = scores.math !== '' && scores.biology !== '' && aptitudeScores.apt_theThao !== '';
-      } else {
-        m1 = 0;
-        m2 = 0;
-        m3 = 0;
-        hasData = false;
+      const mapping = COMBO_MAP[comboCode];
+      if (mapping) {
+        const [k1, k2, k3] = mapping;
+        const v1 = allSubjectScores[k1];
+        const v2 = allSubjectScores[k2];
+        const v3 = allSubjectScores[k3];
+        m1 = typeof v1 === 'number' ? v1 : 0;
+        m2 = typeof v2 === 'number' ? v2 : 0;
+        m3 = typeof v3 === 'number' ? v3 : 0;
+        hasData = typeof v1 === 'number' && typeof v2 === 'number' && typeof v3 === 'number';
       }
 
       // If user typed an expected score directly, use it
@@ -1118,10 +1122,15 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                     const newVal = parseInt(e.target.value, 10);
                                     setRiasecScores((prev: Record<RiasecCode, number | ''>) => {
                                       const next: Record<RiasecCode, number | ''> = { ...prev, [dim.key]: newVal };
-                                      const allFilled = RIASEC_CODES.every((c) => typeof next[c] === 'number');
-                                      if (allFilled) {
-                                        setRiasecProfile(createRiasecProfileFromNormalizedScores(next));
-                                      }
+                                      const normalized: Record<RiasecCode, number> = {
+                                        R: typeof next.R === 'number' ? next.R : 0,
+                                        I: typeof next.I === 'number' ? next.I : 0,
+                                        A: typeof next.A === 'number' ? next.A : 0,
+                                        S: typeof next.S === 'number' ? next.S : 0,
+                                        E: typeof next.E === 'number' ? next.E : 0,
+                                        C: typeof next.C === 'number' ? next.C : 0,
+                                      };
+                                      setRiasecProfile(createRiasecProfileFromNormalizedScores(normalized));
                                       return next;
                                     });
                                     setHasAnalyzedMajor(false);

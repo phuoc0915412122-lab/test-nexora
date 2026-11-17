@@ -2104,17 +2104,20 @@ USER_REQUEST:
 
   const isMedical = (allProfileText.includes('y khoa') || allProfileText.includes('y dược') || allProfileText.includes('bác sĩ') || allProfileText.includes('dược') || allProfileText.includes('y tế') || allProfileText.includes('bệnh viện') || allProfileText.includes('răng') || allProfileText.includes('điều dưỡng')) ||
     (typeof params.scores.biology === 'number' && params.scores.biology >= 8.0 && typeof params.scores.chemistry === 'number' && params.scores.chemistry >= 8.0 && !isTechProfile && !isArtisticProfile);
-  const isHumanities = (litVal !== null && litVal >= 7.5) && (mathVal === null || litVal > mathVal) && !isTechProfile && !isMedical && !isArtisticProfile;
+
+  const isExplicitSocialInterest = allProfileText.includes('xã hội') || allProfileText.includes('sư phạm') || allProfileText.includes('tâm lý') || allProfileText.includes('giáo dục') || allProfileText.includes('công tác xã hội') || allProfileText.includes('báo chí') || allProfileText.includes('truyền thông') || allProfileText.includes('luật') || allProfileText.includes('quan hệ công chúng') || allProfileText.includes('nhân văn');
+  const isSocialProfile = (scoreS >= 30 && (scoreS >= scoreI && scoreS >= scoreR)) || isExplicitSocialInterest || (params.dominantRiasec ? params.dominantRiasec.includes('S') : false);
+  const isHumanities = ((litVal !== null && litVal >= 7.0) || isSocialProfile) && !isTechProfile && !isMedical && !isArtisticProfile;
   const isSTEM = ((mathVal !== null && mathVal >= 7.5) && (litVal === null || mathVal >= litVal)) || isTechProfile;
 
   const fallbackSummary = isArtisticProfile
-    ? 'Học sinh có thiên hướng nghệ thuật, thẩm mỹ thị giác và sáng tạo biểu đạt vượt trội (Mật mã Holland nhóm A đỉnh cao).'
+    ? 'Học sinh có thiên hướng nghệ thuật, thẩm mỹ thị giác và sáng tạo biểu đạt vượt trội (Mật mã Holland nhóm A).'
+    : isSocialProfile || isHumanities
+    ? 'Học sinh có tố chất sâu sắc về Khoa học Xã hội, thấu hiểu tâm lý, sư phạm và phụng sự cộng đồng (Mật mã Holland nhóm S).'
     : isTechProfile
     ? 'Học sinh có thiên hướng công nghệ cao, tư duy logic giải thuật và định hướng sâu về Trí tuệ nhân tạo (AI) / Khoa học máy tính.'
     : isMedical
     ? 'Học sinh có tố chất vững vàng về Khoa học Sức khỏe, tư duy cẩn trọng và lòng trắc ẩn chăm sóc con người.'
-    : isHumanities
-    ? 'Học sinh có ưu thế vượt trội ở các môn Khoa học Xã hội và Ngôn ngữ, tư duy diễn đạt tốt.'
     : hasArts
     ? 'Học sinh thể hiện năng khiếu nghệ thuật, thị giác hoặc thể chất rõ rệt.'
     : 'Hồ sơ học tập năng động, cân bằng tư duy định lượng lẫn quản trị kinh tế.';
@@ -2383,12 +2386,12 @@ USER_REQUEST:
       missing_information: []
     },
     {
-      id: 'major_7210403',
+      id: 'major_7310301',
       type: 'major',
-      name: 'Thiết kế đồ họa',
-      reason: 'Sáng tạo hình ảnh số, truyền thông thị giác và trải nghiệm giao diện người dùng.',
-      advantages: ['Không gian sáng tạo rộng lớn trong ngành công nghiệp nội dung'],
-      considerations: ['Cần chuẩn bị điểm thi các môn năng khiếu vẽ'],
+      name: 'Xã hội học & Công tác xã hội',
+      reason: 'Nghiên cứu cấu trúc xã hội, phát triển chính sách cộng đồng và thấu cảm phụng sự con người.',
+      advantages: ['Ý nghĩa xã hội cao, cơ hội làm việc tại các tổ chức phi chính phủ (NGO) và cơ quan quản lý phát triển', 'Tổ hợp C00, D01'],
+      considerations: ['Cần rèn luyện tính kiên nhẫn và kỹ năng lắng nghe chia sẻ'],
       evidence_status: 'verified',
       missing_information: []
     }
