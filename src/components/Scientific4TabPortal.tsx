@@ -558,7 +558,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // Handle AI analysis generation
   const handleRunGeminiAnalysis = async () => {
     setIsAnalyzingWithGemini(true);
-    setStep1Node('analysis');
+    setStep1Node('hub');
     setStep1Phase('profile');
     setAnalysisError(null);
     try {
@@ -1235,6 +1235,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           </div>
                         </div>
                       </div>
+
+                      {/* TÓM TẮT ĐÁNH GIÁ HỒ SƠ TỪ AI NẾU CÓ */}
+                      {geminiDiagnosis?.user_profile_summary && (
+                        <div className="p-3.5 rounded-xl bg-blue-950/30 border border-blue-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-2.5">
+                          <span className="text-base text-blue-400 mt-0.5">🧠</span>
+                          <div>
+                            <span className="font-bold text-blue-300 font-mono block text-xs uppercase tracking-wider mb-0.5">Nhận định chuyên sâu từ Cố vấn AI:</span>
+                            <p>{geminiDiagnosis.user_profile_summary}</p>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Ô TRA CỨU: NHẬP TÊN HOẶC MÃ NGÀNH */}
                       <div className="space-y-2">
