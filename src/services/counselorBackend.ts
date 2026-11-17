@@ -912,45 +912,83 @@ Hãy phân tích toàn diện và trả về JSON theo đúng định dạng.`;
   const hisVal = typeof scores.history === 'number' ? scores.history : 0;
   const geoVal = typeof scores.geography === 'number' ? scores.geography : 0;
 
-  const isStemOriented = mathVal >= 7.5 && (phyVal >= 7.0 || chemVal >= 7.0);
-  const isSocialOriented = (hasCompleteRiasecProfile && Number(riasec.S) >= 35) || (dominantCode && dominantCode.includes('S')) || litVal >= 7.5 || hisVal >= 7.5 || geoVal >= 7.5;
-  const isHumanitiesOriented = isSocialOriented;
-  const isArtisticOriented = hasCompleteRiasecProfile && Number(riasec.A) >= 35;
+  const scoreR = hasCompleteRiasecProfile ? Number(riasec.R) || 0 : 0;
+  const scoreI = hasCompleteRiasecProfile ? Number(riasec.I) || 0 : 0;
+  const scoreA = hasCompleteRiasecProfile ? Number(riasec.A) || 0 : 0;
+  const scoreS = hasCompleteRiasecProfile ? Number(riasec.S) || 0 : 0;
+  const scoreE = hasCompleteRiasecProfile ? Number(riasec.E) || 0 : 0;
+  const scoreC = hasCompleteRiasecProfile ? Number(riasec.C) || 0 : 0;
+  const maxScore = Math.max(scoreR, scoreI, scoreA, scoreS, scoreE, scoreC);
+
+  const isEnterprisingOriented = (hasCompleteRiasecProfile && scoreE >= 30 && scoreE === maxScore) || (dominantCode && dominantCode.includes('E'));
+  const isRealisticOriented = (hasCompleteRiasecProfile && scoreR >= 30 && scoreR === maxScore) || (dominantCode && dominantCode.includes('R'));
+  const isInvestigativeOriented = (hasCompleteRiasecProfile && scoreI >= 30 && scoreI === maxScore) || (dominantCode && dominantCode.includes('I'));
+  const isConventionalOriented = (hasCompleteRiasecProfile && scoreC >= 30 && scoreC === maxScore) || (dominantCode && dominantCode.includes('C'));
+  const isArtisticOriented = (hasCompleteRiasecProfile && scoreA >= 30 && scoreA === maxScore) || (dominantCode && dominantCode.includes('A'));
+  const isSocialOriented = (hasCompleteRiasecProfile && scoreS >= 30 && scoreS === maxScore) || (dominantCode && dominantCode.includes('S')) || litVal >= 7.5 || hisVal >= 7.5 || geoVal >= 7.5;
+  const isHumanitiesOriented = isSocialOriented && !isEnterprisingOriented && !isRealisticOriented && !isConventionalOriented;
+  const isStemOriented = mathVal >= 7.5 && (phyVal >= 7.0 || chemVal >= 7.0) && !isEnterprisingOriented && !isSocialOriented && !isArtisticOriented;
   const riasecHeadline = hasCompleteRiasecProfile ? ` · RIASEC ${dominantCode}` : '';
 
   const fallbackDiagnosis: AIDiagnosisSemanticResult = {
-    headline: isStemOriented
-      ? `Chiến lược Định hướng: Tối ưu Tư duy STEM & Năng lực Phân tích${riasecHeadline}`
+    headline: isEnterprisingOriented
+      ? `Chiến lược Định hướng: Năng lực Quản trị, Lãnh đạo & Khởi nghiệp Doanh nghiệp${riasecHeadline}`
+      : isRealisticOriented
+      ? `Chiến lược Định hướng: Tối ưu Năng lực Kỹ thuật, Cơ khí & Công nghệ Thực hành${riasecHeadline}`
+      : isInvestigativeOriented
+      ? `Chiến lược Định hướng: Phát triển Tư duy Nghiên cứu, Khoa học & Dữ liệu Chuyên sâu${riasecHeadline}`
+      : isConventionalOriented
+      ? `Chiến lược Định hướng: Chuẩn mực Nghiệp vụ, Kế toán & Quản trị Dữ liệu Tổ chức${riasecHeadline}`
       : isArtisticOriented
       ? `Chiến lược Định hướng: Khai phóng Sáng tạo Nghệ thuật & Truyền thông Đa phương tiện${riasecHeadline}`
       : isHumanitiesOriented
       ? `Chiến lược Định hướng: Phát huy Thế mạnh Khoa học Xã hội, Ngôn ngữ & Sư phạm${riasecHeadline}`
+      : isStemOriented
+      ? `Chiến lược Định hướng: Tối ưu Tư duy STEM & Năng lực Phân tích${riasecHeadline}`
       : `Chiến lược Định hướng: Tối ưu Lộ trình Học thuật & Năng lực Thích ứng${riasecHeadline}`,
     directAnswer: personalQuestion
       ? `Đối với băn khoăn của bạn ("${personalQuestion}"): Phân tích dữ liệu học tập cho thấy bạn hoàn toàn có cơ sở để chủ động định hình lộ trình. Đừng quá lo lắng về áp lực xã hội hay những nhận định phiến diện. Sự kết hợp giữa năng lực thực tế và định hướng rõ ràng sẽ giúp bạn vượt trội trong môi trường học thuật 2026.`
       : hasCompleteRiasecProfile
-        ? `Hồ sơ của bạn sở hữu nền tảng học tập đồng đều và vững vàng. ${dominantCode === 'hồ sơ cân bằng' ? 'Các chiều sở thích hiện khá cân bằng.' : `Mã sở thích ${dominantCode} có thể là một hướng để khám phá thêm.`}`
+        ? `Hồ sơ của bạn sở hữu nền tảng học tập đồng đều và vững vàng. ${dominantCode === 'hồ sơ cân bằng' ? 'Các chiều sở thích hiện khá cân bằng.' : `Mã sở thích ${dominantCode} định vị rõ nhóm ngành mục tiêu phù hợp nhất.`}`
         : 'Chưa có kết quả RIASEC nên nhận định này chưa thể kết luận về sở thích nghề nghiệp; hãy hoàn thành khảo sát để có thêm dữ liệu.',
-    strengthsEvaluation: `Điểm số phản ánh thái độ học tập nghiêm túc. Thế mạnh môn ${
-      isStemOriented ? 'Toán - KHTN' : isHumanitiesOriented ? 'Văn - Sử - Địa' : 'Ngoại ngữ'
-    }${hasCompleteRiasecProfile ? ` kết hợp với miền sở thích ${dominantCode} là một tín hiệu tham khảo.` : '; chưa có đủ dữ liệu RIASEC để mô tả miền sở thích.'}`,
+    strengthsEvaluation: `Điểm số phản ánh thái độ học tập nghiêm túc. Thế mạnh ${
+      isEnterprisingOriented ? 'Tư duy Quản trị & Thương mại' : isRealisticOriented ? 'Kỹ thuật & Cơ khí thực hành' : isInvestigativeOriented ? 'Khoa học & Phân tích logic' : isConventionalOriented ? 'Nghiệp vụ chuẩn mực & Kế toán' : isArtisticOriented ? 'Sáng tạo & Thẩm mỹ' : isHumanitiesOriented ? 'Khoa học Xã hội & Ngôn ngữ' : 'Tự nhiên & STEM'
+    }${hasCompleteRiasecProfile ? ` kết hợp với miền sở thích ${dominantCode} là cơ sở định hướng vững chắc.` : '; chưa có đủ dữ liệu RIASEC để mô tả miền sở thích.'}`,
     risksAndBottlenecks: `Cần lưu ý kiểm soát các môn điều kiện trong tổ hợp chính và theo dõi sát sao điểm chuẩn 3 năm gần nhất để tránh tình trạng dồn toàn bộ nguyện vọng vào nhóm ngành có tỷ lệ chọi quá cao.`,
     tuitionFeasibility: `Ngân sách ${maxTuition} triệu VNĐ/năm hoàn toàn nằm trong khung trần Nghị định 238/2025/NĐ-CP đối với các trường đại học công lập và chương trình chuẩn chất lượng cao.`,
-    recommendedSectors: isStemOriented
+    recommendedSectors: isEnterprisingOriented
+      ? ['KINH_TE_QUAN_TRI', 'LUAT_HANH_CHINH']
+      : isRealisticOriented
+      ? ['KY_THUAT_CONG_NGHE', 'NONG_LAM_NGU_SINH_HOC']
+      : isInvestigativeOriented
       ? ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE']
+      : isConventionalOriented
+      ? ['KINH_TE_QUAN_TRI', 'LUAT_HANH_CHINH']
       : isArtisticOriented
       ? ['KIEN_TRUC_NGHE_THUAT_TDTT', 'XA_HOI_NHAN_VAN']
       : isHumanitiesOriented
       ? ['XA_HOI_NHAN_VAN', 'SU_PHAM_GIAO_DUC', 'LUAT_HANH_CHINH']
-      : ['KINH_TE_QUAN_TRI', 'XA_HOI_NHAN_VAN'],
-    avoidSectors: isStemOriented
+      : ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE'],
+    avoidSectors: isEnterprisingOriented
+      ? ['Y_DUOC_SUC_KHOE', 'KIEN_TRUC_NGHE_THUAT_TDTT']
+      : isRealisticOriented
+      ? ['SU_PHAM_GIAO_DUC', 'LUAT_HANH_CHINH']
+      : isStemOriented
       ? ['XA_HOI_NHAN_VAN', 'SU_PHAM_GIAO_DUC']
       : ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE', 'Y_DUOC_SUC_KHOE'],
-    recommendedKeywords: isStemOriented
-      ? ['máy tính', 'công nghệ thông tin', 'bán dẫn', 'tự động hóa']
+    recommendedKeywords: isEnterprisingOriented
+      ? ['quản trị kinh doanh', 'kinh doanh thương mại', 'khởi nghiệp', 'quản trị nhân lực', 'bất động sản', 'quản trị khách sạn', 'kinh doanh quốc tế', 'tài chính doanh nghiệp', 'luật kinh tế']
+      : isRealisticOriented
+      ? ['kỹ thuật cơ khí', 'cơ điện tử', 'kỹ thuật ô tô', 'kỹ thuật điện', 'tự động hóa', 'kỹ thuật xây dựng', 'chế tạo máy', 'nông nghiệp công nghệ cao']
+      : isInvestigativeOriented
+      ? ['khoa học dữ liệu', 'khoa học máy tính', 'toán ứng dụng', 'công nghệ sinh học', 'vật lý kỹ thuật', 'hóa dược', 'kinh tế lượng', 'trí tuệ nhân tạo']
+      : isConventionalOriented
+      ? ['kế toán', 'kiểm toán', 'tài chính ngân hàng', 'hệ thống thông tin quản lý', 'thống kê', 'quản trị văn phòng', 'thuế', 'logistics']
       : isArtisticOriented
-      ? ['thiết kế đồ họa', 'truyền thông', 'báo chí', 'quan hệ công chúng']
-      : ['truyền thông', 'báo chí', 'sư phạm ngữ văn', 'ngôn ngữ anh', 'luật'],
+      ? ['thiết kế đồ họa', 'kiến trúc', 'thanh nhạc', 'thiết kế nội thất', 'truyền thông', 'báo chí']
+      : isHumanitiesOriented
+      ? ['tâm lý học', 'sư phạm ngữ văn', 'ngôn ngữ anh', 'luật', 'báo chí', 'quan hệ công chúng', 'xã hội học']
+      : ['công nghệ thông tin', 'khoa học máy tính', 'bán dẫn', 'tự động hóa'],
     optimalComboAdvice: engVal >= 8.0
       ? 'Khuyên dùng tổ hợp có môn Tiếng Anh (D01, D14, A01) để tận dụng tối đa năng lực ngôn ngữ.'
       : isHumanitiesOriented

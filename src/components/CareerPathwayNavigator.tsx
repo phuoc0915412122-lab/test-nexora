@@ -760,7 +760,263 @@ export function parseCareersFromAIResponse(text: string): SuggestedCareerItem[] 
     } catch {}
   }
 
-  // 2. Fallback default 3 careers from scratch
+  // 2. Smart contextual RIASEC-adaptive fallback careers
+  const tUpper = text.toUpperCase();
+  const tLower = text.toLowerCase();
+  const isE = tUpper.includes(' E ') || tUpper.includes('NHÓM E') || tUpper.includes('ENTERPRISING') || tLower.includes('quản trị') || tLower.includes('kinh doanh') || tLower.includes('lãnh đạo') || tLower.includes('khởi nghiệp') || tLower.includes('thương mại');
+  const isR = tUpper.includes(' R ') || tUpper.includes('NHÓM R') || tUpper.includes('REALISTIC') || tLower.includes('cơ khí') || tLower.includes('kỹ thuật') || tLower.includes('máy móc') || tLower.includes('chế tạo') || tLower.includes('ô tô') || tLower.includes('xây dựng');
+  const isI = tUpper.includes(' I ') || tUpper.includes('NHÓM I') || tUpper.includes('INVESTIGATIVE') || tLower.includes('nghiên cứu') || tLower.includes('khoa học') || tLower.includes('toán') || tLower.includes('dữ liệu') || tLower.includes('sinh học');
+  const isC = tUpper.includes(' C ') || tUpper.includes('NHÓM C') || tUpper.includes('CONVENTIONAL') || tLower.includes('kế toán') || tLower.includes('kiểm toán') || tLower.includes('nghiệp vụ') || tLower.includes('tài chính') || tLower.includes('hồ sơ');
+  const isS = tUpper.includes(' S ') || tUpper.includes('NHÓM S') || tUpper.includes('SOCIAL') || tLower.includes('xã hội') || tLower.includes('sư phạm') || tLower.includes('tâm lý') || tLower.includes('giáo dục') || tLower.includes('cộng đồng');
+  const isA = tUpper.includes(' A ') || tUpper.includes('NHÓM A') || tUpper.includes('ARTISTIC') || tLower.includes('nghệ thuật') || tLower.includes('thiết kế') || tLower.includes('đồ họa') || tLower.includes('hội họa') || tLower.includes('âm nhạc');
+
+  if (isE) {
+    return [
+      {
+        id: 'c_biz_manager',
+        title: 'Chuyên Viên Quản Trị Chiến Lược & Phát Triển Doanh Nghiệp',
+        sector: 'Quản Trị Doanh Nghiệp & Khởi Nghiệp',
+        riasecCode: 'ECS',
+        matchPercent: 96,
+        salaryRange: '22 – 55 triệu/tháng',
+        automationRisk: 'Thấp (10%)',
+        whyFit: 'Phát huy tối đa tố chất lãnh đạo, khả năng đàm phán, hoạch định mô hình kinh doanh và điều phối nguồn lực.',
+        linkedComboCode: 'A01',
+        recommendedMajors: ['Quản trị Kinh doanh', 'Kinh doanh Thương mại']
+      },
+      {
+        id: 'c_hrbp',
+        title: 'Chuyên Viên Đối Tác Nhân Sự Chiến Lược (HRBP)',
+        sector: 'Quản Trị Nhân Lực & Tổ Chức',
+        riasecCode: 'ESC',
+        matchPercent: 91,
+        salaryRange: '18 – 42 triệu/tháng',
+        automationRisk: 'Thấp (12%)',
+        whyFit: 'Thấu hiểu hành vi tổ chức, phát triển nhân tài và xây dựng môi trường doanh nghiệp hiệu suất cao.',
+        linkedComboCode: 'D01',
+        recommendedMajors: ['Quản trị Nhân lực', 'Kinh doanh Quốc tế']
+      },
+      {
+        id: 'c_real_estate',
+        title: 'Chuyên Viên Đầu Tư & Phát Triển Dự Án Bất Động Sản',
+        sector: 'Đầu Tư & Thương Mại',
+        riasecCode: 'ECR',
+        matchPercent: 86,
+        salaryRange: '25 – 65 triệu/tháng',
+        automationRisk: 'Trung bình thấp (15%)',
+        whyFit: 'Nắm bắt chu kỳ thị trường, thẩm định giá trị tài sản và đàm phán giao dịch quy mô lớn.',
+        linkedComboCode: 'A00',
+        recommendedMajors: ['Bất động sản', 'Tài chính - Ngân hàng']
+      }
+    ];
+  }
+
+  if (isR) {
+    return [
+      {
+        id: 'c_mechatronics',
+        title: 'Kỹ Sư Cơ Điện Tử & Hệ Thống Tự Hành (Mechatronics)',
+        sector: 'Kỹ Thuật & Chế Tạo Máy',
+        riasecCode: 'RIC',
+        matchPercent: 96,
+        salaryRange: '20 – 48 triệu/tháng',
+        automationRisk: 'Rất thấp (7%)',
+        whyFit: 'Kết hợp tư duy cơ khí thực hành, mạch điều khiển và thao tác phần cứng chính xác.',
+        linkedComboCode: 'A00',
+        recommendedMajors: ['Kỹ thuật Cơ điện tử', 'Kỹ thuật Cơ khí']
+      },
+      {
+        id: 'c_automation_eng',
+        title: 'Kỹ Sư Điều Khiển & Tự Động Hóa Nhà Máy Thông Minh',
+        sector: 'Tự Động Hóa Công Nghiệp',
+        riasecCode: 'RIE',
+        matchPercent: 90,
+        salaryRange: '22 – 50 triệu/tháng',
+        automationRisk: 'Rất thấp (8%)',
+        whyFit: 'Lập trình PLC, cánh tay robot và dây chuyền sản xuất tự động cho các tổ hợp công nghiệp 4.0.',
+        linkedComboCode: 'A01',
+        recommendedMajors: ['Kỹ thuật Điều khiển và Tự động hóa', 'Kỹ thuật Điện tử']
+      },
+      {
+        id: 'c_automotive_eng',
+        title: 'Kỹ Sư Công Nghệ Ô Tô & Xe Điện Thông Minh',
+        sector: 'Kỹ Thuật Ô Tô & Năng Lượng',
+        riasecCode: 'RCE',
+        matchPercent: 85,
+        salaryRange: '18 – 45 triệu/tháng',
+        automationRisk: 'Thấp (11%)',
+        whyFit: 'Thiết kế, bảo dưỡng và tối ưu hóa hệ thống động lực xe điện và xe tự hành thế hệ mới.',
+        linkedComboCode: 'A00',
+        recommendedMajors: ['Kỹ thuật Ô tô', 'Kỹ thuật Chế tạo máy']
+      }
+    ];
+  }
+
+  if (isI) {
+    return [
+      {
+        id: 'c_data_scientist',
+        title: 'Nhà Khoa Học Dữ Liệu & Mô Hình Học Máy (Data Scientist / AI)',
+        sector: 'Khoa Học Dữ Liệu & AI',
+        riasecCode: 'IRC',
+        matchPercent: 96,
+        salaryRange: '25 – 60 triệu/tháng',
+        automationRisk: 'Rất thấp (5%)',
+        whyFit: 'Khai phá dữ liệu lớn, xây dựng thuật toán phân tích và giải quyết các bài toán khoa học phức tạp.',
+        linkedComboCode: 'A00',
+        recommendedMajors: ['Khoa học Dữ liệu', 'Khoa học Máy tính']
+      },
+      {
+        id: 'c_biotech_researcher',
+        title: 'Chuyên Viên Nghiên Cứu Công Nghệ Sinh Học & Y Sinh',
+        sector: 'Khoa Học Tự Nhiên & Sinh Học',
+        riasecCode: 'IRS',
+        matchPercent: 90,
+        salaryRange: '18 – 42 triệu/tháng',
+        automationRisk: 'Rất thấp (6%)',
+        whyFit: 'Nghiên cứu cấu trúc gen, tế bào vi sinh và công nghệ sinh học phục vụ y tế bền vững.',
+        linkedComboCode: 'B00',
+        recommendedMajors: ['Công nghệ Sinh học', 'Hóa học']
+      },
+      {
+        id: 'c_applied_math',
+        title: 'Chuyên Viên Toán Ứng Dụng & Phân Tích Định Lượng (Quant Analyst)',
+        sector: 'Khoa Học Định Lượng',
+        riasecCode: 'ICE',
+        matchPercent: 85,
+        salaryRange: '22 – 55 triệu/tháng',
+        automationRisk: 'Thấp (8%)',
+        whyFit: 'Mô hình hóa toán học các biến số tài chính, rủi ro và tối ưu hóa hệ thống vận hành.',
+        linkedComboCode: 'A01',
+        recommendedMajors: ['Toán ứng dụng', 'Kinh tế lượng']
+      }
+    ];
+  }
+
+  if (isC) {
+    return [
+      {
+        id: 'c_auditor',
+        title: 'Chuyên Viên Kiểm Toán & Kiểm Soát Rủi Ro Tài Chính (Auditor)',
+        sector: 'Kế Toán & Kiểm Toán',
+        riasecCode: 'CEI',
+        matchPercent: 96,
+        salaryRange: '18 – 45 triệu/tháng',
+        automationRisk: 'Thấp (12%)',
+        whyFit: 'Tính chính xác chuẩn mực, tuân thủ quy chuẩn kế toán và thẩm định tính trung thực báo cáo tài chính.',
+        linkedComboCode: 'A01',
+        recommendedMajors: ['Kiểm toán', 'Kế toán']
+      },
+      {
+        id: 'c_financial_ops',
+        title: 'Chuyên Viên Quản Trị Nghiệp Vụ Tài Chính - Ngân Hàng',
+        sector: 'Tài Chính & Ngân Hàng',
+        riasecCode: 'CIR',
+        matchPercent: 90,
+        salaryRange: '16 – 38 triệu/tháng',
+        automationRisk: 'Trung bình thấp (15%)',
+        whyFit: 'Thẩm định hồ sơ tín dụng, quản trị rủi ro thanh khoản và thực hiện nghiệp vụ thanh toán chuẩn xác.',
+        linkedComboCode: 'D01',
+        recommendedMajors: ['Tài chính - Ngân hàng', 'Hệ thống Thông tin Quản lý']
+      },
+      {
+        id: 'c_mis_admin',
+        title: 'Chuyên Viên Hệ Thống Thông Tin Quản Lý (MIS & Data Governance)',
+        sector: 'Dữ Liệu & Quy Trình Tổ Chức',
+        riasecCode: 'CRS',
+        matchPercent: 85,
+        salaryRange: '18 – 42 triệu/tháng',
+        automationRisk: 'Thấp (10%)',
+        whyFit: 'Quản lý cơ sở dữ liệu doanh nghiệp, triển khai phần mềm ERP và quy chuẩn hóa dòng luân chuyển dữ liệu.',
+        linkedComboCode: 'A00',
+        recommendedMajors: ['Hệ thống Thông tin Quản lý', 'Thống kê Kinh tế']
+      }
+    ];
+  }
+
+  if (isS) {
+    return [
+      {
+        id: 'c_psychologist',
+        title: 'Chuyên Viên Tư Vấn Tâm Lý Học Đường & Trị Liệu Xã Hội',
+        sector: 'Khoa Học Xã Hội & Con Người',
+        riasecCode: 'SAI',
+        matchPercent: 96,
+        salaryRange: '16 – 38 triệu/tháng',
+        automationRisk: 'Rất thấp (4%)',
+        whyFit: 'Thấu hiểu hành vi, khả năng lắng nghe sâu sắc và đồng hành tháo gỡ khó khăn tâm lý cộng đồng.',
+        linkedComboCode: 'C00',
+        recommendedMajors: ['Tâm lý học', 'Xã hội học & Công tác xã hội']
+      },
+      {
+        id: 'c_pedagogy',
+        title: 'Giảng Viên / Giáo Viên Sư Phạm Chuyên Nghiệp',
+        sector: 'Giáo Dục & Sư Phạm',
+        riasecCode: 'SEC',
+        matchPercent: 91,
+        salaryRange: '15 – 35 triệu/tháng',
+        automationRisk: 'Rất thấp (5%)',
+        whyFit: 'Năng lực sư phạm truyền cảm hứng, kiên nhẫn giảng giải kiến thức và hưởng chính sách hỗ trợ NĐ 116.',
+        linkedComboCode: 'D01',
+        recommendedMajors: ['Sư phạm Ngữ văn', 'Sư phạm Tiếng Anh']
+      },
+      {
+        id: 'c_pr_comm',
+        title: 'Chuyên Viên Quan Hệ Công Chúng & Phát Ngôn (PR Specialist)',
+        sector: 'Truyền Thông & Quan Hệ Xã Hội',
+        riasecCode: 'SEA',
+        matchPercent: 86,
+        salaryRange: '18 – 40 triệu/tháng',
+        automationRisk: 'Thấp (12%)',
+        whyFit: 'Xây dựng mối quan hệ tin cậy, điều phối thông điệp cộng đồng và xử lý thông tin xã hội khéo léo.',
+        linkedComboCode: 'D14',
+        recommendedMajors: ['Quan hệ Công chúng', 'Báo chí']
+      }
+    ];
+  }
+
+  if (isA) {
+    return [
+      {
+        id: 'c_graphic_designer',
+        title: 'Giám Đốc Mỹ Thuật & Thiết Kế Đồ Họa Số (Art Director / Graphic)',
+        sector: 'Mỹ Thuật Ứng Dụng & Sáng Tạo',
+        riasecCode: 'AES',
+        matchPercent: 96,
+        salaryRange: '18 – 45 triệu/tháng',
+        automationRisk: 'Thấp (10%)',
+        whyFit: 'Tư duy thẩm mỹ thị giác vượt trội, làm chủ ngôn ngữ màu sắc và truyền tải ý niệm thương hiệu.',
+        linkedComboCode: 'H00',
+        recommendedMajors: ['Thiết kế đồ họa', 'Truyền thông đa phương tiện']
+      },
+      {
+        id: 'c_architect',
+        title: 'Kiến Trúc Sư Công Trình & Thiết Kế Không Gian Đương Đại',
+        sector: 'Kiến Trúc & Quy Hoạch',
+        riasecCode: 'AIR',
+        matchPercent: 91,
+        salaryRange: '20 – 50 triệu/tháng',
+        automationRisk: 'Rất thấp (6%)',
+        whyFit: 'Kết hợp hài hòa giữa tạo hình nghệ thuật và tư duy tổ chức không gian công năng sống.',
+        linkedComboCode: 'V00',
+        recommendedMajors: ['Kiến trúc', 'Thiết kế Nội thất']
+      },
+      {
+        id: 'c_multimedia_director',
+        title: 'Đạo Diễn Nội Dung Số & Sản Xuất Truyền Thông Đa Phương Tiện',
+        sector: 'Điện Ảnh & Nội Dung Số',
+        riasecCode: 'ASE',
+        matchPercent: 85,
+        salaryRange: '18 – 42 triệu/tháng',
+        automationRisk: 'Thấp (11%)',
+        whyFit: 'Kể chuyện bằng hình ảnh, sản xuất video điện ảnh và kiến tạo xu hướng nội dung số đa nền tảng.',
+        linkedComboCode: 'D01',
+        recommendedMajors: ['Truyền thông đa phương tiện', 'Đạo diễn điện ảnh']
+      }
+    ];
+  }
+
+  // 2. Default fallback: balanced and multi-disciplinary
   return [
     {
       id: 'c_data_analyst',
