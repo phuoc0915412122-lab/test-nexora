@@ -161,9 +161,9 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
         >
           <div className="relative">
             <img
-              src="/texture/guide_cat_happy.png?v=8"
-              alt="Guide"
-              className="w-7 h-7 object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.5)] group-hover:scale-110 transition-transform"
+              src="/texture/guide_roamie_icon.png?v=9"
+              alt="Roamie Guide"
+              className="w-7 h-7 rounded-full object-cover drop-shadow-[0_0_8px_rgba(40,196,184,0.6)] group-hover:scale-110 transition-transform"
             />
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
@@ -186,9 +186,9 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
               <div className="flex items-center gap-3.5">
                 <div className="relative shrink-0">
                   <img
-                    src="/texture/guide_cat_happy.png?v=8"
-                    alt="Guide Smiling"
-                    className="w-14 h-14 object-contain filter drop-shadow-[0_0_12px_rgba(56,189,248,0.4)] animate-bounce"
+                    src="/texture/guide_roamie_icon.png?v=9"
+                    alt="Roamie Guide"
+                    className="w-14 h-14 rounded-2xl object-cover filter drop-shadow-[0_0_14px_rgba(40,196,184,0.6)] animate-bounce"
                     style={{ animationDuration: '2s' }}
                   />
                   <div className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded bg-cyan-500 text-[9px] font-bold text-slate-950 uppercase font-mono">
@@ -218,8 +218,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
 
   // Determine which sprite to display in fullscreen visual novel mode
   const currentSprite = (step === 3 || step === 4)
-    ? "/texture/guide_cat_happy.png?v=8"
-    : (step === 2 ? "/texture/guide_cat_curious.png?v=8" : "/texture/guide_cat_greeting.png?v=8");
+    ? "/texture/guide_roamie_icon.png?v=9"
+    : (step === 2 ? "/texture/guide_roamie.png?v=9" : "/texture/guide_roamie_icon.png?v=9");
 
   // Visual Novel Fullscreen Screen Mode (Like 'The Nonexistence of You and Me')
   return (
