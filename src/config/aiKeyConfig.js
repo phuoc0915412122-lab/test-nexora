@@ -23,4 +23,4 @@
  *    (Lưu ý: nếu repo GitHub là Public, hãy cẩn thận vì key gắn cứng trong src/ sẽ nằm trong
  *    bundle trình duyệt hoặc có thể bị GitHub Push Protection cảnh báo bảo mật).
  */
-export const HARDCODED_DEEPSEEK_API_KEY = '';
+export const HARDCODED_DEEPSEEK_API_KEY = 'sk-7cb33fac1bb64ac38d3bddeb6c1fd6bc';
