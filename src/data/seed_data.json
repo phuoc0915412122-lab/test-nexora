@@ -898,6 +898,119 @@
         "Diễn viên kịch nói",
         "Người dẫn chương trình (MC) / Diễn giả"
       ]
+    },
+    {
+      "codeTT09": "7210242",
+      "codeTT74": "721024",
+      "name": "Diễn viên múa",
+      "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+      "admissionsCombos": [
+        "S00",
+        "N00",
+        "R00"
+      ],
+      "targetJobs": [
+        "Diễn viên múa tại nhà hát & đoàn nghệ thuật chuyên nghiệp",
+        "Vũ công biểu diễn sân khấu, truyền hình & festival",
+        "Nghệ sĩ Đoàn Văn công Quân đội / Công an nhân dân"
+      ]
+    },
+    {
+      "codeTT09": "7210243",
+      "codeTT74": "721024",
+      "name": "Biên đạo múa",
+      "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+      "admissionsCombos": [
+        "S00",
+        "N00",
+        "R00"
+      ],
+      "targetJobs": [
+        "Biên đạo múa sân khấu, nhạc kịch & sự kiện văn hóa",
+        "Đạo diễn tiết mục vũ đạo truyền hình / MV / live concert",
+        "Giám đốc nghệ thuật biểu diễn hình thể"
+      ]
+    },
+    {
+      "codeTT09": "7210244",
+      "codeTT74": "721024",
+      "name": "Huấn luyện múa",
+      "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+      "admissionsCombos": [
+        "S00",
+        "N00",
+        "R00"
+      ],
+      "targetJobs": [
+        "Giảng viên & Huấn luyện viên múa chuyên nghiệp",
+        "Giáo viên đào tạo vũ đạo tại học viện & trung tâm nghệ thuật",
+        "Chuyên viên huấn luyện hình thể nghệ sĩ"
+      ]
+    },
+    {
+      "codeTT09": "7860201",
+      "codeTT74": "786020",
+      "name": "Chỉ huy tham mưu Lục quân / Quân sự",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "C00"
+      ],
+      "targetJobs": [
+        "Sĩ quan chỉ huy tham mưu Lục quân",
+        "Sĩ quan huấn luyện & tác chiến quân sự",
+        "Cán bộ chỉ huy đơn vị thuộc Bộ Quốc phòng"
+      ]
+    },
+    {
+      "codeTT09": "7860101",
+      "codeTT74": "786010",
+      "name": "Nghiệp vụ An ninh / Cảnh sát (Khối CAND)",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "C03",
+        "D01"
+      ],
+      "targetJobs": [
+        "Sĩ quan Trinh sát an ninh / Điều tra hình sự",
+        "Cán bộ quản lý nhà nước về an ninh trật tự",
+        "Sĩ quan tham mưu chỉ huy Công an nhân dân"
+      ]
+    },
+    {
+      "codeTT09": "7860104",
+      "codeTT74": "786010",
+      "name": "Điều tra hình sự",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A01",
+        "C03",
+        "D01"
+      ],
+      "targetJobs": [
+        "Điều tra viên Công an nhân dân",
+        "Cán bộ pháp chế & kỹ thuật hình sự",
+        "Sĩ quan phòng chống tội phạm"
+      ]
+    },
+    {
+      "codeTT09": "7860208",
+      "codeTT74": "786020",
+      "name": "Kỹ sư quân sự / Kỹ thuật vũ khí",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "X06"
+      ],
+      "targetJobs": [
+        "Kỹ sư chế tạo vũ khí & khí tài quân sự",
+        "Kỹ sư kỹ thuật công trình quốc phòng",
+        "Nghiên cứu viên công nghiệp quốc phòng"
+      ]
     }
   ],
   "anchorInstitutions": [

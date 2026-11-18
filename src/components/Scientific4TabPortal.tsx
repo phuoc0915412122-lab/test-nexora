@@ -120,7 +120,7 @@ const APTITUDE_SUBJECTS_METADATA = [
   { key: 'apt_theThao', label: 'Năng khiếu Thể thao (chạy/bật xa)', category: 'Thể chất', combos: ['T00', 'T01'] },
   { key: 'apt_mamNon', label: 'Năng khiếu Mầm non (kể chuyện/hát)', category: 'Sư phạm', combos: ['M00', 'M01'] },
   { key: 'apt_baoChi', label: 'Năng khiếu Báo chí / Tự luận', category: 'Báo chí', combos: ['R00'] },
-  { key: 'apt_dienXuat', label: 'Năng khiếu Diễn xuất / Hình thể', category: 'Sân khấu', combos: ['S00'] }
+  { key: 'apt_dienXuat', label: 'Năng khiếu Diễn xuất / Múa & Hình thể', category: 'Sân khấu & Múa', combos: ['S00'] }
 ];
 
 interface LiveSchoolResearchResult {
@@ -580,7 +580,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       if (res.success && res.diagnosis) {
         setGeminiDiagnosis(res.diagnosis);
         const rawRecs = res.diagnosis.recommendations || [];
-        const catalogList = ((seedData as any).majorCatalogLevelIV || []) as any[];
+        const catalogList = CAREER_CATALOG as any[];
         const normalized: AIGeneratedMajorRecommendation[] = rawRecs.map((r: any, idx: number) => {
           const matchingSeed = catalogList.find((c: any) =>
             (r.id && (c.codeTT09 === r.id || c.codeTT09 === String(r.id).replace('major_', ''))) ||

@@ -156,16 +156,16 @@ export function hasRiasecProfileVariation(profile: RiasecProfile | null): boolea
 }
 
 const TEXT_SECTOR_TERMS: Record<string, string[]> = {
-  CNTT_BAN_DAN_AI: ['công nghệ', 'máy tính', 'lập trình', 'phần mềm', 'dữ liệu', 'ai', 'bán dẫn'],
+  CNTT_BAN_DAN_AI: ['công nghệ', 'máy tính', 'lập trình', 'phần mềm', 'dữ liệu', 'ai', 'bán dẫn', 'an ninh mạng'],
   KY_THUAT_CONG_NGHE: ['kỹ thuật', 'cơ khí', 'điện', 'robot', 'tự động hóa', 'xây dựng'],
   KINH_TE_QUAN_TRI: ['kinh doanh', 'kinh tế', 'quản trị', 'tài chính', 'marketing', 'thương mại'],
   Y_DUOC_SUC_KHOE: ['y khoa', 'y tế', 'dược', 'sức khỏe', 'chăm sóc bệnh nhân'],
-  SU_PHAM_GIAO_DUC: ['sư phạm', 'giáo dục', 'dạy học', 'giảng dạy'],
-  LUAT_HANH_CHINH: ['luật', 'pháp lý', 'hành chính'],
-  XA_HOI_NHAN_VAN: ['xã hội', 'truyền thông', 'báo chí', 'viết', 'ngôn ngữ'],
-  KIEN_TRUC_NGHE_THUAT_TDTT: ['thiết kế', 'mỹ thuật', 'nghệ thuật', 'kiến trúc', 'thể thao', 'sáng tạo'],
+  SU_PHAM_GIAO_DUC: ['sư phạm', 'giáo dục', 'dạy học', 'giảng dạy', 'mầm non'],
+  LUAT_HANH_CHINH: ['luật', 'pháp lý', 'hành chính', 'điều tra'],
+  XA_HOI_NHAN_VAN: ['xã hội', 'truyền thông', 'báo chí', 'viết', 'ngôn ngữ', 'tâm lý'],
+  KIEN_TRUC_NGHE_THUAT_TDTT: ['thiết kế', 'mỹ thuật', 'nghệ thuật', 'kiến trúc', 'thể thao', 'sáng tạo', 'múa', 'nhảy', 'nhảy múa', 'biên đạo', 'vũ đạo', 'khiêu vũ', 'diễn xuất', 'sân khấu', 'thanh nhạc', 'âm nhạc'],
   NONG_LAM_NGU_SINH_HOC: ['nông nghiệp', 'động vật', 'sinh học', 'môi trường', 'thú y'],
-  CONG_AN_QUAN_DOI: ['công an', 'quân đội', 'an ninh', 'quốc phòng']
+  CONG_AN_QUAN_DOI: ['công an', 'quân đội', 'an ninh', 'quốc phòng', 'quân sự', 'cảnh sát', 'sĩ quan', 'biên phòng', 'hậu cần', 'lục quân', 'hải quân', 'không quân', 'quân y', 'vũ khí']
 };
 
 function getTextEvidence(text: string, candidate: MajorCandidate): string[] {
@@ -278,19 +278,19 @@ export function rankMajorsByEvidence(
         const bText = b.textEvidenceCount || 0;
         if (aText !== bText) return bText - aText;
       }
-      // 3. Official accredited Level IV majors over uncurated DATA- entries
-      const aIsOfficial = !String(a.codeTT09).startsWith('DATA-') ? 1 : 0;
-      const bIsOfficial = !String(b.codeTT09).startsWith('DATA-') ? 1 : 0;
-      if (aIsOfficial !== bIsOfficial) return bIsOfficial - aIsOfficial;
-
-      // 4. RIASEC interest similarity
+      // 3. RIASEC interest similarity (fair across all catalog majors)
       const diff = (b.interestSimilarityIndex ?? -1) - (a.interestSimilarityIndex ?? -1);
       if (diff !== 0) return diff;
 
-      // 5. Overall evidence count
+      // 4. Overall evidence count
       if (b.evidence.length !== a.evidence.length) {
         return b.evidence.length - a.evidence.length;
       }
+
+      // 5. Tie-breaker: official Level IV code over DATA- slug
+      const aIsOfficial = !String(a.codeTT09).startsWith('DATA-') ? 1 : 0;
+      const bIsOfficial = !String(b.codeTT09).startsWith('DATA-') ? 1 : 0;
+      if (aIsOfficial !== bIsOfficial) return bIsOfficial - aIsOfficial;
 
       // 6. Alphabetical tie-breaker
       return a.name.localeCompare(b.name, 'vi');
@@ -305,10 +305,13 @@ export function rankMajorsByEvidence(
         const bAi = (b.aiMatchIndex !== undefined && b.aiMatchIndex >= 0) ? b.aiMatchIndex : 999;
         if (aAi !== bAi) return aAi - bAi;
       }
+      if (b.evidence.length !== a.evidence.length) {
+        return b.evidence.length - a.evidence.length;
+      }
       const aIsOfficial = !String(a.codeTT09).startsWith('DATA-') ? 1 : 0;
       const bIsOfficial = !String(b.codeTT09).startsWith('DATA-') ? 1 : 0;
       if (aIsOfficial !== bIsOfficial) return bIsOfficial - aIsOfficial;
 
-      return b.evidence.length - a.evidence.length || a.name.localeCompare(b.name, 'vi');
+      return a.name.localeCompare(b.name, 'vi');
     });
 }

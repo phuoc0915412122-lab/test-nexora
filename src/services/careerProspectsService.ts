@@ -82,6 +82,43 @@ export function resolveAuditedCareerProspects(
     };
   }
 
+  // 1B. NHÓM NGHỆ THUẬT MÚA, BIÊN ĐẠO & VŨ ĐẠO BIỂU DIỄN
+  if (
+    norm.includes('mua') ||
+    norm.includes('bien dao') ||
+    norm.includes('vu dao') ||
+    norm.includes('khieu vu')
+  ) {
+    return {
+      sectorTitle: 'Nghệ thuật Múa, Biên đạo & Vũ đạo Biểu diễn',
+      salaryRange: {
+        fresher: '10 – 18 triệu/tháng (biên chế nhà hát / hợp đồng show)',
+        midLevel: '20 – 45 triệu/tháng',
+        senior: '50 – 120+ triệu/chương trình hoặc sở hữu học viện'
+      },
+      directlyRelatedJobs: [
+        'Diễn viên múa / Vũ công chuyên nghiệp tại nhà hát & sân khấu',
+        'Biên đạo múa sân khấu, nhạc kịch, MV ca nhạc & live concert',
+        'Giảng viên & Huấn luyện viên múa tại Học viện / Trung tâm vũ đạo',
+        'Đạo diễn nghệ thuật hình thể & dàn dựng tiết mục sự kiện lớn',
+        'Nghệ sĩ Đoàn Văn công Quân đội / Công an nhân dân'
+      ],
+      employers: [
+        'Nhà hát Ca Múa Nhạc Quốc gia, Nhà hát Giao hưởng Nhạc Vũ Kịch (VNOB, HBSO)',
+        'Đoàn Văn công Quân đội & Đoàn Nghệ thuật Công an nhân dân',
+        'Đài truyền hình (VTV, HTV), công ty giải trí & tổ chức lễ hội',
+        'Trường Đại học Sân khấu - Điện ảnh, Học viện Múa & trung tâm đào tạo vũ đạo'
+      ],
+      keySkills: [
+        'Kỹ thuật múa cổ điển, dân gian dân tộc & múa đương đại',
+        'Tư duy biên đạo đội hình, ánh sáng và âm nhạc sân khấu',
+        'Sức bền thể chất, cảm thụ tiết tấu và biểu cảm hình thể',
+        'Sư phạm & phương pháp huấn luyện kỹ thuật múa'
+      ],
+      prospectSummary: `Sinh viên tốt nghiệp ngành ${majorName} tại ${schoolLabel} được đào tạo bài bản về kỹ thuật hình thể, biên đạo và huấn luyện múa chuyên nghiệp. Nhu cầu dàn dựng show truyền hình, concert, lễ hội văn hóa và trung tâm dạy nhảy hiện đại mang lại thu nhập và cơ hội nghề nghiệp rất năng động.`
+    };
+  }
+
   // 2. NHÓM SÂN KHẤU - ĐIỆN ẢNH - TRUYỀN HÌNH
   if (
     norm.includes('dien vien') || 

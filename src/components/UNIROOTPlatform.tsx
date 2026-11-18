@@ -2363,7 +2363,11 @@ const MajorsExplorerView: React.FC<{
       if (!map.has(name)) {
         let sector = 'KY_THUAT_CONG_NGHE';
         const n = name.toLowerCase();
-        if (n.includes('thông tin') || n.includes('trí tuệ nhân tạo') || n.includes('vi mạch') || n.includes('bán dẫn') || n.includes('khoa học dữ liệu') || n.includes('phần mềm') || n.includes('mạng máy tính') || n.includes('an toàn')) {
+        if (n.includes('an ninh') || n.includes('cảnh sát') || n.includes('quân sự') || n.includes('quân y') || n.includes('sĩ quan') || n.includes('quốc phòng') || n.includes('biên phòng') || n.includes('hậu cần') || n.includes('điều tra hình sự')) {
+          sector = 'CONG_AN_QUAN_DOI';
+        } else if (n.includes('múa') || n.includes('nhảy') || n.includes('biên đạo') || n.includes('diễn viên') || n.includes('sân khấu') || n.includes('kiến trúc') || n.includes('mỹ thuật') || n.includes('thiết kế đồ họa') || n.includes('thiết kế nội thất') || n.includes('thiết kế thời trang') || n.includes('thể dục') || n.includes('âm nhạc') || n.includes('thanh nhạc') || n.includes('nhạc cụ')) {
+          sector = 'KIEN_TRUC_NGHE_THUAT_TDTT';
+        } else if (n.includes('thông tin') || n.includes('trí tuệ nhân tạo') || n.includes('vi mạch') || n.includes('bán dẫn') || n.includes('khoa học dữ liệu') || n.includes('phần mềm') || n.includes('mạng máy tính') || n.includes('an toàn')) {
           sector = 'CNTT_BAN_DAN_AI';
         } else if (n.includes('kinh tế') || n.includes('quản trị') || n.includes('tài chính') || n.includes('ngân hàng') || n.includes('kế toán') || n.includes('kiểm toán') || n.includes('marketing') || n.includes('logistics') || n.includes('thương mại')) {
           sector = 'KINH_TE_QUAN_TRI';
@@ -2373,12 +2377,8 @@ const MajorsExplorerView: React.FC<{
           sector = 'SU_PHAM_GIAO_DUC';
         } else if (n.includes('luật') || n.includes('hành chính') || n.includes('quản lý nhà nước')) {
           sector = 'LUAT_HANH_CHINH';
-        } else if (n.includes('an ninh') || n.includes('cảnh sát') || n.includes('quân sự') || n.includes('sĩ quan')) {
-          sector = 'CONG_AN_QUAN_DOI';
         } else if (n.includes('xã hội') || n.includes('ngôn ngữ') || n.includes('báo chí') || n.includes('triết học') || n.includes('lịch sử') || n.includes('đông phương')) {
           sector = 'XA_HOI_NHAN_VAN';
-        } else if (n.includes('kiến trúc') || n.includes('mỹ thuật') || n.includes('thiết kế đồ họa') || n.includes('thể dục') || n.includes('âm nhạc')) {
-          sector = 'KIEN_TRUC_NGHE_THUAT_TDTT';
         }
 
         let tuition = '24 - 42 tr/năm';
@@ -2416,7 +2416,7 @@ const MajorsExplorerView: React.FC<{
       }
     });
 
-    return Array.from(map.values()).map(m => {
+    const list = Array.from(map.values()).map(m => {
       const min = m.cutoffs.length > 0 ? Math.min(...m.cutoffs) : 21.0;
       const max = m.cutoffs.length > 0 ? Math.max(...m.cutoffs) : 28.5;
       return {
@@ -2425,6 +2425,29 @@ const MajorsExplorerView: React.FC<{
         cutoffRange: min === max ? `${min.toFixed(2)}` : `${min.toFixed(2)} - ${max.toFixed(2)}`
       };
     }).sort((a, b) => b.schoolsCount - a.schoolsCount);
+
+    // Interleave round-robin by sector so specialized sectors (Defense, Dance/Arts, Law, Medical...) appear equitably on page 1
+    const bySector = new Map<string, typeof list>();
+    for (const item of list) {
+      const arr = bySector.get(item.sector) || [];
+      arr.push(item);
+      bySector.set(item.sector, arr);
+    }
+    const balanced: typeof list = [];
+    const sectorBuckets = Array.from(bySector.values());
+    let round = 0;
+    while (balanced.length < list.length) {
+      let added = false;
+      for (const bucket of sectorBuckets) {
+        if (round < bucket.length) {
+          balanced.push(bucket[round]);
+          added = true;
+        }
+      }
+      if (!added) break;
+      round++;
+    }
+    return balanced;
   }, []);
 
   const filteredMajors = useMemo(() => {
@@ -2494,9 +2517,9 @@ const MajorsExplorerView: React.FC<{
               <option value="Y_DUOC_SUC_KHOE">Y Dược - Sức khỏe</option>
               <option value="SU_PHAM_GIAO_DUC">Sư phạm - Giáo dục</option>
               <option value="LUAT_HANH_CHINH">Luật - Hành chính</option>
-              <option value="CONG_AN_QUAN_DOI">Công an - Quân đội</option>
+              <option value="CONG_AN_QUAN_DOI">Công an - Quân đội - Quốc phòng</option>
               <option value="XA_HOI_NHAN_VAN">Xã hội - Nhân văn</option>
-              <option value="KIEN_TRUC_NGHE_THUAT_TDTT">Kiến trúc - Mỹ thuật</option>
+              <option value="KIEN_TRUC_NGHE_THUAT_TDTT">Kiến trúc - Nghệ thuật - Múa - TDTT</option>
             </select>
           </div>
 
@@ -2521,6 +2544,9 @@ const MajorsExplorerView: React.FC<{
               <option value="D14">D14 (Ngữ văn-Lịch sử-Tiếng Anh)</option>
               <option value="X06">X06 (Toán-Vật lí-Tin học)</option>
               <option value="V00">V00 (Toán-Vật lí-Vẽ)</option>
+              <option value="S00">S00 (Văn-Năng khiếu Múa/Sân khấu)</option>
+              <option value="N00">N00 (Văn-Thẩm âm-Thanh nhạc)</option>
+              <option value="R00">R00 (Văn-Sử-Năng khiếu Báo chí/NT)</option>
             </select>
           </div>
 
@@ -2869,7 +2895,11 @@ const UniversitiesListView: React.FC<{
             <option value="KINH_TE_QUAN_TRI">Kinh tế - Quản trị</option>
             <option value="Y_DUOC_SUC_KHOE">Y Dược - Sức khỏe</option>
             <option value="SU_PHAM_GIAO_DUC">Sư phạm - Giáo dục</option>
-            <option value="CONG_AN_QUAN_DOI">Công an - Quân đội</option>
+            <option value="LUAT_HANH_CHINH">Luật - Hành chính</option>
+            <option value="CONG_AN_QUAN_DOI">Công an - Quân đội - Quốc phòng</option>
+            <option value="XA_HOI_NHAN_VAN">Xã hội - Nhân văn</option>
+            <option value="KIEN_TRUC_NGHE_THUAT_TDTT">Kiến trúc - Nghệ thuật - Múa - TDTT</option>
+            <option value="NONG_LAM_NGU_SINH_HOC">Nông Lâm Ngư - Sinh học</option>
           </select>
 
           <select

@@ -476,11 +476,13 @@ export const COMBINATION_SUBJECTS_MAP: Record<string, string[]> = {
   A01: ['math', 'physics', 'english'],
   A02: ['math', 'physics', 'biology'],
   B00: ['math', 'chemistry', 'biology'],
+  B08: ['math', 'biology', 'english'],
   C00: ['literature', 'history', 'geography'],
   C01: ['literature', 'math', 'physics'],
   C02: ['literature', 'math', 'chemistry'],
   C03: ['literature', 'math', 'history'],
   C04: ['literature', 'math', 'geography'],
+  C14: ['literature', 'math', 'economicLegal'],
   D01: ['math', 'literature', 'english'],
   D07: ['math', 'chemistry', 'english'],
   D08: ['math', 'biology', 'english'],
@@ -488,29 +490,31 @@ export const COMBINATION_SUBJECTS_MAP: Record<string, string[]> = {
   D10: ['math', 'geography', 'english'],
   D14: ['literature', 'history', 'english'],
   D15: ['literature', 'geography', 'english'],
-  H00: ['literature'],
-  H01: ['math', 'literature'],
-  H04: ['math', 'english'],
-  H06: ['literature', 'english'],
-  V00: ['math', 'physics'],
-  V01: ['math', 'literature'],
-  V02: ['math', 'english'],
-  N00: ['literature'],
-  N01: ['literature'],
-  N02: ['literature'],
-  N03: ['literature'],
-  N04: ['literature'],
-  N05: ['literature'],
-  M00: ['math', 'literature'],
-  M01: ['literature', 'history'],
-  T00: ['math', 'biology'],
-  T01: ['math', 'chemistry'],
-  R00: ['literature', 'history'],
-  R02: ['literature', 'math'],
-  R03: ['literature', 'english'],
-  S00: ['literature'],
-  S01: ['math'],
-  X06: ['math', 'informatics', 'english']
+  H00: ['literature', 'apt_hinhHoa', 'apt_trangTri'],
+  H01: ['math', 'literature', 'apt_hinhHoa'],
+  H02: ['math', 'apt_hinhHoa', 'apt_trangTri'],
+  H04: ['math', 'english', 'apt_veMyThuat'],
+  H06: ['literature', 'english', 'apt_veMyThuat'],
+  V00: ['math', 'physics', 'apt_veMyThuat'],
+  V01: ['math', 'literature', 'apt_veMyThuat'],
+  V02: ['math', 'english', 'apt_veMyThuat'],
+  N00: ['literature', 'apt_thamAm', 'apt_thanhNhac'],
+  N01: ['literature', 'apt_thamAm', 'apt_thanhNhac'],
+  N02: ['literature', 'apt_thamAm'],
+  N03: ['literature', 'apt_thanhNhac'],
+  N04: ['literature', 'apt_thamAm'],
+  N05: ['literature', 'apt_thanhNhac'],
+  M00: ['math', 'literature', 'apt_mamNon'],
+  M01: ['literature', 'history', 'apt_mamNon'],
+  T00: ['math', 'biology', 'apt_theThao'],
+  T01: ['math', 'chemistry', 'apt_theThao'],
+  R00: ['literature', 'history', 'apt_baoChi'],
+  R02: ['literature', 'math', 'apt_baoChi'],
+  R03: ['literature', 'english', 'apt_baoChi'],
+  S00: ['literature', 'apt_dienXuat'],
+  S01: ['math', 'apt_dienXuat'],
+  X06: ['math', 'informatics', 'english'],
+  K01: ['math', 'literature', 'informatics']
 };
 
 /**
@@ -546,7 +550,8 @@ export function linkAndRankMajorsWithDossier(
     SU_PHAM_GIAO_DUC: ['giao tiếp', 'đám đông', 'kiên nhẫn', 'giảng dạy'],
     LUAT_HANH_CHINH: ['đọc nhiều', 'văn bản', 'tranh luận', 'luật pháp'],
     XA_HOI_NHAN_VAN: ['viết lách', 'giao tiếp', 'đám đông'],
-    KIEN_TRUC_NGHE_THUAT_TDTT: ['vẽ', 'mỹ thuật', 'thể thao', 'thể chất']
+    KIEN_TRUC_NGHE_THUAT_TDTT: ['vẽ', 'mỹ thuật', 'thể thao', 'thể chất', 'múa', 'sân khấu', 'ngại biểu diễn'],
+    CONG_AN_QUAN_DOI: ['thể lực kém', 'cận nặng', 'sợ kỷ luật', 'ngại rèn luyện']
   };
   const ranked = rankMajorsByEvidence(catalog, riasecProfile, interestsText, aiSuggestedNames);
 
@@ -635,11 +640,15 @@ export function linkAndRankMajorsWithDossier(
     const bAi = (b as any).aiMatchIndex !== undefined && (b as any).aiMatchIndex >= 0 ? (b as any).aiMatchIndex : 999;
     if (aAi !== bAi) return aAi - bAi;
 
+    const riasecDiff = (b.interestSimilarityIndex ?? 0) - (a.interestSimilarityIndex ?? 0);
+    if (riasecDiff !== 0) return riasecDiff;
+
+    const comboDiff = (b.bestComboScore ?? -1) - (a.bestComboScore ?? -1);
+    if (comboDiff !== 0) return comboDiff;
+
     const aIsOfficial = !String(a.codeTT09).startsWith('DATA-') ? 1 : 0;
     const bIsOfficial = !String(b.codeTT09).startsWith('DATA-') ? 1 : 0;
-    if (aIsOfficial !== bIsOfficial) return bIsOfficial - aIsOfficial;
-
-    return (b.interestSimilarityIndex ?? 0) - (a.interestSimilarityIndex ?? 0);
+    return bIsOfficial - aIsOfficial;
   });
 
   return mapped;
@@ -738,6 +747,10 @@ export async function handleDossierAnalysisRequest({
     apt_trangTri: 'Trang trí/Bố cục màu',
     apt_thamAm: 'Thẩm âm & Tiết tấu (Âm nhạc)',
     apt_thanhNhac: 'Thanh nhạc/Biểu diễn',
+    apt_theThao: 'Năng khiếu Thể dục thể thao',
+    apt_mamNon: 'Năng khiếu Mầm non',
+    apt_baoChi: 'Năng khiếu Báo chí',
+    apt_dienXuat: 'Năng khiếu Diễn xuất / Múa & Hình thể',
     apt_nangKhieuTDTT: 'Năng khiếu Thể dục thể thao',
     apt_nangKhieuMamNon: 'Năng khiếu Mầm non',
     apt_nangKhieuBaoChi: 'Năng khiếu Báo chí',

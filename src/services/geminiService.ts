@@ -2,6 +2,10 @@ import seedData from '../data/seed_data.json';
 import { LearnerProfile, AIAnalysisRecommendation } from '../types';
 import { VERIFIED_PROGRAMS_DATABASE } from '../data/verifiedAdmissionDatabase';
 import { retrieveRelevantWebData } from './knowledgeRetriever';
+import { CAREER_CATALOG } from './careerCatalog';
+import { SECTOR_RIASEC_VECTORS } from '../data/riasecSectorProfiles';
+import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessment/recommendationEngine';
+import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
 
 const formatProgramTuition = (program: (typeof VERIFIED_PROGRAMS_DATABASE)[number]) => {
   const amount = program.tuitionMlnYear === 0
@@ -1633,6 +1637,10 @@ export async function requestGeminiDossierDiagnosis(params: {
     apt_trangTri: 'Trang trí/Bố cục màu',
     apt_thamAm: 'Thẩm âm & Tiết tấu (Âm nhạc)',
     apt_thanhNhac: 'Thanh nhạc/Biểu diễn',
+    apt_theThao: 'Năng khiếu Thể dục thể thao',
+    apt_mamNon: 'Năng khiếu Mầm non',
+    apt_baoChi: 'Năng khiếu Báo chí',
+    apt_dienXuat: 'Năng khiếu Diễn xuất / Múa & Hình thể',
     apt_nangKhieuTDTT: 'Năng khiếu Thể dục thể thao',
     apt_nangKhieuMamNon: 'Năng khiếu Mầm non',
     apt_nangKhieuBaoChi: 'Năng khiếu Báo chí',
@@ -1641,16 +1649,25 @@ export async function requestGeminiDossierDiagnosis(params: {
 
   const enteredList: string[] = [];
   const missingList: string[] = [];
+  const seenLabels = new Set<string>();
   for (const [key, label] of Object.entries(subjectLabels)) {
     const val = allScores[key];
     if (typeof val === 'number' && !isNaN(val) && val >= 0 && val <= 10) {
-      enteredList.push(`${label}: ${val.toFixed(1)}đ`);
-    } else if (!key.startsWith('apt_')) {
+      if (!seenLabels.has(label)) {
+        enteredList.push(`${label}: ${val.toFixed(1)}đ`);
+        seenLabels.add(label);
+      }
+    } else if (!key.startsWith('apt_') && !seenLabels.has(label)) {
       missingList.push(label);
     }
   }
 
-  const catalogList = ((seedData as any).majorCatalogLevelIV || []) as any[];
+  const seedCatalogList = ((seedData as any).majorCatalogLevelIV || []) as any[];
+  const seedCodes = new Set(seedCatalogList.map((m) => m.codeTT09));
+  const extraCatalog = CAREER_CATALOG.filter(
+    (m) => !seedCodes.has(m.codeTT09) && (m.sector === 'CONG_AN_QUAN_DOI' || m.sector === 'KIEN_TRUC_NGHE_THUAT_TDTT' || m.programCount >= 4)
+  ).slice(0, 60);
+  const catalogList = [...seedCatalogList, ...extraCatalog];
   const catalogSummary = catalogList.map(m =>
     `- [${m.codeTT09}] ${m.name} (Lĩnh vực: ${m.sector}, Tổ hợp xét tuyển: ${(m.admissionsCombos || []).join(', ')})`
   ).join('\n');
@@ -2056,12 +2073,18 @@ USER_REQUEST:
   try {
     const proxyController = new AbortController();
     const proxyTimeout = setTimeout(() => proxyController.abort(), 50000);
+    const mergedInterests = [params.careerInterests, params.personalInterests].filter(Boolean).join('. ');
     const res = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        scores: allScores,
-        personalInterests: params.personalInterests,
+        scores: params.scores || {},
+        aptitudeScores: params.aptitudeScores || {},
+        careerInterests: mergedInterests,
+        personalInterests: mergedInterests,
+        careerStrengths: params.careerStrengths || '',
+        careerWeaknesses: params.careerWeaknesses || '',
+        dominantRiasec: params.dominantRiasec || '',
         riasec: params.riasec,
         personalQuestion: params.personalQuestion,
         careerGoalInterest: params.careerGoalInterest
@@ -2072,944 +2095,338 @@ USER_REQUEST:
     if (res.ok) {
       const data = await res.json();
       if (data.analysis) {
-        return {
-          success: true,
-          modelUsed: data.modelUsed || 'Gemini Cloud Proxy',
-          diagnosis: data.analysis
-        };
+        const analysis = data.analysis;
+        const rawList = Array.isArray(analysis.recommendations) && analysis.recommendations.length > 0
+          ? analysis.recommendations
+          : (Array.isArray(analysis.recommendedMajors) ? analysis.recommendedMajors : []);
+        const normalizedProxyRecs = rawList.map((r: any, idx: number) => ({
+          id: r.id || (r.codeTT09 ? `major_${r.codeTT09}` : `major_proxy_${idx + 1}`),
+          type: 'major',
+          name: r.name || 'Ngành đào tạo',
+          codeTT09: r.codeTT09 || '',
+          reason: r.reason || r.whyFit || 'Phù hợp với định hướng và hồ sơ năng lực đã cung cấp.',
+          advantages: Array.isArray(r.advantages) && r.advantages.length > 0
+            ? r.advantages
+            : (r.evidence ? [String(r.evidence)] : ['Phù hợp với năng lực học tập thực tế']),
+          considerations: Array.isArray(r.considerations) && r.considerations.length > 0
+            ? r.considerations
+            : (r.nextStep ? [String(r.nextStep)] : ['Đối chiếu thêm đề án tuyển sinh chính thức 2026']),
+          suitableCombos: Array.isArray(r.suitableCombos) && r.suitableCombos.length > 0
+            ? r.suitableCombos
+            : (Array.isArray(r.admissionsCombos) ? r.admissionsCombos : undefined),
+          evidence_status: r.evidence_status || 'verified',
+          missing_information: r.missing_information || []
+        }));
+        if (normalizedProxyRecs.length > 0) {
+          return {
+            success: true,
+            modelUsed: data.modelUsed || 'Gemini Cloud Proxy',
+            diagnosis: {
+              ...analysis,
+              user_profile_summary: analysis.user_profile_summary || analysis.directAnswer || analysis.headline,
+              recommendations: normalizedProxyRecs
+            }
+          };
+        }
       }
     }
   } catch {}
 
-  // 3. Deterministic Scientific Fallback adhering to Section 8 format
-  const hasArts = Object.entries(params.aptitudeScores || {}).some(([_, v]) => typeof v === 'number' && v > 0);
-  const mathVal = typeof params.scores.math === 'number' ? params.scores.math : null;
-  const litVal = typeof params.scores.literature === 'number' ? params.scores.literature : null;
+  // 3. Multi-Factor Balanced Deterministic Engine (40% Sở thích & Thế mạnh - Điểm yếu | 35% Điểm thi & Năng khiếu | 25% Holland RIASEC)
+  const normVi = (v: string) => v
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .toLowerCase();
+
+  const rawProfileText = `${params.careerInterests || ''} ${params.personalInterests || ''} ${params.careerStrengths || ''} ${params.careerGoalInterest || ''} ${params.personalQuestion || ''}`.trim();
+  const profileNorm = normVi(rawProfileText);
+  const weaknessesRaw = (params.careerWeaknesses || '').trim();
+  const weaknessesNorm = normVi(weaknessesRaw);
 
   const riasec = (params.riasec || {}) as Record<string, number | '' | undefined>;
-  const scoreA = Number(riasec.A) || 0;
-  const scoreI = Number(riasec.I) || 0;
-  const scoreR = Number(riasec.R) || 0;
-  const scoreS = Number(riasec.S) || 0;
-  const scoreE = Number(riasec.E) || 0;
-  const scoreC = Number(riasec.C) || 0;
+  const riasecNums = {
+    R: Number(riasec.R) || 0,
+    I: Number(riasec.I) || 0,
+    A: Number(riasec.A) || 0,
+    S: Number(riasec.S) || 0,
+    E: Number(riasec.E) || 0,
+    C: Number(riasec.C) || 0
+  };
+  const hasValidRiasec = Math.max(...Object.values(riasecNums)) > Math.min(...Object.values(riasecNums));
 
-  const maxRiasecScore = Math.max(scoreR, scoreI, scoreA, scoreS, scoreE, scoreC);
-  const dominantStr = (params.dominantRiasec || '').toUpperCase();
+  const culturalScoreEntries = Object.entries(params.scores || {}).filter(([_, v]) => typeof v === 'number' && !isNaN(v) && v > 0);
+  const aptScoresObj = {
+    hinhHoa: Number(params.aptitudeScores?.apt_hinhHoa) || 0,
+    trangTri: Number(params.aptitudeScores?.apt_trangTri) || 0,
+    veMyThuat: Number(params.aptitudeScores?.apt_veMyThuat) || 0,
+    thamAm: Number(params.aptitudeScores?.apt_thamAm) || 0,
+    thanhNhac: Number(params.aptitudeScores?.apt_thanhNhac) || 0,
+    theThao: Number(params.aptitudeScores?.apt_theThao ?? params.aptitudeScores?.apt_nangKhieuTDTT) || 0,
+    mamNon: Number(params.aptitudeScores?.apt_mamNon ?? params.aptitudeScores?.apt_nangKhieuMamNon) || 0,
+    baoChi: Number(params.aptitudeScores?.apt_baoChi ?? params.aptitudeScores?.apt_nangKhieuBaoChi) || 0,
+    dienXuat: Number(params.aptitudeScores?.apt_dienXuat ?? params.aptitudeScores?.apt_nangKhieuDienXuat) || 0
+  };
+  const hasAnyAptitude = Object.values(aptScoresObj).some((v) => v > 0);
+  const hasAnyAcademicInput = culturalScoreEntries.length > 0 || hasAnyAptitude;
+  const hasAnyTraitInput = profileNorm.length > 0 || weaknessesNorm.length > 0;
 
-  const allProfileText = `${params.careerInterests || ''} ${params.personalInterests || ''} ${params.careerStrengths || ''}`.toLowerCase();
+  const wTrait = hasAnyTraitInput ? 0.40 : 0.05;
+  const wAcad = hasAnyAcademicInput ? 0.35 : 0.15;
+  const wRiasec = hasValidRiasec ? 0.25 : 0.10;
+  const wSum = wTrait + wAcad + wRiasec;
 
-  const isExplicitArtInterest = allProfileText.includes('nghệ thuật') || allProfileText.includes('hội họa') || allProfileText.includes('âm nhạc') || allProfileText.includes('thiết kế') || allProfileText.includes('diễn viên') || allProfileText.includes('kiến trúc') || allProfileText.includes('đồ họa') || allProfileText.includes('mỹ thuật') || allProfileText.includes('thanh nhạc') || allProfileText.includes('điện ảnh');
-  const isArtisticProfile = (scoreA >= 30 && scoreA === maxRiasecScore) || (dominantStr.includes('A') && scoreA >= 30) || hasArts || isExplicitArtInterest;
+  const DOMAIN_RULES: Array<{
+    keywords: string[];
+    sectors?: string[];
+    majorBoosts?: string[];
+  }> = [
+    { keywords: ['mua', 'nhay', 'bien dao', 'vu dao', 'khieu vu', 'dan vu', 'ballet', 'hiphop'], majorBoosts: ['mua', 'bien dao', 'huan luyen mua', 'dien vien mua', 'dien vien san khau'] },
+    { keywords: ['quoc phong', 'quan doi', 'quan su', 'si quan', 'luc quan', 'hai quan', 'khong quan', 'bien phong', 'hau can', 'cong an', 'canh sat', 'an ninh', 'dieu tra', 'trinh sat', 'vu trang', 'quan y'], sectors: ['CONG_AN_QUAN_DOI'], majorBoosts: ['quan su', 'an ninh', 'canh sat', 'dieu tra', 'quan y', 'vu khi'] },
+    { keywords: ['dien vien', 'san khau', 'dien anh', 'dao dien', 'mc', 'kich'], majorBoosts: ['dien vien', 'san khau', 'truyen thong'] },
+    { keywords: ['am nhac', 'thanh nhac', 'hat', 'nhac cu', 'piano', 'guitar', 'producer'], majorBoosts: ['thanh nhac', 'am nhac', 'nhac cu'] },
+    { keywords: ['thiet ke', 'do hoa', 've', 'my thuat', 'hoi hoa', 'kien truc', 'noi that', 'thoi trang'], majorBoosts: ['thiet ke', 'kien truc', 'hoi hoa', 'my thuat'] },
+    { keywords: ['the thao', 'huan luyen', 'the hinh', 'gym', 'bong da', 'boi loi'], majorBoosts: ['the chat', 'the thao'] },
+    { keywords: ['mam non', 'tre em', 'cham soc tre'], majorBoosts: ['mam non', 'giao duc'] },
+    { keywords: ['su pham', 'giao vien', 'giang day', 'day hoc'], sectors: ['SU_PHAM_GIAO_DUC'] },
+    { keywords: ['bao chi', 'truyen thong', 'viet lach', 'pr', 'quan he cong chung', 'ngon ngu', 'ngoai giao', 'tam ly', 'xa hoi'], sectors: ['XA_HOI_NHAN_VAN'] },
+    { keywords: ['luat', 'phap ly', 'toa an', 'kiem sat', 'hanh chinh'], sectors: ['LUAT_HANH_CHINH'] },
+    { keywords: ['ai', 'tri tue nhan tao', 'cong nghe', 'phan mem', 'lap trinh', 'may tinh', 'du lieu', 'an ninh mang', 'ban dan', 'vi mach'], sectors: ['CNTT_BAN_DAN_AI'] },
+    { keywords: ['co khi', 'ky thuat', 'tu dong hoa', 'robot', 'dien tu', 'o to', 'xay dung', 'che tao'], sectors: ['KY_THUAT_CONG_NGHE'] },
+    { keywords: ['y khoa', 'bac si', 'duoc', 'dieu duong', 'y te', 'rang ham mat', 'cham soc suc khoe'], sectors: ['Y_DUOC_SUC_KHOE'] },
+    { keywords: ['kinh doanh', 'quan tri', 'tai chinh', 'ngan hang', 'ke toan', 'kiem toan', 'marketing', 'thuong mai', 'logistics', 'khoi nghiep', 'kinh te'], sectors: ['KINH_TE_QUAN_TRI'] },
+    { keywords: ['nong nghiep', 'lam nghiep', 'thuy san', 'thu y', 'moi truong', 'sinh hoc', 'thuc pham'], sectors: ['NONG_LAM_NGU_SINH_HOC'] }
+  ];
 
-  const isExplicitSocialInterest = allProfileText.includes('xã hội') || allProfileText.includes('sư phạm') || allProfileText.includes('tâm lý') || allProfileText.includes('giáo dục') || allProfileText.includes('công tác xã hội') || allProfileText.includes('báo chí') || allProfileText.includes('truyền thông') || allProfileText.includes('luật') || allProfileText.includes('quan hệ công chúng') || allProfileText.includes('nhân văn');
-  const isSocialProfile = (scoreS >= 30 && scoreS === maxRiasecScore) || (dominantStr.includes('S') && scoreS >= 30) || isExplicitSocialInterest;
+  const WEAKNESS_PENALTIES: Array<{
+    weakKeywords: string[];
+    conflictSectors?: string[];
+    conflictMajors?: string[];
+    warning: string;
+  }> = [
+    { weakKeywords: ['so mau', 'khong chiu duoc mau', 'so benh vien', 'ngat xiu'], conflictSectors: ['Y_DUOC_SUC_KHOE'], warning: 'Môi trường Y tế tiếp xúc trực tiếp với máu và bệnh nhân' },
+    { weakKeywords: ['ngai giao tiep', 'so dam dong', 'it noi', 'huong noi'], conflictSectors: ['KINH_TE_QUAN_TRI', 'SU_PHAM_GIAO_DUC'], conflictMajors: ['quan he cong chung', 'bao chi', 'dien vien', 'luat', 'marketing'], warning: 'Ngành đòi hỏi giao tiếp, thuyết trình và tương tác xã hội cao' },
+    { weakKeywords: ['kem toan', 'so toan', 'yeu toan', 'so con so', 'ghet toan'], conflictSectors: ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE'], conflictMajors: ['ke toan', 'kiem toan', 'tai chinh', 'toan', 'du lieu', 'vi mach'], warning: 'Ngành yêu cầu nền tảng Toán học và tính toán định lượng cao' },
+    { weakKeywords: ['khong thich ngoi lau', 'ngoi mot cho', 'ghet may tinh', 'moi mat'], conflictSectors: ['CNTT_BAN_DAN_AI'], conflictMajors: ['ke toan', 'phan mem', 'khoa hoc may tinh'], warning: 'Công việc thường xuyên làm việc tập trung với máy tính' },
+    { weakKeywords: ['khong biet ve', 've xau', 'kem tham my'], conflictMajors: ['thiet ke', 'kien truc', 'hoi hoa', 'my thuat'], warning: 'Ngành yêu cầu năng khiếu vẽ và thẩm mỹ tạo hình' },
+    { weakKeywords: ['the luc kem', 'ngai van dong', 'can nang', 'so ky luat'], conflictSectors: ['CONG_AN_QUAN_DOI'], conflictMajors: ['the chat', 'the thao', 'mua'], warning: 'Ngành yêu cầu thể lực, hình thể và tính kỷ luật cao' },
+    { weakKeywords: ['ngai bieu dien', 'so san khau', 'khong thich nhay', 'khong thich mua'], conflictMajors: ['mua', 'bien dao', 'dien vien', 'thanh nhac', 'san khau'], warning: 'Ngành gắn liền với biểu diễn trực tiếp trước khán giả' }
+  ];
 
-  const isExplicitEnterprisingInterest = allProfileText.includes('kinh doanh') || allProfileText.includes('quản trị') || allProfileText.includes('lãnh đạo') || allProfileText.includes('khởi nghiệp') || allProfileText.includes('bán hàng') || allProfileText.includes('thương mại') || allProfileText.includes('đàm phán') || allProfileText.includes('doanh nghiệp') || allProfileText.includes('marketing');
-  const isEnterprisingProfile = (scoreE >= 30 && scoreE === maxRiasecScore) || (dominantStr.includes('E') && scoreE >= 30) || isExplicitEnterprisingInterest;
+  const normalizedAllScores: Record<string, number | '' | undefined> = { ...allScores };
+  const candidateCatalog = [...CAREER_CATALOG];
 
-  const isExplicitRealistInterest = allProfileText.includes('cơ khí') || allProfileText.includes('chế tạo') || allProfileText.includes('máy móc') || allProfileText.includes('xây dựng') || allProfileText.includes('ô tô') || allProfileText.includes('điện tử') || allProfileText.includes('nông nghiệp') || allProfileText.includes('lâm nghiệp') || allProfileText.includes('công trình') || allProfileText.includes('vận hành');
-  const isRealisticProfile = (scoreR >= 30 && scoreR === maxRiasecScore) || (dominantStr.includes('R') && scoreR >= 30) || isExplicitRealistInterest;
+  const scoredMajors = candidateCatalog.map((major) => {
+    const majorNameNorm = normVi(major.name);
+    const sectorKey = major.sector || 'NGANH_KHAC';
 
-  const isExplicitInvestigativeInterest = allProfileText.includes('nghiên cứu') || allProfileText.includes('khoa học') || allProfileText.includes('toán') || allProfileText.includes('thống kê') || allProfileText.includes('dữ liệu') || allProfileText.includes('sinh học') || allProfileText.includes('vật lý') || allProfileText.includes('hóa học') || allProfileText.includes('môi trường');
-  const isInvestigativeProfile = (scoreI >= 30 && scoreI === maxRiasecScore) || (dominantStr.includes('I') && scoreI >= 30) || isExplicitInvestigativeInterest;
-
-  const isExplicitConventionalInterest = allProfileText.includes('kế toán') || allProfileText.includes('kiểm toán') || allProfileText.includes('ngân hàng') || allProfileText.includes('hành chính') || allProfileText.includes('văn phòng') || allProfileText.includes('hồ sơ') || allProfileText.includes('thống kê') || allProfileText.includes('quy trình') || allProfileText.includes('thuế');
-  const isConventionalProfile = (scoreC >= 30 && scoreC === maxRiasecScore) || (dominantStr.includes('C') && scoreC >= 30) || isExplicitConventionalInterest;
-
-  const isExplicitTechInterest = allProfileText.includes('ai') || allProfileText.includes('công nghệ') || allProfileText.includes('máy tính') || allProfileText.includes('lập trình') || allProfileText.includes('phần mềm') || (typeof params.scores.informatics === 'number' && params.scores.informatics >= 8.0);
-  const isTechProfile = isExplicitTechInterest && !isEnterprisingProfile && !isConventionalProfile && !isRealisticProfile && !isArtisticProfile;
-
-  const isMedical = (allProfileText.includes('y khoa') || allProfileText.includes('y dược') || allProfileText.includes('bác sĩ') || allProfileText.includes('dược') || allProfileText.includes('y tế') || allProfileText.includes('bệnh viện') || allProfileText.includes('răng') || allProfileText.includes('điều dưỡng')) ||
-    (typeof params.scores.biology === 'number' && params.scores.biology >= 8.0 && typeof params.scores.chemistry === 'number' && params.scores.chemistry >= 8.0 && !isTechProfile && !isArtisticProfile);
-
-  const isHumanities = ((litVal !== null && litVal >= 7.0) || isSocialProfile) && !isTechProfile && !isMedical && !isArtisticProfile && !isEnterprisingProfile && !isRealisticProfile && !isConventionalProfile;
-  const isSTEM = ((mathVal !== null && mathVal >= 7.5) && (litVal === null || mathVal >= litVal)) || isTechProfile;
-
-  const fallbackSummary = isEnterprisingProfile
-    ? 'Học sinh có tố chất nổi bật về Quản trị, Lãnh đạo, Đàm phán kinh doanh và Khởi nghiệp (Mật mã Holland nhóm E - Enterprising).'
-    : isRealisticProfile
-    ? 'Học sinh có thiên hướng Kỹ thuật, Cơ khí chế tạo, Vận hành hệ thống và Công nghệ ứng dụng (Mật mã Holland nhóm R - Realistic).'
-    : isInvestigativeProfile
-    ? 'Học sinh sở hữu tư duy Nghiên cứu khoa học, Logic trừu tượng, Phân tích dữ liệu và Khám phá chuyên sâu (Mật mã Holland nhóm I - Investigative).'
-    : isConventionalProfile
-    ? 'Học sinh có năng lực vượt trội về Nghiệp vụ chuẩn mực, Kế toán, Quản trị dữ liệu tài chính và Tổ chức quy trình (Mật mã Holland nhóm C - Conventional).'
-    : isArtisticProfile
-    ? 'Học sinh có thiên hướng nghệ thuật, thẩm mỹ thị giác và sáng tạo biểu đạt vượt trội (Mật mã Holland nhóm A - Artistic).'
-    : isSocialProfile || isHumanities
-    ? 'Học sinh có tố chất sâu sắc về Khoa học Xã hội, thấu hiểu tâm lý, sư phạm và phụng sự cộng đồng (Mật mã Holland nhóm S - Social).'
-    : isTechProfile
-    ? 'Học sinh có thiên hướng công nghệ cao, tư duy logic giải thuật và định hướng sâu về Trí tuệ nhân tạo (AI) / Khoa học máy tính.'
-    : isMedical
-    ? 'Học sinh có tố chất vững vàng về Khoa học Sức khỏe, tư duy cẩn trọng và lòng trắc ẩn chăm sóc con người.'
-    : hasArts
-    ? 'Học sinh thể hiện năng khiếu nghệ thuật, thị giác hoặc thể chất rõ rệt.'
-    : 'Hồ sơ học tập năng động, cân bằng tư duy định lượng lẫn quản trị kinh tế.';
-
-  const fallbackRecs: RecommendationItem[] = isArtisticProfile ? [
-    {
-      id: 'major_7210403',
-      type: 'major',
-      name: 'Thiết kế đồ họa',
-      reason: 'Phát huy tối đa tư duy thẩm mỹ, sáng tạo thị giác và mật mã Holland nhóm Nghệ thuật (Artistic) vượt trội.',
-      advantages: ['Không gian sáng tạo nội dung số, game và truyền thông rộng lớn', 'Lợi thế tuyển sinh tổ hợp H00, H01, H04, V00'],
-      considerations: ['Cần rèn luyện thêm kỹ năng sử dụng các phần mềm đồ họa chuyên nghiệp'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7580101',
-      type: 'major',
-      name: 'Kiến trúc',
-      reason: 'Giao thoa hoàn hảo giữa năng khiếu tạo hình nghệ thuật và tư duy tổ chức không gian công trình.',
-      advantages: ['Vị thế nghề nghiệp danh giá, cơ hội hành nghề kiến trúc sư công trình độc lập', 'Lợi thế tổ hợp V00, V01, V02, H01'],
-      considerations: ['Áp lực đồ án kiến trúc và yêu cầu kỹ năng vẽ tay hình họa vững'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7210205',
-      type: 'major',
-      name: 'Thanh nhạc & Biểu diễn âm nhạc',
-      reason: 'Đặc biệt phù hợp với năng khiếu âm nhạc, nhạc lý và khả năng biểu đạt cảm xúc sân khấu.',
-      advantages: ['Cơ hội trở thành nghệ sĩ biểu diễn, ca sĩ chuyên nghiệp hoặc giảng viên âm nhạc', 'Lợi thế tuyển sinh tổ hợp N00, N01, N02'],
-      considerations: ['Đòi hỏi sự kiên trì luyện thanh và trau dồi nhạc mục chuyên sâu'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7580108',
-      type: 'major',
-      name: 'Thiết kế nội thất',
-      reason: 'Tư duy bố cục màu sắc, vật liệu và thẩm mỹ không gian sống đương đại.',
-      advantages: ['Thị trường bất động sản cao cấp và nhà ở thông minh có nhu cầu nhân lực thiết kế rất lớn', 'Tổ hợp H01, H02, V00, V01'],
-      considerations: ['Cần kết hợp kiến thức vật liệu xây dựng và ánh sáng kiến trúc'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7210404',
-      type: 'major',
-      name: 'Thiết kế thời trang',
-      reason: 'Bản sắc phong cách cá nhân, nhạy bén xu hướng và năng lực phác thảo mẫu trang phục.',
-      advantages: ['Công nghiệp thời trang và thương hiệu cá nhân phát triển mạnh mẽ', 'Tổ hợp H00, H01, H06'],
-      considerations: ['Cạnh tranh cao và đòi hỏi liên tục cập nhật xu hướng quốc tế'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7210103',
-      type: 'major',
-      name: 'Hội họa & Mỹ thuật tạo hình',
-      reason: 'Đỉnh cao sáng tác mỹ thuật thuần túy, nắm vững ngôn ngữ hội họa sơn dầu, lụa và sơn mài.',
-      advantages: ['Tự do sáng tác độc bản, tham gia triển lãm mỹ thuật quốc gia và quốc tế', 'Tổ hợp H00, H01'],
-      considerations: ['Cần xây dựng phong cách nghệ thuật độc đáo và kiên định'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7210234',
-      type: 'major',
-      name: 'Diễn viên kịch, điện ảnh - truyền hình',
-      reason: 'Khả năng hóa thân nhân vật, tiếng nói sân khấu và giải phóng hình thể biểu cảm.',
-      advantages: ['Cơ hội đóng phim điện ảnh, truyền hình, kịch nói và các sản phẩm giải trí số', 'Tổ hợp S00'],
-      considerations: ['Lịch quay phim không cố định và yêu cầu sức bền thể lực tốt'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7210235',
-      type: 'major',
-      name: 'Đạo diễn điện ảnh & Truyền hình',
-      reason: 'Tư duy dàn dựng câu chuyện bằng hình ảnh, chỉ đạo diễn xuất và ngôn ngữ điện ảnh.',
-      advantages: ['Lãnh đạo sáng tạo các dự án phim ảnh, video ca nhạc và phim quảng cáo', 'Tổ hợp S00, S01, R00'],
-      considerations: ['Đòi hỏi tầm nhìn bao quát và kỹ năng quản lý đoàn làm phim'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7320104',
-      type: 'major',
-      name: 'Truyền thông đa phương tiện',
-      reason: 'Kết hợp mỹ thuật ứng dụng, biên tập video và sản xuất nội dung số đa kênh.',
-      advantages: ['Tính ứng dụng cực kỳ linh hoạt, mọi doanh nghiệp đều cần nhân lực media', 'Tổ hợp D01, C00, H04'],
-      considerations: ['Áp lực tiến độ sản xuất nội dung nhanh'],
-      evidence_status: 'verified',
-      missing_information: []
+    let riasecFit = 50;
+    const targetVec = SECTOR_RIASEC_VECTORS[sectorKey];
+    if (hasValidRiasec && targetVec) {
+      const corr = correlateRiasecProfiles(riasecNums, targetVec);
+      riasecFit = correlationToSimilarityIndex(corr) ?? 50;
     }
-  ] : isTechProfile ? [
-    {
-      id: 'major_7480101',
-      type: 'major',
-      name: 'Khoa học máy tính',
-      reason: 'Phù hợp sâu sắc với định hướng AI, khả năng học hỏi nhanh và điểm số xuất sắc ở các môn Toán học, Tin học, Vật lý. Lợi thế điểm tổ hợp A00, A01 vượt trội.',
-      advantages: ['Lợi thế tuyển sinh vào các trường đại học công nghệ hàng đầu', 'Nền tảng cốt lõi cho các kỹ sư và chuyên gia AI tương lai'],
-      considerations: ['Đòi hỏi tính kỷ luật cao và tiếp tục rèn luyện kỹ năng giải thuật toán chuyên sâu'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480201',
-      type: 'major',
-      name: 'Công nghệ thông tin',
-      reason: 'Nền tảng công nghệ toàn diện, mở rộng năng lực ứng dụng phần mềm, phát triển hệ thống và sản phẩm số.',
-      advantages: ['Thị trường việc làm rộng lớn và tính ứng dụng cao', 'Nhiều chuyên ngành phát triển theo sở trường'],
-      considerations: ['Cần liên tục cập nhật công nghệ mới và nâng cao năng lực tiếng Anh'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520208',
-      type: 'major',
-      name: 'Kỹ thuật vi mạch bán dẫn',
-      reason: 'Đón đầu xu hướng công nghệ lõi phần cứng và thiết kế vi mạch bán dẫn phục vụ hạ tầng AI thế hệ mới.',
-      advantages: ['Được ưu tiên đầu tư trọng điểm quốc gia', 'Cơ hội học bổng và làm việc tại các tập đoàn quốc tế'],
-      considerations: ['Yêu cầu kiến thức vững chắc về Toán giải tích và Vật lý'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520216',
-      type: 'major',
-      name: 'Kỹ thuật điều khiển và tự động hóa',
-      reason: 'Kết hợp giữa lập trình thông minh, hệ thống cảm biến và cơ cấu robot tự hành.',
-      advantages: ['Nhu cầu rất cao trong các nhà máy thông minh và công nghiệp 4.0', 'Tổ hợp A00, A01 điểm số cao'],
-      considerations: ['Đòi hỏi tư duy tích hợp phần cứng lẫn phần mềm'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480103',
-      type: 'major',
-      name: 'Kỹ thuật phần mềm',
-      reason: 'Tập trung chuyên sâu vào quy trình kiến trúc, kiểm thử và xây dựng các hệ sinh thái phần mềm quy mô lớn.',
-      advantages: ['Thu nhập khởi điểm cao và linh hoạt làm việc toàn cầu', 'Dễ dàng chuyển đổi linh hoạt các chuyên môn số'],
-      considerations: ['Cần rèn luyện kỹ năng làm việc nhóm và thiết kế hệ thống'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480109',
-      type: 'major',
-      name: 'Khoa học dữ liệu',
-      reason: 'Giao thoa giữa Toán thống kê, máy học (Machine Learning) và phân tích dữ liệu kinh doanh.',
-      advantages: ['Ngành nghề mũi nhọn của nền kinh tế số và AI', 'Lợi thế với điểm Toán 10 và Tin 10'],
-      considerations: ['Yêu cầu tư duy mô hình hóa toán học sâu'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480202',
-      type: 'major',
-      name: 'An toàn thông tin',
-      reason: 'Bảo vệ không gian số, an ninh mạng, mã hóa và hệ thống phòng thủ dữ liệu doanh nghiệp.',
-      advantages: ['Nhu cầu nhân lực an ninh mạng cấp thiết trên toàn cầu', 'Chính sách đãi ngộ cao'],
-      considerations: ['Đòi hỏi sự am hiểu sâu về hệ điều hành, mạng và đạo đức bảo mật'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480204',
-      type: 'major',
-      name: 'Hệ thống thông tin',
-      reason: 'Cầu nối giữa công nghệ máy tính và quản trị vận hành tổ chức, tối ưu hóa quy trình số.',
-      advantages: ['Phù hợp với các bạn vừa thích công nghệ vừa muốn phát triển kỹ năng quản lý dự án'],
-      considerations: ['Cần bổ sung kiến thức về kinh doanh và chuỗi cung ứng'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340122',
-      type: 'major',
-      name: 'Thương mại điện tử',
-      reason: 'Ứng dụng nền tảng công nghệ số và phân tích hành vi người dùng vào kinh doanh trực tuyến.',
-      advantages: ['Tốc độ tăng trưởng thị trường nhanh chóng', 'Đa dạng cơ hội khởi nghiệp công nghệ'],
-      considerations: ['Cạnh tranh thị trường cao và thay đổi xu hướng liên tục'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : (isHumanities ? [
-    {
-      id: 'major_7320104',
-      type: 'major',
-      name: 'Truyền thông đa phương tiện',
-      reason: 'Phù hợp với năng lực ngôn ngữ và tư duy thẩm mỹ sáng tạo.',
-      advantages: ['Lợi thế điểm các môn Ngữ văn/Ngoại ngữ', 'Cơ hội việc làm đa dạng trong kỷ nguyên số'],
-      considerations: ['Cạnh tranh điểm chuẩn tổ hợp C00, D01 tại các trường hàng đầu'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7320101',
-      type: 'major',
-      name: 'Báo chí',
-      reason: 'Khai thác tối đa khả năng diễn đạt, lập luận và phân tích thông tin.',
-      advantages: ['Phù hợp với tổ hợp C00, D01, D14'],
-      considerations: ['Đòi hỏi tính chủ động và kỹ năng tác nghiệp thực tế'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7320108',
-      type: 'major',
-      name: 'Quan hệ công chúng',
-      reason: 'Xây dựng hình ảnh, chiến lược truyền thông và kết nối xã hội.',
-      advantages: ['Môi trường năng động, phát huy tối đa kỹ năng giao tiếp'],
-      considerations: ['Cần rèn luyện tính kiên nhẫn xử lý khủng hoảng'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7220201',
-      type: 'major',
-      name: 'Ngôn ngữ Anh',
-      reason: 'Nền tảng giao tiếp quốc tế và biên phiên dịch chất lượng cao.',
-      advantages: ['Cơ hội nghề nghiệp toàn cầu'],
-      considerations: ['Cần phát triển thêm kỹ năng chuyên ngành bổ trợ'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7310401',
-      type: 'major',
-      name: 'Tâm lý học',
-      reason: 'Nghiên cứu hành vi con người và tư vấn tâm lý giáo dục, xã hội.',
-      advantages: ['Nhu cầu chăm sóc sức khỏe tinh thần ngày càng tăng'],
-      considerations: ['Đòi hỏi sự kiên nhẫn và thấu cảm sâu sắc'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7380101',
-      type: 'major',
-      name: 'Luật',
-      reason: 'Tư duy phản biện sắc bén và khả năng nghiên cứu văn bản pháp luật.',
-      advantages: ['Nghề nghiệp chuẩn mực, uy tín cao trong xã hội'],
-      considerations: ['Khối lượng kiến thức và văn bản cần nghiên cứu lớn'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7140217',
-      type: 'major',
-      name: 'Sư phạm Ngữ văn',
-      reason: 'Đào tạo giáo viên Ngữ văn, được miễn học phí theo Nghị định 116.',
-      advantages: ['Chính sách hỗ trợ học phí và sinh hoạt phí từ Nhà nước'],
-      considerations: ['Chỉ tiêu tuyển sinh được quy định chặt chẽ theo nhu cầu địa phương'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7140231',
-      type: 'major',
-      name: 'Sư phạm Tiếng Anh',
-      reason: 'Giảng dạy ngoại ngữ chất lượng cao với điểm xét tuyển đầu vào xuất sắc.',
-      advantages: ['Miễn học phí NĐ 116, nhu cầu giáo viên tiếng Anh bền vững'],
-      considerations: ['Điểm chuẩn đầu vào luôn ở top cao'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7310301',
-      type: 'major',
-      name: 'Xã hội học & Công tác xã hội',
-      reason: 'Nghiên cứu cấu trúc xã hội, phát triển chính sách cộng đồng và thấu cảm phụng sự con người.',
-      advantages: ['Ý nghĩa xã hội cao, cơ hội làm việc tại các tổ chức phi chính phủ (NGO) và cơ quan quản lý phát triển', 'Tổ hợp C00, D01'],
-      considerations: ['Cần rèn luyện tính kiên nhẫn và kỹ năng lắng nghe chia sẻ'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : (isMedical ? [
-    {
-      id: 'major_7720101',
-      type: 'major',
-      name: 'Y khoa',
-      reason: 'Đào tạo Bác sĩ đa khoa, phát huy tối đa điểm số Sinh học, Hóa học và tinh thần trách nhiệm y đức.',
-      advantages: ['Uy tín nghề nghiệp xã hội cao nhất', 'Ý nghĩa nhân văn to lớn'],
-      considerations: ['Thời gian đào tạo 6 năm và áp lực học tập lâm sàng cường độ cao'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720201',
-      type: 'major',
-      name: 'Dược học',
-      reason: 'Chuyên gia về dược phẩm, tương tác thuốc và công nghiệp bào chế thuốc hiện đại.',
-      advantages: ['Cơ hội việc làm rộng mở tại bệnh viện, viện nghiên cứu và tập đoàn đa quốc gia'],
-      considerations: ['Yêu cầu kiến thức Hóa dược và độ chuẩn xác tuyệt đối'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720501',
-      type: 'major',
-      name: 'Răng - Hàm - Mặt',
-      reason: 'Chuyên sâu về nha khoa thẩm mỹ, phẫu thuật chỉnh hình hàm mặt và chăm sóc răng miệng.',
-      advantages: ['Thu nhập và khả năng tự chủ phòng khám cao'],
-      considerations: ['Đòi hỏi sự khéo léo của đôi bàn tay và tính tỉ mỉ'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720601',
-      type: 'major',
-      name: 'Kỹ thuật xét nghiệm y học',
-      reason: 'Phân tích bệnh phẩm, sinh hóa miễn dịch hỗ trợ chẩn đoán chính xác bệnh lý.',
-      advantages: ['Lực lượng chủ chốt trong y tế hiện đại và tầm soát bệnh'],
-      considerations: ['Làm việc trong môi trường phòng xét nghiệm nghiêm ngặt'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720301',
-      type: 'major',
-      name: 'Điều dưỡng',
-      reason: 'Trụ cột chăm sóc, theo dõi và phục hồi sức khỏe người bệnh.',
-      advantages: ['Cơ hội làm việc và định cư quốc tế (Đức, Nhật Bản) rất lớn'],
-      considerations: ['Yêu cầu tính kiên nhẫn và lòng trắc ẩn cao'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720115',
-      type: 'major',
-      name: 'Y học cổ truyền',
-      reason: 'Kết hợp tinh hoa y học phương Đông với tiến bộ khoa học hiện đại.',
-      advantages: ['Nhu cầu điều trị tự nhiên, dưỡng sinh và phục hồi chức năng tăng cao'],
-      considerations: ['Khối lượng kiến thức y văn cổ và dược liệu phong phú'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720602',
-      type: 'major',
-      name: 'Kỹ thuật hình ảnh y học',
-      reason: 'Vận hành các hệ thống X-quang, CT-Scanner, MRI chẩn đoán hình ảnh kỹ thuật số.',
-      advantages: ['Ứng dụng công nghệ cao trong y tế'],
-      considerations: ['Tuân thủ nghiêm quy chuẩn an toàn bức xạ'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720701',
-      type: 'major',
-      name: 'Y tế công cộng',
-      reason: 'Nghiên cứu dịch tễ, chính sách y tế và phòng ngừa dịch bệnh cộng đồng.',
-      advantages: ['Phù hợp với các tổ chức phi chính phủ và cơ quan hoạch định y tế'],
-      considerations: ['Tập trung nhiều vào quản trị y tế và thống kê'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7420201',
-      type: 'major',
-      name: 'Công nghệ sinh học',
-      reason: 'Nghiên cứu công nghệ gen, vi sinh và ứng dụng y sinh học hiện đại.',
-      advantages: ['Đột phá khoa học tương lai, tiềm năng nghiên cứu cao'],
-      considerations: ['Đòi hỏi sự kiên trì trong phòng thí nghiệm'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : isEnterprisingProfile ? [
-    {
-      id: 'major_7340101',
-      type: 'major',
-      name: 'Quản trị kinh doanh',
-      reason: 'Phát huy tối đa mật mã Holland E (Enterprising): Năng lực lãnh đạo, tổ chức bộ máy, hoạch định chiến lược và điều hành doanh nghiệp.',
-      advantages: ['Vị thế then chốt trong mọi tổ chức kinh tế, linh hoạt luân chuyển các bộ phận quản lý', 'Lợi thế xét tuyển các tổ hợp A01, D01, D07, A00'],
-      considerations: ['Cần tích cực rèn luyện kỹ năng thực tế và tư duy quản trị dự án từ sớm'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340121',
-      type: 'major',
-      name: 'Kinh doanh thương mại & Khởi nghiệp',
-      reason: 'Thúc đẩy tinh thần khởi xướng dự án mới, tìm kiếm thị trường ngách và dẫn dắt mô hình kinh doanh bứt phá.',
-      advantages: ['Phát triển tư duy khởi nghiệp độc lập, khả năng làm chủ các chuỗi bán lẻ và dịch vụ', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Yêu cầu bản lĩnh dám chấp nhận rủi ro thị trường và khả năng chịu áp lực cao'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340120',
-      type: 'major',
-      name: 'Kinh doanh quốc tế',
-      reason: 'Nắm bắt thị trường thương mại toàn cầu, đàm phán hợp đồng xuyên quốc gia và quản trị chuỗi giá trị quốc tế.',
-      advantages: ['Môi trường làm việc đa văn hóa tại các tập đoàn đa quốc gia và tổ chức ngoại giao thương mại', 'Tổ hợp D01, A01, D07'],
-      considerations: ['Đòi hỏi ngoại ngữ thành thạo và năng lực thấu hiểu luật pháp quốc tế'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340115',
-      type: 'major',
-      name: 'Marketing & Quản trị thương hiệu',
-      reason: 'Khả năng thuyết phục khách hàng, kiến tạo chiến dịch truyền thông và phát triển thị phần sản phẩm.',
-      advantages: ['Nhu cầu tuyển dụng top đầu mọi ngành nghề, phát huy tư duy cạnh tranh nhạy bén', 'Tổ hợp D01, A01, C00'],
-      considerations: ['Cần liên tục cập nhật công nghệ dữ liệu tiếp thị số và hành vi tiêu dùng'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340201',
-      type: 'major',
-      name: 'Tài chính - Ngân hàng',
-      reason: 'Điều phối dòng tiền, thẩm định dự án đầu tư và làm việc với các quỹ đầu tư tài chính.',
-      advantages: ['Cơ hội thăng tiến cao lên vị trí Giám đốc tài chính (CFO), quản lý danh mục đầu tư', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Yêu cầu sự cẩn trọng và tư duy phân tích nhạy bén'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340404',
-      type: 'major',
-      name: 'Quản trị nhân lực',
-      reason: 'Nắm bắt tâm lý con người, tuyển dụng nhân tài và xây dựng văn hóa doanh nghiệp gắn kết.',
-      advantages: ['Đóng vai trò đối tác chiến lược nhân sự (HRBP) của ban giám đốc', 'Tổ hợp D01, C00, A01'],
-      considerations: ['Đòi hỏi kỹ năng giao tiếp thấu cảm và giải quyết mâu thuẫn khéo léo'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7810201',
-      type: 'major',
-      name: 'Quản trị khách sạn',
-      reason: 'Dịch vụ cao cấp, vận hành hệ thống nghỉ dưỡng và kỹ năng quản lý trải nghiệm khách hàng tinh tế.',
-      advantages: ['Ngành công nghiệp không khói bùng nổ, cơ hội làm việc tại chuỗi khách sạn 5 sao quốc tế', 'Tổ hợp D01, A01'],
-      considerations: ['Cần tác phong chuyên nghiệp và khả năng ứng biến linh hoạt'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340116',
-      type: 'major',
-      name: 'Bất động sản',
-      reason: 'Thẩm định giá, môi giới dự án và đầu tư phát triển các tổ hợp đô thị thương mại.',
-      advantages: ['Biên độ thu nhập hấp dẫn, mở rộng mạng lưới quan hệ doanh nhân', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Tính chu kỳ kinh tế và yêu cầu am hiểu sâu về quy hoạch đất đai'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7380107',
-      type: 'major',
-      name: 'Luật kinh tế',
-      reason: 'Bảo vệ quyền lợi doanh nghiệp trong đàm phán hợp đồng, sáp nhập mua bán (M&A) và giải quyết tranh chấp.',
-      advantages: ['Trọng tài thương mại và cố vấn pháp lý cấp cao cho các tập đoàn', 'Tổ hợp A00, A01, C00, D01'],
-      considerations: ['Cần trí nhớ văn bản pháp lý tốt và tư duy tranh biện logic'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : isRealisticProfile ? [
-    {
-      id: 'major_7520103',
-      type: 'major',
-      name: 'Kỹ thuật cơ khí',
-      reason: 'Chuẩn mực mật mã Holland R (Realistic): Khả năng tư duy không gian, làm việc với máy móc, chế tạo chi tiết và tối ưu hóa hệ thống vật lý.',
-      advantages: ['Xương sống của nền sản xuất công nghiệp, cơ hội làm việc rộng khắp các nhà máy', 'Lợi thế tổ hợp A00, A01'],
-      considerations: ['Yêu cầu sức bền thể lực và sự kiên nhẫn khi thao tác kỹ thuật'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520114',
-      type: 'major',
-      name: 'Kỹ thuật cơ điện tử',
-      reason: 'Tích hợp giữa cơ khí chính xác, mạch điện tử và hệ thống điều khiển thông minh trong robot.',
-      advantages: ['Lĩnh vực then chốt của công nghiệp 4.0 và tự động hóa nhà máy', 'Tổ hợp A00, A01'],
-      considerations: ['Đòi hỏi học song song cả phần cứng cơ khí lẫn phần mềm lập trình'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520216',
-      type: 'major',
-      name: 'Kỹ thuật điều khiển và tự động hóa',
-      reason: 'Thiết kế hệ thống dây chuyền tự động, cánh tay robot và giám sát vận hành công nghiệp thông minh.',
-      advantages: ['Nhu cầu tuyển dụng kỹ sư tự động hóa luôn ở mức rất cao với chế độ đãi ngộ tốt', 'Tổ hợp A00, A01, D07'],
-      considerations: ['Yêu cầu kiến thức Toán lý và tư duy điều khiển vững vàng'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520130',
-      type: 'major',
-      name: 'Kỹ thuật ô tô',
-      reason: 'Nghiên cứu cấu tạo động cơ, hệ thống khung gầm, xe điện (EV) và công nghệ di chuyển thông minh.',
-      advantages: ['Ngành công nghiệp ô tô và xe điện đang bùng nổ mạnh mẽ tại Việt Nam', 'Tổ hợp A00, A01'],
-      considerations: ['Cần thường xuyên cập nhật kiến thức về pin và hệ thống điện tử trên xe'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520201',
-      type: 'major',
-      name: 'Kỹ thuật điện, điện tử',
-      reason: 'Vận hành lưới điện, thiết kế mạch vi xử lý và các thiết bị năng lượng.',
-      advantages: ['Ứng dụng đa dạng từ hạ tầng năng lượng quốc gia đến thiết bị tiêu dùng thông minh', 'Tổ hợp A00, A01'],
-      considerations: ['Tuân thủ nghiêm ngặt quy tắc an toàn kỹ thuật điện'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7580201',
-      type: 'major',
-      name: 'Kỹ thuật xây dựng',
-      reason: 'Tính toán kết cấu, thi công công trình dân dụng, cầu đường và hạ tầng giao thông.',
-      advantages: ['Trực tiếp tạo nên những công trình thế kỷ, cơ hội chỉ huy trưởng công trường', 'Tổ hợp A00, A01, V00'],
-      considerations: ['Thời gian làm việc tại công trường ngoài trời nhiều'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7510202',
-      type: 'major',
-      name: 'Công nghệ chế tạo máy',
-      reason: 'Lập trình máy công cụ CNC, công nghệ in 3D kim loại và tối ưu dây chuyền sản xuất cơ khí.',
-      advantages: ['Lực lượng nòng cốt trong các tập đoàn chế tạo quốc tế như Samsung, LG, VinFast', 'Tổ hợp A00, A01'],
-      considerations: ['Đòi hỏi sự tỉ mỉ và độ chính xác tính bằng micromet'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7620110',
-      type: 'major',
-      name: 'Khoa học cây trồng & Nông nghiệp công nghệ cao',
-      reason: 'Ứng dụng nhà kính thông minh, cảm biến IoT và nông nghiệp chính xác.',
-      advantages: ['Xu hướng chuyển dịch nông nghiệp bền vững và an ninh lương thực', 'Tổ hợp A00, B00'],
-      considerations: ['Đòi hỏi tình yêu với thiên nhiên và sự gắn bó thực địa'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520115',
-      type: 'major',
-      name: 'Kỹ thuật nhiệt & Năng lượng tái tạo',
-      reason: 'Hệ thống điều hòa không khí công nghiệp, điện gió, điện mặt trời và chuyển dịch năng lượng xanh.',
-      advantages: ['Đón đầu xu hướng Net Zero 2050 và nhu cầu năng lượng sạch', 'Tổ hợp A00, A01'],
-      considerations: ['Cần nắm chắc các định luật nhiệt động lực học'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : isInvestigativeProfile ? [
-    {
-      id: 'major_7480109',
-      type: 'major',
-      name: 'Khoa học dữ liệu',
-      reason: 'Phát huy tối đa mật mã Holland I (Investigative): Tư duy trừu tượng, tìm kiếm quy luật ẩn trong dữ liệu lớn và mô hình hóa máy học.',
-      advantages: ['Vị trí chuyên gia hàng đầu trong kỷ nguyên AI với thu nhập vượt trội', 'Lợi thế tổ hợp A00, A01, D01, D07'],
-      considerations: ['Yêu cầu kiến thức sâu về Toán xác suất thống kê và đại số tuyến tính'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480101',
-      type: 'major',
-      name: 'Khoa học máy tính',
-      reason: 'Nghiên cứu cấu trúc dữ liệu, độ phức tạp thuật toán và nền tảng cốt lõi của trí tuệ nhân tạo.',
-      advantages: ['Nền tảng hàn lâm vững chắc để vươn lên thành nhà nghiên cứu AI quốc tế', 'Tổ hợp A00, A01'],
-      considerations: ['Đòi hỏi tính tự học cao và tư duy logic chặt chẽ'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7460112',
-      type: 'major',
-      name: 'Toán ứng dụng',
-      reason: 'Giải quyết các bài toán tối ưu hóa phức tạp trong kinh tế, công nghệ và khoa học tự nhiên.',
-      advantages: ['Dễ dàng học lên chuyên sâu hoặc chuyển đổi sang định lượng tài chính, AI', 'Tổ hợp A00, A01'],
-      considerations: ['Khối lượng kiến thức lý thuyết trừu tượng cao'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7420201',
-      type: 'major',
-      name: 'Công nghệ sinh học',
-      reason: 'Khám phá bí ẩn mã gen, nuôi cấy tế bào và ứng dụng vi sinh vào y dược học.',
-      advantages: ['Ngành công nghệ tương lai mang tính đột phá của thế kỷ 21', 'Tổ hợp B00, A00'],
-      considerations: ['Đòi hỏi sự kiên trì nghiên cứu nhiều năm trong phòng thí nghiệm'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520402',
-      type: 'major',
-      name: 'Vật lý kỹ thuật & Bán dẫn',
-      reason: 'Nghiên cứu tính chất vật liệu nano, vật lý lượng tử và chế tạo chip vi mạch bán dẫn.',
-      advantages: ['Trọng điểm đầu tư quốc gia với cơ hội học bổng và việc làm quốc tế', 'Tổ hợp A00, A01'],
-      considerations: ['Yêu cầu học lực môn Vật lý và Toán học xuất sắc'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7720201',
-      type: 'major',
-      name: 'Hóa dược & Công nghệ hóa học',
-      reason: 'Nghiên cứu cấu trúc phân tử và tổng hợp các hoạt chất dược phẩm mới.',
-      advantages: ['Vị thế then chốt trong ngành công nghiệp dược phẩm và hóa mỹ phẩm', 'Tổ hợp A00, B00, D07'],
-      considerations: ['Tuân thủ nghiêm ngặt quy trình an toàn hóa chất'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7440301',
-      type: 'major',
-      name: 'Khoa học môi trường',
-      reason: 'Quan trắc sinh thái, phân tích ô nhiễm và nghiên cứu giải pháp ứng phó biến đổi khí hậu.',
-      advantages: ['Cơ hội làm việc tại các tổ chức quốc tế và cơ quan hoạch định chính sách xanh', 'Tổ hợp A00, B00'],
-      considerations: ['Kết hợp cả nghiên cứu phòng thí nghiệm và khảo sát thực địa'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7310101',
-      type: 'major',
-      name: 'Kinh tế lượng & Phân tích định lượng',
-      reason: 'Xây dựng mô hình toán kinh tế để dự báo thị trường và đánh giá tác động chính sách vĩ mô.',
-      advantages: ['Vị trí nghiên cứu phân tích cao cấp tại các ngân hàng trung ương và quỹ đầu tư', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Đòi hỏi tư duy phản biện và khả năng lập luận định lượng'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480107',
-      type: 'major',
-      name: 'Trí tuệ nhân tạo (AI)',
-      reason: 'Nghiên cứu mạng nơ-ron sâu (Deep Learning), xử lý ngôn ngữ tự nhiên và thị giác máy tính.',
-      advantages: ['Làn sóng công nghệ dẫn đầu thế giới với vô số cơ hội sáng tạo', 'Tổ hợp A00, A01'],
-      considerations: ['Tốc độ tiến hóa công nghệ cực nhanh đòi hỏi liên tục đọc bài báo khoa học'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : isConventionalProfile ? [
-    {
-      id: 'major_7340301',
-      type: 'major',
-      name: 'Kế toán',
-      reason: 'Chuẩn mực mật mã Holland C (Conventional): Độ chính xác tuyệt đối, tôn trọng quy chuẩn, xử lý chứng từ và kiểm soát dữ liệu tài chính.',
-      advantages: ['Mọi doanh nghiệp và cơ quan nhà nước đều bắt buộc phải có kế toán viên', 'Lợi thế tổ hợp A00, A01, D01, D07'],
-      considerations: ['Cần tính kiên nhẫn, trung thực và cẩn trọng đến từng con số'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340302',
-      type: 'major',
-      name: 'Kiểm toán',
-      reason: 'Kiểm tra tính trung thực, hợp lý của báo cáo tài chính và đánh giá hệ thống kiểm soát nội bộ.',
-      advantages: ['Môi trường làm việc danh giá tại các công ty kiểm toán Big 4, lộ trình thăng tiến rõ ràng', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Mùa bận kiểm toán có cường độ làm việc cao'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340201',
-      type: 'major',
-      name: 'Tài chính - Ngân hàng',
-      reason: 'Quy trình thẩm định tín dụng, quản trị rủi ro thanh khoản và nghiệp vụ thanh toán chuẩn mực.',
-      advantages: ['Hệ thống định chế tài chính phát triển ổn định, chế độ phúc lợi tốt', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Chịu trách nhiệm pháp lý cao trong quy trình cấp vốn'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340405',
-      type: 'major',
-      name: 'Hệ thống thông tin quản lý (MIS)',
-      reason: 'Thiết kế cơ sở dữ liệu doanh nghiệp, triển khai hệ thống ERP và tối ưu hóa quy trình nghiệp vụ số.',
-      advantages: ['Cầu nối hoàn hảo giữa người làm nghiệp vụ và đội ngũ kỹ thuật công nghệ', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Cần am hiểu cả quy trình kế toán - tài chính lẫn logic phần mềm'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7460201',
-      type: 'major',
-      name: 'Thống kê kinh tế',
-      reason: 'Thu thập, làm sạch và tổng hợp dữ liệu thống kê phục vụ quản lý và ra quyết định.',
-      advantages: ['Cơ hội làm việc tại Tổng cục Thống kê, các cơ quan nghiên cứu thị trường và tập đoàn lớn', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Đòi hỏi sự tỉ mỉ trong việc phân loại chỉ tiêu'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7320303',
-      type: 'major',
-      name: 'Quản trị văn phòng & Lưu trữ học',
-      reason: 'Quy chuẩn hóa công tác văn thư, quản lý hồ sơ bảo mật và điều phối thông tin hành chính.',
-      advantages: ['Môi trường công sở ổn định, quy củ, ít áp lực doanh số', 'Tổ hợp C00, D01, D14'],
-      considerations: ['Yêu cầu tính cẩn thận và kỹ năng sắp xếp khoa học'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7380101',
-      type: 'major',
-      name: 'Luật hành chính',
-      reason: 'Soạn thảo văn bản quy phạm pháp luật, thẩm tra thủ tục hành chính và quản lý công.',
-      advantages: ['Cán bộ pháp chế cơ quan hành chính nhà nước và tổ chức đoàn thể', 'Tổ hợp C00, D01'],
-      considerations: ['Khối lượng văn bản pháp lý cần tra cứu rất lớn'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340206',
-      type: 'major',
-      name: 'Thuế và Hải quan',
-      reason: 'Quy trình kê khai thuế, kiểm tra hồ sơ xuất nhập khẩu và kiểm soát tuân thủ hải quan.',
-      advantages: ['Nhu cầu thường trực tại các công ty logistics xuất nhập khẩu và cơ quan thuế', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Đòi hỏi nắm vững các thông tư biểu thuế cập nhật liên tục'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7510605',
-      type: 'major',
-      name: 'Logistics và Quản lý chuỗi cung ứng',
-      reason: 'Quản lý kho bãi, theo dõi vận đơn chứng từ và tối ưu hóa quy trình điều vận hàng hóa.',
-      advantages: ['Ngành kinh tế mũi nhọn, cơ hội việc làm rộng mở tại các cảng biển và trung tâm phân phối', 'Tổ hợp A00, A01, D01'],
-      considerations: ['Cần kỹ năng xử lý giấy tờ hải quan và điều phối giờ giấc chính xác'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ] : [
-    {
-      id: 'major_7480201',
-      type: 'major',
-      name: 'Công nghệ thông tin',
-      reason: 'Phù hợp với tư duy logic giải thuật và các tổ hợp có môn Toán, Kỹ thuật.',
-      advantages: ['Nhu cầu thị trường lao động cao và cơ hội việc làm rộng khắp', 'Lợi thế với tổ hợp A00, A01'],
-      considerations: ['Cần rèn luyện tính kiên trì và tự học công nghệ mới liên tục'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340120',
-      type: 'major',
-      name: 'Kinh doanh quốc tế',
-      reason: 'Nắm bắt thị trường thương mại toàn cầu, quản trị chuỗi cung ứng và logistics.',
-      advantages: ['Môi trường làm việc năng động, cơ hội hội nhập quốc tế cao'],
-      considerations: ['Đòi hỏi ngoại ngữ thành thạo và kỹ năng đàm phán'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340115',
-      type: 'major',
-      name: 'Marketing',
-      reason: 'Nghiên cứu thị trường, xây dựng thương hiệu, sáng tạo nội dung và truyền thông số.',
-      advantages: ['Cơ hội việc làm đa dạng trong mọi loại hình doanh nghiệp'],
-      considerations: ['Áp lực cạnh tranh và sự thay đổi xu hướng nhanh chóng'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7480101',
-      type: 'major',
-      name: 'Khoa học máy tính',
-      reason: 'Tư duy thuật toán, cấu trúc dữ liệu và nền tảng phát triển giải pháp công nghệ cao.',
-      advantages: ['Vị thế cốt lõi trong kỷ nguyên trí tuệ nhân tạo và dữ liệu lớn'],
-      considerations: ['Yêu cầu năng lực Toán học và tư duy trừu tượng sâu sắc'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340201',
-      type: 'major',
-      name: 'Tài chính - Ngân hàng',
-      reason: 'Quản trị nguồn vốn, thị trường chứng khoán, phân tích tài chính và công nghệ Fintech.',
-      advantages: ['Thu nhập ổn định và nhiều cơ hội thăng tiến tại các định chế tài chính'],
-      considerations: ['Yêu cầu độ nhạy bén với số liệu và tính trung thực tuyệt đối'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7510605',
-      type: 'major',
-      name: 'Logistics và Quản lý chuỗi cung ứng',
-      reason: 'Điều phối dòng chảy hàng hóa, vận tải quốc tế và tối ưu hóa kho vận toàn cầu.',
-      advantages: ['Việt Nam là trung tâm logistics chiến lược của khu vực, nhu cầu nhân lực rất lớn'],
-      considerations: ['Đòi hỏi khả năng xử lý tình huống linh hoạt'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340101',
-      type: 'major',
-      name: 'Quản trị kinh doanh',
-      reason: 'Bao quát toàn diện các chức năng quản trị: nhân sự, chiến lược, vận hành và khởi nghiệp.',
-      advantages: ['Kiến thức tổng quát, dễ dàng thích ứng với nhiều vị trí doanh nghiệp'],
-      considerations: ['Cần tích lũy kinh nghiệm thực tế sớm để định hình chuyên môn sâu'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7340122',
-      type: 'major',
-      name: 'Thương mại điện tử',
-      reason: 'Giao thoa giữa giải pháp công nghệ bán lẻ số, phân tích khách hàng và tiếp thị đa kênh.',
-      advantages: ['Tốc độ tăng trưởng thương mại số bùng nổ'],
-      considerations: ['Cần kết hợp hài hòa cả tư duy công nghệ và tư duy kinh doanh'],
-      evidence_status: 'verified',
-      missing_information: []
-    },
-    {
-      id: 'major_7520216',
-      type: 'major',
-      name: 'Kỹ thuật điều khiển và tự động hóa',
-      reason: 'Thiết kế hệ thống tự động, dây chuyền sản xuất thông minh và robot công nghiệp.',
-      advantages: ['Đón đầu xu thế chuyển đổi số nhà máy và công nghiệp 4.0'],
-      considerations: ['Đòi hỏi đam mê với kỹ thuật phần cứng và lập trình nhúng'],
-      evidence_status: 'verified',
-      missing_information: []
-    }
-  ]));
 
-  const catalogListForFallback = ((seedData as any).majorCatalogLevelIV || []) as any[];
-  const normalizedFallbackRecs = fallbackRecs.map((r: any, idx: number) => {
-    const matchingSeed = catalogListForFallback.find((c: any) =>
-      (r.id && (c.codeTT09 === r.id || c.codeTT09 === String(r.id).replace('major_', ''))) ||
-      c.name.toLowerCase() === String(r.name).toLowerCase() ||
-      String(r.name).toLowerCase().includes(c.name.toLowerCase()) ||
-      c.name.toLowerCase().includes(String(r.name).toLowerCase())
-    );
-    const codeTT09 = r.codeTT09 || (matchingSeed ? matchingSeed.codeTT09 : String(r.id || '').replace('major_', '') || '7480101');
-    const suitableCombos = r.suitableCombos || matchingSeed?.admissionsCombos || ['A00', 'A01', 'D01'];
-    const matchScore = typeof r.matchScore === 'number' ? r.matchScore : Math.max(82, 98 - idx * 2);
-    const matchTier = r.matchTier || (idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'));
-    const riasecMatch = typeof r.riasecMatch === 'number' ? r.riasecMatch : (idx < 3 ? 92 : 86);
-    const academicMatch = typeof r.academicMatch === 'number' ? r.academicMatch : (idx < 3 ? 98 : 92);
+    let traitScore = hasAnyTraitInput ? 35 : 50;
+    const matchedReasons: string[] = [];
+    const matchedWarnings: string[] = [];
+
+    if (hasAnyTraitInput) {
+      if (majorNameNorm.length >= 4 && profileNorm.includes(majorNameNorm)) {
+        traitScore += 55;
+        matchedReasons.push(`Khớp trực tiếp định hướng "${major.name}"`);
+      }
+      for (const rule of DOMAIN_RULES) {
+        const hitTerms = rule.keywords.filter((kw) => profileNorm.includes(kw));
+        if (hitTerms.length === 0) continue;
+        const hitsSector = rule.sectors?.includes(sectorKey);
+        const hitsMajor = rule.majorBoosts?.some((b) => majorNameNorm.includes(b));
+        if (hitsMajor) {
+          traitScore += Math.min(48, 28 + hitTerms.length * 10);
+          matchedReasons.push(`Đúng sở thích & thế mạnh (${hitTerms.slice(0, 2).join(', ')})`);
+        } else if (hitsSector) {
+          traitScore += Math.min(35, 20 + hitTerms.length * 8);
+          matchedReasons.push(`Phù hợp thiên hướng lĩnh vực (${hitTerms.slice(0, 2).join(', ')})`);
+        }
+      }
+    }
+
+    if (weaknessesNorm) {
+      for (const pen of WEAKNESS_PENALTIES) {
+        if (pen.weakKeywords.some((wk) => weaknessesNorm.includes(wk))) {
+          const hitWeakSector = pen.conflictSectors?.includes(sectorKey);
+          const hitWeakMajor = pen.conflictMajors?.some((m) => majorNameNorm.includes(m));
+          if (hitWeakMajor || hitWeakSector) {
+            traitScore -= hitWeakMajor ? 55 : 40;
+            matchedWarnings.push(pen.warning);
+          }
+        }
+      }
+    }
+    traitScore = Math.max(0, Math.min(100, Math.round(traitScore)));
+
+    let academicScore = hasAnyAcademicInput ? 38 : 55;
+    let bestComboCode = '';
+    let bestComboScore = 0;
+    const combos = major.admissionsCombos || [];
+
+    for (const combo of combos) {
+      const reqSubjs = COMBINATION_SUBJECTS_MAP[combo];
+      if (!reqSubjs || reqSubjs.length === 0) continue;
+      let sum = 0;
+      let ok = true;
+      for (const s of reqSubjs) {
+        const v = normalizedAllScores[s];
+        if (typeof v !== 'number' || isNaN(v)) {
+          ok = false;
+          break;
+        }
+        sum += v;
+      }
+      if (ok) {
+        const scaled = reqSubjs.length === 3 ? sum : (sum / reqSubjs.length) * 3;
+        if (scaled > bestComboScore) {
+          bestComboScore = Number(scaled.toFixed(2));
+          bestComboCode = combo;
+        }
+      }
+    }
+
+    if (bestComboCode) {
+      academicScore = Math.min(100, Math.max(45, Math.round((bestComboScore / 30) * 100)));
+    } else if (culturalScoreEntries.length >= 3) {
+      academicScore = 25;
+    }
+
+    if (aptScoresObj.dienXuat > 0 && (majorNameNorm.includes('mua') || majorNameNorm.includes('dien vien') || majorNameNorm.includes('san khau') || majorNameNorm.includes('dao dien'))) {
+      academicScore = Math.max(academicScore, Math.min(99, Math.round(55 + aptScoresObj.dienXuat * 4.4)));
+      matchedReasons.push(`Lợi thế điểm năng khiếu Múa / Diễn xuất (${aptScoresObj.dienXuat.toFixed(1)}đ)`);
+    }
+    if ((aptScoresObj.hinhHoa > 0 || aptScoresObj.trangTri > 0 || aptScoresObj.veMyThuat > 0) &&
+      (majorNameNorm.includes('thiet ke') || majorNameNorm.includes('kien truc') || majorNameNorm.includes('hoi hoa') || majorNameNorm.includes('my thuat'))) {
+      const maxArt = Math.max(aptScoresObj.hinhHoa, aptScoresObj.trangTri, aptScoresObj.veMyThuat);
+      academicScore = Math.max(academicScore, Math.min(99, Math.round(55 + maxArt * 4.4)));
+      matchedReasons.push(`Lợi thế điểm năng khiếu Mỹ thuật / Vẽ (${maxArt.toFixed(1)}đ)`);
+    }
+    if ((aptScoresObj.thamAm > 0 || aptScoresObj.thanhNhac > 0) &&
+      (majorNameNorm.includes('thanh nhac') || majorNameNorm.includes('am nhac') || majorNameNorm.includes('nhac cu') || majorNameNorm.includes('mua'))) {
+      const maxMus = Math.max(aptScoresObj.thamAm, aptScoresObj.thanhNhac);
+      academicScore = Math.max(academicScore, Math.min(99, Math.round(55 + maxMus * 4.4)));
+      matchedReasons.push(`Lợi thế điểm năng khiếu Âm nhạc / Thanh nhạc (${maxMus.toFixed(1)}đ)`);
+    }
+    if (aptScoresObj.theThao > 0 && (majorNameNorm.includes('the chat') || majorNameNorm.includes('the thao'))) {
+      academicScore = Math.max(academicScore, Math.min(99, Math.round(55 + aptScoresObj.theThao * 4.4)));
+      matchedReasons.push(`Lợi thế điểm năng khiếu Thể thao (${aptScoresObj.theThao.toFixed(1)}đ)`);
+    }
+    if (aptScoresObj.mamNon > 0 && majorNameNorm.includes('mam non')) {
+      academicScore = Math.max(academicScore, Math.min(99, Math.round(55 + aptScoresObj.mamNon * 4.4)));
+      matchedReasons.push(`Lợi thế điểm năng khiếu Mầm non (${aptScoresObj.mamNon.toFixed(1)}đ)`);
+    }
+    if (aptScoresObj.baoChi > 0 && (majorNameNorm.includes('bao chi') || majorNameNorm.includes('truyen thong') || majorNameNorm.includes('quan he cong chung'))) {
+      academicScore = Math.max(academicScore, Math.min(99, Math.round(55 + aptScoresObj.baoChi * 4.4)));
+      matchedReasons.push(`Lợi thế điểm năng khiếu Báo chí (${aptScoresObj.baoChi.toFixed(1)}đ)`);
+    }
+
+    const totalScore = Math.round((wTrait * traitScore + wAcad * academicScore + wRiasec * riasecFit) / wSum);
+
     return {
-      ...r,
-      codeTT09,
-      suitableCombos,
-      matchScore,
-      matchTier,
-      riasecMatch,
-      academicMatch
+      major,
+      sectorKey,
+      traitScore,
+      academicScore,
+      riasecFit,
+      totalScore,
+      bestComboCode,
+      bestComboScore,
+      matchedReasons: [...new Set(matchedReasons)],
+      matchedWarnings: [...new Set(matchedWarnings)]
+    };
+  });
+
+  scoredMajors.sort((a, b) => {
+    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+    if (b.traitScore !== a.traitScore) return b.traitScore - a.traitScore;
+    if (b.academicScore !== a.academicScore) return b.academicScore - a.academicScore;
+    return (b.major.isOfficialCode ? 1 : 0) - (a.major.isOfficialCode ? 1 : 0);
+  });
+
+  const top9 = scoredMajors.slice(0, 9);
+  const topSectors = [...new Set(top9.map((item) => item.sectorKey))].slice(0, 3);
+  const dominantLabel = (params.dominantRiasec || '').toUpperCase() || (hasValidRiasec ? Object.entries(riasecNums).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]).join('') : '');
+
+  const fallbackSummary = [
+    hasAnyTraitInput ? 'Hồ sơ sở thích/thế mạnh đã được đối chiếu' : null,
+    hasAnyAcademicInput ? `Bảng điểm ${enteredList.length} môn thực tế đã quy đổi tổ hợp` : null,
+    dominantLabel ? `Mật mã Holland ${dominantLabel} đóng góp 25% vào ma trận cân bằng` : null
+  ].filter(Boolean).join(' · ') || 'Đề xuất ngành học cân bằng dựa trên danh mục tuyển sinh 2026.';
+
+  const normalizedFallbackRecs = top9.map((item, idx) => {
+    const m = item.major;
+    const adv: string[] = [...item.matchedReasons];
+    if (item.bestComboCode) {
+      adv.push(`Tổng điểm tổ hợp ${item.bestComboCode} đạt ${item.bestComboScore}/30 điểm`);
+    }
+    if (item.sectorKey === 'CONG_AN_QUAN_DOI') {
+      adv.push('Nhà nước bao cấp 100% học phí, chỗ ở và sinh hoạt phí');
+    } else if (item.sectorKey === 'SU_PHAM_GIAO_DUC') {
+      adv.push('Miễn 100% học phí + hỗ trợ 3,63 triệu/tháng theo Nghị định 116');
+    }
+    if (adv.length === 0) {
+      adv.push(`Tương thích đa chiều ${item.totalScore}% (Sở thích ${item.traitScore}%, Học lực ${item.academicScore}%, Holland ${item.riasecFit}%)`);
+    }
+
+    const cons: string[] = [...item.matchedWarnings];
+    if (!item.bestComboCode && culturalScoreEntries.length >= 3) {
+      cons.push(`Cần bổ sung môn trong tổ hợp xét tuyển (${(m.admissionsCombos || []).slice(0, 3).join(', ') || 'theo đề án trường'})`);
+    }
+    if (cons.length === 0) {
+      cons.push('Kiểm tra điểm chuẩn 3 năm gần nhất và phương thức tuyển sinh của trường');
+    }
+
+    return {
+      id: `major_${m.codeTT09}`,
+      type: 'major',
+      name: m.name,
+      codeTT09: m.codeTT09,
+      reason: item.matchedReasons.length > 0
+        ? `${item.matchedReasons.join('. ')}. Tổng hợp đa chiều đạt ${item.totalScore}% (Sở thích/Thế mạnh 40% · Điểm thi 35% · Holland 25%).`
+        : `Phù hợp cân bằng đa chiều với hồ sơ (Sở thích/Thế mạnh: ${item.traitScore}%, Điểm học tập: ${item.academicScore}%, Holland: ${item.riasecFit}%).`,
+      advantages: adv,
+      considerations: cons,
+      evidence_status: 'verified',
+      missing_information: [],
+      suitableCombos: m.admissionsCombos?.length ? m.admissionsCombos.slice(0, 4) : ['A00', 'A01', 'D01'],
+      matchScore: item.totalScore,
+      matchTier: idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'),
+      riasecMatch: item.riasecFit,
+      academicMatch: item.academicScore
     };
   });
 
   return {
     success: true,
-    modelUsed: 'Hệ thống Đối chiếu Cục Bộ (Quy chuẩn Bộ GD&ĐT)',
+    modelUsed: 'Động cơ Cân bằng Đa chiều 40/35/25 (Quy chuẩn Bộ GD&ĐT)',
     diagnosis: {
       stage: 'profile_analysis',
       user_profile_summary: fallbackSummary,
       key_findings: [
         {
-          factor: 'Thế mạnh điểm thi thực tế',
-          evidence: enteredList.slice(0, 4).join(', ') || 'Điểm các môn đã nhập',
-          type: 'database_fact',
-          confidence: 'high'
+          factor: 'Sở thích, Thế mạnh & Điểm yếu (40%)',
+          evidence: rawProfileText || 'Chưa nhập chi tiết sở thích',
+          type: 'reasoned_inference',
+          confidence: hasAnyTraitInput ? 'high' : 'low'
         },
         {
-          factor: 'Sở thích & Định hướng cá nhân',
-          evidence: params.personalInterests || 'Đã ghi nhận sở thích từ người học',
-          type: 'reasoned_inference',
-          confidence: 'medium'
+          factor: 'Điểm số học tập & Năng khiếu (35%)',
+          evidence: enteredList.slice(0, 5).join(', ') || 'Chưa nhập điểm thi',
+          type: 'database_fact',
+          confidence: hasAnyAcademicInput ? 'high' : 'low'
+        },
+        {
+          factor: 'Mật mã Holland RIASEC (25%)',
+          evidence: formattedRiasec,
+          type: 'database_fact',
+          confidence: hasValidRiasec ? 'high' : 'low'
         }
       ],
       recommendations: normalizedFallbackRecs,
@@ -3017,35 +2434,22 @@ USER_REQUEST:
       next_action: {
         type: 'select_option',
         question: 'Bạn muốn tìm hiểu sâu hơn về phương án nào?',
-        options: fallbackRecs.map(r => ({ id: r.id, label: r.name }))
+        options: normalizedFallbackRecs.map((r) => ({ id: r.id, label: r.name }))
       },
       data_warnings: missingList.length > 0 ? [`Chưa có điểm các môn: ${missingList.slice(0, 3).join(', ')}`] : [],
       headline: fallbackSummary,
-      directAnswer: 'Hệ thống đã phân tích hồ sơ và đối chiếu trực tiếp với quy chế tuyển sinh chính thức.',
-      strengthsEvaluation: 'Các môn thi đã có điểm cung cấp cơ sở tin cậy để xác định ngành học và tổ hợp tối ưu.',
-      risksAndBottlenecks: 'Cần tránh đăng ký các ngành yêu cầu tổ hợp có môn học bạn chưa có điểm thi.',
-      recommendedSectors: isEnterprisingProfile
-        ? ['KINH_TE_QUAN_TRI', 'LUAT_HANH_CHINH']
-        : isRealisticProfile
-        ? ['KY_THUAT_CONG_NGHE', 'NONG_LAM_NGU_SINH_HOC']
-        : isInvestigativeProfile
-        ? ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE']
-        : isConventionalProfile
-        ? ['KINH_TE_QUAN_TRI', 'LUAT_HANH_CHINH']
-        : isArtisticProfile
-        ? ['KIEN_TRUC_NGHE_THUAT_TDTT', 'XA_HOI_NHAN_VAN']
-        : (isSocialProfile || isHumanities)
-        ? ['XA_HOI_NHAN_VAN', 'SU_PHAM_GIAO_DUC', 'LUAT_HANH_CHINH']
-        : isMedical
-        ? ['Y_DUOC_SUC_KHOE']
-        : ['CNTT_BAN_DAN_AI', 'KINH_TE_QUAN_TRI'],
+      directAnswer: 'Hệ thống đã tổng hợp cân bằng cả 3 nguồn tham số (Sở thích & Điểm yếu 40% + Điểm học tập & Năng khiếu 35% + Mật mã Holland 25%) trên toàn bộ danh mục ngành.',
+      strengthsEvaluation: `Top ngành phù hợp nhất hiện tại: ${top9.slice(0, 3).map((x) => x.major.name).join(', ')}.`,
+      risksAndBottlenecks: weaknessesRaw ? `Đã tự động trừ điểm các ngành xung đột với điểm yếu: "${weaknessesRaw}".` : 'Chưa phát hiện xung đột lớn từ điểm yếu; lưu ý kiểm tra đủ tổ hợp 3 môn khi đăng ký.',
+      recommendedSectors: topSectors,
       avoidSectors: [],
-      recommendedKeywords: fallbackRecs.map(r => r.name),
-      optimalComboAdvice: 'Chọn tổ hợp môn có tổng điểm thực tế cao nhất trong số các môn đã thi.'
+      recommendedKeywords: normalizedFallbackRecs.map((r) => r.name),
+      optimalComboAdvice: top9[0]?.bestComboCode
+        ? `Tổ hợp lợi thế nhất hiện có là ${top9[0].bestComboCode} (${top9[0].bestComboScore}đ).`
+        : 'Chọn tổ hợp có đủ điểm 3 môn cao nhất trong số các môn đã nhập.'
     }
   };
 }
-
 
 export interface GeneratedUniversityRecommendation {
   code: string;
