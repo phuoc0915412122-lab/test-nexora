@@ -1447,7 +1447,19 @@ const CombinationDetailView: React.FC<{
       rec.subject_combinations.some(c => c.trim().toUpperCase() === cleanCode)
     );
 
-    if (directMatches.length > 0) return directMatches;
+    if (directMatches.length > 0) {
+      if (cleanCode === 'S00') {
+        const STAGE_CODES = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'DHN', 'QHK']);
+        const scoreS00Relevance = (rec: any) => {
+          const name = (rec.audited_major_name || '').toLowerCase();
+          const hasStageKeyword = name.includes('sân khấu') || name.includes('điện ảnh') || name.includes('múa') || name.includes('diễn viên') || name.includes('biên đạo') || name.includes('đạo diễn');
+          const isStageSchool = STAGE_CODES.has(rec.institution_code);
+          return (hasStageKeyword ? 2 : 0) + (isStageSchool ? 1 : 0);
+        };
+        return [...directMatches].sort((a, b) => scoreS00Relevance(b) - scoreS00Relevance(a));
+      }
+      return directMatches;
+    }
 
     // Resilient fallback: ensure combination page is never empty and majors are authentic & realistic
     const subjectsStr = (comboInfo.subjects || []).join(' ').toLowerCase();
@@ -1623,6 +1635,14 @@ const CombinationDetailView: React.FC<{
         { label: '⚖️ Luật học & Tòa án', query: 'Luật' },
         { label: '🏛️ Xã hội học & Quản lý', query: 'Xã hội' },
         { label: '✈️ Du lịch & Khách sạn', query: 'Du lịch' },
+      ];
+    }
+    if (cleanCode.startsWith('S') || subjectsStr.includes('sân khấu') || subjectsStr.includes('diễn xuất')) {
+      return [
+        { label: '🎭 Diễn viên Sân khấu - Điện ảnh', query: 'Diễn viên' },
+        { label: '💃 Biên đạo & Huấn luyện Múa', query: 'Múa' },
+        { label: '🎬 Sân khấu & Đạo diễn', query: 'Sân khấu' },
+        { label: '🎤 Thanh nhạc & Biểu diễn', query: 'Biểu diễn' },
       ];
     }
     if (cleanCode.startsWith('V') || cleanCode.startsWith('H') || subjectsStr.includes('vẽ')) {

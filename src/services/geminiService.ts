@@ -2,10 +2,12 @@ import seedData from '../data/seed_data.json';
 import { LearnerProfile, AIAnalysisRecommendation } from '../types';
 import { VERIFIED_PROGRAMS_DATABASE } from '../data/verifiedAdmissionDatabase';
 import { retrieveRelevantWebData } from './knowledgeRetriever';
-import { CAREER_CATALOG } from './careerCatalog';
+import { CAREER_CATALOG, getMajorAdmissionRecords, getSectorTuitionBenchmark } from './careerCatalog';
 import { SECTOR_RIASEC_VECTORS } from '../data/riasecSectorProfiles';
 import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessment/recommendationEngine';
 import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
+import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
+import { getRegionFromProvinceCity } from './unifiedSearchEngine';
 
 const formatProgramTuition = (program: (typeof VERIFIED_PROGRAMS_DATABASE)[number]) => {
   const amount = program.tuitionMlnYear === 0
@@ -2513,17 +2515,16 @@ export async function requestGeminiUniversityRecommendations(params: {
 - Sở thích / định hướng: ${params.careerInterests || 'Đam mê phát triển chuyên sâu'}
 
 YÊU CẦU ĐỀ XUẤT (BẮT BUỘC):
-1. Đề xuất từ 4 đến 6 trường đại học CÓ THẬT, UY TÍN TẠI VIỆT NAM thực sự đào tạo ngành này hoặc các chuyên ngành công nghệ / ngôn ngữ liên quan chặt chẽ.
-2. TUYỆT ĐỐI KHÔNG đề xuất trường Y Dược, Ngoại ngữ đơn thuần hay Sư phạm thể thao cho khối ngành Kỹ thuật / Công nghệ thông tin / Máy tính.
-3. Chỉ chọn các trường thuộc đúng vùng miền đã yêu cầu: "${regionLabel}".
-4. Phân tầng chiến lược 3 cấp: "Mơ ước" (điểm chuẩn cao hơn điểm thí sinh 0.5-1.5đ), "Vừa sức" (biên độ an toàn, tỷ lệ đỗ cao), "An toàn" (điểm chuẩn thấp hơn 1.5-3.0đ).
-5. Trả về đúng định dạng JSON:
+1. Đề xuất từ 4 đến 6 trường đại học CÓ THẬT, UY TÍN TẠI VIỆT NAM thực sự đào tạo đúng ngành "${params.majorName}" và có xét tổ hợp "${params.comboCode || 'chính'}". Nếu tổ hợp là khối năng khiếu/nghệ thuật/sân khấu (như S00, N00, H00, V00) hoặc ngành An ninh/Quốc phòng, CHỈ chọn đúng trường chuyên ngành tương ứng; TUYỆT ĐỐI KHÔNG đề xuất trường kỹ thuật, công nghệ thông tin hay Bách khoa cho khối năng khiếu/nghệ thuật hoặc an ninh/quốc phòng.
+2. Chỉ chọn các trường thuộc đúng vùng miền đã yêu cầu: "${regionLabel}".
+3. Phân tầng chiến lược 3 cấp: "Mơ ước" (điểm chuẩn cao hơn điểm thí sinh 0.5-1.5đ), "Vừa sức" (biên độ an toàn, tỷ lệ đỗ cao), "An toàn" (điểm chuẩn thấp hơn 1.5-3.0đ).
+4. Trả về đúng định dạng JSON:
 {
   "headline": "Tiêu đề chiến lược đề xuất trường",
   "summary": "Tóm tắt định hướng phân bổ nguyện vọng",
   "schools": [
     {
-      "code": "Mã trường (ví dụ DDK, VKU, BKA...)",
+      "code": "Mã trường (ví dụ SKD, KHA, YHB...)",
       "name": "Tên trường đại học chính thức",
       "city": "Tỉnh / Thành phố",
       "region": "${params.region && params.region !== 'ALL' ? params.region : 'TRUNG'}",
@@ -2539,10 +2540,132 @@ YÊU CẦU ĐỀ XUẤT (BẮT BUỘC):
   ]
 }`;
 
+  const comboUpper = (params.comboCode || '').trim().toUpperCase();
+  const majorLower = (params.majorName || '').toLowerCase();
+  const reg = (params.region || 'ALL').toUpperCase();
+  const candScore = typeof params.candidateScore === 'number' ? params.candidateScore : 25.4;
+  const maxT = params.maxTuition || 80;
+
+  const institutionMap = new Map(
+    AUDITED_INSTITUTIONS_300.map(inst => [inst.institution_code, inst])
+  );
+  const anchorList: any[] = Array.isArray((seedData as any).anchorInstitutions)
+    ? (seedData as any).anchorInstitutions
+    : [];
+  const anchorMap = new Map<string, any>(anchorList.map((a: any) => [String(a.code || '').toUpperCase(), a]));
+
+  // Identify domain of the requested major and combination
+  const isStageDanceFilm =
+    comboUpper === 'S00' ||
+    comboUpper === 'S01' ||
+    majorLower.includes('múa') ||
+    majorLower.includes('nhảy') ||
+    majorLower.includes('biên đạo') ||
+    majorLower.includes('diễn viên') ||
+    majorLower.includes('sân khấu') ||
+    majorLower.includes('điện ảnh') ||
+    majorLower.includes('đạo diễn') ||
+    majorLower.includes('quay phim');
+  const isMusicArts =
+    !isStageDanceFilm &&
+    (comboUpper === 'N00' ||
+      comboUpper === 'N01' ||
+      comboUpper === 'H00' ||
+      comboUpper === 'V00' ||
+      majorLower.includes('âm nhạc') ||
+      majorLower.includes('thanh nhạc') ||
+      majorLower.includes('nhạc cụ') ||
+      majorLower.includes('nghệ thuật') ||
+      majorLower.includes('mỹ thuật') ||
+      majorLower.includes('thiết kế đồ họa') ||
+      majorLower.includes('hội họa') ||
+      majorLower.includes('biểu diễn') ||
+      majorLower.includes('kiến trúc'));
+  const isDefense =
+    !isStageDanceFilm &&
+    !isMusicArts &&
+    (majorLower.includes('quân sự') ||
+      majorLower.includes('quốc phòng') ||
+      majorLower.includes('công an') ||
+      majorLower.includes('an ninh') ||
+      majorLower.includes('cảnh sát') ||
+      majorLower.includes('điều tra') ||
+      majorLower.includes('sĩ quan') ||
+      majorLower.includes('biên phòng') ||
+      majorLower.includes('hậu cần quân'));
+  const isLaw = !isStageDanceFilm && !isDefense && (majorLower.includes('luật') || majorLower.includes('pháp'));
+  const isJournalismMedia = majorLower.includes('báo chí') || majorLower.includes('truyền thông') || majorLower.includes('quan hệ công chúng') || majorLower.includes('quảng cáo') || majorLower.includes('media');
+  const isHealth = majorLower.includes('y ') || majorLower.includes('y khoa') || majorLower.includes('dược') || majorLower.includes('điều dưỡng') || majorLower.includes('nha') || majorLower.includes('y tế');
+  const isBusiness = majorLower.includes('kinh tế') || majorLower.includes('quản trị') || majorLower.includes('tài chính') || majorLower.includes('marketing') || majorLower.includes('kế toán') || majorLower.includes('thương mại') || majorLower.includes('logistics') || majorLower.includes('ngân hàng');
+  const isPedagogy = !isStageDanceFilm && (majorLower.includes('sư phạm') || majorLower.includes('giáo dục') || majorLower.includes('tiểu học') || majorLower.includes('mầm non'));
+
+  // Helper to guard AI outputs against hallucinating incompatible tech schools (e.g. BKA for S00)
+  const isCompatibleSchoolForRequest = (code: string, schoolName: string): boolean => {
+    const cleanCode = String(code || '').toUpperCase().trim();
+    const inst = institutionMap.get(cleanCode);
+    const nameLower = `${schoolName || ''} ${inst?.official_name || ''}`.toLowerCase();
+    if (isStageDanceFilm || isMusicArts || comboUpper === 'S00' || comboUpper === 'N00') {
+      if (['BKA', 'QSB', 'QHI', 'DDK', 'UIT', 'QSC', 'PTIT', 'BVH', 'SPK', 'HUST'].includes(cleanCode)) {
+        return false;
+      }
+      if (nameLower.includes('bách khoa') || nameLower.includes('công nghệ thông tin') || nameLower.includes('bưu chính')) {
+        return false;
+      }
+    }
+    if (isDefense) {
+      if (['BKA', 'QSB', 'FPT'].includes(cleanCode)) return false;
+    }
+    return true;
+  };
+
+  const normalizeAISchools = (rawList: any[], defaultScore: number): GeneratedUniversityRecommendation[] => {
+    return (Array.isArray(rawList) ? rawList : [])
+      .filter((s: any) => s && isCompatibleSchoolForRequest(s.code || s.institutionCode, s.name))
+      .map((s: any) => {
+        const code = String(s.code || s.institutionCode || '').toUpperCase().trim();
+        const inst = institutionMap.get(code);
+        const anchor = anchorMap.get(code);
+        const city = String(s.city || inst?.verified_province_city || anchor?.city || '');
+        const inferredRegion = city ? getRegionFromProvinceCity(city) : ((s.region || anchor?.region || (params.region && params.region !== 'ALL' ? params.region : 'BAC')) as any);
+        const parsedBenchmark = Number(s.benchmark ?? s.cutoffBenchmark);
+        const benchmark = Number.isFinite(parsedBenchmark) && parsedBenchmark > 0 ? parsedBenchmark : (anchor?.benchmarks?.['2026_est'] ?? 23.5);
+        const parsedTuition = s.estimatedTuitionMln != null || s.tuitionAnnualMillions != null
+          ? Number(s.estimatedTuitionMln ?? s.tuitionAnnualMillions)
+          : NaN;
+        const estimatedTuitionMln = Number.isFinite(parsedTuition) && parsedTuition >= 0
+          ? parsedTuition
+          : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : 22);
+        const margin = typeof s.margin === 'number'
+          ? s.margin
+          : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - benchmark).toFixed(1)) : null);
+        const tier: 'Mơ ước' | 'Vừa sức' | 'An toàn' =
+          (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn')
+            ? s.tier
+            : (margin !== null && margin < -0.7 ? 'Mơ ước' : margin !== null && margin > 1.2 ? 'An toàn' : 'Vừa sức');
+
+        return {
+          code,
+          name: String(s.name || inst?.official_name || anchor?.name || code),
+          city,
+          region: inferredRegion,
+          tier,
+          benchmark,
+          margin,
+          estimatedTuitionMln,
+          isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : (estimatedTuitionMln <= maxT),
+          matchScore: Number(s.matchScore) || defaultScore,
+          fitReason: String(s.fitReason || s.whyFit || 'Trường có chương trình đào tạo phù hợp với ngành và tổ hợp đã chọn.'),
+          programHighlights: s.programHighlights
+            ? String(s.programHighlights)
+            : (Array.isArray(s.questionsToVerify) && s.questionsToVerify[0] ? String(s.questionsToVerify[0]) : undefined)
+        };
+      });
+  };
+
   const systemPrompt = `Bạn là Chuyên gia Cố vấn Tuyển sinh Đại học & Phân bổ Nguyện vọng Cấp cao của NX NEXORA (Bộ dữ liệu Tuyển sinh 2026).
 Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đề xuất các trường đại học CHUẨN XÁC VỀ CHUYÊN MÔN, ĐÚNG VÙNG MIỀN và THỰC TẾ ĐIỂM CHUẨN tại Việt Nam. Không bao giờ đưa ra trường không có ngành đào tạo tương thích.`;
 
-  // 1. Try Live DeepSeek API call if key configured
+  // 1. Try Live DeepSeek API call if key configured on client
   const deepseekKey = getStoredDeepSeekKey();
   if (deepseekKey) {
     try {
@@ -2562,25 +2685,13 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         const m = cleaned.match(/\{[\s\S]*\}/);
         if (m) parsed = JSON.parse(m[0]);
       }
-      if (parsed && Array.isArray(parsed.schools) && parsed.schools.length > 0) {
+      const normalizedSchools = parsed ? normalizeAISchools(parsed.schools, 94) : [];
+      if (normalizedSchools.length > 0) {
         return {
           success: true,
           headline: parsed.headline || `Đề xuất trường đào tạo ngành ${params.majorName} (DeepSeek V3)`,
           summary: parsed.summary || 'Phân tầng nguyện vọng tuyển sinh thực tế theo điểm số và học phí.',
-          schools: parsed.schools.map((s: any) => ({
-            code: String(s.code || '').toUpperCase().trim(),
-            name: String(s.name || ''),
-            city: String(s.city || ''),
-            region: (s.region || params.region || 'ALL') as any,
-            tier: (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn') ? s.tier : 'Vừa sức',
-            benchmark: Number(s.benchmark) || 24.5,
-            margin: typeof s.margin === 'number' ? s.margin : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - (Number(s.benchmark) || 24.5)).toFixed(1)) : null),
-            estimatedTuitionMln: Number(s.estimatedTuitionMln) || 25,
-            isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : ((Number(s.estimatedTuitionMln) || 25) <= (params.maxTuition || 80)),
-            matchScore: Number(s.matchScore) || 94,
-            fitReason: String(s.fitReason || 'Trường có chương trình đào tạo uy tín.'),
-            programHighlights: s.programHighlights ? String(s.programHighlights) : undefined
-          })),
+          schools: normalizedSchools,
           modelUsed: 'DeepSeek-V3 Live AI'
         };
       }
@@ -2589,7 +2700,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     }
   }
 
-  // 1b. Try Live Groq API call if key configured
+  // 1b. Try Live Groq API call if key configured on client
   const groqKey = getStoredGroqKey();
   if (groqKey) {
     try {
@@ -2609,25 +2720,13 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         const m = cleaned.match(/\{[\s\S]*\}/);
         if (m) parsed = JSON.parse(m[0]);
       }
-      if (parsed && Array.isArray(parsed.schools) && parsed.schools.length > 0) {
+      const normalizedSchools = parsed ? normalizeAISchools(parsed.schools, 92) : [];
+      if (normalizedSchools.length > 0) {
         return {
           success: true,
           headline: parsed.headline || `Đề xuất trường đào tạo ngành ${params.majorName} (Groq Llama-3.3)`,
           summary: parsed.summary || 'Phân tầng nguyện vọng tuyển sinh thực tế theo điểm số và học phí.',
-          schools: parsed.schools.map((s: any) => ({
-            code: String(s.code || '').toUpperCase().trim(),
-            name: String(s.name || ''),
-            city: String(s.city || ''),
-            region: (s.region || params.region || 'ALL') as any,
-            tier: (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn') ? s.tier : 'Vừa sức',
-            benchmark: Number(s.benchmark) || 24.5,
-            margin: typeof s.margin === 'number' ? s.margin : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - (Number(s.benchmark) || 24.5)).toFixed(1)) : null),
-            estimatedTuitionMln: Number(s.estimatedTuitionMln) || 25,
-            isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : ((Number(s.estimatedTuitionMln) || 25) <= (params.maxTuition || 80)),
-            matchScore: Number(s.matchScore) || 92,
-            fitReason: String(s.fitReason || 'Trường có chương trình đào tạo uy tín.'),
-            programHighlights: s.programHighlights ? String(s.programHighlights) : undefined
-          })),
+          schools: normalizedSchools,
           modelUsed: 'Groq Llama-3.3-70B Live AI'
         };
       }
@@ -2636,7 +2735,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     }
   }
 
-  // 1c. Try Live Gemini API call
+  // 1c. Try Live Gemini API call if client key configured
   for (const currentKey of keysToTry) {
     const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
     for (const model of candidateModels) {
@@ -2665,34 +2764,22 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         if (response.ok) {
           const data = await response.json();
           const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/^```jsons*/i, '').replace(/^```s*/i, '').replace(/s*```$/i, '').trim();
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
           let parsed: any = null;
           try {
             parsed = JSON.parse(cleaned);
           } catch {
-            const m = cleaned.match(/{[\s\S]*}/);
+            const m = cleaned.match(/\{[\s\S]*\}/);
             if (m) parsed = JSON.parse(m[0]);
           }
 
-          if (parsed && Array.isArray(parsed.schools) && parsed.schools.length > 0) {
+          const normalizedSchools = parsed ? normalizeAISchools(parsed.schools, 90) : [];
+          if (normalizedSchools.length > 0) {
             return {
               success: true,
               headline: parsed.headline || 'Danh sách trường đại học do AI phân tích & đề xuất',
               summary: parsed.summary || 'Phân tầng nguyện vọng theo năng lực và địa chỉ theo học.',
-              schools: parsed.schools.map((s: any) => ({
-                code: String(s.code || '').toUpperCase().trim(),
-                name: String(s.name || ''),
-                city: String(s.city || ''),
-                region: (s.region || params.region || 'TRUNG') as any,
-                tier: (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn') ? s.tier : 'Vừa sức',
-                benchmark: Number(s.benchmark) || 24.5,
-                margin: typeof s.margin === 'number' ? s.margin : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - (Number(s.benchmark) || 24.5)).toFixed(1)) : null),
-                estimatedTuitionMln: Number(s.estimatedTuitionMln) || 25,
-                isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : ((Number(s.estimatedTuitionMln) || 25) <= (params.maxTuition || 80)),
-                matchScore: Number(s.matchScore) || 90,
-                fitReason: String(s.fitReason || 'Trường có chương trình đào tạo uy tín và mạng lưới đối tác doanh nghiệp tốt.'),
-                programHighlights: s.programHighlights ? String(s.programHighlights) : undefined
-              })),
+              schools: normalizedSchools,
               modelUsed: `${model} (Gemini AI Live Generation)`
             };
           }
@@ -2703,20 +2790,51 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     }
   }
 
-  // 2. Deterministic Domain-Verified Multi-Major, Region & Budget Fallback
-  const majorLower = (params.majorName || '').toLowerCase();
-  const reg = (params.region || 'ALL').toUpperCase();
-  const candScore = typeof params.candidateScore === 'number' ? params.candidateScore : 25.4;
-  const maxT = params.maxTuition || 80;
+  // 1d. Try Serverless DeepSeek /api/ai/counselor/analyze (analysisType: 'schools') when server DAMINFINITE is configured
+  try {
+    const proxyController = new AbortController();
+    const proxyTimer = setTimeout(() => proxyController.abort(), 14000);
+    const proxyRes = await fetch('/api/ai/counselor/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        analysisType: 'schools',
+        academicYear: 2026,
+        studentProfile: {
+          major: {
+            codeTT09: params.majorCode || '',
+            name: params.majorName
+          },
+          selectedCombination: comboUpper,
+          calculatedSubjectScore: typeof params.candidateScore === 'number' ? params.candidateScore : null,
+          maxAnnualTuitionMillions: maxT,
+          preferredStudyRegion: reg,
+          interests: params.careerInterests || '',
+          strengths: params.careerStrengths || ''
+        }
+      }),
+      signal: proxyController.signal
+    });
+    clearTimeout(proxyTimer);
+    if (proxyRes.ok) {
+      const proxyData = await proxyRes.json();
+      const recSchools = proxyData?.analysis?.recommendedSchools;
+      const normalizedProxy = normalizeAISchools(recSchools, 93);
+      if (normalizedProxy.length >= 2) {
+        return {
+          success: true,
+          headline: proxyData.analysis.headline || `Đề xuất trường đào tạo ngành ${params.majorName}`,
+          summary: proxyData.analysis.summary || 'Phân tầng nguyện vọng theo dữ liệu đối chiếu trên máy chủ.',
+          schools: normalizedProxy,
+          modelUsed: proxyData.modelUsed || 'DeepSeek Cloud Proxy'
+        };
+      }
+    }
+  } catch {
+    // Graceful fallback to audited database + domain-verified seeds below
+  }
 
-  // Identify domain of the requested major
-  const isMusicArts = majorLower.includes('âm nhạc') || majorLower.includes('thanh nhạc') || majorLower.includes('nhạc cụ') || majorLower.includes('nghệ thuật') || majorLower.includes('mỹ thuật') || majorLower.includes('thiết kế đồ họa') || majorLower.includes('hội họa') || majorLower.includes('biểu diễn') || majorLower.includes('kiến trúc');
-  const isLaw = majorLower.includes('luật') || majorLower.includes('pháp');
-  const isJournalismMedia = majorLower.includes('báo chí') || majorLower.includes('truyền thông') || majorLower.includes('quan hệ công chúng') || majorLower.includes('quảng cáo') || majorLower.includes('media');
-  const isHealth = majorLower.includes('y ') || majorLower.includes('y khoa') || majorLower.includes('dược') || majorLower.includes('điều dưỡng') || majorLower.includes('nha') || majorLower.includes('y tế');
-  const isBusiness = majorLower.includes('kinh tế') || majorLower.includes('quản trị') || majorLower.includes('tài chính') || majorLower.includes('marketing') || majorLower.includes('kế toán') || majorLower.includes('thương mại') || majorLower.includes('logistics') || majorLower.includes('ngân hàng');
-  const isPedagogy = majorLower.includes('sư phạm') || majorLower.includes('giáo dục') || majorLower.includes('tiểu học') || majorLower.includes('mầm non');
-
+  // 2. Deterministic Audited Database & Domain-Verified Multi-Major, Region & Budget Fallback
   interface CandidateSchoolSeed {
     code: string;
     name: string;
@@ -2729,9 +2847,216 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     matchScore: number;
   }
 
+  // First extract schools directly verified in AUDITED_MAJOR_METHOD_SCORING_DB for this major + combo
+  const exactRecords = getMajorAdmissionRecords(params.majorName, comboUpper || undefined)
+    .filter((rec) => rec.verification_status === 'VERIFIED_OFFICIAL');
+  const dbGroups = new Map<string, { inst: any; cutoffs: number[] }>();
+  for (const rec of exactRecords) {
+    const inst = institutionMap.get(rec.institution_code);
+    if (!inst) continue;
+    if (inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
+    if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) continue;
+    const cutoff = rec.audited_official_scale === 'THANG_100'
+      ? Number(rec.analytical_normalized_100) * 0.3
+      : Number(rec.audited_official_cutoff);
+    if (!Number.isFinite(cutoff)) continue;
+    const g = dbGroups.get(inst.institution_code) || { inst, cutoffs: [] };
+    g.cutoffs.push(cutoff);
+    dbGroups.set(inst.institution_code, g);
+  }
+
+  const PRIORITY_ARTS_CODES = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'NVH', 'NVS', 'HVA', 'DHN', 'QHK', 'MTC', 'MTH', 'MTS']);
+  const dbMatchedSeeds: CandidateSchoolSeed[] = [...dbGroups.values()].map(({ inst, cutoffs }) => {
+    const sorted = [...cutoffs].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const medianCutoff = Number((sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(2));
+    const anchor = anchorMap.get(inst.institution_code);
+    const sectorTuition = getSectorTuitionBenchmark(inst.primary_sector)?.avg2026_2027;
+    const isMilitaryFree = inst.primary_sector === 'CONG_AN_QUAN_DOI' || inst.institution_code === 'ZNH';
+    const estimatedTuition = isMilitaryFree
+      ? 0
+      : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : (typeof sectorTuition === 'number' ? sectorTuition : 22));
+    const schoolRegion = getRegionFromProvinceCity(inst.verified_province_city);
+    const isArtsSpecialized = (isStageDanceFilm || isMusicArts) && (PRIORITY_ARTS_CODES.has(inst.institution_code) || inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT');
+
+    return {
+      code: inst.institution_code,
+      name: inst.official_name,
+      city: inst.verified_province_city,
+      region: schoolRegion,
+      benchmark: medianCutoff,
+      estimatedTuitionMln: estimatedTuition,
+      fitReason: `Có dữ liệu xét tuyển chính thức ngành ${params.majorName}${comboUpper ? ` bằng tổ hợp ${comboUpper}` : ''} (điểm chuẩn tham chiếu ${medianCutoff}đ).`,
+      programHighlights: inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT'
+        ? `Cơ sở đào tạo chuyên ngành Nghệ thuật / Sân khấu tại ${inst.verified_province_city}`
+        : `Đào tạo chính quy đã đối chiếu trong CSDL 300 trường`,
+      matchScore: isArtsSpecialized ? 98 : 91
+    };
+  });
+
   let domainSeeds: CandidateSchoolSeed[] = [];
 
-  if (isMusicArts) {
+  if (isStageDanceFilm) {
+    domainSeeds = [
+      {
+        code: 'SKD',
+        name: 'Trường Đại Học Sân Khấu Điện Ảnh Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 23.5,
+        estimatedTuitionMln: 19,
+        fitReason: 'Trường đại học đầu ngành cả nước về Sân khấu, Điện ảnh, Diễn viên, Đạo diễn và Nghệ thuật Múa với khối năng khiếu S00 làm nòng cốt.',
+        programHighlights: 'Cái nôi đào tạo NSND/NSƯT sân khấu - điện ảnh, đối tác nhiều nhà hát lớn',
+        matchScore: 99
+      },
+      {
+        code: 'DSD',
+        name: 'Trường Đại Học Sân Khấu Điện Ảnh TPHCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 23.5,
+        estimatedTuitionMln: 20,
+        fitReason: 'Trung tâm đào tạo Diễn viên sân khấu - điện ảnh, Biên đạo & Diễn viên múa hàng đầu khu vực phía Nam (tổ hợp S00).',
+        programHighlights: 'Sát với hệ sinh thái phim trường, sân khấu và truyền thông giải trí TP.HCM',
+        matchScore: 99
+      },
+      {
+        code: 'ZNH',
+        name: 'Trường Đại học Văn hóa Nghệ thuật Quân đội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 22.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Đào tạo Biên đạo múa, Huấn luyện múa và Nghệ thuật biểu diễn chuyên nghiệp theo tổ hợp S00/N00; hệ quân sự được miễn 100% học phí.',
+        programHighlights: 'Môi trường rèn luyện biểu diễn chính quy, cơ hội công tác tại các đoàn nghệ thuật',
+        matchScore: 97
+      },
+      {
+        code: 'GNT',
+        name: 'Trường Đại Học Sư Phạm Nghệ Thuật Trung Ương',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 21.8,
+        estimatedTuitionMln: 18,
+        fitReason: 'Đào tạo chuyên sâu văn hóa nghệ thuật, múa, quản lý văn hóa và sư phạm nghệ thuật theo các khối năng khiếu S00, N00, H00.',
+        programHighlights: 'Nhóm ngành sư phạm nghệ thuật được hưởng hỗ trợ theo Nghị định 116',
+        matchScore: 94
+      },
+      {
+        code: 'VHH',
+        name: 'Trường Đại Học Văn Hóa Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 22.5,
+        estimatedTuitionMln: 18,
+        fitReason: 'Thế mạnh về Quản lý văn hóa, Tổ chức sự kiện nghệ thuật và Biên đạo quần chúng khu vực phía Bắc.',
+        programHighlights: 'Mạng lưới liên kết các trung tâm văn hóa và nhà hát tại Hà Nội',
+        matchScore: 92
+      },
+      {
+        code: 'VHS',
+        name: 'Trường Đại Học Văn Hóa TPHCM',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 22.0,
+        estimatedTuitionMln: 19,
+        fitReason: 'Đào tạo Quản lý văn hóa, Nghệ thuật biểu diễn và truyền thông văn hóa trọng điểm phía Nam.',
+        programHighlights: 'Môi trường thực hành sự kiện nghệ thuật năng động tại TP.HCM',
+        matchScore: 91
+      },
+      {
+        code: 'DHN',
+        name: 'Trường Đại Học Nghệ Thuật Huế',
+        city: 'Thừa Thiên Huế',
+        region: 'TRUNG',
+        benchmark: 20.5,
+        estimatedTuitionMln: 18,
+        fitReason: 'Trung tâm đào tạo nghệ thuật và biểu diễn truyền thống - đương đại trọng điểm khu vực miền Trung.',
+        programHighlights: 'Không gian nghệ thuật cố đô Huế, học phí công lập phù hợp',
+        matchScore: 90
+      },
+      {
+        code: 'QHK',
+        name: 'Trường Khoa học liên ngành và Nghệ thuật Hà Nội',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 24.0,
+        estimatedTuitionMln: 26,
+        fitReason: 'Đào tạo Công nghiệp văn hóa & Sáng tạo nghệ thuật thuộc ĐHQG Hà Nội kết hợp tư duy trình diễn hiện đại.',
+        programHighlights: 'Trực thuộc ĐHQGHN, định hướng công nghiệp văn hóa sáng tạo',
+        matchScore: 92
+      }
+    ];
+  } else if (isDefense) {
+    domainSeeds = [
+      {
+        code: 'ANH',
+        name: 'Học Viện An Ninh Nhân Dân',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 25.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Trường trọng điểm khối Công an nhân dân phía Bắc; sinh viên được Nhà nước bao cấp 100% học phí, ăn ở và sinh hoạt phí.',
+        programHighlights: 'Miễn 100% học phí và bố trí công tác sau tốt nghiệp theo quy định ngành',
+        matchScore: 98
+      },
+      {
+        code: 'CSH',
+        name: 'Học Viện Cảnh Sát Nhân Dân',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 25.2,
+        estimatedTuitionMln: 0,
+        fitReason: 'Đào tạo sĩ quan cảnh sát điều tra, quản lý trật tự an toàn xã hội hàng đầu cả nước, miễn 100% học phí.',
+        programHighlights: 'Bao cấp toàn phần kinh phí đào tạo và rèn luyện chính quy',
+        matchScore: 97
+      },
+      {
+        code: 'LAH',
+        name: 'Trường Sĩ Quan Lục Quân 1 - Đại học Trần Quốc Tuấn',
+        city: 'Hà Nội',
+        region: 'BAC',
+        benchmark: 23.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Đào tạo sĩ quan chỉ huy tham mưu lục quân; được Nhà nước bảo đảm toàn bộ học phí, quân trang và sinh hoạt phí.',
+        programHighlights: 'Miễn 100% học phí, quân trang, ăn ở và phụ cấp học viên',
+        matchScore: 96
+      },
+      {
+        code: 'HQH',
+        name: 'Học Viện Hải Quân',
+        city: 'Khánh Hòa',
+        region: 'TRUNG',
+        benchmark: 23.0,
+        estimatedTuitionMln: 0,
+        fitReason: 'Cơ sở đào tạo sĩ quan chỉ huy hải quân và tác chiến biển đảo duy nhất cả nước tại khu vực miền Trung.',
+        programHighlights: 'Đào tạo miễn phí hoàn toàn, thực hành tàu biển hiện đại',
+        matchScore: 95
+      },
+      {
+        code: 'ANS',
+        name: 'Trường Đại Học An Ninh Nhân Dân',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 24.8,
+        estimatedTuitionMln: 0,
+        fitReason: 'Trung tâm đào tạo cán bộ an ninh phía Nam, bao cấp 100% chi phí học tập và sinh hoạt trong thời gian đào tạo.',
+        programHighlights: 'Miễn 100% học phí và phụ cấp sinh hoạt theo chế độ ngành Công an',
+        matchScore: 96
+      },
+      {
+        code: 'CSS',
+        name: 'Trường Đại Học Cảnh Sát Nhân Dân',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 24.5,
+        estimatedTuitionMln: 0,
+        fitReason: 'Đào tạo lực lượng cảnh sát khu vực phía Nam, được Nhà nước bảo đảm học phí và đầu ra công tác.',
+        programHighlights: 'Miễn 100% học phí, rèn luyện nghiệp vụ chuyên sâu',
+        matchScore: 95
+      }
+    ];
+  } else if (isMusicArts) {
     domainSeeds = [
       {
         code: 'SPH',
@@ -3327,15 +3652,38 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     ];
   }
 
+  // Merge audited DB matches first with domain seeds (deduped by school code)
+  const mergedCandidatesMap = new Map<string, CandidateSchoolSeed>();
+  for (const seed of dbMatchedSeeds) {
+    if (!mergedCandidatesMap.has(seed.code)) {
+      mergedCandidatesMap.set(seed.code, seed);
+    }
+  }
+  for (const seed of domainSeeds) {
+    if (!mergedCandidatesMap.has(seed.code)) {
+      mergedCandidatesMap.set(seed.code, seed);
+    } else {
+      // Preserve verified cutoff from DB while enriching fitReason/highlights from curated domain profile
+      const existing = mergedCandidatesMap.get(seed.code)!;
+      mergedCandidatesMap.set(seed.code, {
+        ...existing,
+        fitReason: `${existing.fitReason} ${seed.fitReason}`,
+        programHighlights: seed.programHighlights || existing.programHighlights,
+        matchScore: Math.max(existing.matchScore, seed.matchScore)
+      });
+    }
+  }
+  const combinedSeeds = [...mergedCandidatesMap.values()];
+
   // Filter seeds based on user criteria:
   // 1. Region filter
   let filtered = reg === 'ALL'
-    ? domainSeeds
-    : domainSeeds.filter(s => s.region === reg);
+    ? combinedSeeds
+    : combinedSeeds.filter(s => s.region === reg);
 
-  // If strict region filter returned fewer than 3 schools, supplement with national options
+  // If strict region filter returned fewer than 3 schools, supplement with national options from the same domain
   if (filtered.length < 3) {
-    const extras = domainSeeds.filter(s => !filtered.some(f => f.code === s.code));
+    const extras = combinedSeeds.filter(s => !filtered.some(f => f.code === s.code));
     filtered = [...filtered, ...extras];
   }
 

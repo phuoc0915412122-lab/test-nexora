@@ -63,9 +63,18 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
   const queryCacheRef = useRef<Record<string, GeneratedRecommendation[]>>({});
   const timerRef = useRef<any>(null);
 
-  // Quick Chips tailored to mode
+  // Quick Chips tailored to mode and combination domain
   const quickChips = useMemo(() => {
+    const upperId = (contextId || '').toUpperCase();
     if (mode === 'combo') {
+      if (upperId === 'S00' || upperId === 'N00') {
+        return [
+          { label: '🎭 Diễn viên Sân khấu - Điện ảnh', prompt: 'Gợi ý ngành Diễn viên sân khấu, điện ảnh xét tổ hợp này' },
+          { label: '💃 Biên đạo & Diễn viên múa', prompt: 'Tìm ngành Biên đạo múa, Huấn luyện múa, Diễn viên múa xét tổ hợp này' },
+          { label: '🎯 Điểm chuẩn 21 – 24.5đ', prompt: 'Gợi ý các ngành xét tổ hợp này có điểm chuẩn an toàn từ 21 đến 24.5 điểm' },
+          { label: '🏛️ Trường chuyên ngành tại Hà Nội / TP.HCM', prompt: 'Gợi ý các trường đại học nghệ thuật, sân khấu uy tín tại Hà Nội và TP.HCM tuyển tổ hợp này' },
+        ];
+      }
       return [
         { label: '🎯 Điểm chuẩn 21 – 24.5đ', prompt: 'Gợi ý các ngành xét tổ hợp này có điểm chuẩn an toàn từ 21 đến 24.5 điểm' },
         { label: '🌍 Cơ hội làm việc quốc tế', prompt: 'Tìm ngành có cơ hội làm việc quốc tế, đối ngoại hoặc giao thương toàn cầu' },
@@ -80,7 +89,7 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         { label: '📊 Ngành quản trị & công nghệ', prompt: 'Các ngành kết hợp quản trị kinh doanh với công nghệ số' },
       ];
     }
-  }, [mode]);
+  }, [mode, contextId]);
 
   // Clean up cooldown timer
   useEffect(() => {
@@ -158,8 +167,13 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         matched = matched.sort((a, b) => b.audited_official_cutoff - a.audited_official_cutoff);
       }
 
-      // Filter by keywords
-      if (lower.includes('kinh tế') || lower.includes('thương mại') || lower.includes('ngoại thương') || lower.includes('logistics')) {
+      // Filter by stage/dance/performing arts keywords first when applicable
+      if (lower.includes('múa') || lower.includes('biên đạo') || lower.includes('sân khấu') || lower.includes('điện ảnh') || lower.includes('diễn viên') || lower.includes('nghệ thuật') || lower.includes('thanh nhạc')) {
+        matched = matched.filter(r => {
+          const n = r.audited_major_name.toLowerCase();
+          return n.includes('múa') || n.includes('biên đạo') || n.includes('sân khấu') || n.includes('điện ảnh') || n.includes('diễn viên') || n.includes('biểu diễn') || n.includes('thanh nhạc') || n.includes('nhạc') || n.includes('nghệ thuật');
+        });
+      } else if (lower.includes('kinh tế') || lower.includes('thương mại') || lower.includes('ngoại thương') || lower.includes('logistics')) {
         matched = matched.filter(r => {
           const n = r.audited_major_name.toLowerCase();
           return n.includes('kinh tế') || n.includes('thương mại') || n.includes('kinh doanh') || n.includes('quản trị') || n.includes('logistics');
@@ -196,6 +210,17 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         });
       }
 
+      // Optional city filter if user asked specifically for Hà Nội or TP.HCM
+      if ((lower.includes('hà nội') || lower.includes('tp.hcm') || lower.includes('hồ chí minh')) && matched.length > 0) {
+        const wantsHN = lower.includes('hà nội');
+        const wantsHCM = lower.includes('tp.hcm') || lower.includes('hồ chí minh');
+        const cityFiltered = matched.filter(r => {
+          const loc = (r.campus_location || '').toLowerCase();
+          return (wantsHN && loc.includes('hà nội')) || (wantsHCM && (loc.includes('hồ chí minh') || loc.includes('tp.hcm')));
+        });
+        if (cityFiltered.length > 0) matched = cityFiltered;
+      }
+
       // If empty after strict filter, fallback gracefully while respecting point range if defined
       if (matched.length === 0) {
         if (rangeMatch) {
@@ -216,7 +241,10 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
 
         const mName = rec.audited_major_name;
         const lowerName = mName.toLowerCase();
-        if (lowerName.includes('máy tính') || lowerName.includes('phần mềm') || lowerName.includes('ai') || lowerName.includes('công nghệ') || lowerName.includes('cntt')) {
+        if (lowerName.includes('múa') || lowerName.includes('biên đạo') || lowerName.includes('sân khấu') || lowerName.includes('điện ảnh') || lowerName.includes('diễn viên') || lowerName.includes('biểu diễn') || lowerName.includes('thanh nhạc')) {
+          reason = `Phát triển năng khiếu trình diễn, ngôn ngữ hình thể và cảm thụ nghệ thuật sân khấu – điện ảnh chuyên nghiệp.`;
+          trend = `Cơ hội hoạt động tại các nhà hát, đoàn nghệ thuật, hãng phim, truyền hình và trung tâm đào tạo năng khiếu.`;
+        } else if (lowerName.includes('máy tính') || lowerName.includes('phần mềm') || lowerName.includes('trí tuệ nhân tạo') || lowerName.includes('công nghệ thông tin') || lowerName.includes('an toàn thông tin') || lowerName.includes('cntt') || lowerName.includes('khoa học dữ liệu')) {
           reason = `Ngành mũi nhọn thời đại số, nhu cầu tuyển dụng kỹ sư phần mềm, AI & phân tích dữ liệu ở mức cao.`;
           trend = `Thực chứng DuckDB (908 CV & 1.500 việc làm): Mức lương P50 15–28 triệu/tháng; tỷ lệ trái ngành/liên quan 31.72%.`;
         } else if (lowerName.includes('quản trị') || lowerName.includes('kinh doanh') || lowerName.includes('marketing') || lowerName.includes('thương mại') || lowerName.includes('logistics')) {

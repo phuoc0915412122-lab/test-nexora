@@ -1570,6 +1570,58 @@
         "2025": 23,
         "2026_est": 23.5
       }
+    },
+    {
+      "code": "DSD",
+      "name": "Trường Đại học Sân khấu - Điện ảnh TP.HCM",
+      "city": "TP. Hồ Chí Minh",
+      "region": "NAM",
+      "tuitionRangeMln": [
+        18,
+        24
+      ],
+      "avgTuitionMln": 20,
+      "acceptedCombos": [
+        "S00",
+        "R00",
+        "N00"
+      ],
+      "topMajors": [
+        "Diễn viên sân khấu - điện ảnh",
+        "Biên đạo múa",
+        "Diễn viên múa"
+      ],
+      "benchmarks": {
+        "2024": 22.5,
+        "2025": 23,
+        "2026_est": 23.5
+      }
+    },
+    {
+      "code": "ZNH",
+      "name": "Trường Đại học Văn hóa Nghệ thuật Quân đội",
+      "city": "Hà Nội",
+      "region": "BAC",
+      "tuitionRangeMln": [
+        0,
+        18
+      ],
+      "avgTuitionMln": 0,
+      "isFreeTuition": true,
+      "acceptedCombos": [
+        "S00",
+        "N00"
+      ],
+      "topMajors": [
+        "Biên đạo múa",
+        "Huấn luyện múa",
+        "Biểu diễn nhạc cụ & Thanh nhạc"
+      ],
+      "benchmarks": {
+        "2024": 22,
+        "2025": 22.5,
+        "2026_est": 22.5
+      }
     }
   ],
   "aptitudeDisciplines": {

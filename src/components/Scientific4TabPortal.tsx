@@ -518,7 +518,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setIsAnalyzingSchoolsWithAI(true);
     setAnalysisError(null);
 
-    const chosenCombo = selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'D06');
+    const chosenCombo = selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : (currentMajor.admissionsCombos?.[0] || 'D01'));
     const selectedEvaluation = evaluatedCombos.find((combo: any) => combo.code === chosenCombo);
     const typedScore = Number(expectedScoreInput);
     const hasTypedScore = expectedScoreInput.trim() !== '' && Number.isFinite(typedScore) && typedScore >= 0 && typedScore <= 30;
@@ -2054,14 +2054,18 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     </div>
 
                     <div className="text-sm text-slate-400">
-                      {combo.code === 'A00' ? 'Toán – Vật lý – Hóa học' :
+                       combo.code === 'A00' ? 'Toán – Vật lý – Hóa học' :
                        combo.code === 'A01' ? 'Toán – Vật lý – Tiếng Anh' :
+                       combo.code === 'B00' ? 'Toán – Hóa học – Sinh học' :
                        combo.code === 'D01' ? 'Toán – Ngữ văn – Tiếng Anh' :
                        combo.code === 'C00' ? 'Ngữ văn – Lịch sử – Địa lý' :
                        combo.code === 'H00' ? 'Ngữ văn – Hình họa – Bố cục màu' :
                        combo.code === 'V00' ? 'Toán – Vật lý – Vẽ mỹ thuật' :
                        combo.code === 'N00' ? 'Ngữ văn – Thẩm âm – Thanh nhạc' :
                        combo.code === 'T00' ? 'Toán – Sinh học – Năng khiếu Thể thao' :
+                       combo.code === 'M00' ? 'Toán – Ngữ văn – Năng khiếu Mầm non' :
+                       combo.code === 'R00' ? 'Ngữ văn – Lịch sử – Năng khiếu Báo chí' :
+                       combo.code === 'S00' ? 'Ngữ văn – Năng khiếu Sân khấu 1 – Năng khiếu Sân khấu 2' :
                        'Tổ hợp chuẩn Bộ GD&ĐT'}
                     </div>
 
