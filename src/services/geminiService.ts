@@ -8,6 +8,7 @@ import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessm
 import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { getRegionFromProvinceCity } from './unifiedSearchEngine';
+import { HARDCODED_DEEPSEEK_API_KEY } from '../config/aiKeyConfig';
 
 const formatProgramTuition = (program: (typeof VERIFIED_PROGRAMS_DATABASE)[number]) => {
   const amount = program.tuitionMlnYear === 0
@@ -37,6 +38,7 @@ export const LOCAL_SUPREME_MODE_STORAGE = 'nexora_supreme_mode';
 export const LOCAL_SELECTED_MODEL_STORAGE = 'nexora_selected_model';
 const RECOMMENDED_MODEL = 'gemini-3.8-flash (Chuyên gia Tuyển sinh)';
 export const DEFAULT_GEMINI_KEY = '';
+export const DEFAULT_DEEPSEEK_KEY = HARDCODED_DEEPSEEK_API_KEY;
 
 export const getStoredApiKey = (): string => {
   try {
@@ -95,7 +97,15 @@ export const getStoredDeepSeekKey = (): string => {
       return saved.trim();
     }
   } catch {}
-  return '';
+
+  try {
+    const envKey = (import.meta as any).env?.VITE_DEEPSEEK_API_KEY || (typeof process !== 'undefined' ? (process.env?.VITE_DEEPSEEK_API_KEY || process.env?.DEEPSEEK_API_KEY) : '');
+    if (envKey && typeof envKey === 'string' && envKey.trim().length >= 10) {
+      return envKey.trim();
+    }
+  } catch {}
+
+  return (DEFAULT_DEEPSEEK_KEY || '').trim();
 };
 
 export const setStoredDeepSeekKey = (key: string): void => {
@@ -159,7 +169,9 @@ export const setStoredPacingDelay = (ms: number): void => {
 export const getStoredAiProvider = (): 'gemini' | 'groq' | 'deepseek' => {
   try {
     const saved = localStorage.getItem(LOCAL_AI_PROVIDER_STORAGE);
-    if (saved === 'groq' || saved === 'gemini' || saved === 'deepseek') return saved;
+    if (saved === 'deepseek' && getStoredDeepSeekKey()) return 'deepseek';
+    if (saved === 'gemini' && getStoredApiKey()) return 'gemini';
+    if (saved === 'groq' && getStoredGroqKey()) return 'groq';
   } catch {}
   try {
     if (getStoredDeepSeekKey()) return 'deepseek';
@@ -244,6 +256,7 @@ export async function testDeepSeekApiKey(apiKey: string): Promise<{ success: boo
 
 export const checkServerAIStatus = async (): Promise<{
   hasServerKey: boolean;
+  hasDeepSeekKey?: boolean;
   hasGroqKey?: boolean;
   recommendedModel: string;
   provider?: string;
@@ -255,6 +268,7 @@ export const checkServerAIStatus = async (): Promise<{
       const data = await res.json();
       return {
         hasServerKey: Boolean(data.hasServerKey),
+        hasDeepSeekKey: Boolean(data.hasDeepSeekKey || data.provider === 'deepseek'),
         hasGroqKey: data.provider === 'groq',
         recommendedModel: data.model || 'none',
         provider: data.provider || 'none',
@@ -264,6 +278,7 @@ export const checkServerAIStatus = async (): Promise<{
   } catch {}
   return {
     hasServerKey: false,
+    hasDeepSeekKey: false,
     hasGroqKey: false,
     recommendedModel: 'none',
     provider: 'none',
@@ -1303,7 +1318,8 @@ export async function callDirectDeepSeekAPI(
   apiKey: string,
   messages: { role: string; content: string }[],
   systemPrompt: string,
-  modelName: string = 'deepseek-chat'
+  modelName: string = 'deepseek-chat',
+  options?: { responseJson?: boolean; timeoutMs?: number }
 ): Promise<{ text: string }> {
   const url = 'https://api.deepseek.com/chat/completions';
   const formatted = [
@@ -1314,28 +1330,41 @@ export async function callDirectDeepSeekAPI(
     }))
   ];
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey.trim()}`
-    },
-    body: JSON.stringify({
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), options?.timeoutMs ?? 20000);
+
+  try {
+    const body: any = {
       model: modelName,
       messages: formatted,
-      temperature: 0.6,
+      temperature: options?.responseJson ? 0.3 : 0.6,
       max_tokens: 4096
-    })
-  });
+    };
+    if (options?.responseJson) {
+      body.response_format = { type: 'json_object' };
+    }
 
-  if (!res.ok) {
-    const errJson = await res.json().catch(() => ({}));
-    throw new Error(errJson?.error?.message || `HTTP ${res.status}: ${res.statusText}`);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey.trim()}`
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson?.error?.message || `HTTP ${res.status}: ${res.statusText}`);
+    }
+
+    const data = await res.json();
+    const text = data?.choices?.[0]?.message?.content || '';
+    return { text };
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content || '';
-  return { text };
 }
 
 export interface AIChatOptions {
@@ -1398,8 +1427,8 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
     }
   }
 
-  // 1. Direct DeepSeek API (Client-side, fast & smart)
-  if (provider === 'deepseek' && deepseekApiKey) {
+  // 1. Direct DeepSeek API (Client-side, runs whenever DeepSeek is chosen or has configured key without Gemini/Groq)
+  if (deepseekApiKey && (provider === 'deepseek' || (!geminiApiKey && !groqApiKey))) {
     try {
       const result = await callDirectDeepSeekAPI(deepseekApiKey, messages, systemPrompt, 'deepseek-chat');
       if (result.text && result.text.trim()) {
@@ -1430,7 +1459,7 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
     }
   }
 
-  // 2. Direct Groq API (Client-side)
+  // 2b. Direct Groq API (Client-side)
   if (provider === 'groq' && groqApiKey) {
     try {
       const result = await callDirectGroqAPI(groqApiKey, messages, systemPrompt, 'llama-3.3-70b-versatile');
@@ -1470,7 +1499,33 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
       }
     }
   } catch (gatewayErr) {
-    // Gateway not running or 404 on static Vercel hosting, proceed to local fallback
+    // Gateway not running or 404 on static Vercel hosting, proceed to counselor server proxy
+  }
+
+  // 3b. Try Vercel Serverless Counselor Chat (/api/ai/counselor/chat -> uses DEEPSEEK_API_KEY / DAMINFINITE / GEMINI_API_KEY on server)
+  try {
+    const serverRes = await fetch('/api/ai/counselor/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: lastMsg,
+        history: messages.slice(0, -1).map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.content })),
+        profile: {}
+      })
+    });
+    if (serverRes.ok) {
+      const data = await serverRes.json();
+      const replyText = data?.replyText || data?.contract?.reply;
+      if (data?.success && replyText) {
+        return {
+          reply: replyText,
+          sources: [{ title: `NEXORA Server AI (${data.provider || 'deepseek'})`, url: 'https://www.deepseek.com' }],
+          modelUsed: `${data.modelUsed || 'deepseek-chat'} (${data.provider || 'server'})`
+        };
+      }
+    }
+  } catch {
+    // Offline or serverless not configured, proceed to grounded/local fallback
   }
 
   // 4. Return Direct Grounded Response from Hybrid Database (DuckDB + ChromaDB)
@@ -1937,6 +1992,118 @@ CONVERSATION_STATE:
 USER_REQUEST:
 "Dựa trên hồ sơ của em, hãy thực hiện phân tích và đề xuất tối đa 9 ngành học tiềm năng phù hợp nhất từ danh mục cấp IV chính thức (xếp theo thứ tự ưu tiên giảm dần), tuân thủ nghiêm ngặt các nguyên tắc suy luận và trả về kết quả bằng định dạng JSON chuẩn theo Mục 8."`;
 
+  // Helper to normalize AI JSON output from either DeepSeek or Gemini
+  const normalizeDiagnosisResponse = (rawText: string, modelLabel: string): { success: boolean; diagnosis?: GeminiDiagnosisResponse; modelUsed?: string } | null => {
+    const cleaned = rawText.replace(/^\`\`\`json\s*/i, '').replace(/^\`\`\`\s*/i, '').replace(/\s*\`\`\`$/i, '').trim();
+    let parsed: any = null;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      if (m) {
+        try { parsed = JSON.parse(m[0]); } catch {}
+      }
+    }
+    if (!parsed) return null;
+
+    const userProfileSummary = parsed.user_profile_summary || parsed.headline || 'Báo cáo Chẩn đoán Năng lực & Định hướng Tuyển sinh';
+    const keyFindings = Array.isArray(parsed.key_findings) ? parsed.key_findings : [];
+    const rawRecommendations = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
+    const catalogList = ((seedData as any).majorCatalogLevelIV || []) as any[];
+    const recommendations = rawRecommendations.map((r: any, idx: number) => {
+      const matchingSeed = catalogList.find((c: any) =>
+        (r.id && (c.codeTT09 === r.id || c.codeTT09 === String(r.id).replace('major_', ''))) ||
+        c.name.toLowerCase() === String(r.name).toLowerCase() ||
+        String(r.name).toLowerCase().includes(c.name.toLowerCase()) ||
+        c.name.toLowerCase().includes(String(r.name).toLowerCase())
+      );
+      const codeTT09 = r.codeTT09 || (matchingSeed ? matchingSeed.codeTT09 : String(r.id || '').replace('major_', '') || '7480101');
+      const suitableCombos = r.suitableCombos || matchingSeed?.admissionsCombos || ['A00', 'A01', 'D01'];
+      const matchScore = typeof r.matchScore === 'number' ? r.matchScore : Math.max(80, 98 - idx * 2);
+      const matchTier = r.matchTier || (idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'));
+      const riasecMatch = typeof r.riasecMatch === 'number' ? r.riasecMatch : (idx < 3 ? 92 : 86);
+      const academicMatch = typeof r.academicMatch === 'number' ? r.academicMatch : (idx < 3 ? 98 : 92);
+      return {
+        id: r.id || `major_${codeTT09}`,
+        type: 'major',
+        name: r.name || matchingSeed?.name || 'Ngành đào tạo',
+        codeTT09,
+        reason: r.reason || 'Ngành học có độ tương thích cao với thế mạnh năng lực và định hướng của bạn.',
+        advantages: Array.isArray(r.advantages) && r.advantages.length > 0 ? r.advantages : ['Phù hợp với thế mạnh điểm số các môn đã thi'],
+        considerations: Array.isArray(r.considerations) && r.considerations.length > 0 ? r.considerations : ['Cần duy trì phong độ học tập'],
+        evidence_status: r.evidence_status || 'verified',
+        missing_information: r.missing_information || [],
+        suitableCombos,
+        matchScore,
+        matchTier,
+        riasecMatch,
+        academicMatch
+      };
+    });
+    const selectedPath = parsed.selected_path || null;
+    const nextAction = parsed.next_action || null;
+    const dataWarnings = Array.isArray(parsed.data_warnings) ? parsed.data_warnings : [];
+
+    const headline = userProfileSummary;
+    const directAnswer = userProfileSummary;
+    const strengthsEvaluation = keyFindings
+      .filter((k: any) => k.type !== 'missing_information')
+      .map((k: any) => `${k.factor}: ${k.evidence}`)
+      .join('\n') || parsed.strengthsEvaluation || '';
+    const risksAndBottlenecks = dataWarnings.join('\n') ||
+      keyFindings
+        .filter((k: any) => k.type === 'missing_information')
+        .map((k: any) => `${k.factor}: ${k.evidence}`)
+        .join('\n') || parsed.risksAndBottlenecks || '';
+    const recommendedKeywords = recommendations.map((r: any) => r.name);
+    const recommendedSectors = Array.isArray(parsed.recommendedSectors) ? parsed.recommendedSectors : [];
+    const avoidSectors = Array.isArray(parsed.avoidSectors) ? parsed.avoidSectors : [];
+    const optimalComboAdvice = parsed.optimalComboAdvice || (recommendations[0]?.considerations?.find((c: string) => c.includes('tổ hợp') || c.includes('H00') || c.includes('A00') || c.includes('C00') || c.includes('D01')) || '');
+
+    return {
+      success: true,
+      modelUsed: modelLabel,
+      diagnosis: {
+        stage: parsed.stage || 'profile_analysis',
+        user_profile_summary: userProfileSummary,
+        key_findings: keyFindings,
+        recommendations,
+        selected_path: selectedPath,
+        next_action: nextAction,
+        data_warnings: dataWarnings,
+        headline,
+        directAnswer,
+        strengthsEvaluation,
+        risksAndBottlenecks,
+        recommendedSectors,
+        avoidSectors,
+        recommendedKeywords,
+        optimalComboAdvice,
+        modelUsed: modelLabel
+      }
+    };
+  };
+
+  // 0. Try Direct DeepSeek API first if DeepSeek key is configured on client
+  const clientDeepSeekKey = getStoredDeepSeekKey();
+  if (clientDeepSeekKey) {
+    try {
+      const dsRes = await callDirectDeepSeekAPI(
+        clientDeepSeekKey,
+        [{ role: 'user', content: userPrompt }],
+        systemPrompt,
+        'deepseek-chat',
+        { responseJson: true, timeoutMs: 20000 }
+      );
+      const normalized = normalizeDiagnosisResponse(dsRes.text || '', 'DeepSeek-V3 Live AI');
+      if (normalized && normalized.diagnosis && (normalized.diagnosis.recommendations?.length || 0) > 0) {
+        return normalized;
+      }
+    } catch (err) {
+      console.warn('Direct DeepSeek major diagnosis call failed, trying fallbacks...', err);
+    }
+  }
+
   // Keys to try (custom key first, then guaranteed working default key)
   const customKey = (params.customApiKey && params.customApiKey.trim()) || getStoredApiKey();
   const keysToTry: string[] = [];
@@ -1974,95 +2141,8 @@ USER_REQUEST:
         if (response.ok) {
           const data = await response.json();
           const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          const cleaned = rawText.replace(/^\`\`\`json\s*/i, '').replace(/^\`\`\`\s*/i, '').replace(/\s*\`\`\`$/i, '').trim();
-          let parsed: any = null;
-          try {
-            parsed = JSON.parse(cleaned);
-          } catch {
-            const m = cleaned.match(/\{[\s\S]*\}/);
-            if (m) {
-              try { parsed = JSON.parse(m[0]); } catch {}
-            }
-          }
-
-          if (parsed) {
-            const userProfileSummary = parsed.user_profile_summary || parsed.headline || 'Báo cáo Chẩn đoán Năng lực & Định hướng Tuyển sinh';
-            const keyFindings = Array.isArray(parsed.key_findings) ? parsed.key_findings : [];
-            const rawRecommendations = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
-            const catalogList = ((seedData as any).majorCatalogLevelIV || []) as any[];
-            const recommendations = rawRecommendations.map((r: any, idx: number) => {
-              const matchingSeed = catalogList.find((c: any) =>
-                (r.id && (c.codeTT09 === r.id || c.codeTT09 === String(r.id).replace('major_', ''))) ||
-                c.name.toLowerCase() === String(r.name).toLowerCase() ||
-                String(r.name).toLowerCase().includes(c.name.toLowerCase()) ||
-                c.name.toLowerCase().includes(String(r.name).toLowerCase())
-              );
-              const codeTT09 = r.codeTT09 || (matchingSeed ? matchingSeed.codeTT09 : String(r.id || '').replace('major_', '') || '7480101');
-              const suitableCombos = r.suitableCombos || matchingSeed?.admissionsCombos || ['A00', 'A01', 'D01'];
-              const matchScore = typeof r.matchScore === 'number' ? r.matchScore : Math.max(80, 98 - idx * 2);
-              const matchTier = r.matchTier || (idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'));
-              const riasecMatch = typeof r.riasecMatch === 'number' ? r.riasecMatch : (idx < 3 ? 92 : 86);
-              const academicMatch = typeof r.academicMatch === 'number' ? r.academicMatch : (idx < 3 ? 98 : 92);
-              return {
-                id: r.id || `major_${codeTT09}`,
-                type: 'major',
-                name: r.name || matchingSeed?.name || 'Ngành đào tạo',
-                codeTT09,
-                reason: r.reason || 'Ngành học có độ tương thích cao với thế mạnh năng lực và định hướng của bạn.',
-                advantages: Array.isArray(r.advantages) && r.advantages.length > 0 ? r.advantages : ['Phù hợp với thế mạnh điểm số các môn đã thi'],
-                considerations: Array.isArray(r.considerations) && r.considerations.length > 0 ? r.considerations : ['Cần duy trì phong độ học tập'],
-                evidence_status: r.evidence_status || 'verified',
-                missing_information: r.missing_information || [],
-                suitableCombos,
-                matchScore,
-                matchTier,
-                riasecMatch,
-                academicMatch
-              };
-            });
-            const selectedPath = parsed.selected_path || null;
-            const nextAction = parsed.next_action || null;
-            const dataWarnings = Array.isArray(parsed.data_warnings) ? parsed.data_warnings : [];
-
-            const headline = userProfileSummary;
-            const directAnswer = userProfileSummary;
-            const strengthsEvaluation = keyFindings
-              .filter((k: any) => k.type !== 'missing_information')
-              .map((k: any) => `${k.factor}: ${k.evidence}`)
-              .join('\n') || parsed.strengthsEvaluation || '';
-            const risksAndBottlenecks = dataWarnings.join('\n') ||
-              keyFindings
-                .filter((k: any) => k.type === 'missing_information')
-                .map((k: any) => `${k.factor}: ${k.evidence}`)
-                .join('\n') || parsed.risksAndBottlenecks || '';
-            const recommendedKeywords = recommendations.map((r: any) => r.name);
-            const recommendedSectors = Array.isArray(parsed.recommendedSectors) ? parsed.recommendedSectors : [];
-            const avoidSectors = Array.isArray(parsed.avoidSectors) ? parsed.avoidSectors : [];
-            const optimalComboAdvice = parsed.optimalComboAdvice || (recommendations[0]?.considerations?.find((c: string) => c.includes('tổ hợp') || c.includes('H00') || c.includes('A00') || c.includes('C00') || c.includes('D01')) || '');
-
-            return {
-              success: true,
-              modelUsed: model,
-              diagnosis: {
-                stage: parsed.stage || 'profile_analysis',
-                user_profile_summary: userProfileSummary,
-                key_findings: keyFindings,
-                recommendations,
-                selected_path: selectedPath,
-                next_action: nextAction,
-                data_warnings: dataWarnings,
-                headline,
-                directAnswer,
-                strengthsEvaluation,
-                risksAndBottlenecks,
-                recommendedSectors,
-                avoidSectors,
-                recommendedKeywords,
-                optimalComboAdvice,
-                modelUsed: model
-              }
-            };
-          }
+          const normalized = normalizeDiagnosisResponse(rawText, model);
+          if (normalized) return normalized;
         }
       } catch (err) {
         console.warn(`Model ${model} call failed, trying next...`, err);

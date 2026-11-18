@@ -7,6 +7,7 @@
 
 import seedData from '../src/data/seed_data.json' with { type: 'json' };
 import { handleDeepSeekAnalysis } from './deepseek_analysis.mjs';
+import { resolveServerDeepSeekKey } from './deepseek_config.mjs';
 
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -279,22 +280,107 @@ export async function handleCounselorChatRequest({ body, headers = {}, env = pro
     };
   }
 
+  const deepSeekKey = resolveServerDeepSeekKey(env);
   const geminiKey = env.GEMINI_API_KEY?.trim() || '';
   const groqKey = env.GROQ_API_KEY?.trim() || '';
 
-  if (!geminiKey && !groqKey) {
+  if (!deepSeekKey && !geminiKey && !groqKey) {
     return {
       status: 503,
       data: {
         success: false,
         code: 'ADMIN_KEY_REQUIRED',
-        error: 'Hệ thống AI chưa được cấu hình API Key trên máy chủ (biến GEMINI_API_KEY trong file .env hoặc trên Vercel). Quản trị viên vui lòng cấu hình để kích hoạt AI Career Counselor thời gian thực.'
+        error: 'Hệ thống AI chưa được cấu hình API Key trên máy chủ (biến DEEPSEEK_API_KEY, DAMINFINITE hoặc GEMINI_API_KEY trong .env / Vercel, hoặc HARDCODED_DEEPSEEK_API_KEY trong src/config/aiKeyConfig.js). Quản trị viên vui lòng cấu hình để kích hoạt AI Career Counselor thời gian thực.'
       }
     };
   }
 
   const tuitionContext = getTuitionContext(cleanMessage);
   const systemInstruction = buildCounselorSystemPrompt({ profile, realityAnswer }, undefined, tuitionContext);
+
+  // 0. If DeepSeek Key is configured, use DeepSeek Chat first (with fallback to Gemini/Groq if needed)
+  if (deepSeekKey) {
+    const model = env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat';
+    const messages = [{ role: 'system', content: systemInstruction }];
+    const recentHistory = Array.isArray(history) ? history.slice(-10) : [];
+    for (const item of recentHistory) {
+      if (item && item.content && typeof item.content === 'string') {
+        messages.push({
+          role: item.role === 'model' || item.role === 'assistant' ? 'assistant' : 'user',
+          content: item.content.slice(0, 2000)
+        });
+      }
+    }
+    messages.push({ role: 'user', content: cleanMessage });
+
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+      const response = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${deepSeekKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.65,
+          max_tokens: 1400,
+          response_format: { type: 'json_object' }
+        }),
+        signal: controller.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (response.ok) {
+        const data = await response.json();
+        const rawText = data.choices?.[0]?.message?.content || '';
+        const parsed = parseAIModelOutput(rawText);
+
+        return {
+          status: 200,
+          data: {
+            success: true,
+            sessionId: sessionId || `sess_${Date.now()}`,
+            modelUsed: model,
+            provider: 'deepseek',
+            ...parsed
+          }
+        };
+      }
+
+      if (!geminiKey && !groqKey) {
+        const status = response.status;
+        const errJson = await response.json().catch(() => ({}));
+        return {
+          status: status >= 400 && status < 600 ? status : 502,
+          data: {
+            success: false,
+            code: `DEEPSEEK_HTTP_${status}`,
+            error: status === 401 || status === 403
+              ? 'Khóa API DeepSeek không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại cấu hình DeepSeek API Key.'
+              : (status === 402
+                  ? 'Tài khoản DeepSeek chưa đủ hạn mức để trả lời. Vui lòng kiểm tra số dư DeepSeek.'
+                  : (errJson?.error?.message || `Lỗi kết nối dịch vụ DeepSeek (HTTP ${status}).`))
+          }
+        };
+      }
+    } catch (err) {
+      if (!geminiKey && !groqKey) {
+        const isTimeout = err.name === 'AbortError';
+        return {
+          status: 504,
+          data: {
+            success: false,
+            code: isTimeout ? 'TIMEOUT' : 'NETWORK_ERROR',
+            error: isTimeout ? 'Kết nối DeepSeek bị quá thời gian chờ (25s).' : `Lỗi mạng: ${err.message}`
+          }
+        };
+      }
+    }
+  }
 
   // 1. If Gemini Key is present, call Google Gemini with resilient model fallback
   if (geminiKey) {
@@ -487,17 +573,23 @@ export async function handleCounselorChatRequest({ body, headers = {}, env = pro
 }
 
 export function handleCounselorStatusRequest(env = process.env) {
+  const hasDeepSeek = Boolean(resolveServerDeepSeekKey(env));
   const hasGemini = Boolean(env.GEMINI_API_KEY?.trim());
   const hasGroq = Boolean(env.GROQ_API_KEY && env.GROQ_API_KEY.trim());
-  const hasServerKey = hasGemini || hasGroq;
+  const hasServerKey = hasDeepSeek || hasGemini || hasGroq;
+  const provider = hasDeepSeek ? 'deepseek' : (hasGemini ? 'gemini' : (hasGroq ? 'groq' : 'none'));
+  const model = hasDeepSeek
+    ? (env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat')
+    : (hasGemini ? 'gemini-3.1-flash-lite' : (hasGroq ? 'llama-3.3-70b-versatile' : 'none'));
 
   return {
     status: 200,
     data: {
       success: true,
       hasServerKey,
-      provider: hasGemini ? 'gemini' : (hasGroq ? 'groq' : 'none'),
-      model: hasGemini ? 'gemini-3.1-flash-lite' : (hasGroq ? 'llama-3.3-70b-versatile' : 'none'),
+      hasDeepSeekKey: hasDeepSeek,
+      provider,
+      model,
       requiresAdminSetup: !hasServerKey
     }
   };

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { sfx } from '../services/soundEffects';
 import { formatCutoffScore } from '../utils/formulaFormatter';
+import { getStoredDeepSeekKey, callDirectDeepSeekAPI } from '../services/geminiService';
 
 export interface AIMajorSchoolAssistantProps {
   mode: 'combo' | 'school';
@@ -146,8 +147,8 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
       return;
     }
 
-    // 3. Local Intelligent Analysis on Audited Database
-    setTimeout(() => {
+    // 3. Audited Database Filtering + Optional Live DeepSeek Synthesis
+    setTimeout(async () => {
       const lower = rawText.toLowerCase();
       let matched = [...records];
 
@@ -233,9 +234,9 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         }
       }
 
-      // Select top 3 diverse recommendations
+      // Build baseline verified recommendations
       const top3 = matched.slice(0, 3);
-      const generated: GeneratedRecommendation[] = top3.map((rec) => {
+      let generated: GeneratedRecommendation[] = top3.map((rec) => {
         let reason = '';
         let trend = '';
 
@@ -282,13 +283,63 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         };
       });
 
+      // Upgrade with live DeepSeek ranking & reasoning when DeepSeek API key is configured
+      const deepSeekKey = getStoredDeepSeekKey();
+      if (deepSeekKey && matched.length > 0) {
+        try {
+          const candidates = matched.slice(0, 20).map((r) => ({
+            recordId: r.record_id,
+            schoolCode: r.institution_code,
+            majorName: r.audited_major_name,
+            cutoff: r.audited_official_cutoff,
+            scale: r.audited_official_scale,
+            city: r.campus_location || '',
+            combos: r.subject_combinations || []
+          }));
+          const systemPrompt = `Bạn là trợ lý phân tích dữ liệu tuyển sinh NX NEXORA. Chỉ chọn tối đa 3 bản ghi từ danh sách CANDIDATES đã kiểm toán sao cho khớp nhất với yêu cầu người dùng; không bịa tên ngành hay điểm chuẩn. Trả về JSON hợp lệ: {"picks":[{"recordId":"...","matchReason":"lý do ngắn 1-2 câu sát yêu cầu","careerTrend":"cơ hội việc làm 1 câu"}]}`;
+          const userPrompt = `Chế độ: ${mode === 'combo' ? `Tổ hợp ${contextId} (${contextName || ''})` : `Trường ${contextId} (${contextName || ''})`}\nYêu cầu người dùng: "${rawText}"\nCANDIDATES: ${JSON.stringify(candidates)}`;
+          const dsRes = await callDirectDeepSeekAPI(
+            deepSeekKey,
+            [{ role: 'user', content: userPrompt }],
+            systemPrompt,
+            'deepseek-chat',
+            { responseJson: true, timeoutMs: 7500 }
+          );
+          const cleaned = (dsRes.text || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+          const byId = new Map(matched.map((r) => [r.record_id, r]));
+          const aiPicks: GeneratedRecommendation[] = (Array.isArray(parsed?.picks) ? parsed.picks : [])
+            .map((p: any) => {
+              const rec = byId.get(String(p?.recordId || ''));
+              if (!rec) return null;
+              return {
+                recordId: rec.record_id,
+                majorName: rec.audited_major_name,
+                schoolCode: rec.institution_code,
+                cutoff: rec.audited_official_cutoff,
+                scale: rec.audited_official_scale,
+                combos: rec.subject_combinations || [],
+                matchReason: String(p?.matchReason || '').trim() || `Phù hợp trực tiếp với yêu cầu "${rawText}".`,
+                careerTrend: String(p?.careerTrend || '').trim() || 'Đào tạo chuẩn kiểm định với cơ hội nghề nghiệp rộng mở.'
+              };
+            })
+            .filter(Boolean)
+            .slice(0, 3) as GeneratedRecommendation[];
+          if (aiPicks.length > 0) {
+            generated = aiPicks;
+          }
+        } catch {
+          // Graceful fallback to verified deterministic recommendations
+        }
+      }
+
       // Save to cache
       queryCacheRef.current[cacheKey] = generated;
       setResults(generated);
       setIsGenerating(false);
       startCooldown(4);
       sfx.playActionSuccess();
-    }, 400);
+    }, 300);
   };
 
   const handleReset = () => {

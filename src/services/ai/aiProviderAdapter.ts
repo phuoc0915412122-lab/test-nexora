@@ -4,6 +4,8 @@
  * Enforces server-side API key protection, timeout control, and in-memory rate limiting.
  */
 
+import { HARDCODED_DEEPSEEK_API_KEY } from '../../config/aiKeyConfig';
+
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'model' | 'system';
   content: string;
@@ -272,9 +274,100 @@ export class GroqProviderAdapter implements AIProviderAdapter {
 }
 
 // ============================================================================
+// 2B. DEEPSEEK ADAPTER (PRIMARY WHEN DEEPSEEK KEY CONFIGURED)
+// ============================================================================
+function resolveDeepSeekEnvKey(env: Record<string, string | undefined>): string {
+  for (const name of ['DEEPSEEK_API_KEY', 'DAMINFINITE', 'DAMINFINiTE']) {
+    const value = env?.[name];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return HARDCODED_DEEPSEEK_API_KEY?.trim() || '';
+}
+
+export class DeepSeekProviderAdapter implements AIProviderAdapter {
+  name = 'deepseek';
+  defaultModel = 'deepseek-chat';
+
+  isAvailable(env: Record<string, string | undefined>): boolean {
+    return Boolean(resolveDeepSeekEnvKey(env));
+  }
+
+  async complete({
+    systemPrompt,
+    messages,
+    timeoutMs = 25000,
+    env
+  }: ProviderCompletionParams): Promise<ProviderCompletionResult> {
+    const apiKey = resolveDeepSeekEnvKey(env);
+    if (!apiKey) {
+      throw new Error('DEEPSEEK_API_KEY is not configured on the server.');
+    }
+
+    const model = env.DEEPSEEK_CHAT_MODEL?.trim() || this.defaultModel;
+    const formattedMessages: Array<{ role: string; content: string }> = [
+      { role: 'system', content: systemPrompt }
+    ];
+    for (const msg of messages) {
+      if (msg && msg.content && typeof msg.content === 'string') {
+        const role = msg.role === 'model' || msg.role === 'assistant' ? 'assistant' : 'user';
+        formattedMessages.push({ role, content: msg.content.trim() });
+      }
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          messages: formattedMessages,
+          temperature: 0.65,
+          max_tokens: 1400,
+          response_format: { type: 'json_object' }
+        }),
+        signal: controller.signal
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const status = response.status;
+        const errJson = (await response.json().catch(() => ({}))) as any;
+        const errorObj = new Error(errJson?.error?.message || `DeepSeek API error (HTTP ${status})`);
+        (errorObj as any).status = status;
+        throw errorObj;
+      }
+
+      const data = (await response.json()) as any;
+      const text = data.choices?.[0]?.message?.content || '';
+      return {
+        text,
+        modelUsed: model,
+        provider: this.name
+      };
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        const timeoutError = new Error(`Kết nối tới DeepSeek AI bị timeout sau ${Math.round(timeoutMs / 1000)}s.`);
+        (timeoutError as any).status = 504;
+        throw timeoutError;
+      }
+      throw err;
+    }
+  }
+}
+
+// ============================================================================
 // 4. PROVIDER REGISTRY & RESOLVER
 // ============================================================================
 const registeredAdapters: AIProviderAdapter[] = [
+  new DeepSeekProviderAdapter(),
   new GeminiProviderAdapter(),
   new GroqProviderAdapter()
 ];

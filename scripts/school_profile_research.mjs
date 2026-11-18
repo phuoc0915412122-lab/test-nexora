@@ -1,3 +1,5 @@
+import { resolveServerDeepSeekKey } from './deepseek_config.mjs';
+
 const SEARCH_ENDPOINT = 'https://api.deepseek.com/v1/tools/search';
 const CHAT_ENDPOINT = 'https://api.deepseek.com/chat/completions';
 const DEFAULT_MODEL = 'deepseek-flash';
@@ -56,11 +58,7 @@ function cleanScalarText(value, maxLength) {
 }
 
 function getDeepSeekApiKey(env) {
-  for (const name of ['DEEPSEEK_API_KEY', 'DAMINFINiTE', 'DAMINFINITE']) {
-    const value = env?.[name];
-    if (typeof value === 'string' && value.trim()) return value.trim();
-  }
-  return '';
+  return resolveServerDeepSeekKey(env);
 }
 
 function cleanSearchTerm(value, maxLength = 60) {

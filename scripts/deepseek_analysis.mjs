@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import seedData from '../src/data/seed_data.json' with { type: 'json' };
 import official2026ProgramEvidence from '../src/data/official2026ProgramEvidence.json' with { type: 'json' };
+import { resolveServerDeepSeekKey } from './deepseek_config.mjs';
 
 const REQUEST_TIMEOUT_MS = 45_000;
 const DEEPSEEK_TIMEOUT_MS = 40_000;
@@ -321,7 +322,7 @@ function parseDeepSeekResult(raw, type, profile = {}, year = new Date().getFullY
 }
 
 async function askDeepSeek({ type, profile, year, env, timeoutMs }) {
-  const apiKey = text(env.DAMINFINITE, 500);
+  const apiKey = resolveServerDeepSeekKey(env);
   if (!apiKey) throw Object.assign(new Error('DEEPSEEK_NOT_CONFIGURED'), { status: 503 });
   const model = text(env.DEEPSEEK_ADMISSIONS_MODEL, 100) || 'deepseek-flash';
   const deadline = Date.now() + Math.max(1, timeoutMs);
@@ -562,7 +563,7 @@ export async function handleDeepSeekAnalysis({ body = {}, env = process.env }) {
     ? Boolean(profile.major.name && profile.selectedCombination)
     : Boolean(profile.interests || profile.strengths || Object.keys(profile.scores).length || Object.keys(profile.aptitudeScores).length);
   if (!hasInput) return { status: 400, data: { success: false, code: type === 'schools' ? 'SCHOOL_PROFILE_INCOMPLETE' : 'PROFILE_REQUIRED', error: type === 'schools' ? 'Hãy chọn ngành và tổ hợp trước khi gợi ý trường.' : 'Hãy nhập sở thích, thế mạnh hoặc điểm số trước khi phân tích.' } };
-  if (!text(env.DAMINFINITE, 500)) return failure(Object.assign(new Error('DEEPSEEK_NOT_CONFIGURED'), { status: 503 }), type, 0);
+  if (!resolveServerDeepSeekKey(env)) return failure(Object.assign(new Error('DEEPSEEK_NOT_CONFIGURED'), { status: 503 }), type, 0);
 
   const key = createHash('sha256').update(JSON.stringify({ type, year, profile })).digest('hex');
   const cached = cache.get(key);

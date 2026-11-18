@@ -52,10 +52,15 @@ import {
   setStoredApiKey, 
   getStoredGroqKey, 
   setStoredGroqKey, 
+  getStoredDeepSeekKey,
+  setStoredDeepSeekKey,
   testGeminiApiKey, 
   testGroqApiKey, 
+  testDeepSeekApiKey,
   callDirectGeminiAPI, 
   callDirectGroqAPI, 
+  callDirectDeepSeekAPI,
+  SUPREME_CAREER_COUNSELOR_PROMPT,
   getStoredAiProvider, 
   setStoredAiProvider,
   sendAIChatMessage
@@ -2292,6 +2297,7 @@ export const CareerPathwayNavigator: React.FC<CareerPathwayNavigatorProps> = ({
     if (!key) {
       setStoredApiKey('');
       setStoredGroqKey('');
+      setStoredDeepSeekKey('');
       setApiKey('');
       setTestStatus({ loading: false, success: false, message: 'Đã xóa API Key' });
       return;
@@ -2299,7 +2305,20 @@ export const CareerPathwayNavigator: React.FC<CareerPathwayNavigatorProps> = ({
 
     setTestStatus({ loading: true });
     const isGroq = key.startsWith('gsk_');
-    if (isGroq) {
+    const isDeepSeek = key.startsWith('sk-');
+    if (isDeepSeek) {
+      const res = await testDeepSeekApiKey(key);
+      if (res.success) {
+        setStoredDeepSeekKey(key);
+        setStoredAiProvider('deepseek');
+        setApiKey(key);
+        setProvider('deepseek' as any);
+        setTestStatus({ loading: false, success: true, message: 'DeepSeek API Key hợp lệ và đã được lưu!' });
+        setTimeout(() => setShowApiKeyModal(false), 1000);
+      } else {
+        setTestStatus({ loading: false, success: false, message: res.message });
+      }
+    } else if (isGroq) {
       const res = await testGroqApiKey(key);
       if (res.success) {
         setStoredGroqKey(key);
@@ -2367,7 +2386,7 @@ export const CareerPathwayNavigator: React.FC<CareerPathwayNavigatorProps> = ({
     handleAnalyzeInput(text, answer);
   };
 
-  // Helper: call counselor chat with automatic endpoint fallback (/api/ai/counselor/chat -> /api/ai/counselor)
+  // Helper: call counselor chat with automatic endpoint fallback (/api/ai/counselor/chat -> /api/ai/counselor -> client DeepSeek fallback)
   const callCounselorChatApi = async (payload: {
     sessionId?: string;
     message: string;
@@ -2377,6 +2396,8 @@ export const CareerPathwayNavigator: React.FC<CareerPathwayNavigatorProps> = ({
   }) => {
     const endpoints = ['/api/ai/counselor/chat', '/api/ai/counselor'];
     let lastError: any = null;
+    let lastResponseData: any = null;
+    let lastStatus = 504;
 
     for (const ep of endpoints) {
       try {
@@ -2389,10 +2410,60 @@ export const CareerPathwayNavigator: React.FC<CareerPathwayNavigatorProps> = ({
           continue; // Try next endpoint
         }
         const data = await response.json().catch(() => ({}));
-        return { ok: response.ok, status: response.status, data };
+        if (response.ok && data?.success) {
+          return { ok: true, status: response.status, data };
+        }
+        lastResponseData = data;
+        lastStatus = response.status;
       } catch (err: any) {
         lastError = err;
       }
+    }
+
+    // Fallback to client-configured / hardcoded DeepSeek key if server endpoint has no server key configured
+    const clientDeepSeekKey = getStoredDeepSeekKey();
+    if (clientDeepSeekKey) {
+      try {
+        const jsonPrompt = `${SUPREME_CAREER_COUNSELOR_PROMPT}
+
+HỒ SƠ ĐÃ GHI NHẬN: ${JSON.stringify(payload.profile || {})}
+CÂU TRẢ LỜI THỰC TẾ: ${payload.realityAnswer || 'Chưa cung cấp'}
+
+Hãy trả về DUY NHẤT JSON hợp lệ theo cấu trúc:
+{"reply": "Toàn bộ nội dung tuân thủ 3 khối [HỒ SƠ ĐÃ LƯU], [PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI], [CÂU HỎI TIẾP THEO]", "quickReplies": ["Gợi ý 1", "Gợi ý 2"]}`;
+        const dsRes = await callDirectDeepSeekAPI(
+          clientDeepSeekKey,
+          [...payload.history.slice(-8), { role: 'user', content: payload.message }],
+          jsonPrompt,
+          'deepseek-chat',
+          { responseJson: true, timeoutMs: 22000 }
+        );
+        const cleaned = (dsRes.text || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        let parsed: any = null;
+        try { parsed = JSON.parse(cleaned); } catch {}
+        const replyText = parsed?.reply || cleaned;
+        if (replyText) {
+          return {
+            ok: true,
+            status: 200,
+            data: {
+              success: true,
+              provider: 'deepseek',
+              modelUsed: 'deepseek-chat',
+              replyText,
+              quickReplies: Array.isArray(parsed?.quickReplies) && parsed.quickReplies.length > 0
+                ? parsed.quickReplies
+                : ['Chia sẻ thêm về môn thế mạnh', 'Khám phá ngành phù hợp']
+            }
+          };
+        }
+      } catch (dsErr: any) {
+        lastError = dsErr;
+      }
+    }
+
+    if (lastResponseData) {
+      return { ok: false, status: lastStatus, data: lastResponseData };
     }
 
     return {
@@ -4571,7 +4642,7 @@ ${chosenSub?.id === 'sub_neutral_balanced'
                     type={showKeyText ? 'text' : 'password'}
                     value={apiKeyInput}
                     onChange={(e) => setApiKeyInput(e.target.value)}
-                    placeholder="Dán API Key (AIzaSy... hoặc gsk_...)"
+                    placeholder="Dán API Key DeepSeek (sk-...), Gemini (AIzaSy...) hoặc Groq (gsk_...)"
                     className="w-full bg-[#07080B] border border-[#2E3545] focus:border-[#3B82F6] text-white px-3.5 py-2.5 pr-10 rounded-xl text-xs font-mono placeholder-[#64748B] focus:outline-none"
                   />
                   <button
