@@ -1486,7 +1486,7 @@ export function buildStructuredFuturePanorama(params: {
   };
   const majorGroups = domainMajorGroupsMap[detectedDomain];
 
-  const domainRolesMap: Record<CuratedUniversityProgram['domain'], CareerRoleMatch[]> = {
+  const domainRolesMap: Record<CuratedUniversityProgram['domain'], FuturePanoramaReport['recommendedCareerRoles']> = {
     BUSINESS_ECONOMICS: [
       { roleTitle: 'Kiểm toán viên / Chuyên viên Tư vấn Tài chính (Auditor & Financial Advisor)', whyMatchesPersonality: `Kết hợp sự chuẩn xác số liệu với khả năng làm việc trực tiếp cùng doanh nghiệp khách hàng của ${mbti.code}.`, dailyWorkSnapshot: 'Kiểm tra báo cáo tài chính, đánh giá rủi ro kiểm soát nội bộ và tư vấn tuân thủ cho doanh nghiệp.', salaryProgression: 'Khởi điểm: 12 – 18 triệu/tháng ➔ 2–4 năm (Senior): 25 – 45 triệu/tháng ➔ Manager/Director: 55 – 100+ triệu/tháng' },
       { roleTitle: 'Chuyên viên Phân tích Kinh doanh & Dữ liệu (Business / Financial Analyst)', whyMatchesPersonality: `Vừa đọc số liệu tài chính sâu, vừa trình bày giải pháp trực quan cho ban điều hành.`, dailyWorkSnapshot: 'Xây dựng dashboard KPI doanh thu - chi phí, phân tích mô hình kinh doanh và dự báo tăng trưởng.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng ➔ 2–4 năm: 26 – 48 triệu/tháng ➔ Lead BA: 55 – 90+ triệu/tháng' },

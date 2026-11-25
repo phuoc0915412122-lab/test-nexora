@@ -27,20 +27,6 @@ import {
   type SemesterKey,
   type FuturePanoramaReport
 } from '../data/structuredAdmissionsCatalog';
-
-const STUDENT_DOSSIER_STORAGE_KEY = 'nexora_student_dossier_v2';
-
-function loadSavedStudentDossier(): Record<string, any> | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : null;
-  } catch {
-    return null;
-  }
-}
 import { FuturePanoramaReportView } from './FuturePanoramaReportView';
 
 import seedData from '../data/seed_data.json';
@@ -57,6 +43,20 @@ import {
   type RiasecProfile,
   type RiasecCode
 } from '../services/assessment/recommendationEngine';
+
+const STUDENT_DOSSIER_STORAGE_KEY = 'nexora_student_dossier_v2';
+
+function loadSavedStudentDossier(): Record<string, any> | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 // Metadata for 6 Holland RIASEC Dimensions
 const RIASEC_DIMENSIONS_META: Array<{

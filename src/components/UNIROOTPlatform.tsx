@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Search, 
@@ -109,12 +109,6 @@ export type ViewRoute =
   | 'nguon-du-lieu'
   | 'motion-suite';
 
-export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
-  onOpenAIChat,
-  onOpenDataModal,
-  onTriggerIntro,
-  onOpenTestRunner
-}) => {
 const DEFAULT_BKA_RECORD_ID =
   AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.institution_code === 'BKA')?.record_id ||
   AUDITED_MAJOR_METHOD_SCORING_DB[0]?.record_id ||
@@ -182,6 +176,7 @@ function buildHashUrlForRoute(
 
 export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   onOpenAIChat,
+  onOpenDataModal,
   onTriggerIntro,
   onOpenTestRunner
 }) => {
