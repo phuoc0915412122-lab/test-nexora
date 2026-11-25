@@ -15,6 +15,9 @@ import {
 import { Loader2, Sparkles } from 'lucide-react';
 import {
   MBTI_PROFILES_CATALOG,
+  MBTI_DICHOTOMY_AXES,
+  MBTI_ASSESSMENT_QUESTIONS_12,
+  evaluateMbtiAssessment,
   SEMESTER_LABELS,
   CULTURAL_SUBJECTS_META,
   SAMPLE_DIEP_TRONG_KHANG_PROFILE,
@@ -239,6 +242,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [careerWeaknesses, setCareerWeaknesses] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerWeaknesses);
   const [studentName, setStudentName] = useState('Diệp Trọng Khang');
   const [mbtiType, setMbtiType] = useState<string>('ESFJ');
+  const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('axes');
+  const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>({
+    1: 'A', 2: 'A', 3: 'A',
+    4: 'A', 5: 'A', 6: 'A',
+    7: 'B', 8: 'B', 9: 'B',
+    10: 'A', 11: 'A', 12: 'A'
+  });
   const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(['english', 'physics']);
   const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>('6semesters');
   const [semesterGradebook, setSemesterGradebook] = useState<SemesterGradebook>(() =>
@@ -1170,99 +1180,15 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           type="button"
                           onClick={handleLoadSampleKhangProfile}
                           className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold font-mono shadow-lg shadow-cyan-900/40 cursor-pointer transition-all"
-                          title="Nạp đầy đủ hồ sơ mẫu Diệp Trọng Khang (ESFJ · R86-I82 · 6 học kỳ + 2 môn tự chọn · 400 triệu · Cần Thơ & TP.HCM)"
+                          title="Khôi phục hồ sơ mẫu Diệp Trọng Khang (ESFJ · R86-I82 · 6 học kỳ + 2 môn tự chọn · 400 triệu · Cần Thơ & TP.HCM)"
                         >
-                          ⚡ Nạp mẫu Hồ sơ Thuyết trình (Diệp Trọng Khang)
+                          ⚡ Khôi phục Hồ sơ mẫu (Diệp Trọng Khang)
                         </button>
                         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-slate-800">
                           <span className="text-xs text-slate-400 font-mono">Tiến độ nạp dữ liệu:</span>
                           <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold font-mono ${readyInputsCount === 3 ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/40' : 'bg-blue-950 text-blue-300 border border-blue-500/30'}`}>
                             {readyInputsCount}/3 nguồn đã sẵn sàng
                           </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* THANH THÔNG SỐ HỒ SƠ ĐẦU VÀO BỔ SUNG (HỌ TÊN · MBTI · 2 MÔN TỰ CHỌN · NGÂN SÁCH 400TR · ĐA ĐỊA ĐIỂM) */}
-                    <div className="mt-4 p-4 rounded-2xl bg-[#111726]/90 border border-cyan-500/30 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 relative z-10">
-                      <label className="space-y-1 text-xs">
-                        <span className="text-slate-400 font-mono block">1. Họ tên học sinh:</span>
-                        <input
-                          type="text"
-                          value={studentName}
-                          onChange={(e) => {
-                            setStudentName(e.target.value);
-                            setPanoramaReport(null);
-                          }}
-                          placeholder="Ví dụ: Diệp Trọng Khang"
-                          className="w-full h-9 rounded-lg bg-[#0A0E17] border border-slate-700 px-3 text-sm font-bold text-white focus:outline-none focus:border-cyan-400"
-                        />
-                      </label>
-
-                      <label className="space-y-1 text-xs">
-                        <span className="text-slate-400 font-mono block">2. Tính cách MBTI (16 nhóm):</span>
-                        <select
-                          value={mbtiType}
-                          onChange={(e) => {
-                            setMbtiType(e.target.value);
-                            setPanoramaReport(null);
-                            setHasAnalyzedMajor(false);
-                          }}
-                          className="w-full h-9 rounded-lg bg-[#0A0E17] border border-amber-500/40 px-2.5 text-sm font-bold text-amber-300 font-mono focus:outline-none focus:border-amber-400"
-                        >
-                          {Object.values(MBTI_PROFILES_CATALOG).map((m) => (
-                            <option key={m.code} value={m.code}>
-                              {m.code} — {m.title.split(' (')[0]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="space-y-1 text-xs">
-                        <span className="text-slate-400 font-mono block">3. Ngân sách học phí (0 – 500 triệu/năm):</span>
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="number"
-                            min="0"
-                            max="1000"
-                            step="10"
-                            value={maxTuition ?? 400}
-                            onChange={(e) => {
-                              const v = parseInt(e.target.value, 10);
-                              setMaxTuition(Number.isFinite(v) ? v : 400);
-                              setPanoramaReport(null);
-                            }}
-                            className="w-24 h-9 rounded-lg bg-[#0A0E17] border border-emerald-500/40 px-2.5 text-sm font-bold text-emerald-300 font-mono focus:outline-none focus:border-emerald-400"
-                          />
-                          <span className="text-xs text-slate-300 font-mono">triệu/năm</span>
-                        </div>
-                      </label>
-
-                      <div className="space-y-1 text-xs">
-                        <span className="text-slate-400 font-mono block">4. Địa điểm dự kiến (Chọn nhiều):</span>
-                        <div className="flex flex-wrap gap-1">
-                          {[
-                            { id: 'DBSCL' as const, label: 'Cần Thơ' },
-                            { id: 'NAM' as const, label: 'TP.HCM' },
-                            { id: 'BAC' as const, label: 'Hà Nội' },
-                            { id: 'TRUNG' as const, label: 'Đà Nẵng/Huế' }
-                          ].map((loc) => {
-                            const active = selectedRegions.includes(loc.id);
-                            return (
-                              <button
-                                key={loc.id}
-                                type="button"
-                                onClick={() => toggleRegionSelection(loc.id)}
-                                className={`px-2 py-1 rounded-md text-xs font-mono font-bold border transition-colors cursor-pointer ${
-                                  active
-                                    ? 'bg-cyan-600 border-cyan-400 text-white'
-                                    : 'bg-[#0A0E17] border-slate-700 text-slate-400 hover:text-white'
-                                }`}
-                              >
-                                {active ? '✓ ' : ''}{loc.label}
-                              </button>
-                            );
-                          })}
                         </div>
                       </div>
                     </div>
@@ -1682,29 +1608,6 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           </div>
                         );
                       })()}
-
-                      {/* BÁO CÁO BỨC TRANH TOÀN CẢNH TƯƠNG LAI 360° CHO HỌC SINH & PHỤ HUYNH */}
-                      <div className="pt-4">
-                        <FuturePanoramaReportView
-                          report={activePanoramaReport}
-                          gradebookSummary={gradebookSummary}
-                          isRefreshingAI={isGeneratingPanorama}
-                          onRefreshWithDeepSeek={handleRefreshPanoramaWithDeepSeek}
-                          onSelectMajorByName={(mName) => {
-                            const matched = catalog.find(
-                              (c) =>
-                                c.name.toLowerCase() === mName.toLowerCase() ||
-                                c.name.toLowerCase().includes(mName.toLowerCase()) ||
-                                mName.toLowerCase().includes(c.name.toLowerCase())
-                            );
-                            handleSelectMajor(matched ? matched.codeTT09 : mName, 'tab-combo');
-                          }}
-                          onSelectSchoolByCode={(sCode) => {
-                            setSelectedSchoolCode(sCode);
-                            setActiveTab('tab-university');
-                          }}
-                        />
-                      </div>
                     </div>
                   )}
                 </div>
@@ -2004,46 +1907,193 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#141923] border border-amber-500/30">
-                    <label className="space-y-1.5 text-sm font-semibold text-white">
-                      <span>Họ và tên học sinh:</span>
-                      <input
-                        type="text"
-                        value={studentName}
-                        onChange={(e) => {
-                          setStudentName(e.target.value);
-                          setPanoramaReport(null);
-                        }}
-                        placeholder="Ví dụ: Diệp Trọng Khang"
-                        className="w-full h-11 rounded-xl border border-slate-700 bg-[#0A0D14] px-3 text-base text-white focus:outline-none focus:border-blue-500"
-                      />
-                    </label>
-                    <label className="space-y-1.5 text-sm font-semibold text-white">
-                      <span>Kết quả trắc nghiệm tính cách MBTI (16 nhóm):</span>
-                      <select
-                        value={mbtiType}
-                        onChange={(e) => {
-                          setMbtiType(e.target.value);
-                          setPanoramaReport(null);
-                          setHasAnalyzedMajor(false);
-                        }}
-                        className="w-full h-11 rounded-xl border border-amber-500/40 bg-[#0A0D14] px-3 text-base font-bold text-amber-300 font-mono focus:outline-none focus:border-amber-400"
+                  {/* KHỐI ĐO LƯỜNG & PHÂN BIỆT TÍNH CÁCH MBTI (4 TRỤC ĐỐI CỰC + BÀI KIỂM TRA 12 CÂU HỎI + CHỌN TRỰC TIẾP) */}
+                  <div className="p-5 rounded-2xl bg-[#141923] border border-amber-500/30 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                      <div>
+                        <span className="text-xs font-mono font-bold text-amber-400 uppercase block">
+                          ĐO LƯỜNG &amp; PHÂN BIỆT TÍNH CÁCH MYERS-BRIGGS (MBTI)
+                        </span>
+                        <h3 className="text-lg font-bold text-white mt-0.5">
+                          Xác Định Nhóm Tính Cách MBTI Qua 4 Trục Tâm Lý Hoặc Bài Test 12 Câu
+                        </h3>
+                        <p className="text-xs text-slate-300 mt-0.5">
+                          MBTI đo lường cách bạn tương tác và phối hợp trong công việc qua 4 trục: <strong>Năng lượng (E/I)</strong> · <strong>Thông tin (S/N)</strong> · <strong>Quyết định (T/F)</strong> · <strong>Tổ chức (J/P)</strong>.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 bg-[#0A0D14] px-3.5 py-2 rounded-xl border border-amber-500/40">
+                        <span className="text-xs font-mono text-slate-400">Kết quả MBTI:</span>
+                        <span className="text-base font-mono font-black text-amber-300">{mbtiType}</span>
+                      </div>
+                    </div>
+
+                    {/* 3 Chế độ xác định MBTI */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setMbtiInputMode('axes')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          mbtiInputMode === 'axes'
+                            ? 'bg-amber-500 text-slate-950 shadow-md'
+                            : 'bg-[#0A0D14] text-slate-300 border border-slate-700 hover:text-white'
+                        }`}
                       >
-                        {Object.values(MBTI_PROFILES_CATALOG).map((m) => (
-                          <option key={m.code} value={m.code}>
-                            {m.code} — {m.title}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                        ⚖️ Cách 1: Tự phân biệt nhanh qua 4 Trục Đối cực (E/I · S/N · T/F · J/P)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMbtiInputMode('quiz')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          mbtiInputMode === 'quiz'
+                            ? 'bg-amber-500 text-slate-950 shadow-md'
+                            : 'bg-[#0A0D14] text-slate-300 border border-slate-700 hover:text-white'
+                        }`}
+                      >
+                        📋 Cách 2: Làm bài kiểm tra 12 câu hỏi tình huống (Chấm điểm tự động)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMbtiInputMode('select')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          mbtiInputMode === 'select'
+                            ? 'bg-amber-500 text-slate-950 shadow-md'
+                            : 'bg-[#0A0D14] text-slate-300 border border-slate-700 hover:text-white'
+                        }`}
+                      >
+                        🎯 Cách 3: Chọn nhanh nếu đã biết mã MBTI
+                      </button>
+                    </div>
+
+                    {/* CHẾ ĐỘ 1: PHÂN BIỆT QUA 4 TRỤC ĐỐI CỰC */}
+                    {mbtiInputMode === 'axes' && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {MBTI_DICHOTOMY_AXES.map((axis, idx) => {
+                          const currentLetter = mbtiType[idx] || axis.poleA.code;
+                          const selectLetter = (letter: string) => {
+                            const chars = (mbtiType.length === 4 ? mbtiType : 'ESFJ').split('');
+                            chars[idx] = letter;
+                            const nextCode = chars.join('');
+                            setMbtiType(nextCode);
+                            setPanoramaReport(null);
+                            setHasAnalyzedMajor(false);
+                          };
+                          return (
+                            <div key={axis.axisId} className="p-3.5 rounded-xl bg-[#0A0D14] border border-slate-800 space-y-2.5">
+                              <div>
+                                <div className="text-xs font-mono font-bold text-amber-300">{axis.axisTitle}</div>
+                                <div className="text-xs text-slate-400 mt-0.5">{axis.questionFocus}</div>
+                              </div>
+                              <div className="grid grid-cols-2 gap-2">
+                                {[axis.poleA, axis.poleB].map((pole) => {
+                                  const active = currentLetter === pole.code;
+                                  return (
+                                    <button
+                                      key={pole.code}
+                                      type="button"
+                                      onClick={() => selectLetter(pole.code)}
+                                      className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer space-y-1 ${
+                                        active
+                                          ? 'bg-amber-950/60 border-amber-400 text-white ring-1 ring-amber-400/50'
+                                          : 'bg-[#121722] border-slate-800 text-slate-300 hover:border-slate-600'
+                                      }`}
+                                    >
+                                      <div className="text-xs font-bold text-amber-300 flex items-center justify-between">
+                                        <span>{pole.name}</span>
+                                        {active && <span>✓</span>}
+                                      </div>
+                                      <p className="text-[11px] text-slate-300 leading-snug">{pole.desc}</p>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* CHẾ ĐỘ 2: BÀI KIỂM TRA 12 CÂU HỎI TÌNH HUỐNG */}
+                    {mbtiInputMode === 'quiz' && (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1">
+                          {MBTI_ASSESSMENT_QUESTIONS_12.map((q) => {
+                            const picked = mbtiQuizAnswers[q.id];
+                            const choose = (choice: 'A' | 'B') => {
+                              const nextAns = { ...mbtiQuizAnswers, [q.id]: choice };
+                              setMbtiQuizAnswers(nextAns);
+                              const evaluated = evaluateMbtiAssessment(nextAns);
+                              setMbtiType(evaluated.code);
+                              setPanoramaReport(null);
+                              setHasAnalyzedMajor(false);
+                            };
+                            return (
+                              <div key={q.id} className="p-3.5 rounded-xl bg-[#0A0D14] border border-slate-800 space-y-2">
+                                <div className="text-xs font-bold text-white leading-snug">{q.scenario}</div>
+                                <div className="space-y-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => choose('A')}
+                                    className={`w-full p-2 rounded-lg border text-left text-xs transition-colors cursor-pointer ${
+                                      picked === 'A'
+                                        ? 'bg-amber-950/70 border-amber-400 text-amber-200 font-semibold'
+                                        : 'bg-[#121722] border-slate-800 text-slate-300 hover:border-slate-700'
+                                    }`}
+                                  >
+                                    <strong className="font-mono text-amber-400 mr-1.5">[{q.optionA.pole}]</strong>
+                                    {q.optionA.text}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => choose('B')}
+                                    className={`w-full p-2 rounded-lg border text-left text-xs transition-colors cursor-pointer ${
+                                      picked === 'B'
+                                        ? 'bg-blue-950/70 border-blue-400 text-blue-200 font-semibold'
+                                        : 'bg-[#121722] border-slate-800 text-slate-300 hover:border-slate-700'
+                                    }`}
+                                  >
+                                    <strong className="font-mono text-blue-400 mr-1.5">[{q.optionB.pole}]</strong>
+                                    {q.optionB.text}
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* CHẾ ĐỘ 3: CHỌN TRỰC TIẾP TRONG 16 NHÓM */}
+                    {mbtiInputMode === 'select' && (
+                      <label className="space-y-1.5 text-sm font-semibold text-white block">
+                        <span>Chọn nhóm tính cách MBTI của bạn:</span>
+                        <select
+                          value={mbtiType}
+                          onChange={(e) => {
+                            setMbtiType(e.target.value);
+                            setPanoramaReport(null);
+                            setHasAnalyzedMajor(false);
+                          }}
+                          className="w-full h-11 rounded-xl border border-amber-500/40 bg-[#0A0D14] px-3 text-base font-bold text-amber-300 font-mono focus:outline-none focus:border-amber-400"
+                        >
+                          {Object.values(MBTI_PROFILES_CATALOG).map((m) => (
+                            <option key={m.code} value={m.code}>
+                              {m.code} — {m.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+
+                    {/* Giải thích trực tiếp kết quả MBTI hiện tại */}
                     {MBTI_PROFILES_CATALOG[mbtiType] && (
-                      <div className="md:col-span-2 p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 text-xs sm:text-sm text-slate-200 space-y-1">
+                      <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 text-xs sm:text-sm text-slate-200 space-y-1">
                         <div className="font-bold text-amber-300">
-                          Đặc điểm {mbtiType} ({MBTI_PROFILES_CATALOG[mbtiType].title}):
+                          Giải thích kết quả {mbtiType} ({MBTI_PROFILES_CATALOG[mbtiType].title} — {MBTI_PROFILES_CATALOG[mbtiType].archetype}):
                         </div>
                         <p>{MBTI_PROFILES_CATALOG[mbtiType].summary}</p>
                         <p className="text-cyan-300">
-                          <strong>Vai trò công nghệ giao thoa phù hợp:</strong>{' '}
+                          <strong>Vai trò nghề nghiệp giao thoa trong ngành Công nghệ / Kỹ thuật:</strong>{' '}
                           {MBTI_PROFILES_CATALOG[mbtiType].techHybridRoles.join(' · ')}
                         </p>
                       </div>
@@ -2642,7 +2692,31 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           </div>
 
 
-          {/* Practical Constraints: Tuition Budget & Multi-Region Selection */}
+          {/* Practical Constraints after Combination Selection: Student Name, Tuition Budget & Multi-Region Selection */}
+          <div className="p-4 rounded-2xl bg-[#0E1117] border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <span className="text-xs font-mono text-cyan-400 font-bold uppercase block">
+                THÔNG TIN HỒ SƠ CÁ NHÂN HÓA BÁO CÁO (SAU KHI CHỌN TỔ HỢP)
+              </span>
+              <span className="text-sm text-slate-300">
+                Nhập họ tên học sinh, ngân sách gia đình và địa điểm học dự kiến để AI phân tầng trường &amp; xuất Báo cáo Bức tranh Toàn cảnh.
+              </span>
+            </div>
+            <label className="flex items-center gap-2 text-sm font-bold text-white">
+              <span className="text-xs font-mono text-slate-300 whitespace-nowrap">Họ và tên học sinh:</span>
+              <input
+                type="text"
+                value={studentName}
+                onChange={(e) => {
+                  setStudentName(e.target.value);
+                  setPanoramaReport(null);
+                }}
+                placeholder="Ví dụ: Diệp Trọng Khang"
+                className="w-56 h-10 rounded-xl bg-[#141923] border border-cyan-500/40 px-3 text-sm font-bold text-white focus:outline-none focus:border-cyan-400"
+              />
+            </label>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* 1. Ngân sách học phí (Mở rộng 0 - 500 triệu/năm) */}
             <div className="p-5 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-3">

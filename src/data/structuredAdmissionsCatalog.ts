@@ -1442,3 +1442,232 @@ Hãy phân tích sâu sắc và trả về JSON theo cấu trúc:
 
   return { systemInstruction, userDossierPrompt };
 }
+
+// ============================================================================
+// 5. BÀI KIỂM TRA ĐO LƯỜNG & PHÂN BIỆT 4 TRỤC TÍNH CÁCH MBTI (12 CÂU HỎI CHUẨN)
+// ============================================================================
+
+export interface MbtiDichotomyAxis {
+  axisId: 'EI' | 'SN' | 'TF' | 'JP';
+  axisTitle: string;
+  questionFocus: string;
+  poleA: { code: 'E' | 'S' | 'T' | 'J'; name: string; desc: string };
+  poleB: { code: 'I' | 'N' | 'F' | 'P'; name: string; desc: string };
+}
+
+export const MBTI_DICHOTOMY_AXES: MbtiDichotomyAxis[] = [
+  {
+    axisId: 'EI',
+    axisTitle: 'Trục 1: Xu hướng Năng lượng (E ⟷ I)',
+    questionFocus: 'Em nạp năng lượng và tương tác với thế giới xung quanh như thế nào?',
+    poleA: {
+      code: 'E',
+      name: 'E – Hướng ngoại (Extraversion)',
+      desc: 'Hào hứng khi trao đổi nhóm, thích môi trường sôi nổi, dễ bắt chuyện và nạp năng lượng từ tương tác với mọi người.'
+    },
+    poleB: {
+      code: 'I',
+      name: 'I – Hướng nội (Introversion)',
+      desc: 'Tập trung sâu nhất khi làm việc độc lập, suy nghĩ kỹ trước khi nói, nạp năng lượng từ không gian yên tĩnh riêng tư.'
+    }
+  },
+  {
+    axisId: 'SN',
+    axisTitle: 'Trục 2: Cách Tiếp nhận Thông tin (S ⟷ N)',
+    questionFocus: 'Khi học một kiến thức mới, em chú ý vào điều gì trước tiên?',
+    poleA: {
+      code: 'S',
+      name: 'S – Thực tế / Giác quan (Sensing)',
+      desc: 'Tin vào dữ kiện cụ thể, ví dụ thực hành rõ ràng, làm từng bước chắc chắn và áp dụng được ngay vào thực tế.'
+    },
+    poleB: {
+      code: 'N',
+      name: 'N – Trực giác / Tổng thể (iNtuition)',
+      desc: 'Thích nhìn bức tranh toàn cảnh, quy luật ngầm, các ý tưởng sáng tạo mới lạ và xu hướng tương lai.'
+    }
+  },
+  {
+    axisId: 'TF',
+    axisTitle: 'Trục 3: Cách Ra Quyết định (T ⟷ F)',
+    questionFocus: 'Khi phải đưa ra lựa chọn hoặc giải quyết bất đồng trong nhóm, em ưu tiên điều gì?',
+    poleA: {
+      code: 'T',
+      name: 'T – Lý trí / Logic (Thinking)',
+      desc: 'Đặt tính khách quan, đúng-sai, hiệu quả công việc và lập luận logic lên trên hết.'
+    },
+    poleB: {
+      code: 'F',
+      name: 'F – Cảm xúc / Con người (Feeling)',
+      desc: 'Coi trọng sự hòa hợp của tập thể, cảm nhận của đồng đội, sự thấu cảm và giá trị nhân văn.'
+    }
+  },
+  {
+    axisId: 'JP',
+    axisTitle: 'Trục 4: Phong cách Hành động & Tổ chức (J ⟷ P)',
+    questionFocus: 'Em tổ chức việc học tập và đối diện với thời hạn (deadline) như thế nào?',
+    poleA: {
+      code: 'J',
+      name: 'J – Nguyên tắc / Kế hoạch (Judging)',
+      desc: 'Thích lập thời gian biểu rõ ràng, chốt kế hoạch sớm, hoàn thành từng mục có trật tự để không bị bị động.'
+    },
+    poleB: {
+      code: 'P',
+      name: 'P – Linh hoạt / Tự do (Perceiving)',
+      desc: 'Thích để mở nhiều phương án, ứng biến linh hoạt theo tình huống và thường bùng nổ ý tưởng khi sát hạn.'
+    }
+  }
+];
+
+export interface MbtiAssessmentQuestion {
+  id: number;
+  axisId: 'EI' | 'SN' | 'TF' | 'JP';
+  scenario: string;
+  optionA: { pole: 'E' | 'S' | 'T' | 'J'; text: string };
+  optionB: { pole: 'I' | 'N' | 'F' | 'P'; text: string };
+}
+
+export const MBTI_ASSESSMENT_QUESTIONS_12: MbtiAssessmentQuestion[] = [
+  // Trục 1: E vs I (3 câu)
+  {
+    id: 1,
+    axisId: 'EI',
+    scenario: 'Câu 1/12 (Năng lượng): Khi bắt đầu một dự án hoặc bài tập lớn ở trường, em thường thích cách nào hơn?',
+    optionA: { pole: 'E', text: 'Thảo luận ngay với nhóm bạn để cùng lên ý tưởng và chia việc sôi nổi.' },
+    optionB: { pole: 'I', text: 'Tự đọc tài liệu và suy nghĩ độc lập một mình trước rồi mới trao đổi.' }
+  },
+  {
+    id: 2,
+    axisId: 'EI',
+    scenario: 'Câu 2/12 (Năng lượng): Sau một tuần học tập và thi cử căng thẳng, cách nào giúp em hồi phục năng lượng tốt nhất?',
+    optionA: { pole: 'E', text: 'Đi chơi, gặp gỡ bạn bè, tham gia câu lạc bộ hoặc hoạt động tập thể đông vui.' },
+    optionB: { pole: 'I', text: 'Ở trong không gian riêng yên tĩnh để chơi game, đọc sách, nghe nhạc hoặccode một mình.' }
+  },
+  {
+    id: 3,
+    axisId: 'EI',
+    scenario: 'Câu 3/12 (Năng lượng): Trong một lớp học hoặc câu lạc bộ mới, em thường là người:',
+    optionA: { pole: 'E', text: 'Dễ dàng làm quen, kết nối mọi người và tạo không khí gắn kết trong nhóm.' },
+    optionB: { pole: 'I', text: 'Quan sát kỹ, chỉ trò chuyện sâu với một vài người bạn thực sự hợp gu.' }
+  },
+
+  // Trục 2: S vs N (3 câu)
+  {
+    id: 4,
+    axisId: 'SN',
+    scenario: 'Câu 4/12 (Tiếp nhận thông tin): Khi thầy cô giảng một kiến thức mới (như lập trình hoặc vật lý), em dễ hiểu nhất khi:',
+    optionA: { pole: 'S', text: 'Có hướng dẫn từng bước rõ ràng, ví dụ thực tế cụ thể và bài tập áp dụng ngay.' },
+    optionB: { pole: 'N', text: 'Hiểu được nguyên lý tổng quát, ý tưởng đột phá và khả năng mở rộng trong tương lai.' }
+  },
+  {
+    id: 5,
+    axisId: 'SN',
+    scenario: 'Câu 5/12 (Tiếp nhận thông tin): Khi làm việc với dữ liệu hoặc bài tập, điểm mạnh tự nhiên của em là:',
+    optionA: { pole: 'S', text: 'Chú ý tới các chi tiết thực tế, số liệu cụ thể và kinh nghiệm đã được kiểm chứng.' },
+    optionB: { pole: 'N', text: 'Liên tưởng nhanh giữa các khái niệm trừu tượng và nghĩ ra cách giải mới lạ.' }
+  },
+  {
+    id: 6,
+    axisId: 'SN',
+    scenario: 'Câu 6/12 (Tiếp nhận thông tin): Khi hình dung về công việc tương lai, điều gì hấp dẫn em hơn?',
+    optionA: { pole: 'S', text: 'Một công việc rõ ràng về quy trình, tạo ra sản phẩm hữu hình phục vụ đời sống thực tế.' },
+    optionB: { pole: 'N', text: 'Một công việc nghiên cứu xu hướng mới, sáng tạo mô hình hoặc công nghệ chưa từng có.' }
+  },
+
+  // Trục 3: T vs F (3 câu)
+  {
+    id: 7,
+    axisId: 'TF',
+    scenario: 'Câu 7/12 (Ra quyết định): Khi hai thành viên trong nhóm làm đồ án có ý kiến trái ngược nhau, em thường:',
+    optionA: { pole: 'T', text: 'Phân tích thẳng thắn xem phương án nào đúng logic và hiệu quả kỹ thuật cao hơn.' },
+    optionB: { pole: 'F', text: 'Tìm cách dung hòa để cả hai đều thoải mái, giữ sự đoàn kết và không ai bị tổn thương.' }
+  },
+  {
+    id: 8,
+    axisId: 'TF',
+    scenario: 'Câu 8/12 (Ra quyết định): Khi một người bạn gặp khó khăn trong học tập và tâm sự với em, phản ứng đầu tiên của em là:',
+    optionA: { pole: 'T', text: 'Chỉ ngay nguyên nhân sai ở đâu và vạch ra các bước logic để sửa lỗi đó.' },
+    optionB: { pole: 'F', text: 'Lắng nghe, động viên và chia sẻ cảm xúc để bạn yên tâm trước rồi mới cùng tìm cách.' }
+  },
+  {
+    id: 9,
+    axisId: 'TF',
+    scenario: 'Câu 9/12 (Ra quyết định): Em cảm thấy tự hào nhất khi mọi người nhận xét mình là người:',
+    optionA: { pole: 'T', text: 'Sắc bén, khách quan, tư duy logic chặt chẽ và giải quyết bài toán khó rất giỏi.' },
+    optionB: { pole: 'F', text: 'Chu đáo, ấm áp, luôn quan tâm hỗ trợ đồng đội và là chỗ dựa tin cậy của tập thể.' }
+  },
+
+  // Trục 4: J vs P (3 câu)
+  {
+    id: 10,
+    axisId: 'JP',
+    scenario: 'Câu 10/12 (Phong cách tổ chức): Khi có kỳ thi quan trọng hoặc hạn nộp đồ án sau 3 tuần nữa, em thường:',
+    optionA: { pole: 'J', text: 'Lên lịch chia nhỏ từng tuần, làm xong sớm để kiểm tra lại cho thật yên tâm.' },
+    optionB: { pole: 'P', text: 'Tìm hiểu linh hoạt theo hứng thú và thường tập trung cao độ nhất ở giai đoạn nước rút.' }
+  },
+  {
+    id: 11,
+    axisId: 'JP',
+    scenario: 'Câu 11/12 (Phong cách tổ chức): Trong môi trường học tập và làm việc nhóm, em thích nhất khi:',
+    optionA: { pole: 'J', text: 'Mọi người được phân công vai trò rõ ràng, có quy định và kế hoạch ổn định ngay từ đầu.' },
+    optionB: { pole: 'P', text: 'Không bị gò bó quy trình cố định, tự do thay đổi cách làm miễn là đạt kết quả.' }
+  },
+  {
+    id: 12,
+    axisId: 'JP',
+    scenario: 'Câu 12/12 (Phong cách tổ chức): Bàn học hoặc thư mục máy tính của em thường ở trạng thái nào?',
+    optionA: { pole: 'J', text: 'Được phân loại theo thứ tự rõ ràng, cái gì ra cái đó để cần là lấy được ngay.' },
+    optionB: { pole: 'P', text: 'Để linh hoạt theo tiện ích cá nhân, đôi khi hơi ngẫu hứng nhưng mình vẫn biết đồ ở đâu.' }
+  }
+];
+
+export function evaluateMbtiAssessment(answers: Record<number, 'A' | 'B'>): {
+  code: string;
+  axesSummary: Array<{
+    axisId: 'EI' | 'SN' | 'TF' | 'JP';
+    winnerCode: string;
+    percentA: number;
+    percentB: number;
+  }>;
+} {
+  const counts: Record<'E' | 'I' | 'S' | 'N' | 'T' | 'F' | 'J' | 'P', number> = {
+    E: 0,
+    I: 0,
+    S: 0,
+    N: 0,
+    T: 0,
+    F: 0,
+    J: 0,
+    P: 0
+  };
+
+  for (const q of MBTI_ASSESSMENT_QUESTIONS_12) {
+    const ans = answers[q.id];
+    if (ans === 'A') counts[q.optionA.pole]++;
+    else if (ans === 'B') counts[q.optionB.pole]++;
+  }
+
+  const computeAxis = (
+    axisId: 'EI' | 'SN' | 'TF' | 'JP',
+    cA: 'E' | 'S' | 'T' | 'J',
+    cB: 'I' | 'N' | 'F' | 'P'
+  ) => {
+    const a = counts[cA];
+    const b = counts[cB];
+    const total = a + b || 1;
+    const pA = Math.round((a / total) * 100);
+    const pB = 100 - pA;
+    const winnerCode = a >= b ? cA : cB;
+    return { axisId, winnerCode, percentA: pA, percentB: pB };
+  };
+
+  const ei = computeAxis('EI', 'E', 'I');
+  const sn = computeAxis('SN', 'S', 'N');
+  const tf = computeAxis('TF', 'T', 'F');
+  const jp = computeAxis('JP', 'J', 'P');
+
+  return {
+    code: `${ei.winnerCode}${sn.winnerCode}${tf.winnerCode}${jp.winnerCode}`,
+    axesSummary: [ei, sn, tf, jp]
+  };
+}
+
