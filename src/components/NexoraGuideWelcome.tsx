@@ -62,7 +62,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
     if (!src) return;
     try {
       const audio = new Audio(src);
-      audio.volume = 0.85;
+      audio.volume = 0.30;
       audioRef.current = audio;
       audio.play().catch(e => console.warn('Voice MP3 playback error:', e));
     } catch (e) {

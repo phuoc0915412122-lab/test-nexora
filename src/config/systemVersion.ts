@@ -2,6 +2,6 @@
  * NEXORA SYSTEM VERSION & UPDATE COUNTER CONFIGURATION
  * Tự động đồng bộ số lần cập nhật trên thanh trạng thái hệ thống
  */
-export const SYSTEM_UPDATE_COUNT = 28;
-export const SYSTEM_LAST_UPDATED = '18/11/2026';
-export const SYSTEM_STATUS_TEXT = 'Hệ thống kiểm toán tuyển sinh 2026 đang hoạt động chuẩn xác';
+export const SYSTEM_UPDATE_COUNT = 29;
+export const SYSTEM_LAST_UPDATED = '25/11/2026';
+export const SYSTEM_STATUS_TEXT = 'Hệ thống kiểm toán tuyển sinh & Bức tranh toàn cảnh 360° (DeepSeek AI) đang hoạt động chuẩn xác';
