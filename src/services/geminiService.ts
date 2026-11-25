@@ -2725,8 +2725,28 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC CHO AI:
       majorLower.includes('hậu cần quân'));
   const isLaw = !isStageDanceFilm && !isDefense && (majorLower.includes('luật') || majorLower.includes('pháp'));
   const isJournalismMedia = majorLower.includes('báo chí') || majorLower.includes('truyền thông') || majorLower.includes('quan hệ công chúng') || majorLower.includes('quảng cáo') || majorLower.includes('media');
-  const isHealth = majorLower.includes('y ') || majorLower.includes('y khoa') || majorLower.includes('dược') || majorLower.includes('điều dưỡng') || majorLower.includes('nha') || majorLower.includes('y tế');
-  const isBusiness = majorLower.includes('kinh tế') || majorLower.includes('quản trị') || majorLower.includes('tài chính') || majorLower.includes('marketing') || majorLower.includes('kế toán') || majorLower.includes('thương mại') || majorLower.includes('logistics') || majorLower.includes('ngân hàng');
+  const isHealth = majorLower.includes('y ') || majorLower.includes('y khoa') || majorLower.includes('dược') || majorLower.includes('điều dưỡng') || majorLower.includes('nha') || majorLower.includes('y tế') || majorLower.includes('răng') || majorLower.includes('xét nghiệm');
+  const isBusiness =
+    majorLower.includes('kinh tế') ||
+    majorLower.includes('kinh doanh') ||
+    majorLower.includes('quản trị') ||
+    majorLower.includes('tài chính') ||
+    majorLower.includes('marketing') ||
+    majorLower.includes('kế toán') ||
+    majorLower.includes('kiểm toán') ||
+    majorLower.includes('thương mại') ||
+    majorLower.includes('logistics') ||
+    majorLower.includes('chuỗi cung ứng') ||
+    majorLower.includes('ngân hàng') ||
+    majorLower.includes('bảo hiểm') ||
+    majorLower.includes('hải quan') ||
+    majorLower.includes('thuế') ||
+    majorLower.includes('bất động sản') ||
+    majorLower.includes('nhân lực') ||
+    majorLower.includes('nhân sự') ||
+    majorLower.includes('du lịch') ||
+    majorLower.includes('khách sạn') ||
+    majorLower.includes('fintech');
   const isPedagogy = !isStageDanceFilm && (majorLower.includes('sư phạm') || majorLower.includes('giáo dục') || majorLower.includes('tiểu học') || majorLower.includes('mầm non'));
 
   // Helper to guard AI outputs against hallucinating incompatible tech schools (e.g. BKA for S00)
@@ -2789,6 +2809,16 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC CHO AI:
             ? String(s.programHighlights)
             : (Array.isArray(s.questionsToVerify) && s.questionsToVerify[0] ? String(s.questionsToVerify[0]) : undefined)
         };
+      })
+      .filter((item) => {
+        // Strictly enforce region filter on AI-returned schools so selecting ĐBSCL or TP.HCM never leaks Hà Nội schools
+        if (multiRegions.length > 0) {
+          return multiRegions.includes(item.region);
+        }
+        if (reg !== 'ALL') {
+          return item.region === reg;
+        }
+        return true;
       });
   };
 
@@ -3576,25 +3606,80 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
       },
       {
         code: 'UEH',
-        name: 'Đại Học Kinh Tế TP. Hồ Chí Minh',
+        name: 'Đại Học Kinh Tế TP. Hồ Chí Minh (UEH)',
         city: 'TP. Hồ Chí Minh',
         region: 'NAM',
         benchmark: 26.5,
         estimatedTuitionMln: 35,
-        fitReason: 'Đại học đa ngành top đầu kinh tế phía Nam, chuẩn quốc tế với hệ sinh thái khởi nghiệp sáng tạo mạnh mẽ.',
-        programHighlights: 'Xếp hạng top 500 đại học thế giới, kiểm định FIBAA',
+        fitReason: 'Đại học đa ngành top đầu kinh tế, kế toán, kiểm toán và tài chính phía Nam, chuẩn quốc tế FIBAA.',
+        programHighlights: 'Xếp hạng top 500 đại học thế giới, đối tác Big4 Kiểm toán (Deloitte, PwC, EY, KPMG)',
         matchScore: 98
       },
       {
+        code: 'QSK',
+        name: 'Trường Đại Học Kinh Tế - Luật – ĐHQG TP.HCM (UEL)',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 25.8,
+        estimatedTuitionMln: 31,
+        fitReason: 'Trường thành viên ĐHQG-HCM hàng đầu về Kế toán, Kiểm toán, Tài chính - Ngân hàng và Kinh tế đối ngoại.',
+        programHighlights: 'Tích hợp chứng chỉ nghề nghiệp quốc tế ACCA, ICAEW',
+        matchScore: 96
+      },
+      {
+        code: 'DMS',
+        name: 'Trường Đại Học Tài Chính – Marketing (UFM)',
+        city: 'TP. Hồ Chí Minh',
+        region: 'NAM',
+        benchmark: 24.5,
+        estimatedTuitionMln: 30,
+        fitReason: 'Trường công lập trực thuộc Bộ Tài chính, thế mạnh mũi nhọn về Kiểm toán, Kế toán, Tài chính và Thẩm định giá tại TP.HCM.',
+        programHighlights: 'Trực thuộc Bộ Tài chính, mạng lưới thực tập doanh nghiệp rộng lớn',
+        matchScore: 94
+      },
+      {
         code: 'TCT',
-        name: 'Trường Đại Học Cần Thơ',
+        name: 'Trường Đại Học Cần Thơ (Trường Kinh tế - CTU)',
         city: 'Cần Thơ',
         region: 'DBSCL',
-        benchmark: 23.5,
+        benchmark: 23.8,
+        estimatedTuitionMln: 24,
+        fitReason: 'Trường Kinh tế thuộc ĐH Cần Thơ đào tạo Kiểm toán, Kế toán, Tài chính - Ngân hàng và Quản trị kinh doanh số 1 toàn vùng ĐBSCL.',
+        programHighlights: 'Đại học trọng điểm quốc gia vùng Tây Nam Bộ, học phí công lập ưu đãi',
+        matchScore: 97
+      },
+      {
+        code: 'KSV',
+        name: 'Phân hiệu Đại Học Kinh Tế TP.HCM tại Vĩnh Long (UEH Mekong)',
+        city: 'Vĩnh Long (ĐBSCL)',
+        region: 'DBSCL',
+        benchmark: 19.5,
         estimatedTuitionMln: 22,
-        fitReason: 'Khoa Kinh tế đào tạo nhân lực tài chính, quản trị và nông nghiệp kinh doanh chủ lực vùng ĐBSCL.',
-        programHighlights: 'Học phí ưu đãi, trung tâm kinh tế Tây Nam Bộ',
+        fitReason: 'Đào tạo Kế toán, Kiểm toán, Tài chính và Quản trị tại ĐBSCL; năm cuối luân chuyển học tại TP.HCM và nhận cùng bằng chính quy Đại học Kinh tế TP.HCM (UEH).',
+        programHighlights: 'Nhận bằng ĐH Kinh tế TP.HCM (UEH) với điểm chuẩn và học phí rất ưu đãi cho ĐBSCL',
+        matchScore: 95
+      },
+      {
+        code: 'QSA',
+        name: 'Trường Đại Học An Giang – ĐHQG TP.HCM',
+        city: 'An Giang (ĐBSCL)',
+        region: 'DBSCL',
+        benchmark: 21.0,
+        estimatedTuitionMln: 22,
+        fitReason: 'Trường đại học công lập thành viên của ĐHQG TP.HCM tại vùng ĐBSCL, đào tạo Kế toán, Kiểm toán, Tài chính và Quản trị kinh doanh chuẩn ĐHQG.',
+        programHighlights: 'Thành viên chính thức ĐHQG-HCM tại miền Tây, bằng cấp uy tín cao',
         matchScore: 93
+      },
+      {
+        code: 'DNC',
+        name: 'Trường Đại Học Nam Cần Thơ',
+        city: 'Cần Thơ',
+        region: 'DBSCL',
+        benchmark: 18.0,
+        estimatedTuitionMln: 28,
+        fitReason: 'Đào tạo Kế toán, Kiểm toán, Tài chính - Ngân hàng và Quản trị kinh doanh ứng dụng ngay tại trung tâm TP. Cần Thơ, mức điểm chuẩn an toàn tuyệt đối.',
+        programHighlights: 'Nguyện vọng an toàn cao tại TP. Cần Thơ, cơ sở vật chất hiện đại',
+        matchScore: 90
       }
     ];
   } else if (isPedagogy) {
@@ -3831,14 +3916,35 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
   const combinedSeeds = [...mergedCandidatesMap.values()];
 
   // Filter seeds based on user criteria (supports single or multi-region selection like TP.HCM + Cần Thơ):
+  // Strictly respect the chosen region(s); never inject schools from outside the selected region(s)!
   let filtered = multiRegions.length > 0
     ? combinedSeeds.filter(s => multiRegions.includes(s.region))
     : (reg === 'ALL' ? combinedSeeds : combinedSeeds.filter(s => s.region === reg));
 
-  // If strict region filter returned fewer than 3 schools, supplement with national options from the same domain
+  // If strict region filter has fewer than 3 schools in domainSeeds, supplement ONLY from AUDITED_INSTITUTIONS_300 within the SAME selected region(s)
   if (filtered.length < 3) {
-    const extras = combinedSeeds.filter(s => !filtered.some(f => f.code === s.code));
-    filtered = [...filtered, ...extras];
+    const activeRegs = multiRegions.length > 0 ? multiRegions : (reg !== 'ALL' ? [reg as any] : []);
+    const sameRegionInstitutions = AUDITED_INSTITUTIONS_300
+      .filter((inst) => {
+        if (inst.verification_status !== 'VERIFIED_OFFICIAL') return false;
+        if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) return false;
+        if (filtered.some((f) => f.code === inst.institution_code)) return false;
+        const r = getRegionFromProvinceCity(inst.verified_province_city);
+        return activeRegs.length === 0 || activeRegs.includes(r);
+      })
+      .slice(0, 4)
+      .map((inst): CandidateSchoolSeed => ({
+        code: inst.institution_code,
+        name: inst.official_name,
+        city: inst.verified_province_city,
+        region: getRegionFromProvinceCity(inst.verified_province_city),
+        benchmark: 21.5,
+        estimatedTuitionMln: 24,
+        fitReason: `Trường đại học chính quy tại ${inst.verified_province_city} phù hợp với khu vực bạn đã chọn.`,
+        programHighlights: `Cơ sở đào tạo đại học đã xác minh tại ${inst.verified_province_city}`,
+        matchScore: 88
+      }));
+    filtered = [...filtered, ...sameRegionInstitutions];
   }
 
   // 2. Budget filter check and tier assignment

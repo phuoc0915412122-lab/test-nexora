@@ -197,17 +197,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [hasGeneratedSchools, setHasGeneratedSchools] = useState(false);
   const [aiSchoolSummary, setAiSchoolSummary] = useState<string | null>(null);
 
-  // Step 1: Input Profile if user doesn't have major yet
+  // Step 1: Input Profile if user doesn't have major yet (Pre-loaded with Sample Presentation Dossier)
   const [scores, setScores] = useState<Record<string, number | ''>>({
-    math: '',
-    literature: '',
-    english: '',
-    physics: '',
-    chemistry: '',
-    biology: '',
-    history: '',
+    math: 9.5,
+    literature: 8.0,
+    english: 9.35,
+    physics: 9.25,
+    chemistry: 9.5,
+    biology: 7.5,
+    history: 8.5,
     geography: '',
-    informatics: '',
+    informatics: 9.35,
     economicLegal: ''
   });
 
@@ -224,22 +224,19 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     apt_dienXuat: ''
   });
 
-  // RIASEC States
-  const [riasecProfile, setRiasecProfile] = useState<RiasecProfile | null>(null);
+  // RIASEC States (Pre-loaded with Sample Presentation Dossier: R=86, I=82, A=19, S=31, E=50, C=25)
+  const [riasecProfile, setRiasecProfile] = useState<RiasecProfile | null>(() =>
+    createRiasecProfileFromNormalizedScores({ ...SAMPLE_DIEP_TRONG_KHANG_PROFILE.riasecScores })
+  );
   const [riasecScores, setRiasecScores] = useState<Record<RiasecCode, number | ''>>({
-    R: '',
-    I: '',
-    A: '',
-    S: '',
-    E: '',
-    C: ''
+    ...SAMPLE_DIEP_TRONG_KHANG_PROFILE.riasecScores
   });
-  const [riasecMode, setRiasecMode] = useState<'survey' | 'sliders'>('survey');
+  const [riasecMode, setRiasecMode] = useState<'survey' | 'sliders'>('sliders');
   const [showHollandPurposeInfo, setShowHollandPurposeInfo] = useState(false);
 
-  const [careerInterests, setCareerInterests] = useState('');
-  const [careerStrengths, setCareerStrengths] = useState('');
-  const [careerWeaknesses, setCareerWeaknesses] = useState('');
+  const [careerInterests, setCareerInterests] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerInterests);
+  const [careerStrengths, setCareerStrengths] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerStrengths);
+  const [careerWeaknesses, setCareerWeaknesses] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerWeaknesses);
   const [studentName, setStudentName] = useState('Diệp Trọng Khang');
   const [mbtiType, setMbtiType] = useState<string>('ESFJ');
   const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(['english', 'physics']);
@@ -2595,7 +2592,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     </div>
 
                     <div className="text-sm text-slate-400">
-                       combo.code === 'A00' ? 'Toán – Vật lý – Hóa học' :
+                      {combo.code === 'A00' ? 'Toán – Vật lý – Hóa học' :
                        combo.code === 'A01' ? 'Toán – Vật lý – Tiếng Anh' :
                        combo.code === 'B00' ? 'Toán – Hóa học – Sinh học' :
                        combo.code === 'D01' ? 'Toán – Ngữ văn – Tiếng Anh' :
