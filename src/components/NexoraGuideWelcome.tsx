@@ -22,8 +22,19 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   onTakeTest,
   onOpenAIChat
 }) => {
-  // Always show greeting prologue when entering/refreshing website as requested
-  const [hasEntered, setHasEntered] = useState(false);
+  // Persist guide prologue state in localStorage & skip when landing on deep-linked routes
+  const [hasEntered, setHasEntered] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const deepLinked = window.location.hash.length > 2;
+      const enteredBefore =
+        window.localStorage.getItem('nexora_guide_completed') === 'true' ||
+        window.sessionStorage.getItem('nexora_visual_novel_entered') === 'true';
+      return deepLinked || enteredBefore;
+    } catch {
+      return false;
+    }
+  });
 
   // Step 1: Xin chào
   // Step 2: Bạn đã xác định ngành nghề chưa?
@@ -102,6 +113,7 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
 
   const handleFinishIntro = (action?: 'test' | 'explore') => {
     try {
+      window.localStorage.setItem('nexora_guide_completed', 'true');
       sessionStorage.setItem('nexora_visual_novel_entered', 'true');
       sfx.playUiClick();
     } catch {}

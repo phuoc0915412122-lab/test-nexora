@@ -20,7 +20,6 @@ import {
   evaluateMbtiAssessment,
   SEMESTER_LABELS,
   CULTURAL_SUBJECTS_META,
-  SAMPLE_DIEP_TRONG_KHANG_PROFILE,
   createEmptySemesterGradebook,
   analyzeSemesterGradebook,
   buildStructuredFuturePanorama,
@@ -28,6 +27,20 @@ import {
   type SemesterKey,
   type FuturePanoramaReport
 } from '../data/structuredAdmissionsCatalog';
+
+const STUDENT_DOSSIER_STORAGE_KEY = 'nexora_student_dossier_v2';
+
+function loadSavedStudentDossier(): Record<string, any> | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 import { FuturePanoramaReportView } from './FuturePanoramaReportView';
 
 import seedData from '../data/seed_data.json';
@@ -200,61 +213,83 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [hasGeneratedSchools, setHasGeneratedSchools] = useState(false);
   const [aiSchoolSummary, setAiSchoolSummary] = useState<string | null>(null);
 
-  // Step 1: Input Profile if user doesn't have major yet (Pre-loaded with Sample Presentation Dossier)
-  const [scores, setScores] = useState<Record<string, number | ''>>({
-    math: 9.5,
-    literature: 8.0,
-    english: 9.35,
-    physics: 9.25,
-    chemistry: 9.5,
-    biology: 7.5,
-    history: 8.5,
-    geography: '',
-    informatics: 9.35,
-    economicLegal: ''
-  });
+  const savedDossier = useMemo(() => loadSavedStudentDossier(), []);
+
+  // Step 1: Clean initial state for real students (persisted automatically in localStorage)
+  const [scores, setScores] = useState<Record<string, number | ''>>(() =>
+    savedDossier?.scores || {
+      math: '',
+      literature: '',
+      english: '',
+      physics: '',
+      chemistry: '',
+      biology: '',
+      history: '',
+      geography: '',
+      informatics: '',
+      economicLegal: ''
+    }
+  );
 
   // Aptitude Scores (Optional for Arts / Sports)
-  const [aptitudeScores, setAptitudeScores] = useState<Record<string, number | ''>>({
-    apt_hinhHoa: '',
-    apt_trangTri: '',
-    apt_veMyThuat: '',
-    apt_thamAm: '',
-    apt_thanhNhac: '',
-    apt_theThao: '',
-    apt_mamNon: '',
-    apt_baoChi: '',
-    apt_dienXuat: ''
-  });
-
-  // RIASEC States (Pre-loaded with Sample Presentation Dossier: R=86, I=82, A=19, S=31, E=50, C=25)
-  const [riasecProfile, setRiasecProfile] = useState<RiasecProfile | null>(() =>
-    createRiasecProfileFromNormalizedScores({ ...SAMPLE_DIEP_TRONG_KHANG_PROFILE.riasecScores })
+  const [aptitudeScores, setAptitudeScores] = useState<Record<string, number | ''>>(() =>
+    savedDossier?.aptitudeScores || {
+      apt_hinhHoa: '',
+      apt_trangTri: '',
+      apt_veMyThuat: '',
+      apt_thamAm: '',
+      apt_thanhNhac: '',
+      apt_theThao: '',
+      apt_mamNon: '',
+      apt_baoChi: '',
+      apt_dienXuat: ''
+    }
   );
-  const [riasecScores, setRiasecScores] = useState<Record<RiasecCode, number | ''>>({
-    ...SAMPLE_DIEP_TRONG_KHANG_PROFILE.riasecScores
+
+  // RIASEC States (Start clean for student self-assessment or slider input)
+  const [riasecScores, setRiasecScores] = useState<Record<RiasecCode, number | ''>>(() =>
+    savedDossier?.riasecScores || { R: '', I: '', A: '', S: '', E: '', C: '' }
+  );
+  const [riasecProfile, setRiasecProfile] = useState<RiasecProfile | null>(() => {
+    const s = savedDossier?.riasecScores;
+    if (s && Object.values(s).some((v) => typeof v === 'number' && v > 0)) {
+      return createRiasecProfileFromNormalizedScores({
+        R: Number(s.R) || 0,
+        I: Number(s.I) || 0,
+        A: Number(s.A) || 0,
+        S: Number(s.S) || 0,
+        E: Number(s.E) || 0,
+        C: Number(s.C) || 0
+      });
+    }
+    return null;
   });
-  const [riasecMode, setRiasecMode] = useState<'survey' | 'sliders'>('sliders');
+  const [riasecMode, setRiasecMode] = useState<'survey' | 'sliders'>('survey');
   const [showHollandPurposeInfo, setShowHollandPurposeInfo] = useState(false);
 
-  const [careerInterests, setCareerInterests] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerInterests);
-  const [careerStrengths, setCareerStrengths] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerStrengths);
-  const [careerWeaknesses, setCareerWeaknesses] = useState(SAMPLE_DIEP_TRONG_KHANG_PROFILE.careerWeaknesses);
-  const [studentName, setStudentName] = useState('Diệp Trọng Khang');
-  const [mbtiType, setMbtiType] = useState<string>('ESFJ');
-  const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('axes');
-  const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>({
-    1: 'A', 2: 'A', 3: 'A',
-    4: 'A', 5: 'A', 6: 'A',
-    7: 'B', 8: 'B', 9: 'B',
-    10: 'A', 11: 'A', 12: 'A'
+  const [careerInterests, setCareerInterests] = useState<string>(() => savedDossier?.careerInterests || '');
+  const [careerStrengths, setCareerStrengths] = useState<string>(() => savedDossier?.careerStrengths || '');
+  const [careerWeaknesses, setCareerWeaknesses] = useState<string>(() => savedDossier?.careerWeaknesses || '');
+  const [studentName, setStudentName] = useState<string>(() => savedDossier?.studentName || '');
+  const [mbtiType, setMbtiType] = useState<string>(() => savedDossier?.mbtiType || '');
+  const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('quiz');
+  const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>(() => savedDossier?.mbtiQuizAnswers || {});
+  const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(() => {
+    const pair = savedDossier?.electiveSubjects;
+    if (Array.isArray(pair) && pair.length === 2 && pair[0] !== pair[1]) {
+      return [pair[0], pair[1]];
+    }
+    return ['physics', 'english'];
   });
-  const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(['english', 'physics']);
-  const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>('6semesters');
+  const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>(() => savedDossier?.scoreInputMode || 'single');
   const [semesterGradebook, setSemesterGradebook] = useState<SemesterGradebook>(() =>
-    JSON.parse(JSON.stringify(SAMPLE_DIEP_TRONG_KHANG_PROFILE.gradebook))
+    savedDossier?.semesterGradebook || createEmptySemesterGradebook()
   );
-  const [selectedRegions, setSelectedRegions] = useState<Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>>(['NAM', 'DBSCL']);
+  const [selectedRegions, setSelectedRegions] = useState<Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>>(() =>
+    Array.isArray(savedDossier?.selectedRegions) && savedDossier.selectedRegions.length > 0
+      ? savedDossier.selectedRegions
+      : ['NAM', 'DBSCL']
+  );
   const [panoramaReport, setPanoramaReport] = useState<FuturePanoramaReport | null>(null);
   const [isGeneratingPanorama, setIsGeneratingPanorama] = useState(false);
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
@@ -542,10 +577,52 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     Object.values(aptitudeScores).some((score) => score !== '')
   );
 
-  // Compute 6-semester gradebook analysis & realistic exam score estimation
+  // Persist student dossier across page reloads
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        STUDENT_DOSSIER_STORAGE_KEY,
+        JSON.stringify({
+          studentName,
+          mbtiType,
+          mbtiQuizAnswers,
+          riasecScores,
+          careerInterests,
+          careerStrengths,
+          careerWeaknesses,
+          scores,
+          aptitudeScores,
+          electiveSubjects,
+          scoreInputMode,
+          semesterGradebook,
+          selectedRegions,
+          maxTuition
+        })
+      );
+    } catch {}
+  }, [
+    studentName,
+    mbtiType,
+    mbtiQuizAnswers,
+    riasecScores,
+    careerInterests,
+    careerStrengths,
+    careerWeaknesses,
+    scores,
+    aptitudeScores,
+    electiveSubjects,
+    scoreInputMode,
+    semesterGradebook,
+    selectedRegions,
+    maxTuition
+  ]);
+
+  // Compute gradebook analysis matching the active score input mode (6-semester vs quick single column)
   const gradebookSummary = useMemo(() => {
-    return analyzeSemesterGradebook(semesterGradebook, scores, electiveSubjects);
-  }, [semesterGradebook, scores, electiveSubjects]);
+    const activeBook = scoreInputMode === '6semesters' ? semesterGradebook : createEmptySemesterGradebook();
+    return analyzeSemesterGradebook(activeBook, scores, electiveSubjects);
+  }, [scoreInputMode, semesterGradebook, scores, electiveSubjects]);
 
   // Sync 6-semester Grade 12 averages into `scores` when in 6-semester mode so all combinations stay updated
   useEffect(() => {
@@ -621,26 +698,52 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     }
   };
 
-  // Nạp nhanh Hồ sơ mẫu thực tế (Diệp Trọng Khang - ESFJ / Holland R86-I82 / 400tr / Cần Thơ & TP.HCM)
-  const handleLoadSampleKhangProfile = () => {
+  // Đặt lại toàn bộ hồ sơ học sinh về trạng thái sạch
+  const handleResetCleanDossier = () => {
     sfx.playUiClick();
-    const sample = SAMPLE_DIEP_TRONG_KHANG_PROFILE;
-    setStudentName(sample.studentName);
-    setMbtiType(sample.mbtiType);
-    setRiasecScores({ ...sample.riasecScores });
-    setRiasecProfile(createRiasecProfileFromNormalizedScores({ ...sample.riasecScores }));
-    setRiasecMode('sliders');
-    setCareerInterests(sample.careerInterests);
-    setCareerStrengths(sample.careerStrengths);
-    setCareerWeaknesses(sample.careerWeaknesses);
-    setElectiveSubjects([...sample.electiveSubjects] as [string, string]);
-    setMaxTuition(sample.maxTuition);
-    setSelectedRegions([...sample.selectedLocations]);
-    setTargetRegionFilter('ALL');
-    setScoreInputMode('6semesters');
-    setSemesterGradebook(JSON.parse(JSON.stringify(sample.gradebook)));
+    setStudentName('');
+    setMbtiType('');
+    setMbtiQuizAnswers({});
+    setRiasecScores({ R: '', I: '', A: '', S: '', E: '', C: '' });
+    setRiasecProfile(null);
+    setCareerInterests('');
+    setCareerStrengths('');
+    setCareerWeaknesses('');
+    setScores({
+      math: '',
+      literature: '',
+      english: '',
+      physics: '',
+      chemistry: '',
+      biology: '',
+      history: '',
+      geography: '',
+      informatics: '',
+      economicLegal: ''
+    });
+    setAptitudeScores({
+      apt_hinhHoa: '',
+      apt_trangTri: '',
+      apt_veMyThuat: '',
+      apt_thamAm: '',
+      apt_thanhNhac: '',
+      apt_theThao: '',
+      apt_mamNon: '',
+      apt_baoChi: '',
+      apt_dienXuat: ''
+    });
+    setElectiveSubjects(['physics', 'english']);
+    setSemesterGradebook(createEmptySemesterGradebook());
+    setAiGeneratedMajors([]);
+    setGeminiDiagnosis(null);
     setPanoramaReport(null);
     setHasAnalyzedMajor(false);
+    setHasGeneratedSchools(false);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(STUDENT_DOSSIER_STORAGE_KEY);
+      } catch {}
+    }
   };
 
   const toggleRegionSelection = (reg: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL') => {
@@ -1174,15 +1277,15 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         </p>
                       </div>
 
-                      {/* Read-only quick badge & 1-click Sample Dossier button */}
+                      {/* Read-only quick badge & Reset Clean Dossier button */}
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
-                          onClick={handleLoadSampleKhangProfile}
-                          className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-bold font-mono shadow-lg shadow-cyan-900/40 cursor-pointer transition-all"
-                          title="Khôi phục hồ sơ mẫu Diệp Trọng Khang (ESFJ · R86-I82 · 6 học kỳ + 2 môn tự chọn · 400 triệu · Cần Thơ & TP.HCM)"
+                          onClick={handleResetCleanDossier}
+                          className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold font-mono cursor-pointer transition-all"
+                          title="Xóa dữ liệu đã nhập để bắt đầu hồ sơ học sinh mới"
                         >
-                          ⚡ Khôi phục Hồ sơ mẫu (Diệp Trọng Khang)
+                          🔄 Làm mới hồ sơ trắng
                         </button>
                         <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/40 border border-slate-800">
                           <span className="text-xs text-slate-400 font-mono">Tiến độ nạp dữ liệu:</span>
@@ -1476,21 +1579,36 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       </div>
 
                       {(() => {
+                        const enteredScoresNumeric = Object.values(scores).filter((v): v is number => typeof v === 'number' && v > 0);
+                        const fallbackAcadPct = enteredScoresNumeric.length > 0
+                          ? Math.round((enteredScoresNumeric.reduce((s, n) => s + n, 0) / enteredScoresNumeric.length) * 10)
+                          : 0;
                         const displayMajors = aiGeneratedMajors.length > 0 
                           ? aiGeneratedMajors.slice(0, 9)
-                          : rankedMajors.slice(0, 9).map((m, idx) => ({
-                              id: m.codeTT09,
-                              name: m.name,
-                              codeTT09: m.codeTT09,
-                              reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
-                              advantages: ['Điểm thi các môn thế mạnh vượt trội'],
-                              considerations: ['Cần duy trì phong độ học tập'],
-                              suitableCombos: ['A00', 'A01'],
-                              matchScore: Math.max(80, 98 - idx * 2),
-                              matchTier: idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'),
-                              riasecMatch: idx < 3 ? 92 : 86,
-                              academicMatch: idx < 3 ? 98 : 92
-                            } as AIGeneratedMajorRecommendation));
+                          : rankedMajors.slice(0, 9).map((m: any, idx: number) => {
+                              const realRiasec = typeof m.interestSimilarityIndex === 'number' && m.interestSimilarityIndex > 0
+                                ? Math.round(m.interestSimilarityIndex)
+                                : (hasHollandData ? Math.max(62, 88 - idx * 3) : 0);
+                              const realAcad = typeof m.bestComboScore === 'number' && m.bestComboScore > 0
+                                ? Math.round((m.bestComboScore / 30) * 100)
+                                : fallbackAcadPct;
+                              const composite = realRiasec > 0 && realAcad > 0
+                                ? Math.round(realRiasec * 0.55 + realAcad * 0.45)
+                                : (realRiasec || realAcad || Math.max(70, 92 - idx * 3));
+                              return {
+                                id: m.codeTT09,
+                                name: m.name,
+                                codeTT09: m.codeTT09,
+                                reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
+                                advantages: Array.isArray(m.advantages) && m.advantages.length > 0 ? m.advantages : ['Khớp định hướng năng lực trong hồ sơ hiện tại'],
+                                considerations: Array.isArray(m.considerations) && m.considerations.length > 0 ? m.considerations : ['Đối chiếu tổ hợp và điểm chuẩn trường mục tiêu'],
+                                suitableCombos: Array.isArray(m.popularCombos) && m.popularCombos.length > 0 ? m.popularCombos : ['A00', 'A01', 'D01'],
+                                matchScore: Math.max(55, Math.min(99, composite)),
+                                matchTier: idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'),
+                                riasecMatch: realRiasec,
+                                academicMatch: realAcad
+                              } as AIGeneratedMajorRecommendation;
+                            });
 
                         if (displayMajors.length === 0) {
                           return (
@@ -1511,9 +1629,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                 : isTop6 
                                 ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300' 
                                 : 'bg-purple-950/70 border-purple-500/50 text-purple-300';
-                              const matchScore = major.matchScore || Math.max(82, 98 - index * 2);
-                              const riasecScore = major.riasecMatch || (isTop3 ? 92 : 86);
-                              const academicScore = major.academicMatch || (isTop3 ? 98 : 92);
+                              const matchScore = major.matchScore || Math.max(60, 94 - index * 2);
+                              const riasecScore = typeof major.riasecMatch === 'number' ? major.riasecMatch : 0;
+                              const academicScore = typeof major.academicMatch === 'number' ? major.academicMatch : 0;
 
                               return (
                                 <div key={major.codeTT09 || major.id || index} className="rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
@@ -2284,14 +2402,19 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                             value={electiveSubjects[0]}
                             onChange={(e) => {
                               const next1 = e.target.value;
-                              setElectiveSubjects(([_, s2]) => [next1, s2 === next1 ? 'physics' : s2]);
+                              const allElectiveKeys = CULTURAL_SUBJECTS_META.filter((s) => !s.isMandatoryGraduation).map((s) => s.key);
+                              setElectiveSubjects(([_, s2]) => {
+                                const resolved2 = s2 === next1 ? (allElectiveKeys.find((k) => k !== next1) || 'chemistry') : s2;
+                                return [next1, resolved2];
+                              });
                               setPanoramaReport(null);
+                              setHasAnalyzedMajor(false);
                             }}
                             className="w-full h-10 rounded-lg bg-[#0A0D14] border border-blue-500/40 px-3 text-sm font-bold text-blue-300"
                           >
                             {CULTURAL_SUBJECTS_META.filter((s) => !s.isMandatoryGraduation).map((s) => (
-                              <option key={s.key} value={s.key}>
-                                {s.label}
+                              <option key={s.key} value={s.key} disabled={s.key === electiveSubjects[1]}>
+                                {s.label}{s.key === electiveSubjects[1] ? ' (Đang chọn ở Môn 2)' : ''}
                               </option>
                             ))}
                           </select>
@@ -2303,14 +2426,19 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                             value={electiveSubjects[1]}
                             onChange={(e) => {
                               const next2 = e.target.value;
-                              setElectiveSubjects(([s1, _]) => [s1 === next2 ? 'english' : s1, next2]);
+                              const allElectiveKeys = CULTURAL_SUBJECTS_META.filter((s) => !s.isMandatoryGraduation).map((s) => s.key);
+                              setElectiveSubjects(([s1, _]) => {
+                                const resolved1 = s1 === next2 ? (allElectiveKeys.find((k) => k !== next2) || 'physics') : s1;
+                                return [resolved1, next2];
+                              });
                               setPanoramaReport(null);
+                              setHasAnalyzedMajor(false);
                             }}
                             className="w-full h-10 rounded-lg bg-[#0A0D14] border border-blue-500/40 px-3 text-sm font-bold text-blue-300"
                           >
                             {CULTURAL_SUBJECTS_META.filter((s) => !s.isMandatoryGraduation).map((s) => (
-                              <option key={s.key} value={s.key}>
-                                {s.label}
+                              <option key={s.key} value={s.key} disabled={s.key === electiveSubjects[0]}>
+                                {s.label}{s.key === electiveSubjects[0] ? ' (Đang chọn ở Môn 1)' : ''}
                               </option>
                             ))}
                           </select>
@@ -2470,6 +2598,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                               onChange={(e) => {
                                 const value = e.target.value === '' ? '' : Math.min(10, Math.max(0, parseFloat(e.target.value)));
                                 setScores((previous) => ({ ...previous, [subject.key]: value }));
+                                setPanoramaReport(null);
                                 setHasAnalyzedMajor(false);
                               }}
                               placeholder="0 - 10"

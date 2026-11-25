@@ -958,6 +958,299 @@ export const CURATED_UNIVERSITY_PROGRAMS_2026: CuratedUniversityProgram[] = [
     tuitionDisplay: 'Khoảng 16 – 20 triệu/năm (Trường công lập ưu đãi)',
     admissionMethodNote: 'Điểm thi THPT & Học bạ',
     strategicNote: 'Nguyện vọng an toàn chất lượng cao tại miền Trung với học phí cực kỳ tiết kiệm.'
+  },
+  // --- NHÓM KINH TẾ, TÀI CHÍNH, KIỂM TOÁN & LOGISTICS (BẮC - TRUNG - NAM - ĐBSCL) ---
+  {
+    id: 'neu_ktqd_chuan',
+    schoolCode: 'KHA',
+    schoolName: 'ĐH Kinh tế Quốc dân (NEU)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kiểm toán, Tài chính - Ngân hàng & Khoa học dữ liệu trong Kinh tế',
+    programType: 'CHUAN',
+    benchmarkDisplay: '26.50 – 28.40 / 30',
+    benchmarkScale30Equiv: 27.4,
+    tuitionPerYearMln: 28,
+    tuitionDisplay: '24 – 35 triệu/năm (Hệ chuẩn); 45 – 65 triệu/năm (CLC/POHE)',
+    admissionMethodNote: 'Điểm thi THPT (A00, A01, D01, D07) & Kết hợp IELTS/SAT/HSA',
+    strategicNote: 'Đầu tàu khối ngành Kinh tế - Kiểm toán phía Bắc, kết nối trực tiếp Big4 kiểm toán.'
+  },
+  {
+    id: 'ftu_ktdn',
+    schoolCode: 'NTH',
+    schoolName: 'Trường ĐH Ngoại thương (FTU)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kinh tế đối ngoại, Kinh doanh quốc tế & Logistics',
+    programType: 'CHUAN',
+    benchmarkDisplay: '27.20 – 28.50 / 30',
+    benchmarkScale30Equiv: 27.8,
+    tuitionPerYearMln: 30,
+    tuitionDisplay: '28 – 32 triệu/năm (Tiêu chuẩn); 50 – 88 triệu/năm (CLC & Tiên tiến)',
+    admissionMethodNote: 'THPT & Xét tuyển kết hợp IELTS >= 6.5 / SAT',
+    strategicNote: 'Mức điểm top đầu, yêu cầu năng lực ngoại ngữ vượt trội và tư duy toàn cầu.'
+  },
+  {
+    id: 'aof_kiemtoan',
+    schoolCode: 'HTC',
+    schoolName: 'Học viện Tài chính (AOF)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kế toán, Kiểm toán & Tài chính doanh nghiệp',
+    programType: 'CHUAN',
+    benchmarkDisplay: '25.80 – 26.80 / 30',
+    benchmarkScale30Equiv: 26.2,
+    tuitionPerYearMln: 26,
+    tuitionDisplay: '25 – 28 triệu/năm (Chuẩn); 50 – 55 triệu/năm (CLC)',
+    admissionMethodNote: 'Điểm thi THPT (A00, A01, D01, D07) & HSG Quốc gia/Tỉnh',
+    strategicNote: 'Trường trọng điểm về Tài chính - Kế toán - Kiểm toán với chi phí rất hợp lý.'
+  },
+  {
+    id: 'ueh_kiemtoan',
+    schoolCode: 'KSA',
+    schoolName: 'ĐH Kinh tế TP.HCM (UEH)',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kiểm toán, Tài chính doanh nghiệp, Fintech & Logistics',
+    programType: 'CHUAN',
+    benchmarkDisplay: '25.50 – 27.20 / 30 (Phân hiệu Vĩnh Long: 19.00 – 22.00)',
+    benchmarkScale30Equiv: 26.3,
+    tuitionPerYearMln: 36,
+    tuitionDisplay: '32 – 42 triệu/năm (Hệ chuẩn ~1,1 – 1,4 tr/tín chỉ)',
+    admissionMethodNote: 'THPT (A00, A01, D01, D07), ĐGNL ĐHQG-HCM & Xét kết hợp IELTS',
+    strategicNote: 'Thương hiệu số 1 miền Nam về Kiểm toán, Tài chính & Phân tích dữ liệu kinh doanh.'
+  },
+  {
+    id: 'uel_luat_kt',
+    schoolCode: 'QSK',
+    schoolName: 'Trường ĐH Kinh tế - Luật (ĐHQG TP.HCM)',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kiểm toán, Kinh tế học, Thương mại điện tử & Fintech',
+    programType: 'CHUAN',
+    benchmarkDisplay: '25.30 – 27.40 / 30 (ĐGNL: 850 – 930/1200)',
+    benchmarkScale30Equiv: 26.4,
+    tuitionPerYearMln: 30,
+    tuitionDisplay: '27,5 – 32 triệu/năm (Hệ chuẩn); ~58 triệu/năm (Tiếng Anh)',
+    admissionMethodNote: 'THPT, ĐGNL ĐHQG-HCM & IELTS >= 5.0',
+    strategicNote: 'Môi trường ĐHQG-HCM danh giá với mức học phí chuẩn vô cùng cạnh tranh.'
+  },
+  {
+    id: 'ctu_kiemtoan_dbscl',
+    schoolCode: 'TCT',
+    schoolName: 'Đại học Cần Thơ (CTU)',
+    city: 'Cần Thơ',
+    region: 'DBSCL',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kiểm toán, Kế toán, Tài chính - Ngân hàng & Kinh doanh quốc tế',
+    programType: 'CHUAN',
+    benchmarkDisplay: '22.80 – 25.40 / 30',
+    benchmarkScale30Equiv: 24.1,
+    tuitionPerYearMln: 23,
+    tuitionDisplay: '21 – 26 triệu/năm (Hệ chuẩn); 38 – 42 triệu/năm (CLC)',
+    admissionMethodNote: 'Điểm thi THPT (A00, A01, D01, C00), V-SAT & Học bạ',
+    strategicNote: 'Lựa chọn hàng đầu tại ĐBSCL với mức học phí tiết kiệm và cơ hội việc làm khu vực cao.'
+  },
+  {
+    id: 'due_danang',
+    schoolCode: 'DDQ',
+    schoolName: 'Trường ĐH Kinh tế - ĐH Đà Nẵng',
+    city: 'Đà Nẵng',
+    region: 'TRUNG',
+    domain: 'BUSINESS_ECONOMICS',
+    programName: 'Kiểm toán, Marketing, Quản trị kinh doanh & Thương mại điện tử',
+    programType: 'CHUAN',
+    benchmarkDisplay: '24.00 – 26.50 / 30',
+    benchmarkScale30Equiv: 25.1,
+    tuitionPerYearMln: 24,
+    tuitionDisplay: '22 – 28 triệu/năm (Hệ chuẩn)',
+    admissionMethodNote: 'THPT, ĐGNL ĐHQG-HCM & Học bạ THPT',
+    strategicNote: 'Trường đào tạo kinh tế - tài chính uy tín nhất khu vực Miền Trung.'
+  },
+  // --- NHÓM Y DƯỢC & KHOA HỌC SỨC KHỎE ---
+  {
+    id: 'hmu_ykhoa',
+    schoolCode: 'HMU',
+    schoolName: 'Trường ĐH Y Hà Nội (HMU)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'MEDICAL_PHARMA',
+    programName: 'Y khoa, Răng Hàm Mặt (B00)',
+    programType: 'CHUAN',
+    benchmarkDisplay: '27.60 – 28.30 / 30 (Phân hiệu Thanh Hóa: 25.8 – 26.5)',
+    benchmarkScale30Equiv: 28.1,
+    tuitionPerYearMln: 55,
+    tuitionDisplay: '55,2 – 62,2 triệu/năm (Y khoa/RHM); 16,9 – 33 triệu/năm (Điều dưỡng/YTCC)',
+    admissionMethodNote: 'Điểm thi THPT (B00) & Xét kết hợp IELTS/SAT',
+    strategicNote: 'Đỉnh cao đào tạo Y khoa phía Bắc, yêu cầu mức điểm Toán-Hóa-Sinh rất cao.'
+  },
+  {
+    id: 'yds_ykhoa',
+    schoolCode: 'YDS',
+    schoolName: 'Đại học Y Dược TP.HCM (UMP)',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'MEDICAL_PHARMA',
+    programName: 'Y khoa, Dược học & Điều dưỡng',
+    programType: 'CHUAN',
+    benchmarkDisplay: 'Y khoa: 27.3 – 27.8 | Dược: 25.2 | Điều dưỡng: 22.5 – 23.8 / 30',
+    benchmarkScale30Equiv: 26.2,
+    tuitionPerYearMln: 55,
+    tuitionDisplay: '30 – 46 triệu/năm (Điều dưỡng/KTYH); 55 – 84,7 triệu/năm (Dược/RHM/Y khoa)',
+    admissionMethodNote: 'THPT (B00, A00) & Kết hợp IELTS >= 6.0',
+    strategicNote: 'Trường Y Dược hàng đầu phía Nam, thực hành lâm sàng tại các bệnh viện tuyến cuối.'
+  },
+  {
+    id: 'yct_cantho',
+    schoolCode: 'YCT',
+    schoolName: 'Trường ĐH Y Dược Cần Thơ (CTUMP)',
+    city: 'Cần Thơ',
+    region: 'DBSCL',
+    domain: 'MEDICAL_PHARMA',
+    programName: 'Y khoa, Dược học & Kỹ thuật xét nghiệm y học',
+    programType: 'CHUAN',
+    benchmarkDisplay: '23.00 – 25.80 / 30',
+    benchmarkScale30Equiv: 24.8,
+    tuitionPerYearMln: 44,
+    tuitionDisplay: '37 – 49 triệu/năm tùy ngành đào tạo',
+    admissionMethodNote: 'Điểm thi THPT (B00, A00) & V-SAT',
+    strategicNote: 'Trường Y Dược trọng điểm phục vụ y tế vùng ĐBSCL, điểm chuẩn vừa tầm hơn HMU/YDS.'
+  },
+  // --- NHÓM LUẬT, NGOẠI GIAO & TRUYỀN THÔNG ---
+  {
+    id: 'lph_luat',
+    schoolCode: 'LPH',
+    schoolName: 'Trường ĐH Luật Hà Nội (HLU)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'LAW_SOCIAL_MEDIA',
+    programName: 'Luật, Luật kinh tế & Luật thương mại quốc tế',
+    programType: 'CHUAN',
+    benchmarkDisplay: '25.80 – 28.80 / 30 (theo tổ hợp C00/D01/A01)',
+    benchmarkScale30Equiv: 26.6,
+    tuitionPerYearMln: 31,
+    tuitionDisplay: '28 – 35 triệu/năm (Chuẩn); 55 – 62 triệu/năm (CLC)',
+    admissionMethodNote: 'Điểm thi THPT (C00, D01, A01, A00, X19) & Học bạ',
+    strategicNote: 'Cơ sở đào tạo pháp lý hàng đầu miền Bắc.'
+  },
+  {
+    id: 'lps_luat_hcm',
+    schoolCode: 'LPS',
+    schoolName: 'Trường ĐH Luật TP.HCM (ULAW)',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'LAW_SOCIAL_MEDIA',
+    programName: 'Luật, Luật thương mại quốc tế & Quản trị - Luật',
+    programType: 'CHUAN',
+    benchmarkDisplay: '24.50 – 27.20 / 30',
+    benchmarkScale30Equiv: 25.6,
+    tuitionPerYearMln: 36,
+    tuitionDisplay: '34 – 41 triệu/năm (Chuẩn); 68 – 78 triệu/năm (CLC)',
+    admissionMethodNote: 'THPT (A00, A01, C00, D01, X19) & Xét kết hợp IELTS',
+    strategicNote: 'Trường Luật uy tín số 1 khu vực phía Nam.'
+  },
+  {
+    id: 'dav_ngoaigiao',
+    schoolCode: 'DAV',
+    schoolName: 'Học viện Ngoại giao (DAV)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'LAW_SOCIAL_MEDIA',
+    programName: 'Quan hệ quốc tế, Truyền thông quốc tế & Luật quốc tế',
+    programType: 'CHUAN',
+    benchmarkDisplay: '26.50 – 28.60 / 30',
+    benchmarkScale30Equiv: 27.2,
+    tuitionPerYearMln: 40,
+    tuitionDisplay: '34 – 45 triệu/năm',
+    admissionMethodNote: 'THPT & Xét tuyển kết hợp IELTS/SAT',
+    strategicNote: 'Môi trường đa văn hóa hàng đầu cho Quan hệ quốc tế & Truyền thông.'
+  },
+  // --- NHÓM SƯ PHẠM & NGÔN NGỮ ---
+  {
+    id: 'sph_supham',
+    schoolCode: 'SPH',
+    schoolName: 'Trường ĐH Sư phạm Hà Nội (HNUE)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'PEDAGOGY',
+    programName: 'Sư phạm Toán, Ngữ văn, Tiếng Anh & Tin học',
+    programType: 'CHUAN',
+    benchmarkDisplay: '25.50 – 28.90 / 30',
+    benchmarkScale30Equiv: 26.8,
+    tuitionPerYearMln: 0,
+    tuitionDisplay: 'Miễn 100% học phí + cấp 3,63 triệu/tháng (Nghị định 116)',
+    admissionMethodNote: 'THPT & Kỳ thi ĐGNL SPT của ĐHSP Hà Nội',
+    strategicNote: 'Chi phí bằng 0đ + hỗ trợ sinh hoạt phí suốt 4 năm học cho thí sinh sư phạm.'
+  },
+  {
+    id: 'sps_supham_hcm',
+    schoolCode: 'SPS',
+    schoolName: 'Trường ĐH Sư phạm TP.HCM (HCMUE)',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'PEDAGOGY',
+    programName: 'Sư phạm Toán, Tiếng Anh, Ngữ văn & Giáo dục Tiểu học',
+    programType: 'CHUAN',
+    benchmarkDisplay: '24.80 – 28.60 / 30',
+    benchmarkScale30Equiv: 26.2,
+    tuitionPerYearMln: 0,
+    tuitionDisplay: 'Miễn 100% học phí + cấp 3,63 triệu/tháng (Nghị định 116)',
+    admissionMethodNote: 'THPT & Kỳ thi ĐGNL chuyên biệt H-SCA',
+    strategicNote: 'Đào tạo giáo viên trọng điểm phía Nam, đầu ra ổn định và miễn học phí hoàn toàn.'
+  },
+  {
+    id: 'ctu_supham_dbscl',
+    schoolCode: 'TCT',
+    schoolName: 'Đại học Cần Thơ (CTU)',
+    city: 'Cần Thơ',
+    region: 'DBSCL',
+    domain: 'PEDAGOGY',
+    programName: 'Sư phạm Toán, Ngữ văn, Tiếng Anh & Tin học',
+    programType: 'CHUAN',
+    benchmarkDisplay: '24.20 – 27.60 / 30',
+    benchmarkScale30Equiv: 25.4,
+    tuitionPerYearMln: 0,
+    tuitionDisplay: 'Miễn 100% học phí + cấp 3,63 triệu/tháng (Nghị định 116)',
+    admissionMethodNote: 'Điểm thi THPT & Xét kết hợp V-SAT',
+    strategicNote: 'Phương án Sư phạm trọng điểm ĐBSCL với hỗ trợ tài chính tối đa.'
+  },
+  // --- NHÓM KỸ THUẬT CƠ ĐIỆN TỬ, BÁN DẪN & Ô TÔ ---
+  {
+    id: 'hust_vimach',
+    schoolCode: 'BKA',
+    schoolName: 'Đại học Bách khoa Hà Nội (HUST)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'ENGINEERING_SEMI',
+    programName: 'Kỹ thuật Vi điện tử - Công nghệ nano & Điều khiển Tự động hóa',
+    programType: 'CHUAN',
+    benchmarkDisplay: '26.50 – 28.10 / 30 (TSA: 70 – 78/100)',
+    benchmarkScale30Equiv: 27.2,
+    tuitionPerYearMln: 32,
+    tuitionDisplay: '28 – 35 triệu/năm (Hệ chuẩn); 45 – 65 triệu/năm (ELITECH)',
+    admissionMethodNote: 'Xét tuyển tài năng, Đánh giá tư duy TSA & THPT',
+    strategicNote: 'Hạt nhân quốc gia đào tạo nhân lực Vi mạch bán dẫn và Tự động hóa.'
+  },
+  {
+    id: 'hcmute_oto_cd',
+    schoolCode: 'SPK',
+    schoolName: 'Trường ĐH Sư phạm Kỹ thuật TP.HCM (HCMUTE)',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'ENGINEERING_SEMI',
+    programName: 'Công nghệ Kỹ thuật Ô tô, Cơ điện tử & Tự động hóa',
+    programType: 'CHUAN',
+    benchmarkDisplay: '24.50 – 26.20 / 30',
+    benchmarkScale30Equiv: 25.2,
+    tuitionPerYearMln: 31,
+    tuitionDisplay: '29 – 34 triệu/năm (Hệ Đại trà)',
+    admissionMethodNote: 'THPT, ĐGNL ĐHQG-HCM & Học bạ',
+    strategicNote: 'Thế mạnh số 1 thực hành Ô tô - Cơ điện tử khu vực phía Nam.'
   }
 ];
 
@@ -1071,12 +1364,13 @@ export function buildStructuredFuturePanorama(params: {
   const mbtiKey = (params.mbtiType || 'ESFJ').toUpperCase();
   const mbti = MBTI_PROFILES_CATALOG[mbtiKey] || MBTI_PROFILES_CATALOG.ESFJ;
 
-  const rScore = typeof params.riasecScores.R === 'number' ? params.riasecScores.R : 86;
-  const iScore = typeof params.riasecScores.I === 'number' ? params.riasecScores.I : 82;
-  const aScore = typeof params.riasecScores.A === 'number' ? params.riasecScores.A : 19;
-  const sScore = typeof params.riasecScores.S === 'number' ? params.riasecScores.S : 31;
-  const eScore = typeof params.riasecScores.E === 'number' ? params.riasecScores.E : 50;
-  const cScore = typeof params.riasecScores.C === 'number' ? params.riasecScores.C : 25;
+  const rScore = typeof params.riasecScores.R === 'number' ? params.riasecScores.R : 0;
+  const iScore = typeof params.riasecScores.I === 'number' ? params.riasecScores.I : 0;
+  const aScore = typeof params.riasecScores.A === 'number' ? params.riasecScores.A : 0;
+  const sScore = typeof params.riasecScores.S === 'number' ? params.riasecScores.S : 0;
+  const eScore = typeof params.riasecScores.E === 'number' ? params.riasecScores.E : 0;
+  const cScore = typeof params.riasecScores.C === 'number' ? params.riasecScores.C : 0;
+  const hasRiasecInput = rScore + iScore + aScore + sScore + eScore + cScore > 0;
 
   const hollandItems = [
     { code: 'R', name: 'Kỹ thuật (Realistic)', score: rScore },
@@ -1087,104 +1381,172 @@ export function buildStructuredFuturePanorama(params: {
     { code: 'A', name: 'Nghệ thuật (Artistic)', score: aScore }
   ].sort((a, b) => b.score - a.score);
 
-  const top2Holland = hollandItems.slice(0, 2).map(x => x.code).join('–');
+  const top2Holland = hasRiasecInput ? hollandItems.slice(0, 2).map(x => x.code).join('–') : 'Chưa đo';
   const hollandBreakdown = hollandItems.map(item => {
-    let comment = 'Thấp: ít hứng thú với nhóm công việc này';
-    if (item.score >= 75) {
+    let comment = !hasRiasecInput
+      ? 'Chưa có dữ liệu — hãy làm bài trắc nghiệm Holland hoặc nhập điểm (0–100)'
+      : 'Thấp: ít hứng thú với nhóm công việc này';
+    if (hasRiasecInput && item.score >= 70) {
       comment = item.code === 'R'
-        ? 'Rất cao: thích làm việc với máy móc, hệ thống kỹ thuật, công cụ thực tế'
+        ? 'Rất cao: thích làm việc với hệ thống kỹ thuật, thiết bị, thực hành thực tế'
         : item.code === 'I'
-          ? 'Rất cao: thích phân tích logic, thuật toán, tìm hiểu bản chất và giải quyết vấn đề'
-          : 'Rất cao: thiên hướng cốt lõi nổi bật';
-    } else if (item.score >= 45) {
-      comment = item.code === 'E'
-        ? 'Trung bình khá: có tiềm năng đảm nhận vai trò điều phối, quản lý dự án nhóm'
-        : 'Trung bình: có thể kết hợp bổ trợ trong công việc';
-    } else if (item.code === 'C') {
-      comment = 'Thấp: không thích công việc hành chính văn thư lặp lại máy móc';
+          ? 'Rất cao: thích phân tích logic, nghiên cứu dữ liệu, tìm hiểu bản chất vấn đề'
+          : item.code === 'E'
+            ? 'Rất cao: nổi bật về kinh doanh, lãnh đạo, thương lượng và quản lý'
+            : item.code === 'S'
+              ? 'Rất cao: thích hỗ trợ, giảng dạy, chăm sóc con người và cộng đồng'
+              : item.code === 'C'
+                ? 'Rất cao: chính xác, kỷ luật, phù hợp tài chính, kiểm toán và số liệu'
+                : 'Rất cao: giàu thẩm mỹ, sáng tạo thiết kế và ngôn ngữ nghệ thuật';
+    } else if (hasRiasecInput && item.score >= 45) {
+      comment = 'Trung bình khá: có thể kết hợp bổ trợ tốt cho vai trò phối hợp trong ngành';
     }
     return { ...item, comment };
   });
 
-  const passion = params.careerInterests.trim() || 'Khoa học máy tính & Công nghệ';
-  const strength = params.careerStrengths.trim() || 'Tư duy logic & Phân tích';
-  const barrier = params.careerWeaknesses.trim() || 'Khả năng giao tiếp';
+  const passion = params.careerInterests.trim() || 'Đang khám phá nhóm ngành phù hợp';
+  const strength = params.careerStrengths.trim() || 'Chờ cập nhật thế mạnh học tập';
+  const barrier = params.careerWeaknesses.trim() || 'Chưa ghi nhận rào cản cụ thể';
 
-  const isTechOriented =
-    (rScore >= 60 || iScore >= 60) ||
-    /(máy tính|cntt|công nghệ|it|phần mềm|ai|dữ liệu|vi mạch|kỹ thuật|logic)/i.test(`${passion} ${strength} ${params.chosenMajorName || ''}`);
+  const contextSignal = `${passion} ${strength} ${params.chosenMajorName || ''} ${params.gradebookSummary.primaryComboCode}`.toLowerCase();
 
-  const synthesisInsight = isTechOriented
-    ? `Ba nguồn dữ liệu cốt lõi (Mật mã Holland ${top2Holland} đỉnh cao, đam mê "${passion}" và thế mạnh "${strength}" cùng điểm Toán/Tin/Lý/Anh vượt trội) đều chỉ rõ hướng đi chuẩn xác nhất là khối ngành Khoa học máy tính & Công nghệ thông tin. Điểm thú vị là tính cách ${mbti.code} (${mbti.title}) thiên về sự gắn kết con người, trong khi Holland ${top2Holland} lại thiên về kỹ thuật. Hai kết quả này KHÔNG hề mâu thuẫn: Holland quyết định LĨNH VỰC em học (Công nghệ), còn ${mbti.code} định hình VAI TRÒ của em trong ngành đó — em sẽ tỏa sáng ở các vị trí công nghệ có yếu tố phối hợp đội nhóm và kết nối khách hàng (như Business Analyst, Quản lý dự án IT / Scrum Master, Kỹ sư Giải pháp) hơn là chỉ ngồi lập trình cô lập một mình. Về rào cản "${barrier}", ${mbti.communicationAdvice}`
-    : `Sự kết hợp giữa tính cách ${mbti.code} (${mbti.title}), mật mã Holland ${top2Holland} và đam mê "${passion}" tạo nên lợi thế rõ rệt trong các ngành đòi hỏi cả tư duy chuyên môn lẫn khả năng phối hợp tổ chức. Về rào cản "${barrier}", ${mbti.communicationAdvice}`;
+  let detectedDomain: CuratedUniversityProgram['domain'] = 'IT_CS_AI';
+  if (/(kiểm toán|kế toán|tài chính|ngân hàng|kinh tế|kinh doanh|thương mại|marketing|logistics|fintech|e0|c14|x17)/.test(contextSignal) || (cScore >= 60 && eScore >= 55 && cScore + eScore > rScore + iScore)) {
+    detectedDomain = 'BUSINESS_ECONOMICS';
+  } else if (/(y khoa|y dược|bác sĩ|dược|điều dưỡng|răng hàm|sức khỏe|y tế|b00|b08)/.test(contextSignal)) {
+    detectedDomain = 'MEDICAL_PHARMA';
+  } else if (/(luật|ngoại giao|quan hệ quốc tế|báo chí|truyền thông|tâm lý|xã hội|c00|d66|x25)/.test(contextSignal)) {
+    detectedDomain = 'LAW_SOCIAL_MEDIA';
+  } else if (/(sư phạm|giáo dục|giáo viên|ngôn ngữ|mầm non|tiểu học)/.test(contextSignal)) {
+    detectedDomain = 'PEDAGOGY';
+  } else if (/(cơ khí|điện tử|tự động hóa|ô tô|vi mạch|bán dẫn|cơ điện tử|xây dựng|kiến trúc)/.test(contextSignal)) {
+    detectedDomain = 'ENGINEERING_SEMI';
+  } else if (hasRiasecInput && eScore + cScore > rScore + iScore + 15) {
+    detectedDomain = 'BUSINESS_ECONOMICS';
+  } else if (hasRiasecInput && sScore > rScore + 15 && sScore > iScore + 10) {
+    detectedDomain = /hóa|sinh/i.test(params.gradebookSummary.primaryComboName) ? 'MEDICAL_PHARMA' : 'PEDAGOGY';
+  }
 
-  const majorGroups: MajorPriorityGroup[] = [
-    {
-      priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)',
-      badgeColor: 'blue',
-      majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'],
-      whyFit: `Khớp trực tiếp đam mê "${passion}", mật mã ${top2Holland} và điểm Toán, Tin, Tiếng Anh đạt mức xuất sắc.`
-    },
-    {
-      priorityLabel: 'Ưu tiên 2 (Mũi nhọn nghiên cứu & logic)',
-      badgeColor: 'emerald',
-      majors: ['Khoa học dữ liệu', 'Trí tuệ nhân tạo (AI)', 'An toàn thông tin'],
-      whyFit: `Phát huy tối đa chỉ số Nghiên cứu (I = ${iScore}) và thế mạnh "${strength}".`
-    },
-    {
-      priorityLabel: 'Ưu tiên 3 (Kỹ thuật hệ thống & Phần cứng)',
-      badgeColor: 'amber',
-      majors: ['Hệ thống thông tin', 'Kỹ thuật máy tính', 'Thiết kế vi mạch bán dẫn'],
-      whyFit: `Phù hợp chỉ số Kỹ thuật (R = ${rScore}) cùng nền tảng Vật lý và Hóa học vững chắc.`
-    },
-    {
-      priorityLabel: `Giao thoa tính cách ${mbti.code} × Công nghệ`,
-      badgeColor: 'purple',
-      majors: ['Hệ thống thông tin quản lý (MIS / Phân tích nghiệp vụ)', 'Thương mại điện tử & Công nghệ số'],
-      whyFit: `Cầu nối lý tưởng giữa nền tảng kỹ thuật máy tính với con người, quy trình và doanh nghiệp theo đúng thế mạnh ${mbti.code}.`
-    }
-  ];
+  const domainDisplayMap: Record<CuratedUniversityProgram['domain'], string> = {
+    IT_CS_AI: 'Khoa học máy tính, Dữ liệu & Công nghệ thông tin',
+    ENGINEERING_SEMI: 'Kỹ thuật Công nghiệp, Vi mạch Bán dẫn & Cơ điện tử',
+    BUSINESS_ECONOMICS: 'Kinh tế, Kiểm toán, Tài chính & Quản trị Kinh doanh',
+    MEDICAL_PHARMA: 'Y Dược & Khoa học Sức khỏe',
+    LAW_SOCIAL_MEDIA: 'Luật, Quan hệ Quốc tế & Truyền thông Đa phương tiện',
+    PEDAGOGY: 'Sư phạm & Khoa học Giáo dục / Ngôn ngữ',
+    ARTS_ARCHITECTURE: 'Kiến trúc, Thiết kế & Nghệ thuật Sáng tạo'
+  };
+  const domainLabel = domainDisplayMap[detectedDomain];
 
-  const recommendedCareerRoles = [
-    {
-      roleTitle: 'Kỹ sư Phần mềm / Kỹ sư Hệ thống AI (Software & AI Engineer)',
-      whyMatchesPersonality: `Ứng dụng trực tiếp tư duy logic, thuật toán và điểm Tin/Toán 9.5 cùng mật mã ${top2Holland}.`,
-      dailyWorkSnapshot: 'Thiết kế kiến trúc phần mềm, phát triển tính năng sản phẩm, làm việc theo mô hình Agile/Scrum cùng đội dự án.',
-      salaryProgression: 'Khởi điểm (Fresher): 15 – 22 triệu/tháng ➔ 2–4 năm: 30 – 55 triệu/tháng ➔ Senior/Lead: 65 – 100+ triệu/tháng'
-    },
-    {
-      roleTitle: 'Chuyên viên Phân tích Nghiệp vụ Phần mềm (IT Business Analyst - BA)',
-      whyMatchesPersonality: `Vai trò "đo ni đóng giày" cho người có Holland R–I kết hợp tính cách ${mbti.code}: dùng tư duy logic để phân tích hệ thống và dùng sự chu đáo của ${mbti.code} để kết nối đội ngũ kỹ sư với khách hàng.`,
-      dailyWorkSnapshot: 'Khảo sát bài toán doanh nghiệp, thiết kế luồng dữ liệu/tính năng, viết tài liệu đặc tả kỹ thuật và điều phối team dev - test.',
-      salaryProgression: 'Khởi điểm: 14 – 20 triệu/tháng ➔ 2–4 năm: 28 – 50 triệu/tháng ➔ Lead BA / Product Owner: 60 – 90+ triệu/tháng'
-    },
-    {
-      roleTitle: 'Quản lý Dự án CNTT / Scrum Master (IT Project Manager)',
-      whyMatchesPersonality: `Kết hợp chỉ số Quản lý (E = ${eScore}), nền tảng kỹ thuật vững và bản năng tổ chức, gắn kết tập thể của ${mbti.code}.`,
-      dailyWorkSnapshot: 'Lập kế hoạch sprint, phân bổ nguồn lực kỹ thuật, tháo gỡ điểm nghẽn cho nhóm lập trình và đảm bảo dự án về đích đúng hạn.',
-      salaryProgression: 'Giai đoạn Coordinator: 15 – 22 triệu/tháng ➔ PM/Scrum Master (3–5 năm): 35 – 65 triệu/tháng ➔ Program Director: 80 – 120+ triệu/tháng'
-    },
-    {
-      roleTitle: 'Kỹ sư Giải pháp / Đảm bảo Chất lượng & Dữ liệu (Solution / QA / Data Engineer)',
-      whyMatchesPersonality: 'Đòi hỏi sự tỉ mỉ, có trách nhiệm cao, tư duy hệ thống chặt chẽ và phối hợp liên phòng ban.',
-      dailyWorkSnapshot: 'Kiểm định chất lượng kiến trúc phần mềm, xây dựng đường ống dữ liệu (Data Pipeline) và tư vấn giải pháp kỹ thuật tối ưu.',
-      salaryProgression: 'Khởi điểm: 14 – 20 triệu/tháng ➔ 2–5 năm: 28 – 52 triệu/tháng ➔ Chuyên gia: 65+ triệu/tháng'
-    }
-  ];
+  const synthesisInsight = `Kết hợp giữa tính cách ${mbti.code} (${mbti.title}), ${hasRiasecInput ? `mật mã Holland ${top2Holland}` : 'hồ sơ năng lực hiện tại'}, sở thích "${passion}" và tổ hợp học lực ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.grade12ComboScore > 0 ? `${params.gradebookSummary.grade12ComboScore}/30` : 'chờ nhập điểm'}), hướng phát triển tối ưu nhất cho em là nhóm ngành ${domainLabel}. Trong đó, năng lực học tập và sở thích xác định LĨNH VỰC chuyên môn, còn tính cách ${mbti.code} định hình VAI TRÒ công việc giúp em phát huy thế mạnh "${strength}". Về rào cản "${barrier}", ${mbti.communicationAdvice}`;
 
-  // Filter programs by selected regions (default to NAM + DBSCL if none or matching user locations)
+  const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
+    BUSINESS_ECONOMICS: [
+      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & nhu cầu cao nhất)', badgeColor: 'blue', majors: ['Kiểm toán', 'Tài chính - Ngân hàng', 'Kinh doanh quốc tế'], whyFit: `Phù hợp định hướng "${passion}" và nền tảng ${params.gradebookSummary.primaryComboCode}.` },
+      { priorityLabel: 'Ưu tiên 2 (Phân tích & Kinh tế số)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu trong Kinh tế', 'Công nghệ tài chính (Fintech)', 'Thương mại điện tử'], whyFit: `Kết hợp tư duy phân tích định lượng và xu hướng chuyển đổi số tài chính.` },
+      { priorityLabel: 'Ưu tiên 3 (Chuỗi cung ứng & Quản trị)', badgeColor: 'amber', majors: ['Logistics & Quản lý chuỗi cung ứng', 'Quản trị kinh doanh', 'Marketing'], whyFit: `Mở rộng cơ hội việc làm tại các tập đoàn đa quốc gia và doanh nghiệp xuất nhập khẩu.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Kinh tế`, badgeColor: 'purple', majors: ['Tư vấn Tài chính & Phân tích Nghiệp vụ (Financial BA)', 'Quản trị Nhân sự & Truyền thông Doanh nghiệp'], whyFit: `Phát huy bản năng tổ chức và kết nối đội nhóm đặc trưng của ${mbti.code}.` }
+    ],
+    MEDICAL_PHARMA: [
+      { priorityLabel: 'Ưu tiên 1 (Lâm sàng & Điều trị)', badgeColor: 'blue', majors: ['Y khoa', 'Răng Hàm Mặt', 'Y học cổ truyền'], whyFit: `Định hướng nghề nghiệp chuyên sâu chăm sóc sức khỏe bền vững.` },
+      { priorityLabel: 'Ưu tiên 2 (Dược phẩm & Xét nghiệm)', badgeColor: 'emerald', majors: ['Dược học', 'Kỹ thuật xét nghiệm y học', 'Kỹ thuật hình ảnh y học'], whyFit: `Phát huy thế mạnh Hóa – Sinh và tính cẩn trọng, chuẩn xác cao.` },
+      { priorityLabel: 'Ưu tiên 3 (Chăm sóc & Y tế dự phòng)', badgeColor: 'amber', majors: ['Điều dưỡng', 'Dinh dưỡng', 'Y tế công cộng'], whyFit: `Điểm chuẩn mềm hơn nhưng nhu cầu tuyển dụng bệnh viện trong và ngoài nước rất cao.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Y tế`, badgeColor: 'purple', majors: ['Bác sĩ tư vấn / Quản trị Bệnh viện', 'Điều dưỡng trưởng & Chăm sóc cộng đồng'], whyFit: `Kết hợp sự tận tâm, thấu cảm con người của ${mbti.code} với chuyên môn y khoa.` }
+    ],
+    LAW_SOCIAL_MEDIA: [
+      { priorityLabel: 'Ưu tiên 1 (Pháp lý & Kinh doanh)', badgeColor: 'blue', majors: ['Luật kinh tế', 'Luật thương mại quốc tế', 'Luật học'], whyFit: `Khớp tư duy lập luận chặt chẽ và hiểu biết xã hội.` },
+      { priorityLabel: 'Ưu tiên 2 (Đối ngoại & Truyền thông)', badgeColor: 'emerald', majors: ['Quan hệ quốc tế', 'Truyền thông đa phương tiện', 'Báo chí'], whyFit: `Phát huy khả năng ngôn ngữ, ngoại giao và kể chuyện truyền thông.` },
+      { priorityLabel: 'Ưu tiên 3 (Tâm lý & Quản trị nhân lực)', badgeColor: 'amber', majors: ['Tâm lý học', 'Quan hệ công chúng (PR)', 'Quản trị nhân lực'], whyFit: `Gắn liền tương tác con người và quản trị tổ chức hiện đại.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Xã hội`, badgeColor: 'purple', majors: ['Chuyên viên Pháp chế & Tuân thủ Doanh nghiệp', 'Trưởng nhóm Truyền thông / Thương hiệu'], whyFit: `Tối ưu khả năng kết nối và đàm phán của ${mbti.code}.` }
+    ],
+    PEDAGOGY: [
+      { priorityLabel: 'Ưu tiên 1 (Sư phạm trọng điểm - Miễn học phí NĐ116)', badgeColor: 'blue', majors: ['Sư phạm Toán học', 'Sư phạm Tiếng Anh', 'Sư phạm Ngữ văn'], whyFit: `Miễn 100% học phí + hỗ trợ 3,63 triệu/tháng, đầu ra ổn định.` },
+      { priorityLabel: 'Ưu tiên 2 (Giáo dục nền tảng & Công nghệ)', badgeColor: 'emerald', majors: ['Sư phạm Tin học', 'Giáo dục Tiểu học', 'Giáo dục Mầm non'], whyFit: `Nhu cầu giáo viên GDPT 2018 rất cao trên toàn quốc.` },
+      { priorityLabel: 'Ưu tiên 3 (Ngôn ngữ & Đào tạo doanh nghiệp)', badgeColor: 'amber', majors: ['Ngôn ngữ Anh', 'Ngôn ngữ Trung / Nhật / Hàn', 'Công nghệ giáo dục'], whyFit: `Linh hoạt làm việc tại trường học, trung tâm hoặc doanh nghiệp FDI.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Giáo dục`, badgeColor: 'purple', majors: ['Giảng dạy song ngữ & Cố vấn học tập', 'Thiết kế chương trình đào tạo (L&D)'], whyFit: `Khớp năng lực dẫn dắt, khích lệ người khác của ${mbti.code}.` }
+    ],
+    ENGINEERING_SEMI: [
+      { priorityLabel: 'Ưu tiên 1 (Công nghệ phần cứng mũi nhọn)', badgeColor: 'blue', majors: ['Thiết kế Vi mạch Bán dẫn', 'Kỹ thuật Điều khiển & Tự động hóa', 'Cơ điện tử'], whyFit: `Làn sóng đầu tư bán dẫn & tự động hóa công nghiệp giai đoạn 2026–2035.` },
+      { priorityLabel: 'Ưu tiên 2 (Cơ khí & Di chuyển xanh)', badgeColor: 'emerald', majors: ['Công nghệ Kỹ thuật Ô tô', 'Kỹ thuật Cơ khí', 'Kỹ thuật Hàng không'], whyFit: `Phát huy tư duy vật lý thực nghiệm và thiên hướng kỹ thuật thực hành.` },
+      { priorityLabel: 'Ưu tiên 3 (Hạ tầng & Năng lượng)', badgeColor: 'amber', majors: ['Kỹ thuật Điện', 'Kỹ thuật Xây dựng', 'Quản lý Công nghiệp'], whyFit: `Nền tảng vững chắc cho các dự án hạ tầng và khu công nghiệp.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Kỹ thuật`, badgeColor: 'purple', majors: ['Quản lý Sản xuất / QA Engineer', 'Kỹ sư Giải pháp Kỹ thuật (Sales Engineer)'], whyFit: `Cầu nối giữa xưởng/phòng lab kỹ thuật với khách hàng doanh nghiệp.` }
+    ],
+    ARTS_ARCHITECTURE: [
+      { priorityLabel: 'Ưu tiên 1 (Không gian & Thiết kế số)', badgeColor: 'blue', majors: ['Kiến trúc', 'Thiết kế đồ họa', 'Thiết kế nội thất'], whyFit: `Phát huy óc thẩm mỹ và sáng tạo thị giác.` },
+      { priorityLabel: 'Ưu tiên 2 (Truyền thông & Sản phẩm số)', badgeColor: 'emerald', majors: ['Thiết kế UI/UX & Mỹ thuật số', 'Truyền thông đa phương tiện'], whyFit: `Ứng dụng công nghệ vào thiết kế trải nghiệm người dùng hiện đại.` },
+      { priorityLabel: 'Ưu tiên 3 (Quy hoạch & Công nghiệp)', badgeColor: 'amber', majors: ['Thiết kế công nghiệp', 'Quy hoạch vùng và đô thị'], whyFit: `Kết hợp nghệ thuật với kỹ thuật bền vững.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Sáng tạo`, badgeColor: 'purple', majors: ['Art Director / Product Designer', 'Quản lý Dự án Sáng tạo'], whyFit: `Giúp kết nối khách hàng với đội ngũ thiết kế.` }
+    ],
+    IT_CS_AI: [
+      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", mật mã ${top2Holland} và nền tảng ${params.gradebookSummary.primaryComboCode}.` },
+      { priorityLabel: 'Ưu tiên 2 (Mũi nhọn nghiên cứu & logic)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu', 'Trí tuệ nhân tạo (AI)', 'An toàn thông tin'], whyFit: `Phát huy tối đa chỉ số Nghiên cứu (I = ${iScore}) và thế mạnh "${strength}".` },
+      { priorityLabel: 'Ưu tiên 3 (Kỹ thuật hệ thống & Phần cứng)', badgeColor: 'amber', majors: ['Hệ thống thông tin', 'Kỹ thuật máy tính', 'Thiết kế vi mạch bán dẫn'], whyFit: `Phù hợp chỉ số Kỹ thuật (R = ${rScore}) cùng nền tảng Toán - Lý/Tin.` },
+      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Công nghệ`, badgeColor: 'purple', majors: ['Hệ thống thông tin quản lý (MIS / Business Analyst)', 'Thương mại điện tử & Công nghệ số'], whyFit: `Cầu nối giữa nền tảng kỹ thuật máy tính với con người và doanh nghiệp theo thế mạnh ${mbti.code}.` }
+    ]
+  };
+  const majorGroups = domainMajorGroupsMap[detectedDomain];
+
+  const domainRolesMap: Record<CuratedUniversityProgram['domain'], CareerRoleMatch[]> = {
+    BUSINESS_ECONOMICS: [
+      { roleTitle: 'Kiểm toán viên / Chuyên viên Tư vấn Tài chính (Auditor & Financial Advisor)', whyMatchesPersonality: `Kết hợp sự chuẩn xác số liệu với khả năng làm việc trực tiếp cùng doanh nghiệp khách hàng của ${mbti.code}.`, dailyWorkSnapshot: 'Kiểm tra báo cáo tài chính, đánh giá rủi ro kiểm soát nội bộ và tư vấn tuân thủ cho doanh nghiệp.', salaryProgression: 'Khởi điểm: 12 – 18 triệu/tháng ➔ 2–4 năm (Senior): 25 – 45 triệu/tháng ➔ Manager/Director: 55 – 100+ triệu/tháng' },
+      { roleTitle: 'Chuyên viên Phân tích Kinh doanh & Dữ liệu (Business / Financial Analyst)', whyMatchesPersonality: `Vừa đọc số liệu tài chính sâu, vừa trình bày giải pháp trực quan cho ban điều hành.`, dailyWorkSnapshot: 'Xây dựng dashboard KPI doanh thu - chi phí, phân tích mô hình kinh doanh và dự báo tăng trưởng.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng ➔ 2–4 năm: 26 – 48 triệu/tháng ➔ Lead BA: 55 – 90+ triệu/tháng' },
+      { roleTitle: 'Chuyên viên Xuất nhập khẩu & Quản trị Chuỗi cung ứng (Logistics Coordinator)', whyMatchesPersonality: `Phát huy bản năng điều phối, giữ tiến độ và xử lý tình huống liên phòng ban của ${mbti.code}.`, dailyWorkSnapshot: 'Điều phối vận tải quốc tế, làm thủ tục hải quan, tối ưu tồn kho và đàm phán với đối tác.', salaryProgression: 'Khởi điểm: 11 – 16 triệu/tháng ➔ 3–5 năm: 24 – 42 triệu/tháng ➔ Supply Chain Manager: 50 – 85 triệu/tháng' }
+    ],
+    MEDICAL_PHARMA: [
+      { roleTitle: 'Bác sĩ Điều trị / Chuyên khoa Lâm sàng', whyMatchesPersonality: `Đặt y đức, sự tận tâm và giao tiếp thấu cảm với bệnh nhân lên hàng đầu.`, dailyWorkSnapshot: 'Khám sàng lọc, chẩn đoán bệnh học thực chứng, hội chẩn phác đồ và theo dõi phục hồi.', salaryProgression: 'Nội trú / Mới ra trường: 12 – 20 triệu/tháng ➔ Chuyên khoa I/II (4–7 năm): 30 – 65 triệu/tháng ➔ Trưởng khoa/Cố vấn: 70 – 120+ triệu/tháng' },
+      { roleTitle: 'Dược sĩ Lâm sàng / Nghiên cứu & Kiểm nghiệm Dược phẩm', whyMatchesPersonality: `Phù hợp người tỉ mỉ, am hiểu hóa sinh và tuân thủ tiêu chuẩn nghiêm ngặt.`, dailyWorkSnapshot: 'Tư vấn tương tác thuốc, kiểm định chất lượng dược phẩm GMP hoặc phát triển công thức mới.', salaryProgression: 'Khởi điểm: 11 – 17 triệu/tháng ➔ 3–5 năm: 22 – 40 triệu/tháng ➔ QA/RA Manager: 45 – 85 triệu/tháng' },
+      { roleTitle: 'Điều dưỡng Chuyên sâu / Quản lý Chăm sóc Y tế', whyMatchesPersonality: `Tỏa sáng khi chăm sóc trực tiếp và phối hợp nhịp nhàng cùng kíp bác sĩ.`, dailyWorkSnapshot: 'Chăm sóc hồi sức, quản lý hồ sơ bệnh án điện tử và điều phối quy trình buồng bệnh.', salaryProgression: 'Khởi điểm: 10 – 16 triệu/tháng ➔ Điều dưỡng trưởng / Làm việc tại Đức-Nhật: 28 – 60 triệu/tháng' }
+    ],
+    LAW_SOCIAL_MEDIA: [
+      { roleTitle: 'Chuyên viên Pháp chế Doanh nghiệp / Luật sư Tư vấn (Legal Counsel)', whyMatchesPersonality: `Kết hợp lập luận sắc bén với kỹ năng thương lượng mềm dẻo của ${mbti.code}.`, dailyWorkSnapshot: 'Soạn thảo hợp đồng thương mại, rà soát rủi ro pháp lý đầu tư và giải quyết tranh chấp.', salaryProgression: 'Khởi điểm: 12 – 18 triệu/tháng ➔ Luật sư cộng sự: 28 – 55 triệu/tháng ➔ Partner/Legal Head: 70 – 150 triệu/tháng' },
+      { roleTitle: 'Chuyên viên Truyền thông Chiến lược & Quan hệ Công chúng (PR / Comms)', whyMatchesPersonality: `Khai thác tối đa sự nhạy bén ngôn ngữ, văn hóa và khả năng kết nối cộng đồng.`, dailyWorkSnapshot: 'Xây dựng chiến dịch thương hiệu, quản trị khủng hoảng truyền thông và kết nối báo chí.', salaryProgression: 'Khởi điểm: 11 – 17 triệu/tháng ➔ Manager (3–5 năm): 25 – 48 triệu/tháng ➔ Head of Comms: 55 – 95 triệu/tháng' },
+      { roleTitle: 'Chuyên viên Đối ngoại Quốc tế / Quản trị Nhân sự (HRBP)', whyMatchesPersonality: `Phát huy thế mạnh lắng nghe, đồng hành và điều phối văn hóa tổ chức.`, dailyWorkSnapshot: 'Kết nối hợp tác quốc tế hoặc phát triển nhân tài, tuyển dụng và đánh giá hiệu suất.', salaryProgression: 'Khởi điểm: 11 – 16 triệu/tháng ➔ 3–5 năm: 24 – 45 triệu/tháng ➔ HR Director: 55 – 90 triệu/tháng' }
+    ],
+    PEDAGOGY: [
+      { roleTitle: 'Giáo viên Bộ môn Chuẩn GDPT 2018 / Giảng viên Trường Chuyên & Song ngữ', whyMatchesPersonality: `Truyền cảm hứng tri thức và đồng hành sự trưởng thành của học trò đúng bản chất ${mbti.code}.`, dailyWorkSnapshot: 'Thiết kế bài giảng tích hợp STEM/số hóa, cố vấn học tập và bồi dưỡng học sinh giỏi.', salaryProgression: 'Công lập mới ra trường + phụ cấp ưu đãi: 11 – 16 triệu/tháng ➔ Trường song ngữ/quốc tế: 22 – 45 triệu/tháng' },
+      { roleTitle: 'Chuyên gia Thiết kế Chương trình & Công nghệ Giáo dục (EdTech / L&D)', whyMatchesPersonality: `Kết hợp tư duy sư phạm với công nghệ giảng dạy trực tuyến và đào tạo doanh nghiệp.`, dailyWorkSnapshot: 'Xây dựng lộ trình đào tạo, học liệu tương tác số và quản lý chất lượng đào tạo nội bộ.', salaryProgression: 'Khởi điểm: 12 – 18 triệu/tháng ➔ 3–5 năm: 25 – 45 triệu/tháng ➔ L&D Manager: 50 – 80 triệu/tháng' },
+      { roleTitle: 'Biên dịch viên / Điều phối Dự án Ngôn ngữ & Hợp tác Quốc tế', whyMatchesPersonality: `Vận dụng ngoại ngữ thành thạo để làm cầu nối giữa đối tác trong và ngoài nước.`, dailyWorkSnapshot: 'Biên phiên dịch thương mại, quản lý dự án bản địa hóa hoặc tuyển sinh du học.', salaryProgression: 'Khởi điểm: 12 – 19 triệu/tháng ➔ 3–5 năm: 26 – 48 triệu/tháng ➔ Lead: 50+ triệu/tháng' }
+    ],
+    ENGINEERING_SEMI: [
+      { roleTitle: 'Kỹ sư Thiết kế Vi mạch / Tự động hóa Công nghiệp (IC Design / Automation)', whyMatchesPersonality: `Phát huy nền tảng Toán - Lý vững chắc cùng tư duy giải quyết vấn đề thực tiễn.`, dailyWorkSnapshot: 'Thiết kế mạch tích hợp, lập trình PLC/Robot và tối ưu dây chuyền sản xuất thông minh.', salaryProgression: 'Khởi điểm: 15 – 24 triệu/tháng ➔ 3–5 năm: 32 – 60 triệu/tháng ➔ Principal Engineer: 70 – 130+ triệu/tháng' },
+      { roleTitle: 'Kỹ sư Nghiên cứu & Phát triển Ô tô / Cơ điện tử (R&D Engineer)', whyMatchesPersonality: `Sáng tạo sản phẩm cơ khí thông minh gắn với chuyển dịch xe điện tại Việt Nam.`, dailyWorkSnapshot: 'Mô phỏng CAD/CAE, tích hợp cảm biến nhúng và kiểm thử hệ thống vận hành.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng ➔ 3–5 năm: 26 – 48 triệu/tháng ➔ Lead R&D: 55 – 95 triệu/tháng' },
+      { roleTitle: 'Kỹ sư Quản lý Sản xuất & Giải pháp Kỹ thuật (Production / Sales Engineer)', whyMatchesPersonality: `Phối hợp tốt giữa hiểu biết máy móc kỹ thuật và điều hành con người theo ${mbti.code}.`, dailyWorkSnapshot: 'Quản lý chất lượng nhà máy, điều phối ca sản xuất hoặc tư vấn giải pháp công nghiệp B2B.', salaryProgression: 'Khởi điểm: 13 – 19 triệu/tháng ➔ 3–5 năm: 28 – 50 triệu/tháng ➔ Plant/Sales Manager: 60+ triệu/tháng' }
+    ],
+    ARTS_ARCHITECTURE: [
+      { roleTitle: 'Kiến trúc sư Công trình / Thiết kế Nội thất (Architect & Interior Designer)', whyMatchesPersonality: `Biến ý tưởng thẩm mỹ không gian thành bản vẽ kỹ thuật và công trình thực tế.`, dailyWorkSnapshot: 'Lên concept 3D, triển khai hồ sơ BIM/CAD và giám sát thi công công trình.', salaryProgression: 'Khởi điểm: 11 – 18 triệu/tháng ➔ 3–5 năm: 25 – 48 triệu/tháng ➔ Lead Architect: 55 – 100+ triệu/tháng' },
+      { roleTitle: 'Chuyên viên Thiết kế Trải nghiệm Số (UI/UX & Graphic Designer)', whyMatchesPersonality: `Kết hợp cảm thụ nghệ thuật với tư duy thấu hiểu hành vi người dùng.`, dailyWorkSnapshot: 'Thiết kế giao diện ứng dụng, hệ thống nhận diện thương hiệu và sản phẩm truyền thông số.', salaryProgression: 'Khởi điểm: 12 – 19 triệu/tháng ➔ Senior Product Designer: 28 – 55 triệu/tháng ➔ Design Lead: 60+ triệu/tháng' }
+    ],
+    IT_CS_AI: [
+      { roleTitle: 'Kỹ sư Phần mềm / Kỹ sư Hệ thống AI (Software & AI Engineer)', whyMatchesPersonality: `Ứng dụng trực tiếp tư duy logic, thuật toán cùng mật mã ${top2Holland}.`, dailyWorkSnapshot: 'Thiết kế kiến trúc phần mềm, phát triển tính năng sản phẩm, làm việc theo mô hình Agile/Scrum cùng đội dự án.', salaryProgression: 'Khởi điểm (Fresher): 14 – 23 triệu/tháng ➔ 2–4 năm: 30 – 55 triệu/tháng ➔ Senior/Lead: 65 – 110+ triệu/tháng' },
+      { roleTitle: 'Chuyên viên Phân tích Nghiệp vụ Phần mềm (IT Business Analyst - BA)', whyMatchesPersonality: `Vai trò kết nối lý tưởng giữa tư duy logic công nghệ và sự phối hợp con người của ${mbti.code}.`, dailyWorkSnapshot: 'Khảo sát bài toán doanh nghiệp, thiết kế luồng dữ liệu/tính năng, viết tài liệu đặc tả và điều phối team dev - test.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng ➔ 2–4 năm: 28 – 50 triệu/tháng ➔ Lead BA / Product Owner: 60 – 90+ triệu/tháng' },
+      { roleTitle: 'Quản lý Dự án CNTT / Scrum Master (IT Project Manager)', whyMatchesPersonality: `Kết hợp chỉ số Quản lý (E = ${eScore}), nền tảng kỹ thuật vững và bản năng tổ chức tập thể của ${mbti.code}.`, dailyWorkSnapshot: 'Lập kế hoạch sprint, phân bổ nguồn lực kỹ thuật, tháo gỡ điểm nghẽn và đảm bảo dự án về đích đúng hạn.', salaryProgression: 'Giai đoạn Coordinator: 14 – 22 triệu/tháng ➔ PM/Scrum Master (3–5 năm): 35 – 65 triệu/tháng ➔ Director: 80+ triệu/tháng' },
+      { roleTitle: 'Kỹ sư Giải pháp / Dữ liệu & Đảm bảo Chất lượng (Data / QA Engineer)', whyMatchesPersonality: 'Đòi hỏi sự tỉ mỉ, trách nhiệm cao, tư duy hệ thống chặt chẽ và phối hợp liên phòng ban.', dailyWorkSnapshot: 'Kiểm định chất lượng phần mềm, xây dựng đường ống dữ liệu và tư vấn giải pháp tối ưu.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng ➔ 2–5 năm: 28 – 52 triệu/tháng ➔ Chuyên gia: 65+ triệu/tháng' }
+    ]
+  };
+  const recommendedCareerRoles = domainRolesMap[detectedDomain];
+
   const activeRegions: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'> =
     params.selectedRegions && params.selectedRegions.length > 0
       ? params.selectedRegions
       : ['NAM', 'DBSCL'];
 
-  const regionPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p =>
-    activeRegions.includes(p.region)
+  const regionAndDomainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(
+    p => activeRegions.includes(p.region) && p.domain === detectedDomain
   );
-  const pool = regionPrograms.length >= 4 ? regionPrograms : CURATED_UNIVERSITY_PROGRAMS_2026;
+  const regionPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => activeRegions.includes(p.region));
+  const domainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => p.domain === detectedDomain);
+  const pool = regionAndDomainPrograms.length >= 3
+    ? regionAndDomainPrograms
+    : domainPrograms.length >= 3
+      ? [...regionAndDomainPrograms, ...domainPrograms.filter(d => !regionAndDomainPrograms.some(r => r.id === d.id))]
+      : regionPrograms.length >= 3
+        ? regionPrograms
+        : CURATED_UNIVERSITY_PROGRAMS_2026;
 
-  const estMid = params.gradebookSummary.estimatedExamMidpoint;
-  const budget = params.maxTuitionMln || 400;
+  const estMid = params.gradebookSummary.estimatedExamMidpoint > 0
+    ? params.gradebookSummary.estimatedExamMidpoint
+    : 24.5;
+  const budget = params.maxTuitionMln || 60;
 
   const safeGroup: StratifiedProgramRecommendation[] = [];
   const targetGroup: StratifiedProgramRecommendation[] = [];
@@ -1201,6 +1563,9 @@ export function buildStructuredFuturePanorama(params: {
       continue;
     }
 
+    const budgetNote = prog.tuitionPerYearMln > budget
+      ? ` (Lưu ý: học phí ~${prog.tuitionPerYearMln} tr/năm nhỉnh hơn ngân sách ${budget} tr/năm — cân nhắc hệ Chuẩn/Học bổng)`
+      : '';
     const item: StratifiedProgramRecommendation = {
       schoolName: prog.schoolName,
       schoolCode: prog.schoolCode,
@@ -1208,21 +1573,20 @@ export function buildStructuredFuturePanorama(params: {
       programName: prog.programName,
       benchmarkDisplay: prog.benchmarkDisplay,
       tuitionDisplay: prog.tuitionDisplay,
-      whyFit: prog.strategicNote
+      whyFit: prog.strategicNote + budgetNote
     };
 
-    // Stratify into Safe / Target / Reach based on realistic estimated exam score and program type
-    if (prog.schoolCode === 'QSB' || prog.id === 'uit_khdl') {
+    const diff = prog.benchmarkScale30Equiv - estMid;
+    if (diff > 1.2 || prog.schoolCode === 'QSB' || prog.id === 'uit_khdl' || prog.schoolCode === 'NTH') {
       reachGroup.push(item);
-    } else if (prog.schoolCode === 'QSC' || prog.benchmarkScale30Equiv >= estMid - 0.6) {
-      if (prog.schoolCode === 'SPK' && prog.benchmarkScale30Equiv <= 25.0) {
-        safeGroup.push(item);
-      } else {
-        targetGroup.push(item);
-      }
+    } else if (diff >= -0.8) {
+      targetGroup.push(item);
     } else {
       safeGroup.push(item);
     }
+  }
+  if (safeGroup.length === 0 && targetGroup.length > 1) {
+    safeGroup.push(targetGroup.pop()!);
   }
 
   const locationNames = activeRegions
@@ -1230,88 +1594,89 @@ export function buildStructuredFuturePanorama(params: {
     .join(' hoặc ');
 
   const budgetEvaluation =
-    budget >= 150
-      ? `Ngân sách ${budget} triệu đồng/năm của gia đình là cực kỳ dồi dào. Học phí các trường công lập trọng điểm trong danh sách (ĐH Cần Thơ, UIT, Bách khoa, ĐH Công nghệ Kỹ thuật TP.HCM, IUH) chỉ khoảng 32 – 60 triệu/năm (tức chưa đến 15% ngân sách). Điều này giúp em hoàn toàn tự do chọn trường theo chất lượng đào tạo và định hướng nghề nghiệp mà không bị áp lực tài chính, đồng thời mở khóa các chương trình Định hướng Nhật Bản, Chất lượng cao, Chuyển tiếp Quốc tế hoặc ĐH FPT (~57,4 triệu/năm). Phần ngân sách còn lại có thể đầu tư cho chỗ ở tốt, thiết bị máy tính cấu hình cao, khóa luyện IELTS và chứng chỉ công nghệ quốc tế.`
-      : budget >= 50
-        ? `Ngân sách ${budget} triệu đồng/năm đáp ứng thoải mái toàn bộ các chương trình Chuẩn và phần lớn chương trình Chất lượng cao của các trường đại học công lập trọng điểm (trung bình 32 – 45 triệu/năm).`
-        : `Với ngân sách ${budget} triệu đồng/năm, em nên ưu tiên các chương trình Chuẩn của trường đại học công lập (như ĐH Cần Thơ, ĐH Công nghệ Kỹ thuật TP.HCM, UIT, VKU) để tối ưu chi phí học tập.`;
+    budget >= 100
+      ? `Ngân sách ${budget} triệu đồng/năm là rất dồi dào: đáp ứng trọn vẹn cả hệ Chuẩn công lập (22 – 40 triệu/năm) lẫn chương trình Chất lượng cao / Tiên tiến (45 – 85 triệu/năm), giữ lại quỹ đầu tư ngoại ngữ IELTS, thiết bị học tập và kỹ năng mềm.`
+      : budget >= 40
+        ? `Ngân sách ${budget} triệu đồng/năm phù hợp tốt với phần lớn các chương trình Chuẩn đại học công lập trọng điểm (22 – 40 triệu/năm) và một số chương trình Chất lượng cao tầm trung.`
+        : `Với ngân sách ${budget} triệu đồng/năm, chiến lược tối ưu nhất là ưu tiên hệ Chuẩn trường công lập (như ĐH Cần Thơ, ĐH Đà Nẵng, Sư phạm miễn học phí Nghị định 116 hoặc chương trình chuẩn ĐHQG).`;
 
   const locationComparison =
     activeRegions.includes('NAM') && activeRegions.includes('DBSCL')
-      ? 'So sánh TP.HCM và Cần Thơ: Học tại TP.HCM mang lại lợi thế vượt trội về hệ sinh thái các tập đoàn công nghệ, cơ hội thực tập sớm từ năm 2–3 và các cộng đồng học thuật sôi động (rất tốt để rèn kỹ năng giao tiếp). Trong khi đó, ĐH Cần Thơ là phương án an toàn số 1 tại miền Tây với chi phí sinh hoạt dễ chịu và bằng cấp đại học trọng điểm quốc gia.'
-      : `Khu vực ${locationNames} tập trung nhiều trường đại học trọng điểm với mạng lưới doanh nghiệp công nghệ và cơ hội thực tập đa dạng.`;
+      ? `So sánh TP.HCM và Cần Thơ: TP.HCM có mật độ doanh nghiệp, văn phòng đại diện và cơ hội thực tập sớm từ năm 2–3 vượt trội; trong khi Cần Thơ giúp tối ưu chi phí sinh hoạt (~3,5 – 4,5 tr/tháng) và giữ điểm chuẩn an toàn cao.`
+      : `Khu vực ${locationNames} có hệ sinh thái đại học trọng điểm, kết nối trực tiếp các nhà tuyển dụng lớn trong khối ngành ${domainLabel}.`;
 
   const preferenceRoadmap = [
-    {
+    ...(reachGroup.slice(0, 1).map(x => ({
       order: 1,
-      targetProgram: 'ĐH Bách khoa – ĐHQG TP.HCM: Khoa học máy tính (Hệ chuẩn / Định hướng Nhật Bản / Chuyển tiếp Quốc tế)',
+      targetProgram: `${x.schoolName}: ${x.programName}`,
       tierLabel: 'Nguyện vọng 1 (Thử sức / Mục tiêu cao)',
-      rationale: 'Trường kỹ thuật top 1 miền Nam, khớp tuyệt đối mật mã R–I. Hai chương trình Định hướng Nhật (78,69/100) và Chuyển tiếp Quốc tế (70,84/100) có điểm chuẩn mềm hơn hệ chuẩn và tận dụng tối đa lợi thế ngân sách.'
-    },
-    {
-      order: 2,
-      targetProgram: 'ĐH Công nghệ Thông tin – ĐHQG TP.HCM (UIT): Khoa học máy tính, Công nghệ thông tin hoặc Kỹ thuật máy tính',
-      tierLabel: 'Nguyện vọng 2 (Vừa sức trọng tâm)',
-      rationale: 'Trường chuyên sâu CNTT hàng đầu ĐHQG-HCM, điểm chuẩn quy đổi tương đương 25,2 – 26,6/30, rất sát với năng lực học tập khi kết hợp điểm thi ĐGNL.'
-    },
-    {
-      order: 3,
-      targetProgram: 'ĐH Công nghệ Kỹ thuật TP.HCM (HCMUTE) hoặc ĐH Công nghiệp TP.HCM (IUH): CNTT / Kỹ thuật dữ liệu / ATTT',
-      tierLabel: 'Nguyện vọng 3 (Điểm tựa an toàn tại TP.HCM)',
-      rationale: 'Điểm chuẩn 24,20 – 26,40/30, đào tạo thực hành cực tốt ngay tại TP.HCM, đảm bảo cơ hội học tập tại trung tâm công nghệ lớn.'
-    },
-    {
-      order: 4,
-      targetProgram: 'ĐH Cần Thơ (CTU): Công nghệ thông tin (24,78), Khoa học máy tính (23,07) hoặc Trí tuệ nhân tạo (23,04)',
-      tierLabel: 'Nguyện vọng 4 (Chốt chặn chắc đậu 100%)',
-      rationale: 'Điểm chuẩn thấp hơn năng lực dự kiến từ 2–4 điểm, bảo đảm chắc chắn trúng tuyển ngành yêu thích tại đại học trọng điểm quốc gia.'
-    }
+      rationale: `${x.benchmarkDisplay}. ${x.whyFit}`
+    }))),
+    ...(targetGroup.slice(0, 2).map((x, idx) => ({
+      order: reachGroup.length > 0 ? idx + 2 : idx + 1,
+      targetProgram: `${x.schoolName}: ${x.programName}`,
+      tierLabel: `Nguyện vọng ${reachGroup.length > 0 ? idx + 2 : idx + 1} (Vừa sức trọng tâm)`,
+      rationale: `${x.benchmarkDisplay}. ${x.whyFit}`
+    }))),
+    ...(safeGroup.slice(0, 2).map((x, idx) => ({
+      order: (reachGroup.length > 0 ? 1 : 0) + Math.min(2, targetGroup.length) + idx + 1,
+      targetProgram: `${x.schoolName}: ${x.programName}`,
+      tierLabel: `Nguyện vọng An toàn (Chốt chặn chắc chắn)`,
+      rationale: `${x.benchmarkDisplay}. ${x.whyFit}`
+    })))
   ];
+
+  const firstSafeSchool = safeGroup[0]?.schoolName || pool[pool.length - 1]?.schoolName || 'trường đại học mục tiêu';
+  const firstTargetSchool = targetGroup[0]?.schoolName || pool[0]?.schoolName || 'trường vừa sức';
 
   const futureTimeline = [
     {
       phase: 'Giai đoạn 1: Từ nay đến kỳ thi THPT',
       title: 'Tối ưu điểm xét tuyển đa phương thức',
       actions: [
-        `Giữ vững phong độ 3 môn tổ hợp mũi nhọn ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}) và giữ môn Ngữ văn ổn định trên 8.0.`,
-        'Đăng ký thi Đánh giá năng lực (ĐGNL ĐHQG-HCM) từ đợt 1 và thi lấy chứng chỉ IELTS (mục tiêu 6.5+) để hưởng điểm cộng quy đổi trong phương thức xét tuyển tổng hợp Thang 100 của Bách khoa & UIT.',
-        'Chốt danh sách nguyện vọng theo đúng cấu trúc 4 tầng: Thử sức (Bách khoa) ➔ Vừa sức (UIT) ➔ An toàn TP.HCM (HCMUTE/IUH) ➔ Chắc chắn (ĐH Cần Thơ).'
+        `Tập trung giữ vững 3 môn tổ hợp mũi nhọn ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}).`,
+        'Kết hợp thi Đánh giá năng lực (HSA / V-ACT / TSA hoặc V-SAT) và chứng chỉ tiếng Anh (IELTS 6.0+) để mở rộng cơ hội cộng điểm ưu tiên tại các trường top.',
+        `Xây dựng danh sách nguyện vọng theo đúng 3 tầng: Thử sức ➔ Vừa sức (${firstTargetSchool}) ➔ An toàn (${firstSafeSchool}).`
       ],
-      expectedOutcome: `Đạt điểm thi THPT thực tế ${params.gradebookSummary.estimatedExamRange[0]} – ${params.gradebookSummary.estimatedExamRange[1]}/30 và điểm ĐGNL 850–950+/1200.`
+      expectedOutcome: params.gradebookSummary.grade12ComboScore > 0
+        ? `Đạt điểm thi THPT ước tính ${params.gradebookSummary.estimatedExamRange[0]} – ${params.gradebookSummary.estimatedExamRange[1]}/30.`
+        : 'Hoàn thiện bảng điểm mục tiêu và khóa tổ hợp xét tuyển tối ưu.'
     },
     {
       phase: 'Giai đoạn 2: Năm 1 – Năm 2 Đại học',
-      title: 'Xây nền tảng Thuật toán & Mở khóa giao tiếp ESFJ',
+      title: `Xây nền tảng ${domainLabel} & Rèn kỹ năng ${mbti.code}`,
       actions: [
-        'Làm chủ cấu trúc dữ liệu, giải thuật, lập trình hướng đối tượng (C++/Python/Java) và cơ sở dữ liệu.',
-        `Khắc phục điểm yếu "${barrier}": Tham gia 1 Câu lạc bộ học thuật CNTT và chủ động nhận vai trò điều phối/thuyết trình trong các đồ án môn học nhóm 3–5 người.`
+        `Làm chủ các học phần cơ sở ngành của khối ${domainLabel} và tiếng Anh chuyên ngành.`,
+        `Cải thiện rào cản "${barrier}": Tham gia Câu lạc bộ học thuật/chuyên ngành và chủ động nhận vai trò trình bày, điều phối nhóm trong đồ án môn học.`
       ],
-      expectedOutcome: 'Vừa vững nền tảng code, vừa tự tin giao tiếp kỹ thuật và làm việc nhóm.'
+      expectedOutcome: 'Vừa vững nền tảng chuyên môn, hình thành mạng lưới bạn học và tự tin thuyết trình.'
     },
     {
       phase: 'Giai đoạn 3: Năm 3 – Năm 4 Đại học',
-      title: 'Thực tập doanh nghiệp & Định hình vai trò chuyên môn',
+      title: 'Thực tập doanh nghiệp & Định hình vị trí chuyên môn',
       actions: [
-        'Đi thực tập (Internship / OJT) tại các công ty công nghệ ở TP.HCM ở cả 2 vai trò: Kỹ sư phát triển phần mềm/dữ liệu và Business Analyst / Quản lý dự án.',
-        'Hoàn thành khóa luận tốt nghiệp hoặc đồ án thực tế giải quyết bài toán doanh nghiệp, tích lũy chứng chỉ Cloud (AWS/GCP) hoặc Agile/Scrum.'
+        `Đi thực tập sớm (Internship / Kiến tập) tại các doanh nghiệp/tổ chức uy tín thuộc khối ${domainLabel} tại ${locationNames}.`,
+        'Hoàn thiện hồ sơ năng lực (Portfolio/Chứng chỉ nghề nghiệp) gắn với vai trò công việc phù hợp tính cách.'
       ],
-      expectedOutcome: 'Xác định rõ ngách sự nghiệp phù hợp nhất giữa Kỹ thuật chuyên sâu và Quản trị/Phân tích sản phẩm công nghệ.'
+      expectedOutcome: 'Có kinh nghiệm thực chiến trước khi tốt nghiệp và xác định rõ vị trí sự nghiệp đầu tiên.'
     },
     {
       phase: 'Giai đoạn 4: Sau tốt nghiệp (1 – 5 năm)',
-      title: 'Tăng tốc sự nghiệp & Làm chủ vị trí kết nối Công nghệ - Con người',
+      title: `Tăng tốc sự nghiệp trong nhóm ngành ${domainLabel}`,
       actions: [
-        'Năm 1–2 sau ra trường: Làm Software Engineer, Data Engineer hoặc IT Business Analyst tại các tập đoàn công nghệ.',
-        `Năm 3–5: Phát huy trọn vẹn ưu thế kép (Tư duy logic R–I + Tính cách gắn kết ${mbti.code}) để thăng tiến lên Senior BA, Product Manager, Scrum Master hoặc Solution Architect.`
+        `Năm 1–2: Đảm nhận vị trí chuyên môn khởi đầu như ${recommendedCareerRoles[0]?.roleTitle || 'Chuyên viên chuyên ngành'}.`,
+        `Năm 3–5: Phát huy ưu thế kép giữa chuyên môn vững và khả năng tổ chức con người (${mbti.code}) để vươn lên cấp Chuyên viên cao cấp / Quản lý dự án.`
       ],
-      expectedOutcome: 'Mức thu nhập tăng trưởng từ 15–22 triệu/tháng (Fresher) lên 45–80+ triệu/tháng (Senior/Lead), công việc bền vững và không lo bị AI thay thế.'
+      expectedOutcome: 'Lộ trình thu nhập tăng trưởng bền vững theo thâm niên và năng lực thực chiến.'
     }
   ];
 
   const immediateActions = [
-    'Đăng ký ôn và thi thử ĐGNL ĐHQG-HCM + Luyện thi IELTS sớm vì Bách khoa và UIT đều xét tuyển tổng hợp (THPT + ĐGNL + Học bạ + Điểm cộng ngoại ngữ).',
-    `Rèn kỹ năng mềm từ bây giờ: Tập thuyết trình ngắn 3–5 phút trên lớp, tham gia hoạt động nhóm. Với nền tảng ${mbti.code}, giao tiếp sẽ nhanh chóng chuyển từ điểm yếu thành lợi thế cạnh tranh lớn nhất của em.`,
-    'Đối chiếu lại mã ngành và đề án tuyển sinh chính thức trên website của ĐH Bách khoa TP.HCM, UIT, ĐH Công nghệ Kỹ thuật TP.HCM, IUH và ĐH Cần Thơ khi mở cổng đăng ký.'
+    params.gradebookSummary.grade12ComboScore > 0
+      ? `Kiểm tra lại điểm tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.grade12ComboScore}/30 học bạ) và đăng ký luyện thi ĐGNL / IELTS để cộng hưởng đa phương thức.`
+      : 'Nhập đầy đủ điểm các môn học và hoàn thành bài trắc nghiệm Holland RIASEC / MBTI để hệ thống tính toán ngưỡng trúng tuyển chính xác từng trường.',
+    `Với rào cản "${barrier}", hãy bắt đầu tập trình bày ý tưởng theo cấu trúc 3 phút và chủ động nhận việc phối hợp nhóm ở lớp.`,
+    `Đối chiếu mã ngành và đề án tuyển sinh chính thức của ${firstTargetSchool} và ${firstSafeSchool} trước khi chốt thứ tự nguyện vọng trên cổng Bộ GD&ĐT.`
   ];
 
   return {
@@ -1324,7 +1689,9 @@ export function buildStructuredFuturePanorama(params: {
       mbtiExplanation: mbti.summary,
       hollandCode: top2Holland,
       hollandBreakdown,
-      hollandSummary: `Mật mã nổi bật của em là ${top2Holland} (Kỹ thuật ${rScore}đ – Nghiên cứu ${iScore}đ). Nhóm này đặc biệt phù hợp với Khoa học máy tính, Kỹ thuật phần mềm, Khoa học dữ liệu, Trí tuệ nhân tạo, An toàn thông tin, Thiết kế vi mạch. Nên tránh các công việc hành chính văn thư lặp lại thuần túy.`,
+      hollandSummary: hasRiasecInput
+        ? `Mật mã nổi bật của em là ${top2Holland}. Thiên hướng này định vị rõ nhóm ngành ${domainLabel} phù hợp với năng lực tự nhiên của em.`
+        : 'Chưa có điểm trắc nghiệm Holland RIASEC — hãy làm bài kiểm tra 18 câu bên dưới hoặc tự nhập 6 chỉ số R-I-A-S-E-C để nhận phân tích chính xác.',
       selfAssessment: {
         passion,
         strength,
@@ -1339,10 +1706,14 @@ export function buildStructuredFuturePanorama(params: {
       comboName: params.gradebookSummary.primaryComboName,
       grade12ComboScore: params.gradebookSummary.grade12ComboScore,
       estimatedExamRange: params.gradebookSummary.estimatedExamRange,
-      strongestSubjectsNote: `Em mạnh nhất ở các môn: ${params.gradebookSummary.strongestSubjects.join(', ')} — đúng các môn nền tảng cốt lõi cho khối ngành Công nghệ & Máy tính.`,
+      strongestSubjectsNote: params.gradebookSummary.strongestSubjects.length > 0
+        ? `Môn nổi bật trong hồ sơ hiện tại: ${params.gradebookSummary.strongestSubjects.join(', ')}.`
+        : 'Chưa có dữ liệu điểm các môn học để xếp hạng môn thế mạnh.',
       growthTrendNote: params.gradebookSummary.seniorGrowthNote,
       mandatorySubjectNote: params.gradebookSummary.weakestMandatoryNote,
-      examMethodAdvice: `Hai môn tự chọn kết hợp với Toán tạo thành tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}) với trung bình lớp 12 đạt ${params.gradebookSummary.grade12ComboScore}/30. Vì điểm thi THPT thực tế thường thấp hơn học bạ một chút, mức điểm thi ước tính sát thực tế của em là khoảng ${params.gradebookSummary.estimatedExamRange[0]} – ${params.gradebookSummary.estimatedExamRange[1]}/30.`
+      examMethodAdvice: params.gradebookSummary.grade12ComboScore > 0
+        ? `Hai môn tự chọn kết hợp môn bắt buộc tạo thành tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}) đạt ${params.gradebookSummary.grade12ComboScore}/30. Điểm thi THPT ước tính quy đổi thực tế vào khoảng ${params.gradebookSummary.estimatedExamRange[0]} – ${params.gradebookSummary.estimatedExamRange[1]}/30.`
+        : 'Hãy nhập điểm các môn Toán, Ngữ văn và 2 môn tự chọn ở Tab 2 (Điểm số & Năng lực) để ước tính ngưỡng điểm thi THPT.'
     },
     budgetLocationSection: {
       annualBudgetMln: budget,
@@ -1400,18 +1771,18 @@ Nhận Bảng Hồ sơ Toàn diện của học sinh và thực hiện phân lo�
 2. QUY ĐỔI ĐIỂM HỌC BẠ 6 HỌC KỲ SANG ĐIỂM THI THỰC TẾ:
    - Từ điểm TB lớp 12 của tổ hợp chính (ghép từ Toán/Văn + 2 môn tự chọn), hãy ước tính điểm thi tốt nghiệp THPT thực tế thấp hơn học bạ khoảng 0.6 – 2.5 điểm (ví dụ học bạ 28.1/30 -> điểm thi thực tế khoảng 25.5 – 27.5/30).
    - Khuyên học sinh kết hợp thi ĐGNL (ĐHQG-HCM / ĐHQG-HN) và chứng chỉ IELTS vì nhiều trường xét tuyển tổng hợp Thang 100.
-3. PHÂN TẦNG TRƯỜNG & CHƯƠNG TRÌNH ĐÀO TẠO THÀNH 4 NHÓM RÕ RÀNG:
-   - Nhóm An toàn (khả năng đậu rất cao): ví dụ ĐH Cần Thơ (CNTT 24.78, KHMT 23.07, AI 23.04, CNTT CLC 20.25), ĐH Công nghệ Kỹ thuật TP.HCM (ATTT 24.20, Kỹ thuật dữ liệu 24.75, CNTT 26.40), ĐH Công nghiệp TP.HCM (IUH 17-26đ).
-   - Nhóm Vừa sức (cần cố gắng & có điểm ĐGNL tốt): ví dụ ĐH CNTT - ĐHQG TP.HCM (UIT: Kỹ thuật phần mềm 76/100 ~22.8/30, CNTT 84.2/100 ~25.26/30, Kỹ thuật máy tính 84/100 ~25.2/30, KHMT 88.5/100, ATTT 88.7/100).
-   - Nhóm Thử sức (mục tiêu cao & chương trình ngách chiến lược): ví dụ ĐH Bách khoa ĐHQG-HCM (KHMT chuẩn 84.23/100, KHMT Định hướng Nhật Bản 78.69/100, KHMT Chuyển tiếp Quốc tế Úc/NZ 70.84/100) và UIT Khoa học dữ liệu (91.7/100).
-   - Nhóm Nên tránh / Vượt quá khả năng thông thường: cảnh báo các ngành 29-30/30 tuyệt đối (như Trí tuệ nhân tạo UIT 100/100 tức 30/30, hoặc KHMT Tiên tiến ĐH KHTN 29.32/30, AI ĐH KHTN 28.68/30).
+3. PHÂN TẦNG TRƯỜNG & CHƯƠNG TRÌNH ĐÀO TẠO THÀNH 4 NHÓM RÕ RÀNG (DỰA ĐÚNG VÀO KHU VỰC VÀ NHÓM NGÀNH CỦA HỌC SINH):
+   - Nhóm An toàn: Các trường đại học công lập uy tín có điểm chuẩn thấp hơn điểm dự kiến từ 1.5 – 3.5 điểm thuộc đúng vùng miền học sinh chọn.
+   - Nhóm Vừa sức: Các trường trọng điểm có điểm chuẩn xấp xỉ ngưỡng năng lực học sinh (+/- 0.8 điểm).
+   - Nhóm Thử sức: Các trường/chương trình top đầu (cao hơn 1.2 – 2.5 điểm) hoặc chương trình Tiên tiến/Quốc tế để bứt phá.
+   - Nhóm Nên tránh / Vượt quá khả năng: cảnh báo các ngành điểm chuẩn cực đoan 28.8 – 30/30 nếu vượt quá xa ngưỡng hiện tại.
 4. PHÂN TÍCH NGÂN SÁCH & ĐỊA ĐIỂM:
-   - Đối chiếu học phí thực tế (trường công 32-60 triệu/năm, ĐH FPT ~57.4 triệu/năm) với ngân sách gia đình và so sánh ưu thế từng địa điểm (ví dụ TP.HCM nhiều công ty công nghệ & cơ hội thực tập vs Cần Thơ chi phí thấp, gần nhà).
+   - Đối chiếu học phí thực tế (hệ chuẩn công lập 20 – 40 triệu/năm, Sư phạm miễn học phí NĐ116, Y khoa 30 – 84,7 triệu/năm, CLC/FPT 45 – 85 triệu/năm) với ngân sách gia đình và so sánh ưu thế từng địa điểm.
 5. TRẢ VỀ JSON HỢP LỆ để hệ thống hiển thị Bức tranh Toàn cảnh cho học sinh và phụ huynh.`;
 
   const userDossierPrompt = `BẢNG DỮ LIỆU HỒ SƠ HỌC SINH CẦN PHÂN LOẠI & LẬP BÁO CÁO BỨC TRANH TOÀN CẢNH:
-- Họ và tên học sinh: ${params.studentName || 'Diệp Trọng Khang'}
-- Kết quả trắc nghiệm tính cách MBTI: ${params.mbtiType || 'ESFJ'}
+- Họ và tên học sinh: ${params.studentName || 'Học sinh NEXORA'}
+- Kết quả trắc nghiệm tính cách MBTI: ${params.mbtiType || 'Chưa chọn'}
 - I. Kết quả Mô hình mật mã Holland (RIASEC):
   + Kỹ thuật – Realistic (R): ${params.riasecScores.R || 0}
   + Nghiên cứu – Investigative (I): ${params.riasecScores.I || 0}
@@ -1420,9 +1791,9 @@ Nhận Bảng Hồ sơ Toàn diện của học sinh và thực hiện phân lo�
   + Quản lý – Enterprising (E): ${params.riasecScores.E || 0}
   + Nghiệp vụ – Conventional (C): ${params.riasecScores.C || 0}
 - II. Đánh giá về bản thân:
-  1. Sở thích & Đam mê: ${params.careerInterests || 'Khoa học máy tính'}
-  2. Năng lực & Thế mạnh: ${params.careerStrengths || 'Tư duy logic'}
-  3. Điểm yếu & Rào cản: ${params.careerWeaknesses || 'Khả năng giao tiếp'}
+  1. Sở thích & Đam mê: ${params.careerInterests || 'Chưa nhập'}
+  2. Năng lực & Thế mạnh: ${params.careerStrengths || 'Chưa nhập'}
+  3. Điểm yếu & Rào cản: ${params.careerWeaknesses || 'Chưa nhập'}
 - III. Bảng điểm 6 học kỳ (HK1-L10 | HK2-L10 | HK1-L11 | HK2-L11 | HK1-L12 | HK2-L12):
 ${gradeTableLines}
   + Tổ hợp mũi nhọn từ 2 môn tự chọn: ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName})

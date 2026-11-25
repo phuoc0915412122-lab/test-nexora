@@ -674,8 +674,6 @@ export function searchMajors(params: SearchFilterParams): MajorSearchResult[] {
       combinations: rec.subject_combinations || ['A00', 'A01'],
       scale: rec.audited_official_scale || 'THANG_30',
     });
-
-    if (results.length >= 60) break;
   }
 
   return results;

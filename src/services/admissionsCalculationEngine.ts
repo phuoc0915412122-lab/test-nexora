@@ -71,6 +71,9 @@ export interface ComprehensiveCandidateInput {
   priorityObjectCode: 'DT_0' | 'DT_NHOM_1' | 'DT_NHOM_2' | 'DT_1' | 'DT_2' | 'NONE'; // 0.0, 2.0, 1.0
   rawIncentiveBonus: number;  // Điểm khuyến khích học sinh giỏi, nghề...
 
+  // Điểm quy đổi tương ứng đúng 3 môn trong tổ hợp từ giao diện Máy Tính Điểm
+  comboSubjectScores?: [number, number, number];
+
   // Nguyện vọng & thời gian
   aspirationOrder: number;    // Thứ tự nguyện vọng (1, 2, ... 15)
   graduationYear: number;     // Năm tốt nghiệp THPT
@@ -389,6 +392,30 @@ export function resolveCombinationSubjects(
   const code = (comboCode || 'A00').toUpperCase().trim();
   const thpt = input.thptScores || {};
 
+  // Helper: nếu caller đã truyền trực tiếp bộ 3 điểm của tổ hợp, ưu tiên khớp tuyệt đối để đồng bộ 100%
+  const applyComboTupleOverride = (res: {
+    sub1: CombinationSubjectDetail;
+    sub2: CombinationSubjectDetail;
+    sub3: CombinationSubjectDetail;
+    allSubjects: CombinationSubjectDetail[];
+    totalRaw: number;
+  }) => {
+    const t = input.comboSubjectScores;
+    if (Array.isArray(t) && t.length === 3 && t.every((v) => typeof v === 'number' && Number.isFinite(v))) {
+      const s1 = { ...res.sub1, score: t[0] };
+      const s2 = { ...res.sub2, score: t[1] };
+      const s3 = { ...res.sub3, score: t[2] };
+      return {
+        sub1: s1,
+        sub2: s2,
+        sub3: s3,
+        allSubjects: [s1, s2, s3],
+        totalRaw: Number((t[0] + t[1] + t[2]).toFixed(3))
+      };
+    }
+    return res;
+  };
+
   const math = thpt.math ?? 8.5;
   const phys = thpt.physics ?? 8.0;
   const chem = thpt.chemistry ?? 7.5;
@@ -405,19 +432,20 @@ export function resolveCombinationSubjects(
   const sports = input.sports10 ?? 8.0;
   const btbca = input.btbca100 ?? 75.0;
 
-  switch (code) {
-    case 'A00':
-      return {
-        sub1: { name: 'Toán', score: math, field: 'math' },
-        sub2: { name: 'Vật lí', score: phys, field: 'physics' },
-        sub3: { name: 'Hóa học', score: chem, field: 'chemistry' },
-        allSubjects: [
-          { name: 'Toán', score: math, field: 'math' },
-          { name: 'Vật lí', score: phys, field: 'physics' },
-          { name: 'Hóa học', score: chem, field: 'chemistry' }
-        ],
-        totalRaw: math + phys + chem
-      };
+  const baseResult = (() => {
+    switch (code) {
+      case 'A00':
+        return {
+          sub1: { name: 'Toán', score: math, field: 'math' },
+          sub2: { name: 'Vật lí', score: phys, field: 'physics' },
+          sub3: { name: 'Hóa học', score: chem, field: 'chemistry' },
+          allSubjects: [
+            { name: 'Toán', score: math, field: 'math' },
+            { name: 'Vật lí', score: phys, field: 'physics' },
+            { name: 'Hóa học', score: chem, field: 'chemistry' }
+          ],
+          totalRaw: math + phys + chem
+        };
     case 'A01':
       return {
         sub1: { name: 'Toán', score: math, field: 'math' },
@@ -695,17 +723,17 @@ export function resolveCombinationSubjects(
         totalRaw: math + bio + sports
       };
     case 'N00':
-      return {
+      return applyComboTupleOverride({
         sub1: { name: 'Ngữ văn', score: lit, field: 'literature' },
-        sub2: { name: 'Năng khiếu Âm nhạc 1', score: perf, field: 'performanceArt10' },
-        sub3: { name: 'Năng khiếu Âm nhạc 2', score: perf, field: 'performanceArt10' },
+        sub2: { name: 'Năng khiếu Âm nhạc 1 (Thẩm âm/Tiết tấu)', score: perf, field: 'performanceArt10' },
+        sub3: { name: 'Năng khiếu Âm nhạc 2 (Thanh nhạc/Nhạc cụ)', score: perf, field: 'performanceArt10' },
         allSubjects: [
           { name: 'Ngữ văn', score: lit, field: 'literature' },
           { name: 'Năng khiếu Âm nhạc 1', score: perf, field: 'performanceArt10' },
           { name: 'Năng khiếu Âm nhạc 2', score: perf, field: 'performanceArt10' }
         ],
         totalRaw: lit + perf * 2
-      };
+      });
     case 'CA1':
       return {
         sub1: { name: 'Toán', score: math, field: 'math' },
@@ -742,7 +770,10 @@ export function resolveCombinationSubjects(
         ],
         totalRaw: math + (lit || phys) + (eng || chem)
       };
-  }
+    }
+  })();
+
+  return applyComboTupleOverride(baseResult);
 }
 
 /**
@@ -975,9 +1006,8 @@ export function executeAdmissionsCalculation(
     case 'F02_THPT_W2_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
-      const mainSubject = math > 0 ? math : Math.max(math, lit, eng, phys);
-      rawScore = (mainSubject * 2 + (phys || lit) + (chem || eng)) * 0.75;
-      notes.push('Môn Toán nhân đôi, tổng điểm 4 thành phần được nhân 3/4 quy về thang 30.');
+      rawScore = (m1 * 2 + m2 + m3) * 0.75;
+      notes.push(`Môn chính ${resolvedCombo.sub1.name} nhân đôi, tổng 4 phần nhân 3/4 quy về thang 30.`);
       break;
     }
 
@@ -1010,14 +1040,8 @@ export function executeAdmissionsCalculation(
     case 'F05_THPT_W2_40': {
       nativeScale = 'THANG_40';
       scaleMax = 40;
-      const subList = [math, lit, eng, phys].filter(s => s > 0);
-      const mainSub = subList.length > 0 ? Math.max(...subList) : 8.5;
-      const idx = subList.indexOf(mainSub);
-      subList.splice(idx, 1);
-      const s2 = subList[0] || 8.0;
-      const s3 = subList[1] || 8.0;
-      rawScore = mainSub * 2 + s2 + s3;
-      notes.push('Thang 40: Môn chính x 2 + 2 môn còn lại. Ngưỡng bắt đầu giảm ưu tiên là 30.0/40.');
+      rawScore = m1 * 2 + m2 + m3;
+      notes.push(`Thang 40: ${resolvedCombo.sub1.name} x 2 + ${resolvedCombo.sub2.name} + ${resolvedCombo.sub3.name}. Ngưỡng giảm ưu tiên là 30.0/40.`);
       break;
     }
 
@@ -1150,7 +1174,7 @@ export function executeAdmissionsCalculation(
     case 'F14_MIL_111_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
-      rawScore = math + phys + chem;
+      rawScore = comb3Sum;
       break;
     }
     case 'F15_MIL_W2_30': {
@@ -1166,7 +1190,7 @@ export function executeAdmissionsCalculation(
     case 'F16_MED_111_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
-      rawScore = math + chem + (bio || phys);
+      rawScore = comb3Sum;
       moetSpecialFloorValue = 22.50; // Sàn Y khoa
       bonusRaw = Math.min(bonusRaw, 1.50); // Trần 1.50đ chứng chỉ ngoại ngữ khối Y
       break;
@@ -1247,10 +1271,8 @@ export function executeAdmissionsCalculation(
     case 'F23_ARCH_DRAW_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
-      const vh1 = math || 7.5;
-      const vh2 = (phys || lit || 7.5);
-      const ve = input.artDrawing10 || (input.thptScores as any).drawing || 8.5;
-      rawScore = Math.round(((vh1 + vh2 + ve * 2) * 0.75) * 100) / 100;
+      const ve = m3;
+      rawScore = Math.round(((m1 + m2 + ve * 2) * 0.75) * 100) / 100;
       if (ve < 5.0) {
         passedParalysisCheck = false;
         failureReasons.push('Điểm môn Năng khiếu Vẽ dưới 5.0 (không đạt)');
@@ -1260,9 +1282,7 @@ export function executeAdmissionsCalculation(
     case 'F24_ART_PERF_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
-      const nk1 = input.performanceArt10 || 8.0;
-      const nk2 = input.performanceArt10 || 8.0;
-      rawScore = lit + nk1 + nk2;
+      rawScore = comb3Sum;
       break;
     }
 

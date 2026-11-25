@@ -56,6 +56,91 @@ const slugify = (value: string): string => normalizeName(value)
   .replace(/\s+/g, '-')
   .replace(/^-|-$/g, '');
 
+function resolveStandard7DigitMajorCode(majorName: string, sector?: string): string {
+  const n = normalizeName(majorName);
+  const directRules: Array<[string[], string]> = [
+    [['tri tue nhan tao'], '7480107'],
+    [['khoa hoc du lieu'], '7480109'],
+    [['an toan thong tin', 'an ninh mang'], '7480202'],
+    [['khoa hoc may tinh'], '7480101'],
+    [['ky thuat phan mem'], '7480103'],
+    [['he thong thong tin'], '7480104'],
+    [['ky thuat may tinh'], '7480106'],
+    [['mang may tinh', 'truyen thong du lieu'], '7480102'],
+    [['cong nghe thong tin'], '7480201'],
+    [['vi mach', 'ban dan'], '7520218'],
+    [['co dien tu'], '7520114'],
+    [['tu dong hoa', 'dieu khien'], '7520216'],
+    [['cong nghe ky thuat o to', 'ky thuat o to'], '7520130'],
+    [['kien truc'], '7580101'],
+    [['logistics', 'chuoi cung ung'], '7510605'],
+    [['fintech', 'cong nghe tai chinh'], '7340205'],
+    [['kiem toan'], '7340302'],
+    [['ke toan'], '7340301'],
+    [['tai chinh ngan hang'], '7340201'],
+    [['kinh doanh quoc te'], '7340120'],
+    [['thuong mai dien tu'], '7340122'],
+    [['quan tri kinh doanh'], '7340101'],
+    [['marketing'], '7340115'],
+    [['quan tri khach san'], '7810201'],
+    [['quan tri dich vu du lich'], '7810103'],
+    [['du lich'], '7810101'],
+    [['kinh te'], '7310101'],
+    [['quan he quoc te'], '7310206'],
+    [['truyen thong da phuong tien'], '7320104'],
+    [['bao chi'], '7320101'],
+    [['quan he cong chung'], '7320108'],
+    [['luat kinh te'], '7380107'],
+    [['luat quoc te'], '7380108'],
+    [['luat'], '7380101'],
+    [['y khoa', 'bac si da khoa'], '7720101'],
+    [['rang ham mat'], '7720501'],
+    [['duoc hoc'], '7720201'],
+    [['dieu duong'], '7720301'],
+    [['dinh duong'], '7720401'],
+    [['y te cong cong'], '7720701'],
+    [['su pham toan'], '7140209'],
+    [['su pham ngu van'], '7140217'],
+    [['su pham tieng anh'], '7140231'],
+    [['su pham tin hoc'], '7140210'],
+    [['giao duc tieu hoc'], '7140202'],
+    [['giao duc mam non'], '7140201'],
+    [['ngon ngu anh'], '7220201'],
+    [['ngon ngu trung'], '7220204'],
+    [['ngon ngu nhat'], '7220209'],
+    [['ngon ngu han'], '7220210'],
+    [['thiet ke do hoa'], '7210403'],
+    [['tam ly hoc'], '7310401'],
+    [['cong nghe thuc pham'], '7540101'],
+    [['cong nghe sinh hoc'], '7420201'],
+    [['xay dung'], '7580201'],
+    [['moi truong'], '7850101'],
+  ];
+  for (const [kws, code] of directRules) {
+    if (kws.some((kw) => n.includes(kw))) return code;
+  }
+  const s = (sector || '').toUpperCase();
+  const prefix = s.includes('CNTT') || s.includes('IT')
+    ? '748'
+    : s.includes('KINH_TE') || s.includes('QUAN_TRI')
+      ? '734'
+      : s.includes('Y_DUOC') || s.includes('SUC_KHOE')
+        ? '772'
+        : s.includes('LUAT')
+          ? '738'
+          : s.includes('SU_PHAM') || s.includes('GIAO_DUC')
+            ? '714'
+            : s.includes('KY_THUAT') || s.includes('CONG_NGHE')
+              ? '752'
+              : s.includes('NGON_NGU')
+                ? '722'
+                : '731';
+  let hash = 0;
+  for (let i = 0; i < n.length; i++) hash = (hash * 31 + n.charCodeAt(i)) % 9000;
+  const suffix = String(1000 + hash).slice(0, 4);
+  return `${prefix}${suffix}`;
+}
+
 const seedMajors = ((seedData as any).majorCatalogLevelIV || []) as SeedMajor[];
 const institutionsByCode = new Map<string, Institution>(
   AUDITED_INSTITUTIONS_300.map((institution) => [institution.institution_code, institution])
@@ -95,13 +180,17 @@ for (const [nameKey, records] of admissionsByMajor) {
 
   let major = catalogByName.get(nameKey);
   if (!major) {
-    const id = 'DATA-' + slugify(name);
+    const inferredSector = records[0]?.institution_code
+      ? (institutionsByCode.get(records[0].institution_code)?.primary_sector || 'NGANH_KHAC')
+      : 'NGANH_KHAC';
+    const stdCode = resolveStandard7DigitMajorCode(name, inferredSector);
+    const id = stdCode + '-' + slugify(name).slice(0, 24);
     major = {
       id,
-      codeTT09: id,
+      codeTT09: stdCode,
       isOfficialCode: false,
       name,
-      sector: 'NGANH_KHAC',
+      sector: inferredSector,
       admissionsCombos: [],
       targetJobs: [],
       institutionCodes: [],
@@ -210,7 +299,7 @@ for (const record of AUDITED_MAJOR_METHOD_SCORING_DB) {
 
   programsByInstitutionAndId.set(id, {
     id,
-    majorCode: major?.codeTT09 || 'DATA-' + slugify(record.audited_major_name),
+    majorCode: major?.codeTT09 || resolveStandard7DigitMajorCode(record.audited_major_name, institution?.primary_sector),
     name: record.audited_major_name,
     sector: major?.sector || institution?.primary_sector || 'NGANH_KHAC',
     admissionsCombos: [...new Set(record.subject_combinations || [])].sort(),

@@ -124,6 +124,9 @@ export const setStoredDeepSeekKey = (key: string): void => {
     } else {
       localStorage.removeItem(LOCAL_DEEPSEEK_KEY_STORAGE);
     }
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nexora_deepseek_key_changed', { detail: { hasKey: Boolean(trimmed) } }));
+    }
   } catch {}
 };
 
@@ -2119,7 +2122,7 @@ USER_REQUEST:
         [{ role: 'user', content: userPrompt }],
         systemPrompt,
         'deepseek-chat',
-        { responseJson: true, timeoutMs: 20000 }
+        { responseJson: true, timeoutMs: 12000 }
       );
       const normalized = normalizeDiagnosisResponse(dsRes.text || '', 'DeepSeek-V3 Live AI');
       if (normalized && normalized.diagnosis && (normalized.diagnosis.recommendations?.length || 0) > 0) {
@@ -2130,7 +2133,7 @@ USER_REQUEST:
     }
   }
 
-  // Keys to try (custom key first, then guaranteed working default key)
+  // Keys to try (custom key first)
   const customKey = (params.customApiKey && params.customApiKey.trim()) || getStoredApiKey();
   const keysToTry: string[] = [];
   if (customKey) keysToTry.push(customKey);
@@ -2177,10 +2180,10 @@ USER_REQUEST:
     }
   }
 
-  // 2. Try the serverless admissions endpoint with enough time for DeepSeek and Groq.
+  // 2. Try the serverless admissions endpoint with fast fail-over so UI never hangs
   try {
     const proxyController = new AbortController();
-    const proxyTimeout = setTimeout(() => proxyController.abort(), 50000);
+    const proxyTimeout = setTimeout(() => proxyController.abort(), 5500);
     const mergedInterests = [params.careerInterests, params.personalInterests].filter(Boolean).join('. ');
     const res = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
@@ -2950,10 +2953,10 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     }
   }
 
-  // 1d. Try Serverless DeepSeek /api/ai/counselor/analyze (analysisType: 'schools') when server DAMINFINITE is configured
+  // 1d. Try Serverless DeepSeek /api/ai/counselor/analyze (analysisType: 'schools') with fast timeout
   try {
     const proxyController = new AbortController();
-    const proxyTimer = setTimeout(() => proxyController.abort(), 14000);
+    const proxyTimer = setTimeout(() => proxyController.abort(), 5500);
     const proxyRes = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Send, 
@@ -109,14 +110,35 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
   const chatEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Load API keys on mount
+  // Load API keys on mount and sync when updated from the top-of-page DeepSeek key bar
   useEffect(() => {
-    setCustomKey(getStoredApiKey());
-    setCustomGroqKey(getStoredGroqKey());
-    setCustomDeepSeekKey(getStoredDeepSeekKey());
-    setAiProvider(getStoredAiProvider());
-    setSelectedModel(getStoredSelectedModel());
+    const syncStoredKeys = () => {
+      setCustomKey(getStoredApiKey());
+      setCustomGroqKey(getStoredGroqKey());
+      setCustomDeepSeekKey(getStoredDeepSeekKey());
+      setAiProvider(getStoredAiProvider());
+      setSelectedModel(getStoredSelectedModel());
+    };
+    syncStoredKeys();
+    window.addEventListener('nexora_deepseek_key_changed', syncStoredKeys);
+    window.addEventListener('storage', syncStoredKeys);
+    return () => {
+      window.removeEventListener('nexora_deepseek_key_changed', syncStoredKeys);
+      window.removeEventListener('storage', syncStoredKeys);
+    };
   }, []);
+
+  // Close dialog with Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isOpen, onClose]);
 
   // Persist messages to localStorage on every change
   useEffect(() => {
@@ -592,14 +614,78 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
 
   if (!isOpen) return null;
 
+  // Lightweight inline Markdown parser (**bold**, *italic*, `code`, bullet lists)
+  const renderInlineMarkdown = (line: string): React.ReactNode[] => {
+    const tokens = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+    return tokens.map((tok, i) => {
+      if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
+        return (
+          <strong key={i} className="font-bold text-white">
+            {tok.slice(2, -2)}
+          </strong>
+        );
+      }
+      if (tok.startsWith('*') && tok.endsWith('*') && tok.length > 2) {
+        return (
+          <em key={i} className="italic text-slate-300">
+            {tok.slice(1, -1)}
+          </em>
+        );
+      }
+      if (tok.startsWith('`') && tok.endsWith('`') && tok.length > 2) {
+        return (
+          <code key={i} className="px-1 py-0.2 rounded bg-black/50 text-cyan-300 font-mono text-[11px]">
+            {tok.slice(1, -1)}
+          </code>
+        );
+      }
+      return <React.Fragment key={i}>{tok}</React.Fragment>;
+    });
+  };
+
+  const renderMarkdownBlock = (blockText: string) => {
+    const lines = blockText.split('\n');
+    return (
+      <div className="space-y-1">
+        {lines.map((rawLine, idx) => {
+          const line = rawLine.trim();
+          if (!line) return null;
+          if (/^[-•]\s+/.test(line)) {
+            return (
+              <div key={idx} className="flex items-start gap-2 pl-1">
+                <span className="text-blue-400 shrink-0">•</span>
+                <span>{renderInlineMarkdown(line.replace(/^[-•]\s+/, ''))}</span>
+              </div>
+            );
+          }
+          if (/^\d+\.\s+/.test(line)) {
+            const match = line.match(/^(\d+\.)\s+(.*)$/);
+            return (
+              <div key={idx} className="flex items-start gap-2 pl-1">
+                <span className="text-cyan-300 font-bold font-mono shrink-0">{match?.[1]}</span>
+                <span>{renderInlineMarkdown(match?.[2] || line)}</span>
+              </div>
+            );
+          }
+          return <div key={idx}>{renderInlineMarkdown(line)}</div>;
+        })}
+      </div>
+    );
+  };
+
   const hasConfiguredKey = (aiProvider === 'gemini' && !!customKey) || 
     (aiProvider === 'groq' && !!customGroqKey) || 
     (aiProvider === 'deepseek' && !!customDeepSeekKey);
 
-  return (
-    <div data-lenis-prevent className="fixed inset-0 z-50 flex flex-col justify-end sm:justify-center items-center p-0 sm:p-5 bg-black/85 backdrop-blur-md">
+  const modalContent = (
+    <div
+      data-lenis-prevent
+      onClick={onClose}
+      className="fixed inset-0 z-[130] flex flex-col justify-end sm:justify-center items-center p-0 sm:p-5 bg-black/85 backdrop-blur-md"
+    >
       <motion.div
         data-lenis-prevent
+        onClick={(e) => e.stopPropagation()}
         initial={{ opacity: 0, scale: 0.98, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.98, y: 12 }}
@@ -839,9 +925,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                               📌 [HỒ SƠ ĐÃ LƯU]
                             </div>
                             <div className="text-slate-300 font-mono text-[11px] space-y-0.5">
-                              {paragraph.replace('📌 **[HỒ SƠ ĐÃ LƯU]**', '').trim().split('\n').map((line, lIdx) => (
-                                <div key={lIdx}>{line}</div>
-                              ))}
+                              {renderMarkdownBlock(paragraph.replace('📌 **[HỒ SƠ ĐÃ LƯU]**', '').trim())}
                             </div>
                           </div>
                         );
@@ -855,7 +939,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                               <span>[PHÂN TÍCH &amp; ĐỀ XUẤT HIỆN TẠI]</span>
                             </div>
                             <div className="text-slate-200 leading-relaxed pl-2 border-l-2 border-blue-500/40">
-                              {paragraph.replace('💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**', '').trim()}
+                              {renderMarkdownBlock(paragraph.replace('💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**', '').trim())}
                             </div>
                           </div>
                         );
@@ -869,7 +953,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                               <span>[CÂU HỎI TIẾP THEO]</span>
                             </div>
                             <div className="text-white font-medium pl-1 text-xs sm:text-sm">
-                              {paragraph.replace('👉 **[CÂU HỎI TIẾP THEO]**', '').trim()}
+                              {renderMarkdownBlock(paragraph.replace('👉 **[CÂU HỎI TIẾP THEO]**', '').trim())}
                             </div>
                           </div>
                         );
@@ -879,7 +963,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                         return <div key={pIdx} className="border-b border-slate-800 my-2" />;
                       }
 
-                      return <p key={pIdx}>{paragraph}</p>;
+                      return <div key={pIdx}>{renderMarkdownBlock(paragraph)}</div>;
                     })}
                   </div>
 
@@ -1160,4 +1244,6 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
       </motion.div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };

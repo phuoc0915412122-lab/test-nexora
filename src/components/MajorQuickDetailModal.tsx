@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   X, 
   GraduationCap, 
@@ -49,10 +50,22 @@ export const MajorQuickDetailModal: React.FC<MajorQuickDetailModalProps> = ({
   onCalculateScore,
   onOpenAIChat
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !record) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+  const modalNode = (
+    <div
+      className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn"
+      onClick={onClose}
+    >
       <div 
         className="w-full max-w-2xl bg-[#0B0E14] border border-[#2563EB]/40 rounded-2xl shadow-2xl overflow-hidden font-sans text-xs flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
@@ -274,4 +287,6 @@ export const MajorQuickDetailModal: React.FC<MajorQuickDetailModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 };

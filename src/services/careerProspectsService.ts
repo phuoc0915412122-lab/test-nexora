@@ -406,6 +406,46 @@ export function resolveAuditedCareerProspects(
     };
   }
 
+  // 8B. NHÓM KHOA HỌC DỮ LIỆU KINH TẾ, PHÂN TÍCH KINH DOANH & FINTECH
+  if (
+    (norm.includes('du lieu') && (norm.includes('kinh te') || norm.includes('kinh doanh') || norm.includes('tai chinh'))) ||
+    norm.includes('phan tich kinh doanh') ||
+    norm.includes('business analytics') ||
+    norm.includes('fintech') ||
+    norm.includes('cong nghe tai chinh') ||
+    norm.includes('thuong mai dien tu')
+  ) {
+    return {
+      sectorTitle: 'Khoa học Dữ liệu Kinh tế, Phân tích Kinh doanh & Fintech',
+      salaryRange: {
+        fresher: '13 – 21 triệu/tháng',
+        midLevel: '26 – 48 triệu/tháng',
+        senior: '55 – 115 triệu/tháng'
+      },
+      directlyRelatedJobs: [
+        'Chuyên viên Phân tích Kinh doanh & Dữ liệu (Business Analyst / BI Analyst)',
+        'Chuyên viên Phân tích Dữ liệu Kinh tế - Tài chính (Economic & Financial Data Analyst)',
+        'Chuyên viên Định lượng & Quản trị rủi ro Fintech (Risk / Quantitative Analyst)',
+        'Quản lý Sản phẩm Số & Thương mại điện tử (Digital Product Owner / E-commerce Manager)',
+        'Chuyên gia Tư vấn Chuyển đổi số Doanh nghiệp (ERP / CRM Consultant)'
+      ],
+      employers: [
+        'Ngân hàng thương mại & Định chế tài chính số (Vietcombank, Techcombank, VPBank, TPBank)',
+        'Công ty Kiểm toán & Tư vấn chiến lược (Big4: Deloitte, PwC, EY, KPMG; McKinsey, BCG)',
+        'Sàn Thương mại điện tử & Fintech (Shopee, Lazada, TikTok Shop, MoMo, VNPay)',
+        'Tập đoàn bán lẻ, FMCG & Chuỗi cung ứng (Vingroup, Masan, Unilever, Vinamilk)',
+        'Các viện nghiên cứu kinh tế, chứng khoán và quỹ đầu tư'
+      ],
+      keySkills: [
+        'Kinh tế lượng, Thống kê ứng dụng & Phân tích dự báo kinh doanh',
+        'SQL, Python/R cho dữ liệu tài chính và Dashboard BI (Power BI, Tableau)',
+        'Mô hình tài chính doanh nghiệp, định giá & hành vi người tiêu dùng',
+        'Kỹ năng kể chuyện bằng dữ liệu (Data Storytelling) & Thuyết trình quản trị'
+      ],
+      prospectSummary: `Sinh viên tốt nghiệp ${majorName} tại ${schoolLabel} kết hợp tư duy kinh tế học với công cụ dữ liệu định lượng hiện đại. Đây là nhóm nhân lực cầu nối hiếm giữa Ban Giám đốc kinh doanh và Khối công nghệ, rất được săn đón tại các ngân hàng số, Big4 và sàn thương mại điện tử.`
+    };
+  }
+
   // 9. NHÓM CÔNG NGHỆ THÔNG TIN, AI, DỮ LIỆU & AN NINH MẠNG
   if (
     norm.includes('may tinh') || 
@@ -423,12 +463,21 @@ export function resolveAuditedCareerProspects(
     norm.includes('vien tham') ||
     norm.includes('trac dia')
   ) {
+    const isAiData = norm.includes('tri tue nhan tao') || norm.includes('du lieu') || norm.includes('ai');
+    const isSec = norm.includes('an toan') || norm.includes('an ninh mang');
+    const fresherSalary = isAiData
+      ? '16 – 27 triệu/tháng'
+      : isSec
+        ? '15 – 25 triệu/tháng'
+        : norm.includes('phan mem')
+          ? '14 – 23 triệu/tháng'
+          : '13 – 21 triệu/tháng';
     return {
       sectorTitle: 'Công nghệ Thông tin, Trí tuệ Nhân tạo & Chuyển đổi Số',
       salaryRange: {
-        fresher: '14 – 24 triệu/tháng',
-        midLevel: '30 – 58 triệu/tháng',
-        senior: '65 – 140+ triệu/tháng ($3.000 – $6.000 USD)'
+        fresher: fresherSalary,
+        midLevel: isAiData ? '32 – 65 triệu/tháng' : '28 – 55 triệu/tháng',
+        senior: '65 – 145+ triệu/tháng ($3.000 – $6.500 USD)'
       },
       directlyRelatedJobs: [
         'Kỹ sư Phần mềm (Fullstack / Backend / Frontend Engineer)',

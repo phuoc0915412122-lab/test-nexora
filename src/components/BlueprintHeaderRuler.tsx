@@ -1,8 +1,14 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { sfx } from '../services/soundEffects';
 import { useTheme } from '../context/ThemeContext';
-import { Bookmark, RefreshCw } from 'lucide-react';
+import { Bookmark, RefreshCw, KeyRound, Eye, EyeOff, CheckCircle2, X, Volume2, VolumeX, Loader2 } from 'lucide-react';
 import { SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
+import {
+  getStoredDeepSeekKey,
+  setStoredDeepSeekKey,
+  setStoredAiProvider,
+  testDeepSeekApiKey
+} from '../services/geminiService';
 
 interface BlueprintHeaderRulerProps {
   currentTab: string;
@@ -22,31 +28,53 @@ interface BlueprintHeaderRulerProps {
 /**
  * Technical Blueprint Header Ruler
  * - Monogram + Role: "NX. NEXORA / WEBSITE HỖ TRỢ HƯỚNG NGHIỆP"
- * - High-precision tick scroll ruler
- * - Real Theme toggle (◑)
- * - Interactive Web Audio synthesizer dot
+ * - Top-bar self-service DeepSeek API Key input (stored strictly in local browser storage)
+ * - Clean scroll progress ruler (non-overlapping)
+ * - Theme toggle & Accessible Audio toggle
  * - Signature white pill CTA button: "Tham vấn ngay"
  */
 export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   currentTab,
-  totalSections = 10,
-  currentSectionIndex = 1,
-  isGridActive,
-  onToggleGrid,
-  onOpenCommandPalette,
   onOpenAIChat,
-  onTriggerIntro,
-  viewportSize = { width: 1440, height: 900 },
   onNavigate,
-  savedCount,
-  onOpenTestRunner
+  savedCount
 }) => {
   const { theme, toggleTheme, zoomLevel, zoomIn, zoomOut, setZoom } = useTheme();
   const isDarkMode = theme === 'dark';
   const progressFillRef = useRef<HTMLDivElement>(null);
-  const progressBadgeRef = useRef<HTMLDivElement>(null);
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1440);
+  const [scrollPercent, setScrollPercent] = useState(0);
   const [isAudioMuted, setIsAudioMuted] = useState(false);
+
+  // Top-bar DeepSeek API Key self-input state (never pre-filled from source)
+  const [deepseekInput, setDeepseekInput] = useState<string>(() => getStoredDeepSeekKey());
+  const [showKeyText, setShowKeyText] = useState(false);
+  const [keyStatus, setKeyStatus] = useState<{
+    type: 'idle' | 'testing' | 'ok' | 'error';
+    message: string;
+  }>(() =>
+    getStoredDeepSeekKey()
+      ? { type: 'ok', message: 'Đã lưu DeepSeek Key cục bộ' }
+      : { type: 'idle', message: '' }
+  );
+
+  // Sync if key is updated from AICareerCopilot drawer or another tab
+  useEffect(() => {
+    const syncKey = () => {
+      const latest = getStoredDeepSeekKey();
+      setDeepseekInput(latest);
+      setKeyStatus(
+        latest
+          ? { type: 'ok', message: 'Đã lưu DeepSeek Key cục bộ' }
+          : { type: 'idle', message: '' }
+      );
+    };
+    window.addEventListener('nexora_deepseek_key_changed', syncKey);
+    window.addEventListener('storage', syncKey);
+    return () => {
+      window.removeEventListener('nexora_deepseek_key_changed', syncKey);
+      window.removeEventListener('storage', syncKey);
+    };
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -55,14 +83,12 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (totalScroll > 0) {
         const progress = Math.min(100, Math.max(0, (window.scrollY / totalScroll) * 100));
-        const rounded = Math.round(progress);
         if (progressFillRef.current) {
           progressFillRef.current.style.width = `${progress}%`;
         }
-        if (progressBadgeRef.current) {
-          progressBadgeRef.current.style.left = `${Math.max(2, Math.min(98, progress))}%`;
-          progressBadgeRef.current.textContent = `${rounded}%`;
-        }
+        setScrollPercent(Math.round(progress));
+      } else {
+        setScrollPercent(0);
       }
       ticking = false;
     };
@@ -74,18 +100,13 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
       }
     };
 
-    const handleResize = () => {
-      setWindowWidth(window.innerWidth);
-      handleScroll();
-    };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleScroll);
     updateScrollDOM();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', handleScroll);
     };
   }, []);
 
@@ -98,38 +119,55 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
     }
   };
 
+  const handleSaveAndTestDeepSeek = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    sfx.playUiClick();
+    const trimmed = deepseekInput.trim();
+    if (!trimmed) {
+      setStoredDeepSeekKey('');
+      setKeyStatus({ type: 'idle', message: '' });
+      return;
+    }
+    setStoredDeepSeekKey(trimmed);
+    setStoredAiProvider('deepseek');
+    setKeyStatus({ type: 'testing', message: 'Đang kiểm tra kết nối DeepSeek...' });
+    const res = await testDeepSeekApiKey(trimmed);
+    if (res.success) {
+      setKeyStatus({ type: 'ok', message: 'Đã kết nối DeepSeek AI' });
+      sfx.playActionSuccess();
+    } else {
+      setKeyStatus({ type: 'error', message: res.message || 'Key chưa hợp lệ hoặc lỗi kết nối' });
+    }
+  };
+
+  const handleClearDeepSeek = () => {
+    sfx.playUiClick();
+    setDeepseekInput('');
+    setStoredDeepSeekKey('');
+    setKeyStatus({ type: 'idle', message: '' });
+  };
 
   return (
-    <header className="w-full bg-[#07080B]/90 border-b border-[#262630]/80 backdrop-blur-md sticky top-0 z-50 text-[11px] font-mono select-none">
-      {/* Precision Scroll Tick Ruler Bar */}
-      <div className="relative w-full h-2.5 border-b border-[#1c1d22]/80 overflow-hidden flex items-end">
-        {/* Progress indicator fill */}
+    <header className="w-full bg-[#07080B]/95 border-b border-[#262630]/80 backdrop-blur-md sticky top-0 z-50 text-[11px] font-mono select-none">
+      {/* Precision Scroll Tick Ruler Bar (clean, zero overlapping badge) */}
+      <div className="relative w-full h-1.5 border-b border-[#1c1d22]/80 overflow-hidden flex items-end bg-[#07080B]">
         <div
           ref={progressFillRef}
-          className="absolute top-0 left-0 bottom-0 bg-[#3B82F6]/30 border-r border-[#60A5FA] pointer-events-none"
+          className="absolute top-0 left-0 bottom-0 bg-[#3B82F6]/60 border-r border-[#60A5FA] pointer-events-none transition-[width] duration-75"
           style={{ width: '0%' }}
         />
-        {/* Metric tick lines */}
-        <div className="w-full flex justify-between px-2 items-end h-full opacity-35">
+        <div className="w-full flex justify-between px-2 items-end h-full opacity-30">
           {Array.from({ length: 48 }).map((_, i) => (
             <div
               key={i}
-              className={`w-[1px] bg-[#EAEAE3] ${i % 6 === 0 ? 'h-2 opacity-90' : 'h-1 opacity-25'}`}
+              className={`w-[1px] bg-[#EAEAE3] ${i % 6 === 0 ? 'h-1.5 opacity-90' : 'h-0.5 opacity-25'}`}
             />
           ))}
-        </div>
-        {/* Floating progress badge */}
-        <div
-          ref={progressBadgeRef}
-          className="absolute top-0 -translate-x-1/2 bg-[#3B82F6] text-white font-bold text-[8px] px-1 py-0.2 rounded-xs shadow-xs pointer-events-none"
-          style={{ left: '2%' }}
-        >
-          0%
         </div>
       </div>
 
       {/* Real-time System Status & Update Counter Bar */}
-      <div className="w-full bg-[#080B10] border-b border-[#1A1D27] px-3 sm:px-6 py-1 text-[10px] font-mono text-slate-400 flex items-center justify-between overflow-x-auto no-scrollbar">
+      <div className="w-full bg-[#080B10] border-b border-[#1A1D27] px-3 sm:px-6 py-1 text-[10px] font-mono text-slate-400 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-slate-300">
@@ -141,18 +179,22 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             <span>CẬP NHẬT LẦN THỨ #{SYSTEM_UPDATE_COUNT}</span>
           </span>
         </div>
-        <div className="hidden md:flex items-center gap-3 shrink-0 text-slate-500 text-[9.5px]">
-          <span>300 ĐẠI HỌC · 219 TỔ HỢP · ĐÃ KIỂM TOÁN ĐỘC LẬP</span>
-          <span>·</span>
-          <span>NGÀY {SYSTEM_LAST_UPDATED}</span>
+        <div className="flex items-center gap-3 shrink-0 text-slate-400 text-[9.5px]">
+          <span className="hidden md:inline">300 ĐẠI HỌC · 219 TỔ HỢP · ĐÃ KIỂM TOÁN ĐỘC LẬP</span>
+          <span className="hidden md:inline">·</span>
+          <span className="hidden sm:inline">NGÀY {SYSTEM_LAST_UPDATED}</span>
+          <span className="px-1.5 py-0.2 bg-[#141923] border border-[#262630] text-[#60A5FA] font-bold">
+            Cuộn {scrollPercent}%
+          </span>
         </div>
       </div>
 
-      {/* Consolidated 1 Single Header Row */}
-      <div className="max-w-7xl mx-auto px-2 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-4">
+      {/* Consolidated Single Header Row */}
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 h-13 flex items-center justify-between gap-1.5 sm:gap-4">
         {/* Left: Brand Monogram & Role */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
+            type="button"
             onClick={() => {
               sfx.playUiHover();
               onNavigate?.('home');
@@ -171,7 +213,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
           </button>
         </div>
 
-        {/* Center: Consolidated Nav Tabs (01 Cố Vấn & Tuyển Sinh, 02 Tra Cứu Tổ Hợp, 03 Tra Cứu 300 Trường) */}
+        {/* Center: Consolidated Nav Tabs */}
         <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1">
           {[
             { id: 'home', num: '01', full: 'Cố Vấn & Tuyển Sinh', short: 'Cố Vấn' },
@@ -182,13 +224,14 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => {
                   sfx.playUiSelect();
                   onNavigate?.(tab.id);
                 }}
                 className={`px-2 sm:px-3 py-1 sm:py-1.5 whitespace-nowrap text-[11px] sm:text-xs transition-all duration-200 rounded-full flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-[#3B82F6]/20 text-white border border-[#3B82F6] font-semibold shadow-[0_0_12px_rgba(59,130,246,0.25)]'
+                    ? 'bg-[#3B82F6]/20 text-white border border-[#3B82F6] font-semibold'
                     : 'bg-transparent text-slate-200 hover:text-white border border-transparent hover:border-[#262630] font-medium'
                 }`}
               >
@@ -202,10 +245,11 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
           })}
         </div>
 
-        {/* Right Controls: Saved Counter, Theme (◑), Audio Dot (●), and Signature White Pill Button */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Right Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {savedCount !== undefined && savedCount > 0 && (
             <button
+              type="button"
               onClick={() => onNavigate?.('so-sanh')}
               className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[#EAEAE3] hover:text-[#60A5FA] transition-colors cursor-pointer mr-1"
             >
@@ -214,36 +258,42 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             </button>
           )}
 
-          {/* 1. Interactive UI Zoom Pill (Desktop only) */}
+          {/* UI Zoom Pill (Desktop) */}
           <div
             className="hidden lg:flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-[#262630] hover:border-[#3B82F6]/60 bg-[#121316] text-[#D1D5DB] text-[10px] font-mono transition-colors"
             title="Tùy chỉnh tỷ lệ phóng to giao diện"
           >
             <button
+              type="button"
               onClick={() => {
                 sfx.playUiClick();
                 zoomOut();
               }}
+              aria-label="Thu nhỏ giao diện (-5%)"
               title="Thu nhỏ giao diện (-5%)"
               className="w-4 h-4 rounded flex items-center justify-center hover:bg-[#262630] hover:text-white transition-colors cursor-pointer select-none text-[12px] leading-none"
             >
               −
             </button>
             <button
+              type="button"
               onClick={() => {
                 sfx.playUiClick();
                 setZoom(1.0);
               }}
+              aria-label="Đặt lại tỷ lệ hiển thị 100%"
               title="Bấm để đặt lại về 100% mặc định"
               className="px-1 font-semibold text-[#60A5FA] hover:underline cursor-pointer select-none text-[11px]"
             >
               {Math.round(zoomLevel * 100)}%
             </button>
             <button
+              type="button"
               onClick={() => {
                 sfx.playUiClick();
                 zoomIn();
               }}
+              aria-label="Phóng to giao diện (+5%)"
               title="Phóng to giao diện (+5%)"
               className="w-4 h-4 rounded flex items-center justify-center hover:bg-[#262630] hover:text-white transition-colors cursor-pointer select-none text-[12px] leading-none"
             >
@@ -251,47 +301,135 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             </button>
           </div>
 
-          {/* 2. Theme toggle circle icon (◑) */}
+          {/* Theme Toggle Button */}
           <button
+            type="button"
             onClick={() => {
               sfx.playUiClick();
               toggleTheme();
             }}
+            aria-label={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
             title={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
             className="w-7 h-7 rounded-full border border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-[#D1D5DB] hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
           >
             {isDarkMode ? '◑' : '◐'}
           </button>
 
-          {/* 3. Interactive Audio Dot */}
+          {/* Accessible Audio Toggle Button (Clear Volume Icon + Label Tooltip) */}
           <button
+            type="button"
             onClick={handleToggleAudio}
-            title={isAudioMuted ? 'Bật âm thanh hiệu ứng' : 'Tắt âm thanh hiệu ứng'}
-            className="hidden sm:flex w-7 h-7 rounded-full border border-[#262630] hover:border-[#60A5FA] bg-[#121316] items-center justify-center transition-colors relative cursor-pointer group shrink-0"
+            aria-label={isAudioMuted ? 'Bật hiệu ứng âm thanh' : 'Tắt hiệu ứng âm thanh'}
+            title={isAudioMuted ? 'Âm thanh đang tắt — bấm để bật hiệu ứng' : 'Âm thanh đang bật — bấm để tắt hiệu ứng'}
+            className="hidden sm:flex items-center gap-1 px-2 h-7 rounded-full border border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0 text-[10px]"
           >
-            <span
-              className={`w-2 h-2 rounded-full transition-transform ${
-                isAudioMuted
-                  ? 'bg-[#64748B]'
-                  : 'bg-[#3B82F6] shadow-[0_0_8px_#3B82F6]'
-              }`}
-            />
-            {!isAudioMuted && (
-              <span className="absolute inset-0 rounded-full border border-[#3B82F6]/40 animate-ping pointer-events-none" />
+            {isAudioMuted ? (
+              <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+            ) : (
+              <Volume2 className="w-3.5 h-3.5 text-[#60A5FA]" />
             )}
+            <span className="hidden xl:inline">{isAudioMuted ? 'Tắt âm' : 'Âm thanh'}</span>
           </button>
 
-          {/* 4. Signature White Pill Button (Never truncated on mobile) */}
+          {/* Signature Pill Button */}
           <button
+            type="button"
             onClick={() => {
               sfx.playActionSuccess();
               onOpenAIChat();
             }}
-            className="px-2.5 sm:px-4 py-1.5 rounded-full bg-white text-[#07080B] hover:bg-[#E4E4E7] font-sans font-semibold text-xs tracking-tight transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98] shadow-xs cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+            className="px-2.5 sm:px-4 py-1.5 rounded-full bg-white text-[#07080B] hover:bg-[#E4E4E7] font-sans font-semibold text-xs tracking-tight transition-transform duration-200 hover:scale-[1.04] active:scale-[0.98] cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap"
           >
             <span>Tham vấn ngay</span>
           </button>
         </div>
+      </div>
+
+      {/* Top-of-Page Self-Input DeepSeek API Key Bar */}
+      <div className="w-full bg-[#0A0D14] border-t border-[#1D2230] px-3 sm:px-6 py-1.5">
+        <form
+          onSubmit={handleSaveAndTestDeepSeek}
+          className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px]"
+        >
+          <div className="flex items-center gap-2 shrink-0">
+            <KeyRound className="w-3.5 h-3.5 text-[#60A5FA]" />
+            <span className="font-bold text-slate-200 uppercase tracking-wide">
+              DeepSeek API Key:
+            </span>
+            <span className="hidden md:inline text-slate-400 text-[10px]">
+              (Tự nhập khóa cá nhân — lưu cục bộ trên trình duyệt)
+            </span>
+          </div>
+
+          <div className="flex flex-1 min-w-[230px] max-w-xl items-center gap-1.5">
+            <div className="relative flex-1">
+              <input
+                type={showKeyText ? 'text' : 'password'}
+                value={deepseekInput}
+                onChange={(e) => setDeepseekInput(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Dán DeepSeek API Key (sk-...) của bạn để bật AI phân loại & Bức tranh 360°..."
+                aria-label="Nhập DeepSeek API Key cá nhân"
+                className="w-full h-7 bg-[#121622] border border-[#2A3244] focus:border-[#3B82F6] px-2.5 pr-8 text-[11px] font-mono text-white placeholder-slate-400 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowKeyText(prev => !prev)}
+                aria-label={showKeyText ? 'Ẩn API Key' : 'Hiện API Key'}
+                title={showKeyText ? 'Ẩn API Key' : 'Hiện API Key'}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+              >
+                {showKeyText ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={keyStatus.type === 'testing'}
+              className="h-7 px-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-[10px] uppercase tracking-wide cursor-pointer shrink-0 flex items-center gap-1 disabled:opacity-60"
+            >
+              {keyStatus.type === 'testing' ? (
+                <>
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  <span>Đang kiểm...</span>
+                </>
+              ) : (
+                <span>Lưu &amp; Kết nối</span>
+              )}
+            </button>
+
+            {deepseekInput.trim().length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearDeepSeek}
+                title="Xóa khóa API khỏi trình duyệt"
+                aria-label="Xóa khóa API khỏi trình duyệt"
+                className="h-7 px-2 bg-[#161925] hover:bg-rose-950/70 border border-[#2C3347] hover:border-rose-500/60 text-slate-300 hover:text-rose-300 text-[10px] cursor-pointer shrink-0 flex items-center gap-1"
+              >
+                <X className="w-3 h-3" />
+                <span className="hidden sm:inline">Xóa</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0 text-[10px]">
+            {keyStatus.type === 'ok' ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-semibold">
+                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                <span>{keyStatus.message}</span>
+              </span>
+            ) : keyStatus.type === 'error' ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold max-w-[260px] truncate" title={keyStatus.message}>
+                <span>⚠ {keyStatus.message}</span>
+              </span>
+            ) : (
+              <span className="text-slate-400">
+                Đang chạy chế độ CSDL Chuẩn (nhập key sk-... để bật AI DeepSeek)
+              </span>
+            )}
+          </div>
+        </form>
       </div>
     </header>
   );
