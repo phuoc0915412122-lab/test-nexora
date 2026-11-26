@@ -239,9 +239,11 @@ export function getRegionFromProvinceCity(cityStr?: string): 'BAC' | 'TRUNG' | '
 
   if (
     c.includes('da nang') || c.includes('hue') || c.includes('quang nam') || 
+    c.includes('quang ngai') || c.includes('kon tum') || c.includes('dak nong') ||
     c.includes('nghe an') || c.includes('thanh hoa') || c.includes('ha tinh') || 
     c.includes('quang binh') || c.includes('quang tri') || c.includes('binh dinh') || 
     c.includes('khanh hoa') || c.includes('nha trang') || c.includes('phu yen') || 
+    c.includes('binh thuan') || c.includes('ninh thuan') ||
     c.includes('gia lai') || c.includes('dak lak') || c.includes('lam dong') || c.includes('da lat')
   ) {
     return 'TRUNG';
@@ -345,15 +347,30 @@ interface PreindexedComboItem {
   benchmarkRange: string;
 }
 
-// Khởi tạo bảng index sẵn ngay khi load module
+// Khởi tạo bảng index sẵn ngay khi load module (dùng 100% dữ liệu thực từ AUDITED_MAJOR_METHOD_SCORING_DB)
 const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(combo => {
-  const instCodes = Array.from(comboInstitutionsMap.get(combo.code.toUpperCase()) || []);
+  const upperCode = combo.code.toUpperCase();
+  const matchingRecords = AUDITED_MAJOR_METHOD_SCORING_DB.filter(rec =>
+    Array.isArray(rec.subject_combinations) &&
+    rec.subject_combinations.some(c => c.toUpperCase() === upperCode)
+  );
+  const instCodes = Array.from(new Set(matchingRecords.map(rec => rec.institution_code)));
   const matchingSchools = instCodes
     .map(code => {
       const inst = AUDITED_INSTITUTIONS_300.find(i => i.code === code);
       return inst ? { code: inst.code, name: inst.official_name, city: inst.verified_province_city || 'Việt Nam' } : null;
     })
     .filter(Boolean) as { code: string; name: string; city: string }[];
+
+  const uniqueProgramKeys = new Set(
+    matchingRecords.map(rec => rec.program_id || `${rec.institution_code}_${rec.audited_major_name}`)
+  );
+  const thptCutoffs = matchingRecords
+    .filter(rec => rec.scale_max === 30 && typeof rec.audited_official_cutoff === 'number' && rec.audited_official_cutoff > 10 && rec.audited_official_cutoff <= 30)
+    .map(rec => rec.audited_official_cutoff as number);
+  const computedRange = thptCutoffs.length > 0
+    ? `${Math.min(...thptCutoffs).toFixed(2)} – ${Math.max(...thptCutoffs).toFixed(2)}`
+    : (combo.benchmarkRange || 'Theo đề án trường');
 
   return {
     combo,
@@ -363,9 +380,9 @@ const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(c
     normSubjects: combo.subjects.map(s => removeVietnameseTones(s)),
     spellingSubjects: combo.subjects.map(s => normalizeSubjectSpelling(s)),
     matchingSchools,
-    matchingSchoolsCount: matchingSchools.length || (combo.majorCount ? Math.round(combo.majorCount / 3) : 12),
-    matchingMajorsCount: combo.majorCount || 35,
-    benchmarkRange: combo.benchmarkRange || '19.0 – 28.5',
+    matchingSchoolsCount: matchingSchools.length,
+    matchingMajorsCount: uniqueProgramKeys.size,
+    benchmarkRange: computedRange,
   };
 });
 
@@ -595,14 +612,20 @@ export function searchInstitutions(params: SearchFilterParams): SchoolSearchResu
       }
     });
 
+    const realMajorsSet = new Set(
+      AUDITED_MAJOR_METHOD_SCORING_DB
+        .filter(r => r.institution_code === inst.code)
+        .map(r => r.program_id || r.audited_major_name)
+    );
+
     return {
       code: inst.code,
       officialName: inst.official_name,
       city: inst.verified_province_city || 'Hà Nội',
       region,
       primarySector: inst.primary_sector,
-      matchingCombos: combosForSchool.length ? combosForSchool : ['A00', 'A01', 'D01'],
-      totalMajors: 42,
+      matchingCombos: combosForSchool,
+      totalMajors: realMajorsSet.size,
       officialUrl: inst.official_scheme_or_cutoff_url,
     };
   });

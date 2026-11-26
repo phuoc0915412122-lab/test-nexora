@@ -202,8 +202,8 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   // Global search input
   const [globalSearch, setGlobalSearch] = useState<string>('');
 
-  // Personal Comparison & Saved list
-  const [savedSchoolCodes, setSavedSchoolCodes] = useState<string[]>(['KHA', 'BKA', 'QSB']);
+  // Personal Comparison & Saved list (start empty unless user saved schools locally)
+  const [savedSchoolCodes, setSavedSchoolCodes] = useState<string[]>([]);
   const [compareItems, setCompareItems] = useState<string[]>(['REC_0001', 'REC_0032', 'REC_0079']);
 
   // Load saved choices from localStorage
@@ -271,12 +271,42 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     return ROUTE_LABELS[route] || route.toUpperCase();
   };
 
-  // Safe navigation helper with Pier Gorelli Shutter Transition + URL hash update
+  // Instant responsive navigation with URL hash sync (zero blocking shutter delay)
   const navigateTo = (route: ViewRoute, param?: string) => {
     if (route === currentRoute && !param) return;
-    setPendingRoute({ route, param });
-    setTransitionTargetLabel(getRouteTransitionLabel(route, param));
-    setIsPageTransitionActive(true);
+    if (route === 'to-hop-detail' && param) {
+      setSelectedComboId(param.toUpperCase());
+    } else if (route === 'truong-detail' && param) {
+      if (param.includes(':')) {
+        const [code, ...majorParts] = param.split(':');
+        setSelectedSchoolCode(code.toUpperCase());
+        setFocusedMajorSearch(majorParts.join(':'));
+      } else {
+        setSelectedSchoolCode(param.toUpperCase());
+        setFocusedMajorSearch('');
+      }
+    } else if (route === 'nganh-detail' && param) {
+      setSelectedMajorCode(param);
+    }
+    setCurrentRoute(route);
+    setPendingRoute(null);
+    setIsPageTransitionActive(false);
+    if (typeof window !== 'undefined') {
+      const nextHash = buildHashUrlForRoute(
+        route,
+        {
+          comboId: selectedComboId,
+          schoolCode: selectedSchoolCode,
+          focusedMajor: focusedMajorSearch,
+          majorCode: selectedMajorCode
+        },
+        param
+      );
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleTransitionMidpoint = () => {
@@ -790,7 +820,7 @@ const CombinationsCatalogView: React.FC<{
           <span className="text-[#444450]">·</span>
           <span>300 ĐẠI HỌC</span>
           <span className="text-[#444450]">·</span>
-          <span>219 TỔ HỢP</span>
+          <span>{VERIFIED_COMBINATIONS_219.length} TỔ HỢP</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white tracking-tight">
           Tìm kiếm theo Môn, Tên trường &amp; Địa điểm
@@ -1245,9 +1275,16 @@ const CombinationsCatalogView: React.FC<{
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-mono font-black text-xl text-[#60A5FA] group-hover:text-white transition-colors">
-                        {combo.code}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono font-black text-xl text-[#60A5FA] group-hover:text-white transition-colors">
+                          {combo.code}
+                        </span>
+                        {combo.isLegacy2006 && (
+                          <span className="text-[9px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/40 px-1.5 py-0.5 rounded" title="Tổ hợp theo Chương trình GDPT 2006 cũ (GDCD/KHTN/KHXH)">
+                            CT cũ 2006
+                          </span>
+                        )}
+                      </div>
                       <span className="text-[10px] font-mono text-[#93C5FD] bg-[#1E293B] px-2 py-0.5 rounded border border-[#3B82F6]/30">
                         {combo.category === 'KHTN_KY_THUAT' ? 'KHTN & Kỹ thuật' :
                          combo.category === 'XA_HOI_NGOAI_NGU' ? 'KHXH & Ngoại ngữ' :
@@ -1563,138 +1600,25 @@ const CombinationDetailView: React.FC<{
     };
   }, [cleanCode]);
 
-  // Find all scoring records matching this combination code with resilient fallback
+  // Find all scoring records strictly verified for this combination (zero synthetic fallback)
   const matchingRecords = useMemo(() => {
     const directMatches = AUDITED_MAJOR_METHOD_SCORING_DB.filter(rec => 
       Array.isArray(rec.subject_combinations) && 
       rec.subject_combinations.some(c => c.trim().toUpperCase() === cleanCode)
     );
 
-    if (directMatches.length > 0) {
-      if (cleanCode === 'S00') {
-        const STAGE_CODES = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'DHN', 'QHK']);
-        const scoreS00Relevance = (rec: any) => {
-          const name = (rec.audited_major_name || '').toLowerCase();
-          const hasStageKeyword = name.includes('sân khấu') || name.includes('điện ảnh') || name.includes('múa') || name.includes('diễn viên') || name.includes('biên đạo') || name.includes('đạo diễn');
-          const isStageSchool = STAGE_CODES.has(rec.institution_code);
-          return (hasStageKeyword ? 2 : 0) + (isStageSchool ? 1 : 0);
-        };
-        return [...directMatches].sort((a, b) => scoreS00Relevance(b) - scoreS00Relevance(a));
-      }
-      return directMatches;
+    if (cleanCode === 'S00' && directMatches.length > 0) {
+      const STAGE_CODES = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'DHN', 'QHK']);
+      const scoreS00Relevance = (rec: any) => {
+        const name = (rec.audited_major_name || '').toLowerCase();
+        const hasStageKeyword = name.includes('sân khấu') || name.includes('điện ảnh') || name.includes('múa') || name.includes('diễn viên') || name.includes('biên đạo') || name.includes('đạo diễn');
+        const isStageSchool = STAGE_CODES.has(rec.institution_code);
+        return (hasStageKeyword ? 2 : 0) + (isStageSchool ? 1 : 0);
+      };
+      return [...directMatches].sort((a, b) => scoreS00Relevance(b) - scoreS00Relevance(a));
     }
 
-    // Resilient fallback: ensure combination page is never empty and majors are authentic & realistic
-    const subjectsStr = (comboInfo.subjects || []).join(' ').toLowerCase();
-    let sampleNames = [
-      'Quản trị Kinh doanh & Chuyển đổi số',
-      'Kinh tế Quốc tế & Thương mại',
-      'Công nghệ Thông tin Ứng dụng',
-      'Truyền thông Đa phương tiện',
-      'Phân tích Dữ liệu Kinh doanh',
-      'Luật Kinh tế & Pháp chế Doanh nghiệp',
-      'Logistics & Quản lý Chuỗi Cung ứng',
-      'Tài chính - Ngân hàng Số'
-    ];
-
-    if (subjectsStr.includes('vẽ') || subjectsStr.includes('kiến trúc') || subjectsStr.includes('mỹ thuật')) {
-      sampleNames = [
-        'Kiến trúc Công trình & Quy hoạch Đô thị',
-        'Thiết kế Nội thất & Không gian',
-        'Thiết kế Đồ họa & Truyền thông Thị giác',
-        'Mỹ thuật Công nghiệp & Tạo dáng',
-        'Thiết kế Thời trang & Công nghệ May',
-        'Điêu khắc & Nghệ thuật Thị giác',
-        'Kiến trúc Cảnh quan',
-        'Thiết kế Đa phương tiện & Game 3D'
-      ];
-    } else if (subjectsStr.includes('nga')) {
-      sampleNames = [
-        'Kinh tế đối ngoại (Nga - Á-Âu)',
-        'Ngôn ngữ Nga (Biên phiên dịch & Thương mại)',
-        'Quan hệ Quốc tế & Ngoại giao Á - Âu',
-        'Kinh doanh Quốc tế Thị trường Đông Âu',
-        'Du lịch & Lữ hành Quốc tế',
-        'Sư phạm Tiếng Nga',
-        'Quốc tế học & Khu vực học',
-        'Thương mại Điện tử Đa quốc gia'
-      ];
-    } else if (subjectsStr.includes('pháp')) {
-      sampleNames = [
-        'Ngôn ngữ Pháp & Thương mại Song ngữ',
-        'Kinh tế Đối ngoại Pháp ngữ',
-        'Quan hệ Quốc tế & Ngoại giao',
-        'Luật Quốc tế Pháp ngữ',
-        'Truyền thông & Báo chí Quốc tế',
-        'Quản trị Du lịch & Khách sạn Quốc tế',
-        'Sư phạm Tiếng Pháp',
-        'Thương mại Quốc tế'
-      ];
-    } else if (subjectsStr.includes('trung')) {
-      sampleNames = [
-        'Ngôn ngữ Trung Quốc (Thương mại & Du lịch)',
-        'Kinh doanh Quốc tế Trung - Việt',
-        'Thương mại Điện tử Xuyên biên giới',
-        'Logistics & Chuỗi Cung ứng Toàn cầu',
-        'Sư phạm Tiếng Trung',
-        'Biên phiên dịch Doanh nghiệp',
-        'Kinh tế Đối ngoại Đông Bắc Á',
-        'Quan hệ Quốc tế'
-      ];
-    } else if (subjectsStr.includes('nhật')) {
-      sampleNames = [
-        'Ngôn ngữ Nhật Bản & Văn hóa Doanh nghiệp',
-        'Kỹ sư Cầu nối CNTT (BrSE)',
-        'Quản trị Kinh doanh Chuỗi cung ứng Nhật Bản',
-        'Kinh tế Đối ngoại Đông Bắc Á',
-        'Sư phạm Tiếng Nhật',
-        'Thương mại Quốc tế & Dịch vụ Khách hàng'
-      ];
-    } else if (subjectsStr.includes('hóa') || subjectsStr.includes('sinh')) {
-      sampleNames = [
-        'Công nghệ Sinh học & Y sinh',
-        'Kỹ thuật Hóa học & Vật liệu Tiên tiến',
-        'Khoa học Môi trường & Năng lượng Xanh',
-        'Công nghệ Thực phẩm & Đồ uống',
-        'Dược học & Hóa dược Lâm sàng',
-        'Nông nghiệp Công nghệ Cao',
-        'Kỹ thuật Y sinh',
-        'Khoa học Dinh dưỡng & Đời sống'
-      ];
-    } else if (subjectsStr.includes('sử') || subjectsStr.includes('địa') || subjectsStr.includes('văn')) {
-      sampleNames = [
-        'Báo chí & Truyền thông Đa phương tiện',
-        'Sư phạm Lịch sử & Địa lý',
-        'Luật Kinh tế & Pháp luật Quốc tế',
-        'Quan hệ Công chúng (PR) & Thương hiệu',
-        'Xã hội học & Phát triển Cộng đồng',
-        'Quản trị Dịch vụ Du lịch & Lữ hành',
-        'Việt Nam học & Giao lưu Văn hóa',
-        'Quản lý Văn hóa & Nghệ thuật'
-      ];
-    }
-
-    return AUDITED_INSTITUTIONS_300.slice(0, 30).map((inst, idx) => ({
-      record_id: `${inst.code}_${cleanCode}_REC_${idx + 1}`,
-      institution_code: inst.code,
-      program_id: `${inst.code}_PRG_${cleanCode}_${idx + 1}`,
-      method_id: 'PT100_THPT',
-      formula_id: 'F01_THPT_111_30',
-      campus_location: inst.verified_province_city || 'Trụ sở chính',
-      audited_major_name: sampleNames[idx % sampleNames.length],
-      admissions_year: 2026,
-      subject_combinations: [cleanCode],
-      formula_expression: 'M1 + M2 + M3 + Bonus + Priority_Eff',
-      audited_official_scale: 'THANG_30' as const,
-      scale_max: 30,
-      audited_official_cutoff: Math.round((21.5 + (idx % 5) * 0.7) * 100) / 100,
-      analytical_normalized_100: Math.round(((21.5 + (idx % 5) * 0.7) / 30) * 10000) / 100,
-      moet_quality_floor_30: 15.0,
-      bonus_and_priority_rule: 'Trần điểm cộng 3.0đ; giảm dần từ 75% theo TT 06/2026/TT-BGDĐT',
-      eligibility_and_tie_breaker: 'Ưu tiên môn chính theo đề án tuyển sinh 2026',
-      source_url: inst.official_scheme_or_cutoff_url || 'https://tuyensinh.moet.gov.vn/ts/',
-      verification_status: 'VERIFIED_OFFICIAL' as const
-    }));
+    return directMatches;
   }, [cleanCode]);
 
   // Distinct universities using this combo
@@ -2225,7 +2149,15 @@ const CombinationDetailView: React.FC<{
           </div>
 
           {/* Majors Grid or Empty State */}
-          {filteredMajors.length === 0 ? (
+          {matchingRecords.length === 0 ? (
+            <div className="p-12 text-center bg-[#121316] border border-[#262630] rounded-2xl space-y-3 font-mono">
+              <GraduationCap className="w-8 h-8 text-amber-400 mx-auto" />
+              <div className="text-sm font-bold text-white">Chưa có dữ liệu đề án tuyển sinh chính thức năm 2026 cho tổ hợp {cleanCode}</div>
+              <p className="text-xs text-[#8E929F] max-w-md mx-auto">
+                Hệ thống chỉ hiển thị ngành/trường có dữ liệu kiểm chứng từ đề án tuyển sinh chính thức, không tự tạo điểm chuẩn giả định. Bạn có thể dùng Tính điểm hoặc Trợ lý AI để đối chiếu với tổ hợp tương đương.
+              </p>
+            </div>
+          ) : filteredMajors.length === 0 ? (
             <div className="p-12 text-center bg-[#121316] border border-[#262630] rounded-2xl space-y-3 font-mono">
               <GraduationCap className="w-8 h-8 text-amber-400 mx-auto" />
               <div className="text-sm font-bold text-white">Không tìm thấy ngành nào phù hợp</div>
@@ -3042,6 +2974,11 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       shortRange: '34 – 45 triệu/năm',
       standardDesc: '34 – 45 triệu đồng / năm học (Quan hệ quốc tế, Truyền thông, Luật quốc tế Học viện Ngoại giao).',
       clcDesc: 'Chương trình liên kết quốc tế tính riêng theo biểu phí hợp tác.'
+    },
+    DDP: {
+      shortRange: '18 – 26 triệu/năm (Riêng Sư phạm NĐ 116)',
+      standardDesc: '18 – 26 triệu đồng / năm học (Kinh tế, CNTT, Kỹ thuật, Luật tại Phân hiệu ĐH Đà Nẵng - Kon Tum).',
+      clcDesc: 'Riêng sinh viên các ngành Sư phạm (Giáo dục Tiểu học...) được miễn 100% học phí + hỗ trợ 3,63 tr/tháng theo NĐ 116.'
     }
   };
 
@@ -3382,10 +3319,26 @@ function formatSectorName(sector?: string): string {
 }
 
 function formatInstitutionStatus(status?: string): string {
-  if (status === 'ACTIVE_INDEPENDENT') return 'Đại học Công lập Độc lập (Chuẩn Quốc gia)';
-  if (status === 'ACTIVE_BRANCH') return 'Phân hiệu Đại học Công lập';
-  if (status === 'PRIVATE') return 'Đại học Tư thục';
-  return 'Đại học Đã Kiểm Toán Chuẩn';
+  switch (status) {
+    case 'ACTIVE_INDEPENDENT':
+      return 'Cơ sở Đào tạo Đại học Độc lập';
+    case 'ACTIVE_BRANCH':
+    case 'BRANCH_CAMPUS':
+      return 'Phân hiệu Đại học Công lập';
+    case 'PRIVATE':
+      return 'Đại học Tư thục';
+    case 'MERGED_HISTORICAL':
+    case 'MERGED_RESTRUCTURED':
+      return 'Cơ sở Đã sáp nhập / Tái cấu trúc';
+    case 'RENAMED_2025':
+    case 'RENAMED_HISTORICAL':
+      return 'Cơ sở Đã đổi tên theo QĐ mới';
+    case 'DUPLICATE_BRANCH_ROW':
+    case 'DUPLICATE_CODE':
+      return 'Mã đối chiếu Phân hiệu / Trùng lặp cũ';
+    default:
+      return 'Cơ sở Đào tạo Đại học Chính quy';
+  }
 }
 
 function formatAdmissionMethod(methodId?: string): string {
@@ -3397,6 +3350,7 @@ function formatAdmissionMethod(methodId?: string): string {
   if (m.includes('PT401') || m.includes('DGNL') || m.includes('HSA')) return 'Thi ĐGNL';
   if (m.includes('PT301') || m.includes('XTTT') || m.includes('TUYEN_THANG')) return 'Tuyển thẳng';
   if (m.includes('PT500') || m.includes('IELTS')) return 'IELTS + THPT';
+  if (m.includes('COMPREHENSIVE') || m.includes('TONG_HOP')) return 'Xét tuyển tổng hợp';
   return methodId.replace(/^PT\d+_?/, '');
 }
 
@@ -3627,15 +3581,15 @@ const UniversityProfileView: React.FC<{
               </span>
             </div>
 
-            {/* Quick Combo Filter Pills */}
+            {/* Dynamic Combo Filter Pills from actual school majors */}
             <div className="flex items-center gap-2 overflow-x-auto text-xs no-scrollbar pt-1">
-              <span className="text-slate-200 shrink-0 font-mono font-semibold">Lọc theo tổ hợp:</span>
-              {['ALL', 'A00', 'A01', 'D01', 'D02', 'B00', 'C00', 'D07'].map(combo => (
+              <span className="text-slate-200 shrink-0 font-mono font-semibold">Lọc theo tổ hợp ({Array.from(new Set(schoolRecords.flatMap(r => r.subject_combinations || []))).length}):</span>
+              {['ALL', ...Array.from(new Set(schoolRecords.flatMap(r => r.subject_combinations || [])))].map(combo => (
                 <button
                   key={combo}
                   type="button"
                   onClick={() => setSelectedComboFilter(combo)}
-                  className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-colors cursor-pointer shrink-0 ${
                     selectedComboFilter === combo
                       ? 'bg-[#2563EB] text-white shadow-sm'
                       : 'bg-[#181a26] text-slate-100 hover:text-white hover:bg-[#252838] border border-[#333548]'
@@ -3747,27 +3701,70 @@ const UniversityProfileView: React.FC<{
         </div>
       )}
 
-      {/* Tab 3: Cách tính điểm */}
+      {/* Tab 3: Cách tính điểm (Gom nhóm theo công thức thực tế, tránh lặp lại) */}
       {profileTab === 'scoring' && (
         <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-4">
-          <h3 className="font-bold text-white text-base font-sans">
-            Công Thức Tính Điểm Xét Tuyển Đã Kiểm Toán Tại {school.code}
-          </h3>
-          <div className="space-y-3">
-            {schoolRecords.slice(0, 8).map(r => (
-              <div key={r.record_id} className="p-4 bg-[#141622] border border-[#262838] rounded-xl space-y-2 hover:border-[#383a4c] transition-colors">
-                <div className="text-white font-bold text-sm">
-                  {r.audited_major_name}
-                </div>
-                <div className="text-xs text-slate-100 font-medium">
-                  Biểu thức: <code className="text-cyan-300 font-bold text-xs bg-cyan-950/60 px-2.5 py-1 rounded border border-cyan-800/50 inline-block mt-0.5">{formatFormulaDisplay(r.formula_expression)}</code>
-                </div>
-                <div className="text-xs text-slate-200">
-                  Thang điểm tối đa: <strong className="text-white font-bold">{r.scale_max} điểm</strong>
-                </div>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold text-white text-base font-sans">
+              Công Thức Tính Điểm Xét Tuyển Áp Dụng Tại {school.code}
+            </h3>
+            <span className="text-[11px] font-mono text-slate-400">
+              {schoolRecords.length} bản ghi phương thức · Đã gom nhóm theo công thức duy nhất
+            </span>
           </div>
+          {schoolRecords.length === 0 ? (
+            <div className="p-6 text-center bg-[#141622] border border-[#262838] rounded-xl text-xs text-slate-300">
+              Chưa có công thức chi tiết cho trường {school.code}. Quy đổi chuẩn Bộ GD&amp;ĐT: ĐXT = M1 + M2 + M3 + Điểm Ưu Tiên (Thang 30).
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {Array.from(
+                schoolRecords.reduce((acc, r) => {
+                  const key = `${r.formula_expression || 'M1 + M2 + M3'}::${r.scale_max || 30}::${formatAdmissionMethod(r.method_id)}`;
+                  if (!acc.has(key)) {
+                    acc.set(key, {
+                      key,
+                      formula: r.formula_expression,
+                      scaleMax: r.scale_max,
+                      methodLabel: formatAdmissionMethod(r.method_id),
+                      majors: [] as string[],
+                    });
+                  }
+                  const entry = acc.get(key)!;
+                  if (!entry.majors.includes(r.audited_major_name)) {
+                    entry.majors.push(r.audited_major_name);
+                  }
+                  return acc;
+                }, new Map<string, { key: string; formula: string; scaleMax: number; methodLabel: string; majors: string[] }>())
+              ).map(([, grp]) => (
+                <div key={grp.key} className="p-4 bg-[#141622] border border-[#262838] rounded-xl space-y-2.5 hover:border-[#383a4c] transition-colors">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#C6F135] bg-[#C6F135]/10 border border-[#C6F135]/30 px-2.5 py-0.5 rounded font-mono">
+                      {grp.methodLabel} · Thang {grp.scaleMax} điểm
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      Áp dụng cho {grp.majors.length} ngành
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-100 font-medium">
+                    Biểu thức: <code className="text-cyan-300 font-bold text-xs bg-cyan-950/60 px-2.5 py-1 rounded border border-cyan-800/50 inline-block mt-0.5">{formatFormulaDisplay(grp.formula)}</code>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {grp.majors.slice(0, 8).map(mName => (
+                      <span key={mName} className="text-[11px] bg-[#1a1d2b] text-slate-200 px-2 py-0.5 rounded border border-[#2b2e3d]">
+                        {mName}
+                      </span>
+                    ))}
+                    {grp.majors.length > 8 && (
+                      <span className="text-[11px] text-slate-400 px-2 py-0.5">
+                        +{grp.majors.length - 8} ngành khác
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -4453,55 +4450,126 @@ const AdmissionCalculatorView: React.FC<{
                   ))}
                 </div>
               ) : (
-                /* Full 11 High School Subjects Grid */
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto pr-1">
-                  {[
-                    { field: 'math', label: 'Toán học' },
-                    { field: 'physics', label: 'Vật lý' },
-                    { field: 'chemistry', label: 'Hóa học' },
-                    { field: 'biology', label: 'Sinh học' },
-                    { field: 'literature', label: 'Ngữ văn' },
-                    { field: 'english', label: 'Tiếng Anh' },
-                    { field: 'history', label: 'Lịch sử' },
-                    { field: 'geography', label: 'Địa lý' },
-                    { field: 'civics', label: 'GDCD / GDKT' },
-                    { field: 'informatics', label: 'Tin học' },
-                    { field: 'technology', label: 'Công nghệ' }
-                  ].map(item => {
-                    const isPartOfActiveCombo = currentComboMeta.subjects.some((s: string) => 
-                      s.toLowerCase().includes(item.label.slice(0, 3).toLowerCase())
-                    );
-                    return (
-                      <div 
-                        key={item.field}
-                        className={`p-2 rounded border ${isPartOfActiveCombo ? 'bg-[#18253a] border-[#3B82F6]/40' : 'bg-[#181920] border-[#2c2d38]'}`}
-                      >
-                        <div className="flex items-center justify-between text-[10px] mb-1">
-                          <span className={isPartOfActiveCombo ? 'text-[#60A5FA] font-bold' : 'text-[#888888]'}>
-                            {item.label}
-                          </span>
-                          {isPartOfActiveCombo && (
-                            <span className="text-[8px] px-1 rounded bg-[#2563EB]/20 text-[#60A5FA]">Tổ hợp</span>
-                          )}
+                /* Full 11 High School Subjects Grid + Top-3 Optimal Combo Recommender */
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto pr-1">
+                    {[
+                      { field: 'math', label: 'Toán học' },
+                      { field: 'physics', label: 'Vật lý' },
+                      { field: 'chemistry', label: 'Hóa học' },
+                      { field: 'biology', label: 'Sinh học' },
+                      { field: 'literature', label: 'Ngữ văn' },
+                      { field: 'english', label: 'Tiếng Anh' },
+                      { field: 'history', label: 'Lịch sử' },
+                      { field: 'geography', label: 'Địa lý' },
+                      { field: 'civics', label: 'GDCD / GDKT' },
+                      { field: 'informatics', label: 'Tin học' },
+                      { field: 'technology', label: 'Công nghệ' }
+                    ].map(item => {
+                      const isPartOfActiveCombo = currentComboMeta.subjects.some((s: string) =>
+                        s.toLowerCase().includes(item.label.slice(0, 3).toLowerCase())
+                      );
+                      return (
+                        <div
+                          key={item.field}
+                          className={`p-2 rounded border ${isPartOfActiveCombo ? 'bg-[#18253a] border-[#3B82F6]/40' : 'bg-[#181920] border-[#2c2d38]'}`}
+                        >
+                          <div className="flex items-center justify-between text-[10px] mb-1">
+                            <span className={isPartOfActiveCombo ? 'text-[#60A5FA] font-bold' : 'text-[#888888]'}>
+                              {item.label}
+                            </span>
+                            {isPartOfActiveCombo && (
+                              <span className="text-[8px] px-1 rounded bg-[#2563EB]/20 text-[#60A5FA]">Tổ hợp</span>
+                            )}
+                          </div>
+                          <input
+                            type="number"
+                            step="0.1"
+                            min="0"
+                            max="10"
+                            value={candidateInput.thptScores[item.field as keyof typeof candidateInput.thptScores] ?? 8.0}
+                            onChange={(e) => {
+                              const parsed = parseFloat(e.target.value);
+                              const val = Number.isFinite(parsed) ? Math.min(10, Math.max(0, parsed)) : 0;
+                              setCandidateInput(prev => ({
+                                ...prev,
+                                thptScores: { ...prev.thptScores, [item.field]: val }
+                              }));
+                            }}
+                            className="w-full bg-[#101115] text-white border border-[#2c2d38] px-2 py-1 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                          />
                         </div>
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          max="10"
-                          value={candidateInput.thptScores[item.field as keyof typeof candidateInput.thptScores] ?? 8.0}
-                          onChange={(e) => {
-                            const val = parseFloat(e.target.value) || 0;
-                            setCandidateInput(prev => ({
-                              ...prev,
-                              thptScores: { ...prev.thptScores, [item.field]: val }
-                            }));
-                          }}
-                          className="w-full bg-[#101115] text-white border border-[#2c2d38] px-2 py-1 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
-                        />
+                      );
+                    })}
+                  </div>
+
+                  {/* Top 3 Highest-Scoring Combinations Recommended from 11 THPT Subjects */}
+                  {(() => {
+                    const mapSubToKey = (s: string): keyof typeof candidateInput.thptScores | null => {
+                      const l = s.toLowerCase();
+                      if (l.includes('toán')) return 'math';
+                      if (l.includes('vật lý') || l.includes('vật lí') || l === 'lý') return 'physics';
+                      if (l.includes('hóa')) return 'chemistry';
+                      if (l.includes('sinh')) return 'biology';
+                      if (l.includes('văn')) return 'literature';
+                      if (l.includes('tiếng anh')) return 'english';
+                      if (l.includes('lịch sử') || l === 'sử') return 'history';
+                      if (l.includes('địa')) return 'geography';
+                      if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân')) return 'civics';
+                      if (l.includes('tin học')) return 'informatics';
+                      if (l.includes('công nghệ')) return 'technology';
+                      return null;
+                    };
+                    const ranked = VERIFIED_COMBINATIONS_219
+                      .filter(c => !c.isLegacy2006 && c.subjects.length === 3)
+                      .map(c => {
+                        const keys = c.subjects.map(mapSubToKey);
+                        if (keys.some(k => k === null)) return null;
+                        const total = keys.reduce((acc, k) => acc + (candidateInput.thptScores[k!] ?? 0), 0);
+                        return { code: c.code, subjects: c.subjects, total: Math.round(total * 100) / 100 };
+                      })
+                      .filter((x): x is { code: string; subjects: string[]; total: number } => x !== null)
+                      .sort((a, b) => b.total - a.total)
+                      .slice(0, 3);
+
+                    if (ranked.length === 0) return null;
+                    return (
+                      <div className="p-3 bg-[#101522] border border-[#2563EB]/40 rounded-lg space-y-2">
+                        <div className="flex items-center justify-between text-[11px] font-mono">
+                          <span className="text-[#93C5FD] font-bold flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-[#C6F135]" />
+                            Top 3 tổ hợp tối ưu từ bảng điểm 11 môn:
+                          </span>
+                          <span className="text-[10px] text-slate-400">Bấm để áp dụng nhanh</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          {ranked.map((item, idx) => (
+                            <button
+                              key={item.code}
+                              type="button"
+                              onClick={() => {
+                                setSelectedComboCode(item.code);
+                                setSubjectInputMode('combo');
+                              }}
+                              className={`p-2 rounded border text-left transition-all cursor-pointer ${
+                                selectedComboCode === item.code
+                                  ? 'bg-[#2563EB]/25 border-[#C6F135] text-white'
+                                  : 'bg-[#151824] border-[#2b3042] hover:border-[#3B82F6] text-slate-200'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between text-xs font-mono">
+                                <span className="font-bold text-[#60A5FA]">#{idx + 1} · {item.code}</span>
+                                <span className="font-bold text-[#C6F135]">{item.total.toFixed(2)}đ</span>
+                              </div>
+                              <div className="text-[10px] text-slate-300 truncate mt-0.5">
+                                {item.subjects.join(' + ')}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     );
-                  })}
+                  })()}
                 </div>
               )}
             </div>

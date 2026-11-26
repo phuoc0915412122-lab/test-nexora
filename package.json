@@ -10,7 +10,8 @@
     "test": "node scripts/school_profile_research.test.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
-    "test:admissions": "node --test scripts/admissions_lookup.test.mjs"
+    "test:admissions": "node --test scripts/admissions_lookup.test.mjs",
+    "validate:data": "node scripts/validate_data_integrity.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

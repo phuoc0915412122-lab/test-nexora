@@ -142,7 +142,7 @@ export const CombinationExplorer: React.FC = () => {
             }`}
           >
             <Calculator className="w-4 h-4" />
-            <span>Ma Trận 219 Tổ Hợp Xét Tuyển</span>
+            <span>Ma Trận {VERIFIED_COMBINATIONS_219.length} Tổ Hợp Xét Tuyển</span>
           </button>
         </div>
 
@@ -185,7 +185,7 @@ export const CombinationExplorer: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 text-xs font-bold text-[#C5A880] uppercase tracking-wider">
               <span className="w-5 h-5 rounded-full bg-[#C5A880]/20 flex items-center justify-center text-[10px]">1</span>
-              <span>Tầng 1 • Tổ Hợp Xét Tuyển (219 Mã Quốc Gia)</span>
+              <span>Tầng 1 • Tổ Hợp Xét Tuyển ({VERIFIED_COMBINATIONS_219.length} Mã Quốc Gia)</span>
             </div>
             <p className="text-xs text-[#8E9BAE] mt-1">
               Hỗ trợ cả tổ hợp truyền thống và tổ hợp GDPT 2018 mới (Tin học, Công nghệ, GDKT&PL).

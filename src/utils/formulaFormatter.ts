@@ -64,6 +64,7 @@ export function formatAdmissionMethod(methodId?: string): string {
   if (m.includes('PT401') || m.includes('DGNL') || m.includes('HSA')) return 'Thi ĐGNL';
   if (m.includes('PT301') || m.includes('XTTT') || m.includes('TUYEN_THANG')) return 'Tuyển thẳng';
   if (m.includes('PT500') || m.includes('IELTS')) return 'IELTS + THPT';
+  if (m.includes('COMPREHENSIVE') || m.includes('TONG_HOP')) return 'Xét tuyển tổng hợp';
   return methodId.replace(/^PT\d+_?/, '');
 }
 

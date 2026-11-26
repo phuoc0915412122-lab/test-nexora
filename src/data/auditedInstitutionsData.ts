@@ -1307,7 +1307,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "institution_status": "BRANCH_CAMPUS",
     "verified_province_city": "Kon Tum",
     "detailed_address_and_history": "704 Phan Đình Phùng, TP. Kon Tum",
-    "primary_sector": "SU_PHAM_GIAO_DUC",
+    "primary_sector": "KINH_TE_QUAN_TRI",
     "official_scheme_or_cutoff_url": "https://kontum.udn.vn",
     "verification_status": "VERIFIED_OFFICIAL",
     "parent_code": "DDN"

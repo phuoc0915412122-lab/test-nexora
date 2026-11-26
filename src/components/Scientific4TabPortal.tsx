@@ -198,7 +198,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // =========================================================================
   // STEP 1 STATE: MAJOR DETERMINATION
   // =========================================================================
-  const [hasMajorChoice, setHasMajorChoice] = useState<'YES' | 'NO' | null>(null);
+  const [hasMajorChoice, setHasMajorChoice] = useState<'YES' | 'NO' | null>('NO');
   const [selectedMajorCode, setSelectedMajorCode] = useState<string | null>(null);
   const [hasAnalyzedMajor, setHasAnalyzedMajor] = useState(false);
   const [isAnalyzingWithGemini, setIsAnalyzingWithGemini] = useState(false);

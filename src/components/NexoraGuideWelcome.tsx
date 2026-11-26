@@ -163,12 +163,12 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   if (hasEntered) {
     return (
       <>
-        {/* Floating Guide Button */}
+        {/* Floating Guide Button (compact to avoid covering cards) */}
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           onClick={handleFloatingGuideClick}
-          className="fixed bottom-5 right-5 z-50 p-1.5 pr-3.5 rounded-full bg-[#0D121D]/95 border border-cyan-500/40 shadow-xl shadow-cyan-950/50 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2.5 text-xs font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
+          className="fixed bottom-3 right-3 z-50 p-1 pr-3 rounded-full bg-[#0D121D]/90 border border-cyan-500/40 shadow-lg shadow-cyan-950/50 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2 text-[11px] font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
           title="Bấm để được Hướng dẫn viên tham vấn"
         >
           <div className="relative">
@@ -228,10 +228,8 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
     );
   }
 
-  // Determine which sprite to display in fullscreen visual novel mode
-  const currentSprite = (step === 3 || step === 4)
-    ? "/texture/guide_roamie_icon.png?v=9"
-    : (step === 2 ? "/texture/guide_roamie.png?v=9" : "/texture/guide_roamie_icon.png?v=9");
+  // Always use crisp verified sprite across all Prologue steps
+  const currentSprite = "/texture/guide_roamie_icon.png?v=9";
 
   // Visual Novel Fullscreen Screen Mode (Like 'The Nonexistence of You and Me')
   return (
@@ -306,17 +304,45 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
             {/* Interaction Options */}
             <div className="pt-4 border-t border-slate-800/80 mt-3 flex flex-col sm:flex-row items-center justify-end gap-2.5">
               {step === 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    sfx.playUiClick();
-                    setStep(2);
-                  }}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs sm:text-sm font-mono transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 cursor-pointer group"
-                >
-                  <span>Tiếp tục</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </button>
+                <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleFinishIntro('test')}
+                    className="w-full px-4 py-3 rounded-xl bg-cyan-950/40 hover:bg-cyan-900/50 border border-cyan-500/40 text-left transition-all flex items-center justify-between cursor-pointer group hover:border-cyan-400"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Compass className="w-4 h-4 text-cyan-400 group-hover:rotate-45 transition-transform" />
+                      <div>
+                        <div className="text-xs font-bold text-white group-hover:text-cyan-300">
+                          Chưa xác định ngành
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          Làm trắc nghiệm thế mạnh Holland RIASEC
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleFinishIntro('explore')}
+                    className="w-full px-4 py-3 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/50 border border-emerald-500/40 text-left transition-all flex items-center justify-between cursor-pointer group hover:border-emerald-400"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <div>
+                        <div className="text-xs font-bold text-white group-hover:text-emerald-300">
+                          Đã có định hướng ngành
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          Vào tra cứu tổ hợp môn &amp; điểm chuẩn
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
               )}
 
               {step === 2 && (

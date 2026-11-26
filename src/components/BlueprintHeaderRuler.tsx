@@ -3,6 +3,7 @@ import { sfx } from '../services/soundEffects';
 import { useTheme } from '../context/ThemeContext';
 import { Bookmark, RefreshCw, KeyRound, Eye, EyeOff, CheckCircle2, X, Volume2, VolumeX, Loader2 } from 'lucide-react';
 import { SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
+import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
   getStoredDeepSeekKey,
   setStoredDeepSeekKey,
@@ -180,7 +181,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-3 shrink-0 text-slate-400 text-[9.5px]">
-          <span className="hidden md:inline">300 ĐẠI HỌC · 219 TỔ HỢP · ĐÃ KIỂM TOÁN ĐỘC LẬP</span>
+          <span className="hidden md:inline">300 ĐẠI HỌC · {VERIFIED_COMBINATIONS_219.length} TỔ HỢP · KIỂM CHỨNG ĐỘC LẬP</span>
           <span className="hidden md:inline">·</span>
           <span className="hidden sm:inline">NGÀY {SYSTEM_LAST_UPDATED}</span>
           <span className="px-1.5 py-0.2 bg-[#141923] border border-[#262630] text-[#60A5FA] font-bold">

@@ -19,6 +19,7 @@ export interface SubjectComboItem {
   description: string;
   majorCount?: number;
   benchmarkRange?: string;
+  isLegacy2006?: boolean;
 }
 
 export type VerifiedCombination = SubjectComboItem;
@@ -201,6 +202,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 35,
     "benchmarkRange": "18.0 - 26.0",
+    "isLegacy2006": true,
     "description": "Luật học, Hành chính công và Quản lý."
   },
   {
@@ -215,6 +217,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 30,
     "benchmarkRange": "17.5 - 25.5",
+    "isLegacy2006": true,
     "description": "Quản lý tài nguyên, Chính sách công."
   },
   {
@@ -229,6 +232,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 40,
     "benchmarkRange": "18.0 - 26.2",
+    "isLegacy2006": true,
     "description": "Quản lý trật tự, An ninh mạng, Quản trị an toàn lao động."
   },
   {
@@ -243,6 +247,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 30,
     "benchmarkRange": "17.0 - 25.0",
+    "isLegacy2006": true,
     "description": "Thanh tra an toàn thực phẩm, Môi trường và Pháp lý."
   },
   {
@@ -257,6 +262,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 50,
     "benchmarkRange": "19.0 - 26.5",
+    "isLegacy2006": true,
     "description": "Báo chí khoa học, Xuất bản và Quản lý công nghệ."
   },
   {
@@ -328,6 +334,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 25,
     "benchmarkRange": "17.0 - 24.0",
+    "isLegacy2006": true,
     "description": "Đạo đức sinh học, Quản lý y tế công cộng."
   },
   {
@@ -431,6 +438,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 95,
     "benchmarkRange": "19.5 - 27.5",
+    "isLegacy2006": true,
     "description": "Luật kinh tế, Quản lý nhà nước, Công tác xã hội."
   },
   {
@@ -445,6 +453,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 115,
     "benchmarkRange": "20.0 - 28.5",
+    "isLegacy2006": true,
     "description": "Sư phạm Lịch sử, Luật tư pháp, Xây dựng Đảng và chính quyền."
   },
   {
@@ -459,6 +468,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 90,
     "benchmarkRange": "19.0 - 27.0",
+    "isLegacy2006": true,
     "description": "Sư phạm Địa lý, Xã hội học, Quản lý hành chính công."
   },
   {
@@ -564,21 +574,6 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "description": "Mũi nhọn cho Kỹ thuật Hóa học, Công nghệ thực phẩm, Khoa học vật liệu và Kinh tế kỹ thuật."
   },
   {
-    "code": "D08",
-    "name": "Toán, Sinh học, Tiếng Anh",
-    "subjects": [
-      "Toán",
-      "Sinh học",
-      "Tiếng Anh"
-    ],
-    "category": "KHTN_KY_THUAT",
-    "categoryLabel": "Khoa học tự nhiên & Kỹ thuật",
-    "popularRank": 20,
-    "majorCount": 85,
-    "benchmarkRange": "18.0 - 26.5",
-    "description": "Nhóm ngành Sinh thái, Tài nguyên Sinh vật và Nông nghiệp công nghệ cao."
-  },
-  {
     "code": "D09",
     "name": "Toán, Lịch sử, Tiếng Anh",
     "subjects": [
@@ -647,6 +642,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 180,
     "benchmarkRange": "20.5 - 28.5",
+    "isLegacy2006": true,
     "description": "Khoa học xã hội hiện đại, Truyền thông số."
   },
   {
@@ -661,6 +657,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 160,
     "benchmarkRange": "21.0 - 28.2",
+    "isLegacy2006": true,
     "description": "Luật thương mại quốc tế, Trọng tài kinh tế."
   },
   {
@@ -675,6 +672,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học tự nhiên & Kỹ thuật",
     "majorCount": 130,
     "benchmarkRange": "19.0 - 27.0",
+    "isLegacy2006": true,
     "description": "Công nghệ sinh học, Môi trường và Khoa học ứng dụng."
   },
   {
@@ -689,21 +687,22 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 140,
     "benchmarkRange": "20.0 - 28.0",
+    "isLegacy2006": true,
     "description": "Quản trị công, Kinh tế phát triển."
   },
   {
     "code": "X01",
-    "name": "Toán, Hóa học, Sinh học (Đổi mới)",
+    "name": "Toán, Ngữ văn, Giáo dục Kinh tế & Pháp luật",
     "subjects": [
       "Toán",
-      "Hóa học",
-      "Sinh học"
+      "Ngữ văn",
+      "GDKT&PL"
     ],
     "category": "GDPT_MOI",
     "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
     "majorCount": 80,
     "benchmarkRange": "19.0 - 27.5",
-    "description": "Chương trình Y sinh công nghệ cao theo sách GDPT mới."
+    "description": "Tổ hợp GDPT 2018 cốt lõi cho Luật, Kinh tế chính trị, Quản trị công và Chính sách công."
   },
   {
     "code": "X02",
@@ -838,90 +837,33 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "T01",
-    "name": "Toán, Công nghệ công nghiệp, Vật lý",
+    "name": "Toán, Ngữ văn, Năng khiếu TDTT",
     "subjects": [
       "Toán",
-      "Công nghệ",
-      "Vật lý"
+      "Ngữ văn",
+      "Năng khiếu TDTT"
     ],
-    "category": "GDPT_MOI",
-    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
     "popularRank": 16,
     "majorCount": 110,
     "benchmarkRange": "18.5 - 26.0",
-    "description": "Chế tạo máy, Kỹ thuật hàng không và Thiết kế công nghiệp."
+    "description": "Giáo dục thể chất, Huấn luyện thể thao và Quản lý thể dục thể thao."
   },
   {
     "code": "T07",
-    "name": "Toán, Công nghệ công nghiệp, Tiếng Anh",
+    "name": "Ngữ văn, Tiếng Anh, Năng khiếu TDTT",
     "subjects": [
-      "Toán",
-      "Công nghệ",
-      "Tiếng Anh"
+      "Ngữ văn",
+      "Tiếng Anh",
+      "Năng khiếu TDTT"
     ],
-    "category": "GDPT_MOI",
-    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
     "popularRank": 14,
     "majorCount": 120,
     "benchmarkRange": "19.0 - 26.5",
-    "description": "Kỹ thuật điện, Tự động hóa sản xuất theo chương trình GDPT mới."
-  },
-  {
-    "code": "E01",
-    "name": "Toán, Ngữ văn, Giáo dục Kinh tế & Pháp luật",
-    "subjects": [
-      "Toán",
-      "Ngữ văn",
-      "GDKT&PL"
-    ],
-    "category": "GDPT_MOI",
-    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
-    "popularRank": 17,
-    "majorCount": 150,
-    "benchmarkRange": "20.5 - 28.0",
-    "description": "Ngành Luật, Quản trị công, Kinh tế chính trị học theo môn mới."
-  },
-  {
-    "code": "E02",
-    "name": "Toán, Vật lý, Giáo dục Kinh tế & Pháp luật",
-    "subjects": [
-      "Toán",
-      "Vật lý",
-      "GDKT&PL"
-    ],
-    "category": "GDPT_MOI",
-    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
-    "majorCount": 70,
-    "benchmarkRange": "19.0 - 26.0",
-    "description": "Quản trị kỹ thuật, Pháp luật xây dựng và đấu thầu."
-  },
-  {
-    "code": "E07",
-    "name": "Ngữ văn, Tiếng Anh, Giáo dục Kinh tế & Pháp luật",
-    "subjects": [
-      "Ngữ văn",
-      "Tiếng Anh",
-      "GDKT&PL"
-    ],
-    "category": "GDPT_MOI",
-    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
-    "majorCount": 130,
-    "benchmarkRange": "21.0 - 28.2",
-    "description": "Luật thương mại quốc tế, Tranh tụng kinh doanh."
-  },
-  {
-    "code": "E08",
-    "name": "Toán, Tiếng Anh, Giáo dục Kinh tế & Pháp luật",
-    "subjects": [
-      "Toán",
-      "Tiếng Anh",
-      "GDKT&PL"
-    ],
-    "category": "GDPT_MOI",
-    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
-    "majorCount": 140,
-    "benchmarkRange": "21.0 - 28.5",
-    "description": "Tài chính công, Thuế quốc tế, Quản lý ngân sách."
+    "description": "Quản lý sự kiện thể thao quốc tế, Giáo dục thể chất và Truyền thông thể thao."
   },
   {
     "code": "V00",
@@ -939,17 +881,17 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "V01",
-    "name": "Toán, Ngữ văn, Vẽ mỹ thuật",
+    "name": "Toán, Ngữ văn, Vẽ Hình họa",
     "subjects": [
       "Toán",
       "Ngữ văn",
-      "Vẽ mỹ thuật"
+      "Vẽ Hình họa"
     ],
     "category": "NANG_KHIEU_KHAC",
     "categoryLabel": "Năng khiếu & Nghệ thuật",
     "majorCount": 50,
     "benchmarkRange": "19.5 - 26.0",
-    "description": "Kiến trúc nội thất, Thiết kế cảnh quan."
+    "description": "Kiến trúc, Quy hoạch đô thị và Thiết kế nội thất (môn năng khiếu Vẽ Hình họa)."
   },
   {
     "code": "V02",
@@ -1069,14 +1011,14 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Toán",
       "Ngữ văn",
-      "Khoa học tự nhiên"
+      "Lý/Hóa/Sinh/Tin (x2)"
     ],
     "category": "KHTN_KY_THUAT",
-    "categoryLabel": "Tổ hợp đặc thù",
+    "categoryLabel": "KHTN & Kỹ thuật",
     "popularRank": 10,
     "majorCount": 85,
     "benchmarkRange": "23.0 - 28.8",
-    "description": "Tổ hợp đặc thù đánh giá trọng số tư duy toán và năng lực logic chuyên sâu cho các trường kỹ thuật trọng điểm."
+    "description": "Tổ hợp K01 đặc thù của ĐH Bách khoa Hà Nội và các trường Kỹ thuật trọng điểm."
   },
   {
     "code": "CA1",
@@ -1106,21 +1048,22 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "popularRank": 19,
     "majorCount": 35,
     "benchmarkRange": "20.0 - 26.8",
+    "isLegacy2006": true,
     "description": "Tổ hợp kỹ thuật hình sự, an ninh mạng và điều tra tội phạm công nghệ cao."
   },
   {
     "code": "D43",
-    "name": "Toán, Địa lý, Tiếng Nga",
+    "name": "Ngữ văn, Địa lý, Tiếng Nhật",
     "subjects": [
-      "Toán",
+      "Ngữ văn",
       "Địa lý",
-      "Tiếng Nga"
+      "Tiếng Nhật"
     ],
     "category": "XA_HOI_NGOAI_NGU",
-    "categoryLabel": "Khoa học xã hội & Ngoại ngữ",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
     "majorCount": 25,
     "benchmarkRange": "19.0 - 25.5",
-    "description": "Khối ngành Ngôn ngữ Nga, Quan hệ quốc tế và Địa kinh tế Á - Âu."
+    "description": "Ngôn ngữ Nhật, Nhật Bản học, Du lịch và Thương mại Việt - Nhật."
   },
   {
     "code": "D63",
@@ -1153,17 +1096,17 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "DH1",
-    "name": "Ngữ văn, Lịch sử, Tiếng Pháp",
+    "name": "Ngữ văn, Lịch sử, Tiếng Hàn",
     "subjects": [
       "Ngữ văn",
       "Lịch sử",
-      "Tiếng Pháp"
+      "Tiếng Hàn"
     ],
     "category": "XA_HOI_NGOAI_NGU",
-    "categoryLabel": "Khoa học xã hội & Ngoại ngữ",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
     "majorCount": 28,
     "benchmarkRange": "19.5 - 26.2",
-    "description": "Ngôn ngữ Pháp, Luật quốc tế khối Pháp ngữ và Báo chí quốc tế."
+    "description": "Ngôn ngữ Hàn Quốc, Hàn Quốc học, Văn hóa & Đối ngoại Việt - Hàn."
   },
   {
     "code": "N00",
@@ -1319,138 +1262,1480 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "benchmarkRange": "21.0 - 27.0",
     "description": "Đạo diễn điện ảnh, Diễn viên kịch, Biên kịch và Nghệ thuật truyền hình."
   },
-  { "code": "A12", "name": "Toán, Khoa học tự nhiên, Khoa học xã hội", "subjects": ["Toán", "Khoa học tự nhiên", "Khoa học xã hội"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp tích hợp", "sampleMajors": ["Quản lý tài nguyên", "Sư phạm", "Kỹ thuật môi trường"], "description": "Kết hợp tư duy định lượng với nền tảng tự nhiên và xã hội." },
-  { "code": "A14", "name": "Toán, Khoa học tự nhiên, Địa lí", "subjects": ["Toán", "Khoa học tự nhiên", "Địa lí"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp Địa - KHTN", "sampleMajors": ["Địa chất học", "Kỹ thuật trắc địa", "Quản lý đất đai"], "description": "Phù hợp nhóm ngành Địa kỹ thuật, Tài nguyên và Quy hoạch." },
-  { "code": "A15", "name": "Toán, Khoa học tự nhiên, GDCD/GDKT&PL", "subjects": ["Toán", "Khoa học tự nhiên", "GDCD"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp Quản lý", "sampleMajors": ["Quản lý công", "Luật kinh tế", "An toàn lao động"], "description": "Kết hợp Toán - KHTN và tư duy pháp luật kinh tế." },
-  { "code": "A17", "name": "Toán, Vật lí, Khoa học xã hội", "subjects": ["Toán", "Vật lí", "Khoa học xã hội"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp Kỹ thuật xã hội", "sampleMajors": ["Công nghệ giáo dục", "Quản lý công nghiệp", "Kinh tế năng lượng"], "description": "Ứng dụng khoa học vật lý vào quản lý và phát triển xã hội." },
-  { "code": "A18", "name": "Toán, Hóa học, Khoa học xã hội", "subjects": ["Toán", "Hóa học", "Khoa học xã hội"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp Hóa - XH", "sampleMajors": ["Công nghệ thực phẩm", "Môi trường", "Dược xã hội học"], "description": "Phù hợp hóa học ứng dụng và quản lý chất lượng." },
-  { "code": "A19", "name": "Toán, Vật lí, Công nghệ", "subjects": ["Toán", "Vật lí", "Công nghệ"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Cơ điện tử", "Tự động hóa", "Kỹ thuật cơ khí"], "description": "Tổ hợp mới GDPT 2018 gắn liền thực hành kỹ thuật công nghiệp." },
-  { "code": "A20", "name": "Toán, Hóa học, Công nghệ", "subjects": ["Toán", "Hóa học", "Công nghệ"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Kỹ thuật vật liệu", "Kỹ thuật hóa học", "Công nghệ dệt may"], "description": "Dành cho kỹ thuật vật liệu và sản xuất công nghiệp." },
-  { "code": "A21", "name": "Toán, Tin học, GDKT&PL", "subjects": ["Toán", "Tin học", "GDKT&PL"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Fintech", "Thương mại điện tử", "Hệ thống thông tin quản lý"], "description": "Kết hợp Toán, Tin học và Kinh tế pháp luật cho kinh tế số." },
-  { "code": "B05", "name": "Toán, Sinh học, Khoa học xã hội", "subjects": ["Toán", "Sinh học", "Khoa học xã hội"], "group": "B-YSINH", "examScale": "THANG_30", "notes": "Tổ hợp Y tế cộng đồng", "sampleMajors": ["Y tế công cộng", "Tâm lý học", "Công tác xã hội"], "description": "Phù hợp chăm sóc sức khỏe cộng đồng và tâm lý." },
-  { "code": "B06", "name": "Toán, Sinh học, Công nghệ", "subjects": ["Toán", "Sinh học", "Công nghệ"], "group": "B-YSINH", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Công nghệ sinh học", "Nông nghiệp công nghệ cao", "Chăn nuôi"], "description": "Ứng dụng công nghệ vào sinh học và nông lâm ngư nghiệp." },
-  { "code": "B07", "name": "Toán, Sinh học, Tin học", "subjects": ["Toán", "Sinh học", "Tin học"], "group": "B-YSINH", "examScale": "THANG_30", "notes": "Tổ hợp Tin sinh học", "sampleMajors": ["Tin sinh học", "Kỹ thuật y sinh", "Khoa học dữ liệu y tế"], "description": "Tổ hợp giao thoa giữa y sinh học và khoa học máy tính." },
-  { "code": "B09", "name": "Toán, Sinh học, GDKT&PL", "subjects": ["Toán", "Sinh học", "GDKT&PL"], "group": "B-YSINH", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Quản lý bệnh viện", "Kinh tế nông nghiệp", "Dược quản lý"], "description": "Đào tạo quản trị y tế và kinh tế sinh học." },
-  { "code": "C05", "name": "Ngữ văn, Vật lí, Hóa học", "subjects": ["Ngữ văn", "Vật lí", "Hóa học"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp giao thoa", "sampleMajors": ["Kỹ thuật vật liệu", "Kinh tế tài nguyên", "Bảo tàng học"], "description": "Kết hợp năng lực ngôn ngữ với nền tảng lý hóa." },
-  { "code": "C06", "name": "Ngữ văn, Vật lí, Sinh học", "subjects": ["Ngữ văn", "Vật lí", "Sinh học"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Sinh-Văn", "sampleMajors": ["Tâm lý học", "Khoa học môi trường", "Quản lý tài nguyên"], "description": "Phù hợp các ngành giáo dục, tâm lý và môi trường." },
-  { "code": "C07", "name": "Ngữ văn, Vật lí, Lịch sử", "subjects": ["Ngữ văn", "Vật lí", "Lịch sử"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Văn-Sử-Lý", "sampleMajors": ["Báo chí khoa học", "Quản lý di sản", "Du lịch"], "description": "Phục vụ truyền thông khoa học, bảo tồn và du lịch." },
-  { "code": "C08", "name": "Ngữ văn, Hóa học, Sinh học", "subjects": ["Ngữ văn", "Hóa học", "Sinh học"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Văn-Hóa-Sinh", "sampleMajors": ["Điều dưỡng", "Hộ sinh", "Công nghệ thực phẩm"], "description": "Xét tuyển phổ biến ở các ngành khoa học sức khỏe và dinh dưỡng." },
-  { "code": "C09", "name": "Ngữ văn, Vật lí, Địa lí", "subjects": ["Ngữ văn", "Vật lí", "Địa lí"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Địa-Lý", "sampleMajors": ["Khí tượng thủy văn", "Du lịch sinh thái", "Quản lý đất đai"], "description": "Phù hợp ngành Địa lý tự nhiên và Khí tượng." },
-  { "code": "C10", "name": "Ngữ văn, Hóa học, Lịch sử", "subjects": ["Ngữ văn", "Hóa học", "Lịch sử"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Văn-Sử-Hóa", "sampleMajors": ["Khảo cổ học", "Hóa bảo tồn", "Sư phạm Lịch sử"], "description": "Ứng dụng hóa học trong bảo tồn văn hóa lịch sử." },
-  { "code": "C12", "name": "Ngữ văn, Lịch sử, Sinh học", "subjects": ["Ngữ văn", "Lịch sử", "Sinh học"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Nhân học", "sampleMajors": ["Nhân học", "Sư phạm Sinh học", "Công tác xã hội"], "description": "Phù hợp ngành khoa học xã hội và nhân văn." },
-  { "code": "C13", "name": "Ngữ văn, Sinh học, Địa lí", "subjects": ["Ngữ văn", "Sinh học", "Địa lí"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp Sinh thái", "sampleMajors": ["Địa lý sinh vật", "Quản lý tài nguyên rừng", "Du lịch"], "description": "Phù hợp bảo tồn thiên nhiên và phát triển bền vững." },
-  { "code": "C15", "name": "Ngữ văn, Toán, Khoa học xã hội", "subjects": ["Ngữ văn", "Toán", "Khoa học xã hội"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp tích hợp", "sampleMajors": ["Quản trị kinh doanh", "Báo chí", "Luật"], "description": "Tổ hợp cân bằng giữa Toán, Văn và KHXH." },
-  { "code": "C16", "name": "Ngữ văn, Vật lí, GDCD/GDKT&PL", "subjects": ["Ngữ văn", "Vật lí", "GDCD"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp GDCD", "sampleMajors": ["Sư phạm GDCD", "Quản lý nhà nước", "Luật"], "description": "Phù hợp khối hành chính, công an và giáo dục." },
-  { "code": "C17", "name": "Ngữ văn, Hóa học, GDCD/GDKT&PL", "subjects": ["Ngữ văn", "Hóa học", "GDCD"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp GDCD", "sampleMajors": ["Quản lý môi trường", "Pháp y", "Quản trị văn phòng"], "description": "Kết hợp pháp luật với khoa học thực nghiệm." },
-  { "code": "C18", "name": "Ngữ văn, Sinh học, GDCD/GDKT&PL", "subjects": ["Ngữ văn", "Sinh học", "GDCD"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp GDCD", "sampleMajors": ["Công tác xã hội", "Tâm lý học giáo dục", "Quản lý giáo dục"], "description": "Phù hợp công tác xã hội và tư vấn học đường." },
-  { "code": "D11", "name": "Ngữ văn, Vật lí, Tiếng Anh", "subjects": ["Ngữ văn", "Vật lí", "Tiếng Anh"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Anh-Văn-Lý", "sampleMajors": ["Kinh tế đối ngoại", "Quản trị khách sạn", "Truyền thông"], "description": "Phổ biến trong xét tuyển kinh doanh và ngoại ngữ." },
-  { "code": "D12", "name": "Ngữ văn, Hóa học, Tiếng Anh", "subjects": ["Ngữ văn", "Hóa học", "Tiếng Anh"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Anh-Văn-Hóa", "sampleMajors": ["Công nghệ thực phẩm", "Du lịch", "Sư phạm Hóa bằng tiếng Anh"], "description": "Phù hợp khối ngành thực phẩm, du lịch và hóa học." },
-  { "code": "D13", "name": "Ngữ văn, Sinh học, Tiếng Anh", "subjects": ["Ngữ văn", "Sinh học", "Tiếng Anh"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Anh-Văn-Sinh", "sampleMajors": ["Dinh dưỡng", "Điều dưỡng quốc tế", "Tâm lý học"], "description": "Phục vụ đào tạo điều dưỡng và tâm lý hội nhập." },
-  { "code": "D16", "name": "Toán, Địa lí, Tiếng Đức", "subjects": ["Toán", "Địa lí", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Đức", "sampleMajors": ["Quản trị du lịch", "Kinh tế quốc tế", "Kinh doanh thương mại"], "description": "Tổ hợp xét tuyển kết hợp Địa lí và Tiếng Đức." },
-  { "code": "D17", "name": "Toán, Địa lí, Tiếng Nga", "subjects": ["Toán", "Địa lí", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Kinh tế dầu khí", "Quan hệ quốc tế", "Du lịch"], "description": "Tổ hợp xét tuyển kết hợp Địa lí và Tiếng Nga." },
-  { "code": "D18", "name": "Toán, Địa lí, Tiếng Nhật", "subjects": ["Toán", "Địa lí", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nhật", "sampleMajors": ["Kinh tế Nhật Bản", "Logistics", "Thương mại"], "description": "Phù hợp khối kinh tế và hợp tác Nhật Bản." },
-  { "code": "D19", "name": "Toán, Địa lí, Tiếng Pháp", "subjects": ["Toán", "Địa lí", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Quản trị du lịch", "Quan hệ quốc tế", "Thương mại"], "description": "Dành cho thí sinh hệ song ngữ Pháp." },
-  { "code": "D20", "name": "Toán, Địa lí, Tiếng Trung", "subjects": ["Toán", "Địa lí", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Logistics", "Thương mại biên mậu", "Du lịch"], "description": "Phù hợp chuỗi cung ứng và thương mại khu vực." },
-  { "code": "D21", "name": "Toán, Hóa học, Tiếng Đức", "subjects": ["Toán", "Hóa học", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Đức", "sampleMajors": ["Kỹ thuật hóa học", "Dược phẩm", "Chương trình Việt-Đức"], "description": "Phù hợp chương trình kỹ thuật hợp tác Đức." },
-  { "code": "D22", "name": "Toán, Hóa học, Tiếng Nga", "subjects": ["Toán", "Hóa học", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Lọc hóa dầu", "Kỹ thuật hạt nhân", "Hóa dược"], "description": "Tổ hợp khoa học hóa chất dành cho hệ Tiếng Nga." },
-  { "code": "D23", "name": "Toán, Hóa học, Tiếng Nhật", "subjects": ["Toán", "Hóa học", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nhật", "sampleMajors": ["Công nghệ vật liệu", "Kỹ thuật hóa học", "Thực phẩm"], "description": "Phục vụ chương trình kỹ thuật Việt - Nhật." },
-  { "code": "D24", "name": "Toán, Hóa học, Tiếng Pháp", "subjects": ["Toán", "Hóa học", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Dược học", "Kỹ thuật hóa học PFIEV", "Y khoa"], "description": "Dành cho hệ đào tạo kỹ sư và y dược Pháp ngữ." },
-  { "code": "D25", "name": "Toán, Hóa học, Tiếng Trung", "subjects": ["Toán", "Hóa học", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Hóa dược", "Công nghệ dệt may", "Kỹ thuật vật liệu"], "description": "Tổ hợp toán hóa kết hợp Tiếng Trung." },
-  { "code": "D26", "name": "Toán, Vật lí, Tiếng Đức", "subjects": ["Toán", "Vật lí", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Đức", "sampleMajors": ["Cơ khí", "Điện tử", "Khoa học máy tính VGU"], "description": "Phù hợp chương trình kỹ thuật Việt - Đức." },
-  { "code": "D27", "name": "Toán, Vật lí, Tiếng Nga", "subjects": ["Toán", "Vật lí", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Năng lượng", "Kỹ thuật hàng không", "Điều khiển tự động"], "description": "Dành cho các ngành kỹ thuật trọng điểm." },
-  { "code": "D28", "name": "Toán, Vật lí, Tiếng Nhật", "subjects": ["Toán", "Vật lí", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nhật", "sampleMajors": ["CNTT Việt Nhật", "Cơ điện tử", "Vi mạch bán dẫn"], "description": "Rất phổ biến tại Bách khoa và ĐH Việt Nhật." },
-  { "code": "D29", "name": "Toán, Vật lí, Tiếng Pháp", "subjects": ["Toán", "Vật lí", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Kỹ sư chất lượng cao PFIEV", "Công nghệ thông tin", "Xây dựng"], "description": "Tổ hợp truyền thống cho chương trình PFIEV." },
-  { "code": "D30", "name": "Toán, Vật lí, Tiếng Trung", "subjects": ["Toán", "Vật lí", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Kỹ thuật điện", "Logistics công nghiệp", "Thương mại điện tử"], "description": "Kết hợp toán lý với ngoại ngữ Trung." },
-  { "code": "D31", "name": "Toán, Sinh học, Tiếng Đức", "subjects": ["Toán", "Sinh học", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Đức", "sampleMajors": ["Điều dưỡng CHLB Đức", "Công nghệ sinh học", "Y tế công cộng"], "description": "Dành cho hợp tác đào tạo điều dưỡng và sinh học." },
-  { "code": "D32", "name": "Toán, Sinh học, Tiếng Nga", "subjects": ["Toán", "Sinh học", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Sinh học ứng dụng", "Nông nghiệp", "Môi trường"], "description": "Tổ hợp toán sinh kết hợp Tiếng Nga." },
-  { "code": "D33", "name": "Toán, Sinh học, Tiếng Nhật", "subjects": ["Toán", "Sinh học", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nhật", "sampleMajors": ["Công nghệ sinh học", "Nông nghiệp thông minh", "Điều dưỡng"], "description": "Phục vụ chương trình y sinh và nông nghiệp Nhật Bản." },
-  { "code": "D34", "name": "Toán, Sinh học, Tiếng Pháp", "subjects": ["Toán", "Sinh học", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Y khoa Pháp ngữ", "Sinh học", "Dược học"], "description": "Phù hợp khối khoa học sức khỏe hệ Pháp ngữ." },
-  { "code": "D35", "name": "Toán, Sinh học, Tiếng Trung", "subjects": ["Toán", "Sinh học", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Y học cổ truyền", "Dược liệu", "Nông nghiệp"], "description": "Phù hợp ngành Y học cổ truyền và dược liệu." },
-  { "code": "D41", "name": "Ngữ văn, Địa lí, Tiếng Đức", "subjects": ["Ngữ văn", "Địa lí", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Đức", "sampleMajors": ["Đức học", "Du lịch quốc tế", "Quan hệ quốc tế"], "description": "Phù hợp ngoại ngữ Đức và khu vực học." },
-  { "code": "D42", "name": "Ngữ văn, Địa lí, Tiếng Nga", "subjects": ["Ngữ văn", "Địa lí", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Nga học", "Du lịch lữ hành", "Báo chí"], "description": "Dành cho khu vực học và ngôn ngữ Nga." },
-  { "code": "D44", "name": "Ngữ văn, Địa lí, Tiếng Pháp", "subjects": ["Ngữ văn", "Địa lí", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Pháp ngữ học", "Việt Nam học", "Truyền thông"], "description": "Phù hợp văn hóa, truyền thông Pháp ngữ." },
-  { "code": "D45", "name": "Ngữ văn, Địa lí, Tiếng Trung", "subjects": ["Ngữ văn", "Địa lí", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Đông phương học", "Trung Quốc học", "Du lịch"], "description": "Xét tuyển phổ biến khối xã hội và ngôn ngữ Trung." },
-  { "code": "D52", "name": "Ngữ văn, Vật lí, Tiếng Nga", "subjects": ["Ngữ văn", "Vật lí", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Ngôn ngữ Nga", "Truyền thông kỹ thuật"], "description": "Tổ hợp chuyên ngành ngôn ngữ Nga." },
-  { "code": "D54", "name": "Ngữ văn, Vật lí, Tiếng Pháp", "subjects": ["Ngữ văn", "Vật lí", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Ngôn ngữ Pháp", "Sư phạm Tiếng Pháp"], "description": "Tổ hợp xét tuyển ngoại ngữ Pháp." },
-  { "code": "D55", "name": "Ngữ văn, Vật lí, Tiếng Trung", "subjects": ["Ngữ văn", "Vật lí", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Ngôn ngữ Trung Quốc", "Thương mại"], "description": "Tổ hợp xét tuyển ngoại ngữ Trung." },
-  { "code": "D61", "name": "Ngữ văn, Lịch sử, Tiếng Đức", "subjects": ["Ngữ văn", "Lịch sử", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Sử-Anh/Đức", "sampleMajors": ["Ngôn ngữ Đức", "Quan hệ quốc tế", "Lịch sử"], "description": "Phù hợp các ngành ngoại ngữ và lịch sử." },
-  { "code": "D62", "name": "Ngữ văn, Lịch sử, Tiếng Nga", "subjects": ["Ngữ văn", "Lịch sử", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Ngôn ngữ Nga", "Quan hệ quốc tế", "Báo chí"], "description": "Tổ hợp xã hội kết hợp Tiếng Nga." },
-  { "code": "D64", "name": "Ngữ văn, Lịch sử, Tiếng Pháp", "subjects": ["Ngữ văn", "Lịch sử", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Ngoại giao", "Ngôn ngữ Pháp", "Lịch sử"], "description": "Rất phổ biến tại Học viện Ngoại giao và ĐH Ngoại ngữ." },
-  { "code": "D65", "name": "Ngữ văn, Lịch sử, Tiếng Trung", "subjects": ["Ngữ văn", "Lịch sử", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Trung", "sampleMajors": ["Ngôn ngữ Trung Quốc", "Đông phương học", "Luật"], "description": "Tổ hợp khối xã hội kết hợp Tiếng Trung." },
-  { "code": "D66", "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Anh", "subjects": ["Ngữ văn", "GDCD", "Tiếng Anh"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Luật-Báo chí", "sampleMajors": ["Luật", "Quan hệ công chúng", "Giáo dục chính trị"], "description": "Tổ hợp chủ lực cho Luật, Báo chí và Hành chính công." },
-  { "code": "D68", "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Nga", "subjects": ["Ngữ văn", "GDCD", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nga", "sampleMajors": ["Luật", "Ngôn ngữ Nga"], "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nga." },
-  { "code": "D69", "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Nhật", "subjects": ["Ngữ văn", "GDCD", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Nhật", "sampleMajors": ["Luật thương mại", "Ngôn ngữ Nhật"], "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nhật." },
-  { "code": "D70", "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Pháp", "subjects": ["Ngữ văn", "GDCD", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Pháp", "sampleMajors": ["Luật quốc tế", "Ngoại giao", "Ngôn ngữ Pháp"], "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Pháp." },
-  { "code": "D72", "name": "Ngữ văn, Khoa học tự nhiên, Tiếng Anh", "subjects": ["Ngữ văn", "Khoa học tự nhiên", "Tiếng Anh"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHTN-Anh", "sampleMajors": ["Tâm lý học", "Truyền thông khoa học", "Quản trị"], "description": "Kết hợp ngoại ngữ với kiến thức khoa học tự nhiên." },
-  { "code": "D79", "name": "Ngữ văn, Khoa học xã hội, Tiếng Đức", "subjects": ["Ngữ văn", "Khoa học xã hội", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHXH-Đức", "sampleMajors": ["Ngôn ngữ Đức", "Du lịch", "Truyền thông"], "description": "Tổ hợp KHXH kết hợp Tiếng Đức." },
-  { "code": "D80", "name": "Ngữ văn, Khoa học xã hội, Tiếng Nga", "subjects": ["Ngữ văn", "Khoa học xã hội", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHXH-Nga", "sampleMajors": ["Ngôn ngữ Nga", "Khu vực học"], "description": "Tổ hợp KHXH kết hợp Tiếng Nga." },
-  { "code": "D81", "name": "Ngữ văn, Khoa học xã hội, Tiếng Nhật", "subjects": ["Ngữ văn", "Khoa học xã hội", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHXH-Nhật", "sampleMajors": ["Nhật Bản học", "Ngôn ngữ Nhật", "Du lịch"], "description": "Tổ hợp KHXH kết hợp Tiếng Nhật." },
-  { "code": "D82", "name": "Ngữ văn, Khoa học xã hội, Tiếng Pháp", "subjects": ["Ngữ văn", "Khoa học xã hội", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHXH-Pháp", "sampleMajors": ["Ngôn ngữ Pháp", "Văn hóa học", "Ngoại giao"], "description": "Tổ hợp KHXH kết hợp Tiếng Pháp." },
-  { "code": "D85", "name": "Toán, GDCD/GDKT&PL, Tiếng Đức", "subjects": ["Toán", "GDCD", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Kinh tế-Đức", "sampleMajors": ["Quản trị kinh doanh", "Luật kinh tế"], "description": "Kết hợp Toán, Pháp luật và Tiếng Đức." },
-  { "code": "D87", "name": "Toán, GDCD/GDKT&PL, Tiếng Pháp", "subjects": ["Toán", "GDCD", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Kinh tế-Pháp", "sampleMajors": ["Tài chính", "Luật kinh tế", "Quản trị"], "description": "Kết hợp Toán, Pháp luật và Tiếng Pháp." },
-  { "code": "D88", "name": "Toán, GDCD/GDKT&PL, Tiếng Nhật", "subjects": ["Toán", "GDCD", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Kinh tế-Nhật", "sampleMajors": ["Kinh doanh quốc tế", "Thương mại", "Luật"], "description": "Kết hợp Toán, Pháp luật và Tiếng Nhật." },
-  { "code": "D91", "name": "Toán, Khoa học tự nhiên, Tiếng Pháp", "subjects": ["Toán", "Khoa học tự nhiên", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHTN-Pháp", "sampleMajors": ["Kỹ thuật", "Công nghệ thông tin"], "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Pháp." },
-  { "code": "D92", "name": "Toán, Khoa học tự nhiên, Tiếng Đức", "subjects": ["Toán", "Khoa học tự nhiên", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHTN-Đức", "sampleMajors": ["Kỹ thuật công nghiệp", "CNTT"], "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Đức." },
-  { "code": "D93", "name": "Toán, Khoa học tự nhiên, Tiếng Nga", "subjects": ["Toán", "Khoa học tự nhiên", "Tiếng Nga"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHTN-Nga", "sampleMajors": ["Kỹ thuật năng lượng", "CNTT"], "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nga." },
-  { "code": "D94", "name": "Toán, Khoa học tự nhiên, Tiếng Nhật", "subjects": ["Toán", "Khoa học tự nhiên", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHTN-Nhật", "sampleMajors": ["CNTT Việt Nhật", "Kỹ thuật"], "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nhật." },
-  { "code": "D95", "name": "Toán, Khoa học tự nhiên, Tiếng Trung", "subjects": ["Toán", "Khoa học tự nhiên", "Tiếng Trung"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHTN-Trung", "sampleMajors": ["Kinh tế kỹ thuật", "Logistics"], "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Trung." },
-  { "code": "D97", "name": "Toán, Khoa học xã hội, Tiếng Pháp", "subjects": ["Toán", "Khoa học xã hội", "Tiếng Pháp"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHXH-Pháp", "sampleMajors": ["Kinh tế học", "Quản trị kinh doanh"], "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Pháp." },
-  { "code": "D98", "name": "Toán, Khoa học xã hội, Tiếng Đức", "subjects": ["Toán", "Khoa học xã hội", "Tiếng Đức"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp KHXH-Đức", "sampleMajors": ["Quản trị kinh doanh", "Logistics"], "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Đức." },
-  { "code": "K00", "name": "Đánh giá tư duy (ĐHBK Hà Nội / TSA)", "subjects": ["Tư duy Toán học", "Tư duy Đọc hiểu", "Tư duy Khoa học/Giải quyết vấn đề"], "group": "DACTUNG", "examScale": "THANG_100", "notes": "Bài thi TSA ĐHBK Hà Nội", "sampleMajors": ["Khoa học máy tính", "Kỹ thuật điều khiển", "Vi mạch bán dẫn"], "description": "Mã tổ hợp chuẩn quy đổi kết quả Kỳ thi Đánh giá tư duy (TSA) thang 100." },
-  { "code": "X08", "name": "Toán, Ngữ văn, Tin học", "subjects": ["Toán", "Ngữ văn", "Tin học"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Công nghệ thông tin", "Hệ thống thông tin", "Thiết kế đa phương tiện"], "description": "Tổ hợp mới GDPT 2018 dành cho khối công nghệ và truyền thông số." },
-  { "code": "X09", "name": "Toán, Ngữ văn, Công nghệ", "subjects": ["Toán", "Ngữ văn", "Công nghệ"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Sư phạm Công nghệ", "Thiết kế công nghiệp", "Kỹ thuật sản xuất"], "description": "Tổ hợp GDPT 2018 gắn với thiết kế và công nghệ ứng dụng." },
-  { "code": "X11", "name": "Toán, Vật lí, Tin học", "subjects": ["Toán", "Vật lí", "Tin học"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018 (BKA/QHI/Bưu chính)", "sampleMajors": ["Khoa học máy tính", "Trí tuệ nhân tạo", "Kỹ thuật phần mềm"], "description": "Tổ hợp mũi nhọn GDPT 2018 thay thế dần A00/A01 ở các trường top CNTT." },
-  { "code": "X12", "name": "Toán, Vật lí, GDKT&PL", "subjects": ["Toán", "Vật lí", "GDKT&PL"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Quản lý công nghiệp", "Logistics", "Kinh tế kỹ thuật"], "description": "Kết hợp nền tảng kỹ thuật với kinh tế pháp luật." },
-  { "code": "X13", "name": "Toán, Hóa học, Tin học", "subjects": ["Toán", "Hóa học", "Tin học"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Hóa tin", "Khoa học dữ liệu", "Kỹ thuật phần mềm"], "description": "Phù hợp chuyên ngành công nghệ và khoa học tính toán." },
-  { "code": "X14", "name": "Toán, Hóa học, GDKT&PL", "subjects": ["Toán", "Hóa học", "GDKT&PL"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Quản lý chuỗi cung ứng", "Kinh tế tài nguyên"], "description": "Tổ hợp GDPT 2018 kết hợp Hóa học và GDKT&PL." },
-  { "code": "X15", "name": "Toán, Tiếng Anh, Tin học", "subjects": ["Toán", "Tiếng Anh", "Tin học"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018 (Mũi nhọn IT)", "sampleMajors": ["An toàn thông tin", "Khoa học dữ liệu", "Kỹ thuật phần mềm"], "description": "Tổ hợp chuẩn quốc tế cho sinh viên CNTT & AI theo GDPT 2018." },
-  { "code": "X16", "name": "Toán, Tiếng Anh, Công nghệ", "subjects": ["Toán", "Tiếng Anh", "Công nghệ"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Kỹ thuật cơ khí", "Công nghệ ô tô", "Quản lý công nghiệp"], "description": "Tổ hợp kỹ thuật thực hành kết hợp tiếng Anh." },
-  { "code": "X17", "name": "Toán, Tiếng Anh, GDKT&PL", "subjects": ["Toán", "Tiếng Anh", "GDKT&PL"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018 (Kinh tế/Luật)", "sampleMajors": ["Kinh tế quốc tế", "Tài chính - Ngân hàng", "Kiểm toán"], "description": "Tổ hợp mới thay thế D01/A01 ở khối Kinh tế, Kiểm toán và Luật." },
-  { "code": "X19", "name": "Ngữ văn, Lịch sử, GDKT&PL", "subjects": ["Ngữ văn", "Lịch sử", "GDKT&PL"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Luật học", "Hành chính công", "Chính trị học"], "description": "Tổ hợp cốt lõi khối Luật và Khoa học chính trị." },
-  { "code": "X20", "name": "Ngữ văn, Địa lí, GDKT&PL", "subjects": ["Ngữ văn", "Địa lí", "GDKT&PL"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Quản lý đất đai", "Du lịch", "Luật kinh tế"], "description": "Tổ hợp xã hội thực tiễn theo GDPT 2018." },
-  { "code": "X21", "name": "Ngữ văn, Tiếng Anh, Tin học", "subjects": ["Ngữ văn", "Tiếng Anh", "Tin học"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Truyền thông đa phương tiện", "Digital Marketing", "Thương mại điện tử"], "description": "Phù hợp khối truyền thông số và thương mại điện tử." },
-  { "code": "X22", "name": "Ngữ văn, Tiếng Anh, Công nghệ", "subjects": ["Ngữ văn", "Tiếng Anh", "Công nghệ"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Thiết kế đồ họa", "Công nghệ truyền thông", "Quản trị thương hiệu"], "description": "Tổ hợp giao thoa nghệ thuật truyền thông và công nghệ." },
-  { "code": "X25", "name": "Ngữ văn, Tiếng Anh, GDKT&PL", "subjects": ["Ngữ văn", "Tiếng Anh", "GDKT&PL"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018 (Ngoại giao/Kinh tế)", "sampleMajors": ["Quan hệ quốc tế", "Kinh doanh quốc tế", "Luật thương mại"], "description": "Tổ hợp chuẩn GDPT 2018 thay cho D66." },
-  { "code": "X27", "name": "Toán, Lịch sử, Tin học", "subjects": ["Toán", "Lịch sử", "Tin học"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Hệ thống thông tin", "Lưu trữ học số"], "description": "Kết hợp định lượng, tin học và kiến thức lịch sử." },
-  { "code": "X28", "name": "Toán, Địa lí, Tin học", "subjects": ["Toán", "Địa lí", "Tin học"], "group": "A-KHTN", "examScale": "THANG_30", "notes": "Tổ hợp GIS/Tin học", "sampleMajors": ["Hệ thống thông tin địa lý (GIS)", "Logistics", "Quy hoạch đô thị"], "description": "Tổ hợp chuyên ngành GIS và chuỗi cung ứng số." },
-  { "code": "X54", "name": "Toán, Tin học, Tiếng Nhật", "subjects": ["Toán", "Tin học", "Tiếng Nhật"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp CNTT Nhật Bản", "sampleMajors": ["Công nghệ thông tin Việt Nhật", "Kỹ thuật phần mềm"], "description": "Phù hợp định hướng kỹ sư cầu nối CNTT Nhật Bản." },
-  { "code": "X70", "name": "Ngữ văn, Địa lí, Tin học", "subjects": ["Ngữ văn", "Địa lí", "Tin học"], "group": "C-XAHOI", "examScale": "THANG_30", "notes": "Tổ hợp GDPT 2018", "sampleMajors": ["Địa tin học", "Du lịch thông minh", "Báo chí dữ liệu"], "description": "Phù hợp truyền thông dữ liệu và du lịch số." },
-  { "code": "T02", "name": "Ngữ văn, Sinh học, Năng khiếu TDTT", "subjects": ["Ngữ văn", "Sinh học", "Năng khiếu TDTT"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu TDTT", "sampleMajors": ["Giáo dục thể chất", "Y sinh học TDTT"], "description": "Tổ hợp năng khiếu thể chất kết hợp Sinh học." },
-  { "code": "T03", "name": "Ngữ văn, Địa lí, Năng khiếu TDTT", "subjects": ["Ngữ văn", "Địa lí", "Năng khiếu TDTT"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu TDTT", "sampleMajors": ["Quản lý TDTT", "Du lịch thể thao"], "description": "Phù hợp ngành Quản lý và Huấn luyện thể thao." },
-  { "code": "T04", "name": "Toán, Vật lí, Năng khiếu TDTT", "subjects": ["Toán", "Vật lí", "Năng khiếu TDTT"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu TDTT", "sampleMajors": ["Huấn luyện thể thao", "Quản lý TDTT"], "description": "Kết hợp tư duy tự nhiên và năng khiếu vận động." },
-  { "code": "T05", "name": "Ngữ văn, GDCD, Năng khiếu TDTT", "subjects": ["Ngữ văn", "GDCD", "Năng khiếu TDTT"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu TDTT", "sampleMajors": ["Giáo dục quốc phòng an ninh", "Giáo dục thể chất"], "description": "Tổ hợp xét tuyển Sư phạm GDTC và GDQPAN." },
-  { "code": "T06", "name": "Toán, Địa lí, Năng khiếu TDTT", "subjects": ["Toán", "Địa lí", "Năng khiếu TDTT"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu TDTT", "sampleMajors": ["Quản lý TDTT", "Kinh tế thể thao"], "description": "Tổ hợp xét tuyển kinh doanh thể thao." },
-  { "code": "T08", "name": "Toán, GDCD, Năng khiếu TDTT", "subjects": ["Toán", "GDCD", "Năng khiếu TDTT"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu TDTT", "sampleMajors": ["Huấn luyện thể thao", "Giáo dục thể chất"], "description": "Tổ hợp năng khiếu TDTT kết hợp Toán - GDCD." },
-  { "code": "H03", "name": "Toán, Khoa học tự nhiên, Vẽ Năng khiếu", "subjects": ["Toán", "Khoa học tự nhiên", "Vẽ Năng khiếu"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Mỹ thuật", "sampleMajors": ["Thiết kế công nghiệp", "Kiến trúc cảnh quan"], "description": "Tổ hợp mỹ thuật ứng dụng kết hợp KHTN." },
-  { "code": "H04", "name": "Toán, Tiếng Anh, Vẽ Năng khiếu", "subjects": ["Toán", "Tiếng Anh", "Vẽ Năng khiếu"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Mỹ thuật", "sampleMajors": ["Thiết kế đồ họa", "Thiết kế nội thất", "Mỹ thuật số"], "description": "Rất phổ biến tại ĐH Kiến trúc và FPT/VLU." },
-  { "code": "H05", "name": "Ngữ văn, Khoa học xã hội, Vẽ Năng khiếu", "subjects": ["Ngữ văn", "Khoa học xã hội", "Vẽ Năng khiếu"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Mỹ thuật", "sampleMajors": ["Thiết kế thời trang", "Thiết kế đồ họa"], "description": "Kết hợp cảm thụ xã hội và mỹ thuật." },
-  { "code": "H06", "name": "Ngữ văn, Tiếng Anh, Vẽ Mỹ thuật", "subjects": ["Ngữ văn", "Tiếng Anh", "Vẽ Mỹ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Mỹ thuật", "sampleMajors": ["Thiết kế đồ họa", "Truyền thông đa phương tiện", "Thời trang"], "description": "Tổ hợp sáng tạo hàng đầu cho ngành Thiết kế & Multimedia." },
-  { "code": "H07", "name": "Toán, Hình họa, Trang trí", "subjects": ["Toán", "Hình họa", "Trang trí"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "2 môn Năng khiếu Vẽ", "sampleMajors": ["Thiết kế nội thất", "Hội họa", "Đồ họa"], "description": "Tổ hợp 2 môn vẽ cho trường Mỹ thuật và Kiến trúc." },
-  { "code": "H08", "name": "Ngữ văn, Lịch sử, Vẽ Mỹ thuật", "subjects": ["Ngữ văn", "Lịch sử", "Vẽ Mỹ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Mỹ thuật", "sampleMajors": ["Bảo tồn di sản mỹ thuật", "Thiết kế phục trang"], "description": "Phù hợp mỹ thuật ứng dụng và di sản văn hóa." },
-  { "code": "V03", "name": "Toán, Hóa học, Vẽ Mỹ thuật", "subjects": ["Toán", "Hóa học", "Vẽ Mỹ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Kiến trúc", "sampleMajors": ["Kiến trúc", "Kỹ thuật đô thị"], "description": "Tổ hợp khối Kiến trúc - Xây dựng." },
-  { "code": "V04", "name": "Ngữ văn, Tiếng Anh, Vẽ Mỹ thuật", "subjects": ["Ngữ văn", "Tiếng Anh", "Vẽ Mỹ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Kiến trúc", "sampleMajors": ["Kiến trúc cảnh quan", "Quy hoạch vùng và đô thị"], "description": "Tổ hợp Kiến trúc dành cho thí sinh thế mạnh ngoại ngữ." },
-  { "code": "V05", "name": "Ngữ văn, Vật lí, Vẽ Mỹ thuật", "subjects": ["Ngữ văn", "Vật lí", "Vẽ Mỹ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Kiến trúc", "sampleMajors": ["Kiến trúc", "Thiết kế nội thất"], "description": "Tổ hợp xét tuyển ngành Kiến trúc công trình." },
-  { "code": "V06", "name": "Toán, Địa lí, Vẽ Mỹ thuật", "subjects": ["Toán", "Địa lí", "Vẽ Mỹ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Vẽ Kiến trúc", "sampleMajors": ["Quy hoạch vùng và đô thị", "Kiến trúc cảnh quan"], "description": "Phù hợp quy hoạch đô thị và cảnh quan." },
-  { "code": "M02", "name": "Toán, Năng khiếu Mầm non 1, Năng khiếu Mầm non 2", "subjects": ["Toán", "Năng khiếu MN 1", "Năng khiếu MN 2"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "2 môn Năng khiếu Mầm non", "sampleMajors": ["Giáo dục mầm non"], "description": "Tổ hợp xét tuyển Giáo dục Mầm non với Toán + 2 bài thi năng khiếu." },
-  { "code": "M03", "name": "Ngữ văn, Năng khiếu Mầm non 1, Năng khiếu Mầm non 2", "subjects": ["Ngữ văn", "Năng khiếu MN 1", "Năng khiếu MN 2"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "2 môn Năng khiếu Mầm non", "sampleMajors": ["Giáo dục mầm non", "Giáo dục đặc biệt"], "description": "Tổ hợp xét tuyển Sư phạm Mầm non phổ biến toàn quốc." },
-  { "code": "M04", "name": "Toán, Đọc diễn cảm, Hát - Múa", "subjects": ["Toán", "Đọc diễn cảm", "Hát - Múa"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "2 môn Năng khiếu Mầm non", "sampleMajors": ["Giáo dục mầm non"], "description": "Tổ hợp kiểm tra giọng đọc, kể chuyện và hát múa." },
-  { "code": "M05", "name": "Ngữ văn, Lịch sử, Năng khiếu Mầm non", "subjects": ["Ngữ văn", "Lịch sử", "Năng khiếu Mầm non"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu", "sampleMajors": ["Giáo dục tiểu học", "Giáo dục mầm non"], "description": "Kết hợp Văn-Sử và năng khiếu sư phạm." },
-  { "code": "M06", "name": "Ngữ văn, Địa lí, Năng khiếu Mầm non", "subjects": ["Ngữ văn", "Địa lí", "Năng khiếu Mầm non"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu", "sampleMajors": ["Giáo dục mầm non"], "description": "Kết hợp Văn-Địa và năng khiếu sư phạm." },
-  { "code": "M07", "name": "Ngữ văn, GDCD, Năng khiếu Mầm non", "subjects": ["Ngữ văn", "GDCD", "Năng khiếu Mầm non"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu", "sampleMajors": ["Giáo dục mầm non", "Công tác thiếu nhi"], "description": "Tổ hợp sư phạm mầm non và công tác thanh thiếu nhi." },
-  { "code": "M09", "name": "Toán, Tiếng Anh, Năng khiếu Mầm non", "subjects": ["Toán", "Tiếng Anh", "Năng khiếu Mầm non"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Mầm non song ngữ", "sampleMajors": ["Giáo dục mầm non chất lượng cao"], "description": "Dành cho sư phạm mầm non định hướng song ngữ." },
-  { "code": "R01", "name": "Ngữ văn, Lịch sử, Năng khiếu Biểu diễn nghệ thuật", "subjects": ["Ngữ văn", "Lịch sử", "Năng khiếu nghệ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Tổ hợp Báo chí - Nghệ thuật", "sampleMajors": ["Biên đạo múa", "Quản lý văn hóa", "Báo chí"], "description": "Phục vụ khối ngành Văn hóa nghệ thuật và Truyền hình." },
-  { "code": "R02", "name": "Ngữ văn, Toán, Năng khiếu Nghệ thuật", "subjects": ["Ngữ văn", "Toán", "Năng khiếu nghệ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Tổ hợp Văn-Toán-NK", "sampleMajors": ["Truyền thông đa phương tiện", "Quản lý văn hóa"], "description": "Kết hợp năng lực học thuật và cảm thụ nghệ thuật." },
-  { "code": "R03", "name": "Ngữ văn, Tiếng Anh, Năng khiếu Nghệ thuật", "subjects": ["Ngữ văn", "Tiếng Anh", "Năng khiếu nghệ thuật"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Tổ hợp Báo chí quốc tế", "sampleMajors": ["Báo chí truyền hình", "Tổ chức sự kiện"], "description": "Phù hợp sản xuất nội dung truyền hình và sự kiện." },
-  { "code": "R04", "name": "Ngữ văn, Năng khiếu Biểu diễn, Kiến thức văn hóa xã hội", "subjects": ["Ngữ văn", "Biểu diễn nghệ thuật", "Văn hóa xã hội"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Khối Sân khấu - Văn hóa", "sampleMajors": ["Quản lý văn hóa", "Biên kịch"], "description": "Dành cho khối trường Văn hóa Nghệ thuật." },
-  { "code": "R05", "name": "Ngữ văn, Tiếng Anh, Kiến thức truyền thông", "subjects": ["Ngữ văn", "Tiếng Anh", "Kiến thức truyền thông"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Năng khiếu Báo chí AJC", "sampleMajors": ["Báo chí", "Truyền thông đa phương tiện", "Quan hệ công chúng"], "description": "Tổ hợp chuyên biệt Học viện Báo chí & Tuyên truyền (AJC)." },
-  { "code": "S01", "name": "Toán, Năng khiếu Sân khấu 1, Năng khiếu Sân khấu 2", "subjects": ["Toán", "NK Sân khấu 1", "NK Sân khấu 2"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "2 môn Năng khiếu Sân khấu", "sampleMajors": ["Quay phim", "Công nghệ điện ảnh truyền hình"], "description": "Tổ hợp kỹ thuật điện ảnh và quay phim." },
-  { "code": "S02", "name": "Ngữ văn, Anh văn, Năng khiếu Sân khấu", "subjects": ["Ngữ văn", "Tiếng Anh", "NK Sân khấu"], "group": "NANGKHIEU", "examScale": "THANG_30", "notes": "Có môn Năng khiếu", "sampleMajors": ["Truyền thông nghệ thuật", "Đạo diễn sự kiện"], "description": "Tổ hợp nghệ thuật biểu diễn hội nhập." },
-  { "code": "K02", "name": "Toán, Tiếng Anh, Đánh giá năng lực chuyên biệt", "subjects": ["Toán", "Tiếng Anh", "ĐGNL Chuyên biệt"], "group": "DACTUNG", "examScale": "THANG_30", "notes": "Kết hợp ĐGNL ĐHSP/ĐHQG", "sampleMajors": ["Sư phạm Tiếng Anh", "Kinh doanh quốc tế"], "description": "Tổ hợp kết hợp chứng chỉ ngoại ngữ và đánh giá năng lực." },
-  { "code": "K03", "name": "Ngữ văn, Tiếng Anh, Khoa học tự nhiên/Tin học", "subjects": ["Ngữ văn", "Tiếng Anh", "Tin học"], "group": "DACTUNG", "examScale": "THANG_30", "notes": "Tổ hợp xét tuyển kết hợp", "sampleMajors": ["Sư phạm Tin học", "Truyền thông công nghệ"], "description": "Tổ hợp đặc thù cho tuyển sinh kết hợp chứng chỉ." },
-  { "code": "CA3", "name": "Toán, Lịch sử, Bài thi ĐGNL Bộ Công an", "subjects": ["Toán", "Lịch sử", "Bài thi Bộ Công an"], "group": "DACTUNG", "examScale": "THANG_30", "notes": "Tổ hợp xét tuyển Học viện/ĐH CAND", "sampleMajors": ["Nghiệp vụ An ninh", "Nghiệp vụ Cảnh sát"], "description": "40% điểm THPT (Toán, Sử) + 60% điểm bài thi đánh giá của Bộ Công an." },
-  { "code": "CA4", "name": "Toán, Tiếng Anh, Bài thi ĐGNL Bộ Công an", "subjects": ["Toán", "Tiếng Anh", "Bài thi Bộ Công an"], "group": "DACTUNG", "examScale": "THANG_30", "notes": "Tổ hợp xét tuyển An ninh mạng/Học viện ANND", "sampleMajors": ["An toàn thông tin CAND", "Nghiệp vụ An ninh quốc tế"], "description": "Tổ hợp khối trường Công an dành cho an ninh mạng và đối ngoại." },
-  { "code": "DH2", "name": "Ngữ văn, Lịch sử, Tiếng Hàn", "subjects": ["Ngữ văn", "Lịch sử", "Tiếng Hàn"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Hàn", "sampleMajors": ["Ngôn ngữ Hàn Quốc", "Hàn Quốc học", "Du lịch"], "description": "Tổ hợp khối xã hội kết hợp Tiếng Hàn." },
-  { "code": "DD1", "name": "Ngữ văn, Vật lí, Tiếng Hàn", "subjects": ["Ngữ văn", "Vật lí", "Tiếng Hàn"], "group": "D-NGOAINGU", "examScale": "THANG_30", "notes": "Tổ hợp Tiếng Hàn", "sampleMajors": ["Ngôn ngữ Hàn Quốc", "Kinh tế Hàn Quốc"], "description": "Tổ hợp xét tuyển ngành Ngôn ngữ và Văn hóa Hàn Quốc." }
+  {
+    "code": "A12",
+    "name": "Toán, Khoa học tự nhiên, Khoa học xã hội",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Khoa học xã hội"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "isLegacy2006": true,
+    "description": "Kết hợp tư duy định lượng với nền tảng tự nhiên và xã hội."
+  },
+  {
+    "code": "A14",
+    "name": "Toán, Khoa học tự nhiên, Địa lý",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Địa lý"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "isLegacy2006": true,
+    "description": "Phù hợp nhóm ngành Địa kỹ thuật, Tài nguyên và Quy hoạch."
+  },
+  {
+    "code": "A15",
+    "name": "Toán, Khoa học tự nhiên, GDCD/GDKT&PL",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "GDCD"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "isLegacy2006": true,
+    "description": "Kết hợp Toán - KHTN và tư duy pháp luật kinh tế."
+  },
+  {
+    "code": "A17",
+    "name": "Toán, Vật lý, Khoa học xã hội",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Khoa học xã hội"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "isLegacy2006": true,
+    "description": "Ứng dụng khoa học vật lý vào quản lý và phát triển xã hội."
+  },
+  {
+    "code": "A18",
+    "name": "Toán, Hóa học, Khoa học xã hội",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Khoa học xã hội"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "isLegacy2006": true,
+    "description": "Phù hợp hóa học ứng dụng và quản lý chất lượng."
+  },
+  {
+    "code": "A19",
+    "name": "Toán, Vật lý, Công nghệ",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Công nghệ"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp mới GDPT 2018 gắn liền thực hành kỹ thuật công nghiệp."
+  },
+  {
+    "code": "A20",
+    "name": "Toán, Hóa học, Công nghệ",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Công nghệ"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Dành cho kỹ thuật vật liệu và sản xuất công nghiệp."
+  },
+  {
+    "code": "B05",
+    "name": "Toán, Sinh học, Khoa học xã hội",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Khoa học xã hội"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "isLegacy2006": true,
+    "description": "Phù hợp chăm sóc sức khỏe cộng đồng và tâm lý."
+  },
+  {
+    "code": "B06",
+    "name": "Toán, Sinh học, Công nghệ",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Công nghệ"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Ứng dụng công nghệ vào sinh học và nông lâm ngư nghiệp."
+  },
+  {
+    "code": "B09",
+    "name": "Toán, Sinh học, GDKT&PL",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Đào tạo quản trị y tế và kinh tế sinh học."
+  },
+  {
+    "code": "C05",
+    "name": "Ngữ văn, Vật lý, Hóa học",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Hóa học"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Kết hợp năng lực ngôn ngữ với nền tảng lý hóa."
+  },
+  {
+    "code": "C06",
+    "name": "Ngữ văn, Vật lý, Sinh học",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Sinh học"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp các ngành giáo dục, tâm lý và môi trường."
+  },
+  {
+    "code": "C07",
+    "name": "Ngữ văn, Vật lý, Lịch sử",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Lịch sử"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phục vụ truyền thông khoa học, bảo tồn và du lịch."
+  },
+  {
+    "code": "C08",
+    "name": "Ngữ văn, Hóa học, Sinh học",
+    "subjects": [
+      "Ngữ văn",
+      "Hóa học",
+      "Sinh học"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Xét tuyển phổ biến ở các ngành khoa học sức khỏe và dinh dưỡng."
+  },
+  {
+    "code": "C09",
+    "name": "Ngữ văn, Vật lý, Địa lý",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Địa lý"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp ngành Địa lý tự nhiên và Khí tượng."
+  },
+  {
+    "code": "C10",
+    "name": "Ngữ văn, Hóa học, Lịch sử",
+    "subjects": [
+      "Ngữ văn",
+      "Hóa học",
+      "Lịch sử"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Ứng dụng hóa học trong bảo tồn văn hóa lịch sử."
+  },
+  {
+    "code": "C12",
+    "name": "Ngữ văn, Lịch sử, Sinh học",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Sinh học"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp ngành khoa học xã hội và nhân văn."
+  },
+  {
+    "code": "C13",
+    "name": "Ngữ văn, Sinh học, Địa lý",
+    "subjects": [
+      "Ngữ văn",
+      "Sinh học",
+      "Địa lý"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp bảo tồn thiên nhiên và phát triển bền vững."
+  },
+  {
+    "code": "C15",
+    "name": "Ngữ văn, Toán, Khoa học xã hội",
+    "subjects": [
+      "Ngữ văn",
+      "Toán",
+      "Khoa học xã hội"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp cân bằng giữa Toán, Văn và KHXH."
+  },
+  {
+    "code": "C16",
+    "name": "Ngữ văn, Vật lý, GDCD/GDKT&PL",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "GDCD"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Phù hợp khối hành chính, công an và giáo dục."
+  },
+  {
+    "code": "C17",
+    "name": "Ngữ văn, Hóa học, GDCD/GDKT&PL",
+    "subjects": [
+      "Ngữ văn",
+      "Hóa học",
+      "GDCD"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Kết hợp pháp luật với khoa học thực nghiệm."
+  },
+  {
+    "code": "C18",
+    "name": "Ngữ văn, Sinh học, GDCD/GDKT&PL",
+    "subjects": [
+      "Ngữ văn",
+      "Sinh học",
+      "GDCD"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Phù hợp công tác xã hội và tư vấn học đường."
+  },
+  {
+    "code": "D11",
+    "name": "Ngữ văn, Vật lý, Tiếng Anh",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Tiếng Anh"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phổ biến trong xét tuyển kinh doanh và ngoại ngữ."
+  },
+  {
+    "code": "D12",
+    "name": "Ngữ văn, Hóa học, Tiếng Anh",
+    "subjects": [
+      "Ngữ văn",
+      "Hóa học",
+      "Tiếng Anh"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp khối ngành thực phẩm, du lịch và hóa học."
+  },
+  {
+    "code": "D13",
+    "name": "Ngữ văn, Sinh học, Tiếng Anh",
+    "subjects": [
+      "Ngữ văn",
+      "Sinh học",
+      "Tiếng Anh"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phục vụ đào tạo điều dưỡng và tâm lý hội nhập."
+  },
+  {
+    "code": "D16",
+    "name": "Toán, Địa lý, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp xét tuyển kết hợp Địa lý và Tiếng Đức."
+  },
+  {
+    "code": "D17",
+    "name": "Toán, Địa lý, Tiếng Nga",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp xét tuyển kết hợp Địa lý và Tiếng Nga."
+  },
+  {
+    "code": "D18",
+    "name": "Toán, Địa lý, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp khối kinh tế và hợp tác Nhật Bản."
+  },
+  {
+    "code": "D19",
+    "name": "Toán, Địa lý, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Dành cho thí sinh hệ song ngữ Pháp."
+  },
+  {
+    "code": "D20",
+    "name": "Toán, Địa lý, Tiếng Trung",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp chuỗi cung ứng và thương mại khu vực."
+  },
+  {
+    "code": "D21",
+    "name": "Toán, Hóa học, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp chương trình kỹ thuật hợp tác Đức."
+  },
+  {
+    "code": "D22",
+    "name": "Toán, Hóa học, Tiếng Nga",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp khoa học hóa chất dành cho hệ Tiếng Nga."
+  },
+  {
+    "code": "D23",
+    "name": "Toán, Hóa học, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phục vụ chương trình kỹ thuật Việt - Nhật."
+  },
+  {
+    "code": "D24",
+    "name": "Toán, Hóa học, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Dành cho hệ đào tạo kỹ sư và y dược Pháp ngữ."
+  },
+  {
+    "code": "D25",
+    "name": "Toán, Hóa học, Tiếng Trung",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp toán hóa kết hợp Tiếng Trung."
+  },
+  {
+    "code": "D26",
+    "name": "Toán, Vật lý, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp chương trình kỹ thuật Việt - Đức."
+  },
+  {
+    "code": "D27",
+    "name": "Toán, Vật lý, Tiếng Nga",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Dành cho các ngành kỹ thuật trọng điểm."
+  },
+  {
+    "code": "D28",
+    "name": "Toán, Vật lý, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Rất phổ biến tại Bách khoa và ĐH Việt Nhật."
+  },
+  {
+    "code": "D29",
+    "name": "Toán, Vật lý, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp truyền thống cho chương trình PFIEV."
+  },
+  {
+    "code": "D30",
+    "name": "Toán, Vật lý, Tiếng Trung",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Kết hợp toán lý với ngoại ngữ Trung."
+  },
+  {
+    "code": "D31",
+    "name": "Toán, Sinh học, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Dành cho hợp tác đào tạo điều dưỡng và sinh học."
+  },
+  {
+    "code": "D32",
+    "name": "Toán, Sinh học, Tiếng Nga",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp toán sinh kết hợp Tiếng Nga."
+  },
+  {
+    "code": "D33",
+    "name": "Toán, Sinh học, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phục vụ chương trình y sinh và nông nghiệp Nhật Bản."
+  },
+  {
+    "code": "D34",
+    "name": "Toán, Sinh học, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp khối khoa học sức khỏe hệ Pháp ngữ."
+  },
+  {
+    "code": "D35",
+    "name": "Toán, Sinh học, Tiếng Trung",
+    "subjects": [
+      "Toán",
+      "Sinh học",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp ngành Y học cổ truyền và dược liệu."
+  },
+  {
+    "code": "D41",
+    "name": "Ngữ văn, Địa lý, Tiếng Đức",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp ngoại ngữ Đức và khu vực học."
+  },
+  {
+    "code": "D42",
+    "name": "Ngữ văn, Địa lý, Tiếng Nga",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Dành cho khu vực học và ngôn ngữ Nga."
+  },
+  {
+    "code": "D44",
+    "name": "Ngữ văn, Địa lý, Tiếng Pháp",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp văn hóa, truyền thông Pháp ngữ."
+  },
+  {
+    "code": "D45",
+    "name": "Ngữ văn, Địa lý, Tiếng Trung",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Xét tuyển phổ biến khối xã hội và ngôn ngữ Trung."
+  },
+  {
+    "code": "D52",
+    "name": "Ngữ văn, Vật lý, Tiếng Nga",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp chuyên ngành ngôn ngữ Nga."
+  },
+  {
+    "code": "D54",
+    "name": "Ngữ văn, Vật lý, Tiếng Pháp",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp xét tuyển ngoại ngữ Pháp."
+  },
+  {
+    "code": "D55",
+    "name": "Ngữ văn, Vật lý, Tiếng Trung",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp xét tuyển ngoại ngữ Trung."
+  },
+  {
+    "code": "D61",
+    "name": "Ngữ văn, Lịch sử, Tiếng Đức",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Phù hợp các ngành ngoại ngữ và lịch sử."
+  },
+  {
+    "code": "D62",
+    "name": "Ngữ văn, Lịch sử, Tiếng Nga",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp xã hội kết hợp Tiếng Nga."
+  },
+  {
+    "code": "D64",
+    "name": "Ngữ văn, Lịch sử, Tiếng Pháp",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Rất phổ biến tại Học viện Ngoại giao và ĐH Ngoại ngữ."
+  },
+  {
+    "code": "D65",
+    "name": "Ngữ văn, Lịch sử, Tiếng Trung",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp khối xã hội kết hợp Tiếng Trung."
+  },
+  {
+    "code": "D66",
+    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Anh",
+    "subjects": [
+      "Ngữ văn",
+      "GDCD",
+      "Tiếng Anh"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp chủ lực cho Luật, Báo chí và Hành chính công."
+  },
+  {
+    "code": "D68",
+    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Nga",
+    "subjects": [
+      "Ngữ văn",
+      "GDCD",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nga."
+  },
+  {
+    "code": "D69",
+    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Nhật",
+    "subjects": [
+      "Ngữ văn",
+      "GDCD",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nhật."
+  },
+  {
+    "code": "D70",
+    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Pháp",
+    "subjects": [
+      "Ngữ văn",
+      "GDCD",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Pháp."
+  },
+  {
+    "code": "D72",
+    "name": "Ngữ văn, Khoa học tự nhiên, Tiếng Anh",
+    "subjects": [
+      "Ngữ văn",
+      "Khoa học tự nhiên",
+      "Tiếng Anh"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Kết hợp ngoại ngữ với kiến thức khoa học tự nhiên."
+  },
+  {
+    "code": "D79",
+    "name": "Ngữ văn, Khoa học xã hội, Tiếng Đức",
+    "subjects": [
+      "Ngữ văn",
+      "Khoa học xã hội",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp KHXH kết hợp Tiếng Đức."
+  },
+  {
+    "code": "D80",
+    "name": "Ngữ văn, Khoa học xã hội, Tiếng Nga",
+    "subjects": [
+      "Ngữ văn",
+      "Khoa học xã hội",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp KHXH kết hợp Tiếng Nga."
+  },
+  {
+    "code": "D81",
+    "name": "Ngữ văn, Khoa học xã hội, Tiếng Nhật",
+    "subjects": [
+      "Ngữ văn",
+      "Khoa học xã hội",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp KHXH kết hợp Tiếng Nhật."
+  },
+  {
+    "code": "D82",
+    "name": "Ngữ văn, Khoa học xã hội, Tiếng Pháp",
+    "subjects": [
+      "Ngữ văn",
+      "Khoa học xã hội",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp KHXH kết hợp Tiếng Pháp."
+  },
+  {
+    "code": "D85",
+    "name": "Toán, GDCD/GDKT&PL, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "GDCD",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Kết hợp Toán, Pháp luật và Tiếng Đức."
+  },
+  {
+    "code": "D87",
+    "name": "Toán, GDCD/GDKT&PL, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "GDCD",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Kết hợp Toán, Pháp luật và Tiếng Pháp."
+  },
+  {
+    "code": "D88",
+    "name": "Toán, GDCD/GDKT&PL, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "GDCD",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Kết hợp Toán, Pháp luật và Tiếng Nhật."
+  },
+  {
+    "code": "D91",
+    "name": "Toán, Khoa học tự nhiên, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Pháp."
+  },
+  {
+    "code": "D92",
+    "name": "Toán, Khoa học tự nhiên, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Đức."
+  },
+  {
+    "code": "D93",
+    "name": "Toán, Khoa học tự nhiên, Tiếng Nga",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Tiếng Nga"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nga."
+  },
+  {
+    "code": "D94",
+    "name": "Toán, Khoa học tự nhiên, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Tiếng Nhật"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nhật."
+  },
+  {
+    "code": "D95",
+    "name": "Toán, Khoa học tự nhiên, Tiếng Trung",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Tiếng Trung"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Trung."
+  },
+  {
+    "code": "D97",
+    "name": "Toán, Khoa học xã hội, Tiếng Pháp",
+    "subjects": [
+      "Toán",
+      "Khoa học xã hội",
+      "Tiếng Pháp"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Pháp."
+  },
+  {
+    "code": "D98",
+    "name": "Toán, Khoa học xã hội, Tiếng Đức",
+    "subjects": [
+      "Toán",
+      "Khoa học xã hội",
+      "Tiếng Đức"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "isLegacy2006": true,
+    "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Đức."
+  },
+  {
+    "code": "K00",
+    "name": "Đánh giá tư duy (ĐHBK Hà Nội / TSA)",
+    "subjects": [
+      "Tư duy Toán học",
+      "Tư duy Đọc hiểu",
+      "Tư duy Khoa học/Giải quyết vấn đề"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "description": "Mã tổ hợp chuẩn quy đổi kết quả Kỳ thi Đánh giá tư duy (TSA) thang 100."
+  },
+  {
+    "code": "X09",
+    "name": "Toán, Ngữ văn, Công nghệ",
+    "subjects": [
+      "Toán",
+      "Ngữ văn",
+      "Công nghệ"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp GDPT 2018 gắn với thiết kế và công nghệ ứng dụng."
+  },
+  {
+    "code": "X12",
+    "name": "Toán, Vật lý, GDKT&PL",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Kết hợp nền tảng kỹ thuật với kinh tế pháp luật."
+  },
+  {
+    "code": "X14",
+    "name": "Toán, Hóa học, GDKT&PL",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp GDPT 2018 kết hợp Hóa học và GDKT&PL."
+  },
+  {
+    "code": "X16",
+    "name": "Toán, Tiếng Anh, Công nghệ",
+    "subjects": [
+      "Toán",
+      "Tiếng Anh",
+      "Công nghệ"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp kỹ thuật thực hành kết hợp tiếng Anh."
+  },
+  {
+    "code": "X17",
+    "name": "Toán, Tiếng Anh, GDKT&PL",
+    "subjects": [
+      "Toán",
+      "Tiếng Anh",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp mới thay thế D01/A01 ở khối Kinh tế, Kiểm toán và Luật."
+  },
+  {
+    "code": "X19",
+    "name": "Ngữ văn, Lịch sử, GDKT&PL",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp cốt lõi khối Luật và Khoa học chính trị."
+  },
+  {
+    "code": "X20",
+    "name": "Ngữ văn, Địa lý, GDKT&PL",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp xã hội thực tiễn theo GDPT 2018."
+  },
+  {
+    "code": "X21",
+    "name": "Ngữ văn, Tiếng Anh, Tin học",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "Tin học"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Phù hợp khối truyền thông số và thương mại điện tử."
+  },
+  {
+    "code": "X22",
+    "name": "Ngữ văn, Tiếng Anh, Công nghệ",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "Công nghệ"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp giao thoa nghệ thuật truyền thông và công nghệ."
+  },
+  {
+    "code": "X25",
+    "name": "Ngữ văn, Tiếng Anh, GDKT&PL",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "GDKT&PL"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Tổ hợp chuẩn GDPT 2018 thay cho D66."
+  },
+  {
+    "code": "X54",
+    "name": "Toán, Tin học, Tiếng Nhật",
+    "subjects": [
+      "Toán",
+      "Tin học",
+      "Tiếng Nhật"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Phù hợp định hướng kỹ sư cầu nối CNTT Nhật Bản."
+  },
+  {
+    "code": "X70",
+    "name": "Ngữ văn, Địa lý, Tin học",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Tin học"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "GDPT Mới (Tin & Công nghệ)",
+    "description": "Phù hợp truyền thông dữ liệu và du lịch số."
+  },
+  {
+    "code": "T02",
+    "name": "Ngữ văn, Sinh học, Năng khiếu TDTT",
+    "subjects": [
+      "Ngữ văn",
+      "Sinh học",
+      "Năng khiếu TDTT"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp năng khiếu thể chất kết hợp Sinh học."
+  },
+  {
+    "code": "T03",
+    "name": "Ngữ văn, Địa lý, Năng khiếu TDTT",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Năng khiếu TDTT"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Phù hợp ngành Quản lý và Huấn luyện thể thao."
+  },
+  {
+    "code": "T04",
+    "name": "Toán, Vật lý, Năng khiếu TDTT",
+    "subjects": [
+      "Toán",
+      "Vật lý",
+      "Năng khiếu TDTT"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Kết hợp tư duy tự nhiên và năng khiếu vận động."
+  },
+  {
+    "code": "T05",
+    "name": "Ngữ văn, GDCD, Năng khiếu TDTT",
+    "subjects": [
+      "Ngữ văn",
+      "GDCD",
+      "Năng khiếu TDTT"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "isLegacy2006": true,
+    "description": "Tổ hợp xét tuyển Sư phạm GDTC và GDQPAN."
+  },
+  {
+    "code": "T06",
+    "name": "Toán, Địa lý, Năng khiếu TDTT",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Năng khiếu TDTT"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp xét tuyển kinh doanh thể thao."
+  },
+  {
+    "code": "T08",
+    "name": "Toán, GDCD, Năng khiếu TDTT",
+    "subjects": [
+      "Toán",
+      "GDCD",
+      "Năng khiếu TDTT"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "isLegacy2006": true,
+    "description": "Tổ hợp năng khiếu TDTT kết hợp Toán - GDCD."
+  },
+  {
+    "code": "H03",
+    "name": "Toán, Khoa học tự nhiên, Vẽ Năng khiếu",
+    "subjects": [
+      "Toán",
+      "Khoa học tự nhiên",
+      "Vẽ Năng khiếu"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "isLegacy2006": true,
+    "description": "Tổ hợp mỹ thuật ứng dụng kết hợp KHTN."
+  },
+  {
+    "code": "H04",
+    "name": "Toán, Tiếng Anh, Vẽ Năng khiếu",
+    "subjects": [
+      "Toán",
+      "Tiếng Anh",
+      "Vẽ Năng khiếu"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Rất phổ biến tại ĐH Kiến trúc và FPT/VLU."
+  },
+  {
+    "code": "H05",
+    "name": "Ngữ văn, Khoa học xã hội, Vẽ Năng khiếu",
+    "subjects": [
+      "Ngữ văn",
+      "Khoa học xã hội",
+      "Vẽ Năng khiếu"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "isLegacy2006": true,
+    "description": "Kết hợp cảm thụ xã hội và mỹ thuật."
+  },
+  {
+    "code": "H06",
+    "name": "Ngữ văn, Tiếng Anh, Vẽ Mỹ thuật",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "Vẽ Mỹ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp sáng tạo hàng đầu cho ngành Thiết kế & Multimedia."
+  },
+  {
+    "code": "H07",
+    "name": "Toán, Hình họa, Trang trí",
+    "subjects": [
+      "Toán",
+      "Hình họa",
+      "Trang trí"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp 2 môn vẽ cho trường Mỹ thuật và Kiến trúc."
+  },
+  {
+    "code": "H08",
+    "name": "Ngữ văn, Lịch sử, Vẽ Mỹ thuật",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Vẽ Mỹ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Phù hợp mỹ thuật ứng dụng và di sản văn hóa."
+  },
+  {
+    "code": "V03",
+    "name": "Toán, Hóa học, Vẽ Mỹ thuật",
+    "subjects": [
+      "Toán",
+      "Hóa học",
+      "Vẽ Mỹ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp khối Kiến trúc - Xây dựng."
+  },
+  {
+    "code": "V05",
+    "name": "Ngữ văn, Vật lý, Vẽ Mỹ thuật",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Vẽ Mỹ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp xét tuyển ngành Kiến trúc công trình."
+  },
+  {
+    "code": "V06",
+    "name": "Toán, Địa lý, Vẽ Mỹ thuật",
+    "subjects": [
+      "Toán",
+      "Địa lý",
+      "Vẽ Mỹ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Phù hợp quy hoạch đô thị và cảnh quan."
+  },
+  {
+    "code": "M02",
+    "name": "Toán, Năng khiếu Mầm non 1, Năng khiếu Mầm non 2",
+    "subjects": [
+      "Toán",
+      "Năng khiếu MN 1",
+      "Năng khiếu MN 2"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp xét tuyển Giáo dục Mầm non với Toán + 2 bài thi năng khiếu."
+  },
+  {
+    "code": "M03",
+    "name": "Ngữ văn, Năng khiếu Mầm non 1, Năng khiếu Mầm non 2",
+    "subjects": [
+      "Ngữ văn",
+      "Năng khiếu MN 1",
+      "Năng khiếu MN 2"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp xét tuyển Sư phạm Mầm non phổ biến toàn quốc."
+  },
+  {
+    "code": "M04",
+    "name": "Toán, Đọc diễn cảm, Hát - Múa",
+    "subjects": [
+      "Toán",
+      "Đọc diễn cảm",
+      "Hát - Múa"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp kiểm tra giọng đọc, kể chuyện và hát múa."
+  },
+  {
+    "code": "M06",
+    "name": "Ngữ văn, Địa lý, Năng khiếu Mầm non",
+    "subjects": [
+      "Ngữ văn",
+      "Địa lý",
+      "Năng khiếu Mầm non"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Kết hợp Văn-Địa và năng khiếu sư phạm."
+  },
+  {
+    "code": "M07",
+    "name": "Ngữ văn, GDCD, Năng khiếu Mầm non",
+    "subjects": [
+      "Ngữ văn",
+      "GDCD",
+      "Năng khiếu Mầm non"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "isLegacy2006": true,
+    "description": "Tổ hợp sư phạm mầm non và công tác thanh thiếu nhi."
+  },
+  {
+    "code": "M09",
+    "name": "Toán, Tiếng Anh, Năng khiếu Mầm non",
+    "subjects": [
+      "Toán",
+      "Tiếng Anh",
+      "Năng khiếu Mầm non"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Dành cho sư phạm mầm non định hướng song ngữ."
+  },
+  {
+    "code": "R01",
+    "name": "Ngữ văn, Lịch sử, Năng khiếu Biểu diễn nghệ thuật",
+    "subjects": [
+      "Ngữ văn",
+      "Lịch sử",
+      "Năng khiếu nghệ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Phục vụ khối ngành Văn hóa nghệ thuật và Truyền hình."
+  },
+  {
+    "code": "R02",
+    "name": "Ngữ văn, Toán, Năng khiếu Nghệ thuật",
+    "subjects": [
+      "Ngữ văn",
+      "Toán",
+      "Năng khiếu nghệ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Kết hợp năng lực học thuật và cảm thụ nghệ thuật."
+  },
+  {
+    "code": "R03",
+    "name": "Ngữ văn, Tiếng Anh, Năng khiếu Nghệ thuật",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "Năng khiếu nghệ thuật"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Phù hợp sản xuất nội dung truyền hình và sự kiện."
+  },
+  {
+    "code": "R04",
+    "name": "Ngữ văn, Năng khiếu Biểu diễn, Kiến thức văn hóa xã hội",
+    "subjects": [
+      "Ngữ văn",
+      "Biểu diễn nghệ thuật",
+      "Văn hóa xã hội"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Dành cho khối trường Văn hóa Nghệ thuật."
+  },
+  {
+    "code": "R05",
+    "name": "Ngữ văn, Tiếng Anh, Kiến thức truyền thông",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "Kiến thức truyền thông"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp chuyên biệt Học viện Báo chí & Tuyên truyền (AJC)."
+  },
+  {
+    "code": "S01",
+    "name": "Toán, Năng khiếu Sân khấu 1, Năng khiếu Sân khấu 2",
+    "subjects": [
+      "Toán",
+      "NK Sân khấu 1",
+      "NK Sân khấu 2"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp kỹ thuật điện ảnh và quay phim."
+  },
+  {
+    "code": "S02",
+    "name": "Ngữ văn, Anh văn, Năng khiếu Sân khấu",
+    "subjects": [
+      "Ngữ văn",
+      "Tiếng Anh",
+      "NK Sân khấu"
+    ],
+    "category": "NANG_KHIEU_KHAC",
+    "categoryLabel": "Năng khiếu & Nghệ thuật",
+    "description": "Tổ hợp nghệ thuật biểu diễn hội nhập."
+  },
+  {
+    "code": "K02",
+    "name": "Toán, Tiếng Anh, Đánh giá năng lực chuyên biệt",
+    "subjects": [
+      "Toán",
+      "Tiếng Anh",
+      "ĐGNL Chuyên biệt"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "description": "Tổ hợp kết hợp chứng chỉ ngoại ngữ và đánh giá năng lực."
+  },
+  {
+    "code": "CA3",
+    "name": "Toán, Lịch sử, Bài thi ĐGNL Bộ Công an",
+    "subjects": [
+      "Toán",
+      "Lịch sử",
+      "Bài thi Bộ Công an"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "description": "40% điểm THPT (Toán, Sử) + 60% điểm bài thi đánh giá của Bộ Công an."
+  },
+  {
+    "code": "CA4",
+    "name": "Toán, Tiếng Anh, Bài thi ĐGNL Bộ Công an",
+    "subjects": [
+      "Toán",
+      "Tiếng Anh",
+      "Bài thi Bộ Công an"
+    ],
+    "category": "KHTN_KY_THUAT",
+    "categoryLabel": "KHTN & Kỹ thuật",
+    "description": "Tổ hợp khối trường Công an dành cho an ninh mạng và đối ngoại."
+  },
+  {
+    "code": "DD1",
+    "name": "Ngữ văn, Vật lý, Tiếng Hàn",
+    "subjects": [
+      "Ngữ văn",
+      "Vật lý",
+      "Tiếng Hàn"
+    ],
+    "category": "XA_HOI_NGOAI_NGU",
+    "categoryLabel": "Xã hội & Ngoại ngữ",
+    "description": "Tổ hợp xét tuyển ngành Ngôn ngữ và Văn hóa Hàn Quốc."
+  }
 ];
 
 /**
