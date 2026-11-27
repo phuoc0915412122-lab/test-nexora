@@ -348,29 +348,62 @@ interface PreindexedComboItem {
 }
 
 // Khởi tạo bảng index sẵn ngay khi load module (dùng 100% dữ liệu thực từ AUDITED_MAJOR_METHOD_SCORING_DB)
+const COMBO_PREFERRED_SECTORS: Record<string, string[]> = {
+  A00: ['KY_THUAT_CONG_NGHE', 'CNTT_BAN_DAN_AI', 'KINH_TE_QUAN_TRI'],
+  A01: ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE', 'KINH_TE_QUAN_TRI'],
+  B00: ['Y_DUOC_SUC_KHOE', 'NONG_LAM_NGU_SINH_HOC', 'SU_PHAM_GIAO_DUC'],
+  B08: ['Y_DUOC_SUC_KHOE', 'NONG_LAM_NGU_SINH_HOC'],
+  C00: ['LUAT_HANH_CHINH', 'XA_HOI_NHAN_VAN', 'SU_PHAM_GIAO_DUC'],
+  D01: ['KINH_TE_QUAN_TRI', 'XA_HOI_NHAN_VAN', 'LUAT_HANH_CHINH', 'CNTT_BAN_DAN_AI'],
+  D07: ['KINH_TE_QUAN_TRI', 'KY_THUAT_CONG_NGHE', 'Y_DUOC_SUC_KHOE'],
+  X06: ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE'],
+  X26: ['CNTT_BAN_DAN_AI', 'KINH_TE_QUAN_TRI']
+};
+
 const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(combo => {
   const upperCode = combo.code.toUpperCase();
   const matchingRecords = AUDITED_MAJOR_METHOD_SCORING_DB.filter(rec =>
     Array.isArray(rec.subject_combinations) &&
     rec.subject_combinations.some(c => c.toUpperCase() === upperCode)
   );
-  const instCodes = Array.from(new Set(matchingRecords.map(rec => rec.institution_code)));
+  const countByInst = new Map<string, number>();
+  for (const rec of matchingRecords) {
+    countByInst.set(rec.institution_code, (countByInst.get(rec.institution_code) || 0) + 1);
+  }
+  const preferredSectors = COMBO_PREFERRED_SECTORS[upperCode] || [];
+  const instCodes = Array.from(countByInst.keys());
   const matchingSchools = instCodes
     .map(code => {
       const inst = AUDITED_INSTITUTIONS_300.find(i => i.code === code);
-      return inst ? { code: inst.code, name: inst.official_name, city: inst.verified_province_city || 'Việt Nam' } : null;
+      if (!inst) return null;
+      const sectorRank = preferredSectors.indexOf(inst.primary_sector);
+      return {
+        code: inst.code,
+        name: inst.official_name,
+        city: inst.verified_province_city || 'Việt Nam',
+        _sectorPriority: sectorRank >= 0 ? preferredSectors.length - sectorRank : 0,
+        _count: countByInst.get(code) || 0
+      };
     })
-    .filter(Boolean) as { code: string; name: string; city: string }[];
+    .filter(Boolean)
+    .sort((a: any, b: any) => b._sectorPriority - a._sectorPriority || b._count - a._count)
+    .map(({ code, name, city }: any) => ({ code, name, city })) as { code: string; name: string; city: string }[];
 
   const uniqueProgramKeys = new Set(
     matchingRecords.map(rec => rec.program_id || `${rec.institution_code}_${rec.audited_major_name}`)
   );
   const thptCutoffs = matchingRecords
     .filter(rec => rec.scale_max === 30 && typeof rec.audited_official_cutoff === 'number' && rec.audited_official_cutoff > 10 && rec.audited_official_cutoff <= 30)
-    .map(rec => rec.audited_official_cutoff as number);
-  const computedRange = thptCutoffs.length > 0
-    ? `${Math.min(...thptCutoffs).toFixed(2)} – ${Math.max(...thptCutoffs).toFixed(2)}`
-    : (combo.benchmarkRange || 'Theo đề án trường');
+    .map(rec => rec.audited_official_cutoff as number)
+    .sort((a, b) => a - b);
+  let computedRange = combo.benchmarkRange || 'Theo đề án trường';
+  if (thptCutoffs.length >= 12) {
+    const p20 = thptCutoffs[Math.floor((thptCutoffs.length - 1) * 0.20)];
+    const p85 = thptCutoffs[Math.floor((thptCutoffs.length - 1) * 0.85)];
+    computedRange = `${p20.toFixed(2)} – ${p85.toFixed(2)}`;
+  } else if (thptCutoffs.length > 0) {
+    computedRange = `${thptCutoffs[0].toFixed(2)} – ${thptCutoffs[thptCutoffs.length - 1].toFixed(2)}`;
+  }
 
   return {
     combo,

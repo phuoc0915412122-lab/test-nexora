@@ -330,7 +330,7 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
               Phân tích Bảng điểm Học tập 6 Học kỳ &amp; 2 Môn Tự chọn THPT
             </h3>
             <p className="text-xs text-slate-400">
-              Đánh giá xu hướng tiến bộ Lớp 10 ➔ Lớp 12 và quy đổi từ Điểm Học bạ sang Điểm thi THPT thực tế dự kiến
+              Đánh giá xu hướng tiến bộ Lớp 10 → Lớp 12 và quy đổi từ Điểm Học bạ sang Điểm thi THPT thực tế dự kiến
             </p>
           </div>
         </div>
@@ -630,7 +630,7 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
         <div className="rounded-2xl bg-[#121723] border border-cyan-500/40 p-5 space-y-3">
           <h4 className="text-base font-bold text-white flex items-center gap-2">
             <Target className="w-4 h-4 text-cyan-400" />
-            <span>📌 Gợi ý Chiến lược Sắp xếp Thứ tự Nguyện vọng Tối ưu (NV1 ➔ NV4)</span>
+            <span>📌 Gợi ý Chiến lược Sắp xếp Thứ tự Nguyện vọng Tối ưu (NV1 → NV4)</span>
           </h4>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs sm:text-sm">

@@ -361,15 +361,60 @@ export function resolveAuditedCareerProspects(
     };
   }
 
+  // 7B. NHÓM QUÂN ĐỘI, CÔNG AN, AN NINH & QUỐC PHÒNG (Kiểm tra trước Y tế để tránh 'tham mưu' dính 'ham')
+  if (
+    norm.includes('quan su') || 
+    norm.includes('an ninh') || 
+    norm.includes('canh sat') || 
+    norm.includes('luc quan') || 
+    norm.includes('tham muu') || 
+    norm.includes('vu khi') || 
+    norm.includes('cong an') || 
+    norm.includes('quoc phong') ||
+    norm.includes('phong thu') ||
+    norm.includes('bien phong') ||
+    norm.includes('hau can quan')
+  ) {
+    return {
+      sectorTitle: 'Lực lượng Vũ trang, Quốc phòng & An ninh Trật tự Quốc gia',
+      salaryRange: {
+        fresher: 'Được phong quân hàm Sĩ quan; 100% bao cấp học phí & sinh hoạt',
+        midLevel: 'Hệ số lương Sĩ quan theo cấp bậc + phụ cấp thâm niên nghề',
+        senior: 'Chế độ đãi ngộ sĩ quan cao cấp theo quy định Nhà nước'
+      },
+      directlyRelatedJobs: [
+        'Sĩ quan chỉ huy tác chiến / Sĩ quan tham mưu tác chiến tại các đơn vị',
+        'Sĩ quan điều tra tội phạm / Cảnh sát hình sự, kinh tế, ma túy',
+        'Chuyên viên Tác chiến không gian mạng & An ninh công nghệ cao',
+        'Kỹ sư quân sự nghiên cứu chế tạo và bảo dưỡng vũ khí khí tài',
+        'Giảng viên tại các Học viện, Nhà trường Quân đội và Công an'
+      ],
+      employers: [
+        'Bộ Quốc phòng: Các Quân khu, Quân đoàn, Quân chủng (Hải quân, PK-KQ)',
+        'Bộ Công an: Công an các tỉnh, thành phố, các Cục nghiệp vụ chuyên án',
+        'Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao (A05)',
+        'Tổng cục Công nghiệp Quốc phòng và các Viện nghiên cứu kỹ thuật quân sự',
+        'Các học viện, trường đại học thuộc lực lượng vũ trang nhân dân'
+      ],
+      keySkills: [
+        'Bản lĩnh chính trị kiên định & Tuyệt đối trung thành',
+        'Chiến thuật quân sự, võ thuật nghiệp vụ & Bắn súng chuẩn xác',
+        'Tư duy trinh sát nghiệp vụ & Pháp luật tố tụng hình sự',
+        'Kỷ luật thép & Thể lực sức bền đặc biệt'
+      ],
+      prospectSummary: `Học viên tốt nghiệp tại ${schoolLabel} được phong quân hàm Sĩ quan, bố trí công tác 100% ngay sau khi tốt nghiệp với chế độ chính sách đãi ngộ đặc thù của Nhà nước, mang lại sự ổn định và niềm vinh dự phụng sự Tổ quốc cao cả.`
+    };
+  }
+
   // 8. NHÓM Y KHOA, DƯỢC HỌC & KHOA HỌC SỨC KHỎE
   if (
     norm.includes('y khoa') || 
     norm.includes('bac si') || 
     norm.includes('duoc') || 
     norm.includes('dieu duong') || 
-    norm.includes('rang') ||
-    norm.includes('ham') ||
-    norm.includes('mat') ||
+    norm.includes('rang ham mat') ||
+    norm.includes('rang - ham - mat') ||
+    norm.includes('nha khoa') ||
     norm.includes('y te') ||
     norm.includes('y sinh') ||
     norm.includes('xet nghiem y') ||

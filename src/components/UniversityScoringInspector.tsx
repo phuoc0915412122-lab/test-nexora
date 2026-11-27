@@ -316,7 +316,7 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
     // =========================================================================
     maxScale = 30;
     formulaTitle = 'Phương thức Điểm thi V-SAT & Học bạ Bách Phân Vị Cần Thơ';
-    formulaExpression = 'Tổng 3 môn V-SAT (hoặc Học bạ) + Điểm Ưu Tiên ➔ Tra Bách Phân Vị';
+    formulaExpression = 'Tổng 3 môn V-SAT (hoặc Học bạ) + Điểm Ưu Tiên → Tra Bách Phân Vị';
 
     const tctRes = calcTCT2026(candidateProfile, 'VSAT');
     finalCalculatedScore = tctRes.finalScore;

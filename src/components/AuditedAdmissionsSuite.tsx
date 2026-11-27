@@ -1063,11 +1063,11 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                     <span className="text-blue-400">•</span>
                     <span>Hàm giảm ưu tiên Thông tư 06: {calculationResult.isPriorityReduced ? (
                       <span className="text-amber-400">
-                        Tổng điểm S = {(calculationResult.rawScore + calculationResult.bonusEffective).toFixed(2)} (≥ {(calculationResult.scaleMax * 0.75).toFixed(1)}đ) ➔ Giảm ưu tiên: [({calculationResult.scaleMax} − S) / {(calculationResult.scaleMax * 0.25).toFixed(1)}] × {calculationResult.basePriority.toFixed(2)} = +{calculationResult.effectivePriority.toFixed(3)} điểm
+                        Tổng điểm S = {(calculationResult.rawScore + calculationResult.bonusEffective).toFixed(2)} (≥ {(calculationResult.scaleMax * 0.75).toFixed(1)}đ) → Giảm ưu tiên: [({calculationResult.scaleMax} − S) / {(calculationResult.scaleMax * 0.25).toFixed(1)}] × {calculationResult.basePriority.toFixed(2)} = +{calculationResult.effectivePriority.toFixed(3)} điểm
                       </span>
                     ) : (
                       <span className="text-emerald-400">
-                        Tổng điểm S = {(calculationResult.rawScore + calculationResult.bonusEffective).toFixed(2)} (&lt; {(calculationResult.scaleMax * 0.75).toFixed(1)}đ) ➔ Hưởng trọn 100% ưu tiên gốc = +{calculationResult.effectivePriority.toFixed(2)} điểm
+                        Tổng điểm S = {(calculationResult.rawScore + calculationResult.bonusEffective).toFixed(2)} (&lt; {(calculationResult.scaleMax * 0.75).toFixed(1)}đ) → Hưởng trọn 100% ưu tiên gốc = +{calculationResult.effectivePriority.toFixed(2)} điểm
                       </span>
                     )}</span>
                   </div>

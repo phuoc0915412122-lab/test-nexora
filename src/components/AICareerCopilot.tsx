@@ -481,7 +481,7 @@ Vị trí này gắn liền chặt chẽ với chuẩn đầu ra của ngành **
 ---
 
 👉 **[CÂU HỎI TIẾP THEO]**
-Bạn có muốn hệ thống tiến hành đối chiếu toàn diện và xuất báo cáo chuỗi ảnh hưởng (Domino Effect: Ngành ➔ Tổ hợp ➔ Trường ➔ Việc làm) ngay bây giờ không?`;
+Bạn có muốn hệ thống tiến hành đối chiếu toàn diện và xuất báo cáo chuỗi ảnh hưởng (Domino Effect: Ngành → Tổ hợp → Trường → Việc làm) ngay bây giờ không?`;
     }
 
     // Step 4: Domino Effect What-If Analysis
@@ -503,12 +503,12 @@ Bạn có muốn hệ thống tiến hành đối chiếu toàn diện và xuấ
    - ✅ **Mục tiêu nghề nghiệp**: Vị trí "${prof.targetJob}" nằm trong khung năng lực chuẩn đầu ra của ngành này.
 
 2. **Chuỗi ảnh hưởng (What-If Analysis)**:
-   - **[Ngành ➔ Trường & Điểm chuẩn]**: Với mức điểm ${prof.score || 'dự kiến'}, các cơ sở đào tạo khả thi nhất gồm:
+   - **[Ngành → Trường & Điểm chuẩn]**: Với mức điểm ${prof.score || 'dự kiến'}, các cơ sở đào tạo khả thi nhất gồm:
      • *Nhóm Mơ ước/Top đầu*: Điểm chuẩn tham chiếu cao hơn 0.5 - 1.0đ. Cần nỗ lực tối đa ở môn năng khiếu hoặc môn chính.
      • *Nhóm Vừa sức (Mục tiêu chính)*: Điểm chuẩn nằm trong biên độ an toàn, xác suất đỗ 75% - 85%.
      • *Nhóm An toàn*: Điểm chuẩn thấp hơn ≥ 1.5đ, đảm bảo chắc chắn trúng tuyển đại học.
-   - **[Tổ hợp ➔ Cạnh tranh]**: Tổ hợp ${prof.combo} tạo lợi thế rõ rệt khi xét tuyển vào đúng các trường chuyên ngành.
-   - **[Ngành + Trường ➔ Việc làm]**: Học ngành ${prof.major} tại các trường uy tín sẽ mở ra cơ hội phát triển nghề nghiệp vững vàng cho vị trí "${prof.targetJob}".
+   - **[Tổ hợp → Cạnh tranh]**: Tổ hợp ${prof.combo} tạo lợi thế rõ rệt khi xét tuyển vào đúng các trường chuyên ngành.
+   - **[Ngành + Trường → Việc làm]**: Học ngành ${prof.major} tại các trường uy tín sẽ mở ra cơ hội phát triển nghề nghiệp vững vàng cho vị trí "${prof.targetJob}".
 
 ---
 
@@ -710,7 +710,7 @@ Bạn có muốn thử đổi tổ hợp khác để kiểm tra sự thay đổi
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-normal">
-                Xác định Khối &amp; Ngành ➔ Tùy Chọn Tổ Hợp ➔ Định Hướng Việc Làm ➔ Phân Tích Chuỗi Ảnh Hưởng
+                Xác định Khối &amp; Ngành → Tùy Chọn Tổ Hợp → Định Hướng Việc Làm → Phân Tích Chuỗi Ảnh Hưởng
               </p>
             </div>
           </div>

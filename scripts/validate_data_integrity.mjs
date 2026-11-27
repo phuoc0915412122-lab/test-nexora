@@ -135,6 +135,21 @@ for (const f of srcFiles) {
 }
 if (!leakedKey) ok('No hardcoded sk- API keys found in src/ or api/');
 
+// 4. Regression check for BUG-01: Military/Police majors must not match Y Dược via substring 'ham'
+const careerProspectsFile = fs.readFileSync(path.join(nxRoot, 'src/services/careerProspectsService.ts'), 'utf8');
+const idxMilitary = careerProspectsFile.indexOf('7B. NHÓM QUÂN ĐỘI');
+const idxMedical = careerProspectsFile.indexOf('8. NHÓM Y KHOA');
+if (idxMilitary === -1 || idxMedical === -1 || idxMilitary > idxMedical) {
+  fail('careerProspectsService.ts must evaluate Military/Police (7B) before Medical (8)');
+} else {
+  ok('careerProspectsService.ts evaluates Military/Police (7B) before Medical (8)');
+}
+if (careerProspectsFile.includes("norm.includes('ham')")) {
+  fail("careerProspectsService.ts still contains overly broad norm.includes('ham') matching 'tham muu'");
+} else {
+  ok("careerProspectsService.ts avoids overly broad norm.includes('ham') matching 'tham muu'");
+}
+
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

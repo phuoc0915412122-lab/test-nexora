@@ -4180,7 +4180,7 @@ ${chosenSub?.id === 'sub_neutral_balanced'
                     <span className="text-[10px] font-mono text-[#8E929F] uppercase tracking-wider">Hướng 1</span>
                     <h4 className="text-base font-bold text-white mt-0.5">Chọn Theo Trường Đại Học</h4>
                     <p className="text-xs text-[#8E929F] mt-2 leading-relaxed">
-                      Xuất phát từ ngôi trường bạn mơ ước ➔ Truy hồi các ngành đào tạo trọng điểm &amp; cơ hội việc làm đầu ra.
+                      Xuất phát từ ngôi trường bạn mơ ước → Truy hồi các ngành đào tạo trọng điểm &amp; cơ hội việc làm đầu ra.
                     </p>
                   </div>
                 </div>
@@ -4209,7 +4209,7 @@ ${chosenSub?.id === 'sub_neutral_balanced'
                     <span className="text-[10px] font-mono text-[#8E929F] uppercase tracking-wider">Hướng 2</span>
                     <h4 className="text-base font-bold text-white mt-0.5">Chọn Theo Ngành Đào Tạo</h4>
                     <p className="text-xs text-[#8E929F] mt-2 leading-relaxed">
-                      Xuất phát từ ngành bạn đam mê ➔ Truy hồi các trường top đầu xét tuyển tổ hợp này &amp; vị trí việc làm tương ứng.
+                      Xuất phát từ ngành bạn đam mê → Truy hồi các trường top đầu xét tuyển tổ hợp này &amp; vị trí việc làm tương ứng.
                     </p>
                   </div>
                 </div>
@@ -4238,7 +4238,7 @@ ${chosenSub?.id === 'sub_neutral_balanced'
                     <span className="text-[10px] font-mono text-[#8E929F] uppercase tracking-wider">Hướng 3</span>
                     <h4 className="text-base font-bold text-white mt-0.5">Chọn Theo Nghề Nghiệp</h4>
                     <p className="text-xs text-[#8E929F] mt-2 leading-relaxed">
-                      Xuất phát từ vị trí công việc thị trường cần ➔ Truy hồi chuyên ngành đào tạo chuẩn &amp; trường đại học phù hợp.
+                      Xuất phát từ vị trí công việc thị trường cần → Truy hồi chuyên ngành đào tạo chuẩn &amp; trường đại học phù hợp.
                     </p>
                   </div>
                 </div>
