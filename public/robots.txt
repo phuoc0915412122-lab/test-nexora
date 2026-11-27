@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://nx-three-chi.vercel.app/sitemap.xml
+Sitemap: https://test-nexora.vercel.app/sitemap.xml

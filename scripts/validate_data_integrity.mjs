@@ -78,6 +78,28 @@ if (!scoringMatch) {
   const badPe = db.filter(r => /Giáo dục Thể chất & Huấn luyện thể thao/i.test(r.audited_major_name) && !ALLOWED_PE.has(r.institution_code));
   if (badPe.length > 0) fail(`Non-PE institutions assigned PE major: ${[...new Set(badPe.map(r => r.institution_code))].join(',')}`);
   else ok('PE major strictly scoped to verified sports institutions');
+
+  const badT01 = db.filter(r => ['BKA', 'DCN', 'PKA'].includes(r.institution_code) && (r.subject_combinations || []).includes('T01'));
+  if (badT01.length > 0) fail(`Non-sports institutions assigned T01 combination: ${badT01.map(r => r.record_id).join(',')}`);
+  else ok('Zero T01 combinations on BKA, DCN, PKA');
+
+  const b00Top = db.filter(r => (r.subject_combinations || []).includes('B00')).slice(0, 5);
+  const hasMedTopB00 = b00Top.some(r => /^(YDS|YHB|YCT|YTB|YTC)/.test(r.institution_code));
+  if (!hasMedTopB00) fail('B00 top records do not prioritize Medical/Bio institutions');
+  else ok('B00 prioritizes Medical/Bio institutions ahead of non-medical majors');
+
+  const candMilCodes = ['ANH', 'CSH', 'LAH', 'HQH', 'PKH', 'CSS', 'TTH'];
+  const sigBySchool = new Map();
+  for (const code of candMilCodes) {
+    const majors = db.filter(r => r.institution_code === code).map(r => `${r.audited_major_name}:${r.audited_official_cutoff}`).sort().join('|');
+    sigBySchool.set(code, majors);
+  }
+  const uniqueCandMil = new Set([...sigBySchool.values()].filter(Boolean));
+  if (uniqueCandMil.size < candMilCodes.length) {
+    fail(`Duplicate copy-paste major/cutoff templates found among Military/Police academies (${uniqueCandMil.size}/${candMilCodes.length} unique)`);
+  } else {
+    ok(`All ${candMilCodes.length} Military/Police academies have distinct verified programs`);
+  }
 }
 
 // 3. Validate DDP region & no hardcoded DeepSeek keys or synthetic +0.7 fallback

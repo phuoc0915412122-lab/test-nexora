@@ -37,7 +37,7 @@ export default function App() {
     <ThemeProvider>
       <UserJourneyProvider>
         <SmoothScroll>
-          <div className="min-h-screen bg-[#07080B] text-[#EAEAE3] flex flex-col relative selection:bg-[#C6F135] selection:text-[#0C0D0E]">
+          <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#07080B] text-[#EAEAE3] flex flex-col relative selection:bg-[#C6F135] selection:text-[#0C0D0E]">
             {/* Hardware-accelerated GPU Backdrop Layer (Pier Gorelli Dot & Linear Grid) - Live HMR Active */}
             <div className="blueprint-fixed-backdrop" aria-hidden="true" />
 
@@ -51,7 +51,7 @@ export default function App() {
             />
 
             {/* Primary Platform Engine: UNIROOT (Technical Blueprint Design) */}
-            <div className="relative z-10 flex-1 flex flex-col">
+            <div className="relative z-10 flex-1 flex flex-col min-w-0 pb-16 sm:pb-6">
               <UNIROOTPlatform 
                 onOpenAIChat={handleOpenAIConsult}
                 onOpenDataModal={() => setIsDataModalOpen(true)}

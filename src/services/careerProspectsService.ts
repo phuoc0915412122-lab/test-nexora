@@ -282,13 +282,15 @@ export function resolveAuditedCareerProspects(
   }
 
   // 6. NHÓM BÁO CHÍ, TRUYỀN THÔNG & QUAN HỆ CÔNG CHÚNG
+  const isTechNetwork = norm.includes('may tinh') || norm.includes('du lieu') || norm.includes('mang') || norm.includes('vien thong') || norm.includes('iot');
   if (
-    norm.includes('bao chi') || 
+    !isTechNetwork &&
+    (norm.includes('bao chi') || 
     norm.includes('truyen thong') || 
     norm.includes('quan he cong chung') || 
-    norm.includes('pr') ||
+    /\bpr\b/.test(norm) ||
     norm.includes('xuat ban') ||
-    norm.includes('da phuong tien')
+    norm.includes('da phuong tien'))
   ) {
     return {
       sectorTitle: 'Báo chí Đa phương tiện, Quan hệ Công chúng & Truyền thông Doanh nghiệp',
@@ -449,6 +451,8 @@ export function resolveAuditedCareerProspects(
   // 9. NHÓM CÔNG NGHỆ THÔNG TIN, AI, DỮ LIỆU & AN NINH MẠNG
   if (
     norm.includes('may tinh') || 
+    norm.includes('mang may tinh') ||
+    norm.includes('truyen thong du lieu') ||
     norm.includes('phan mem') || 
     norm.includes('cntt') || 
     norm.includes('tri tue nhan tao') || 
@@ -463,7 +467,7 @@ export function resolveAuditedCareerProspects(
     norm.includes('vien tham') ||
     norm.includes('trac dia')
   ) {
-    const isAiData = norm.includes('tri tue nhan tao') || norm.includes('du lieu') || norm.includes('ai');
+    const isAiData = norm.includes('tri tue nhan tao') || norm.includes('du lieu') || /\bai\b/.test(norm);
     const isSec = norm.includes('an toan') || norm.includes('an ninh mang');
     const fresherSalary = isAiData
       ? '16 – 27 triệu/tháng'

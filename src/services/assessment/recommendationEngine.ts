@@ -60,7 +60,9 @@ const ZERO_COUNTS = (): Record<RiasecCode, number> => ({ R: 0, I: 0, A: 0, S: 0,
 
 function dimensionsAboveProfileMean(scores: RiasecScores): RiasecCode[] {
   const mean = RIASEC_CODES.reduce((sum, code) => sum + scores[code], 0) / RIASEC_CODES.length;
-  return RIASEC_CODES.filter((code) => scores[code] > mean);
+  return [...RIASEC_CODES]
+    .filter((code) => scores[code] > mean)
+    .sort((a, b) => scores[b] - scores[a]);
 }
 
 export function isValidRiasecAnswer(value: unknown): value is number {

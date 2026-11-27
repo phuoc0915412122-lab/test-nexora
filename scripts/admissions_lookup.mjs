@@ -345,7 +345,7 @@ function basePrompt(type, profile, year) {
 
 async function runGemini({ type, profile, year, apiKey, timeoutMs, env }) {
   const schema = type === 'schools' ? SCHOOL_SCHEMA : MAJOR_SCHEMA;
-  const model = cleanText(env.GEMINI_ADMISSIONS_MODEL, 100) || 'gemini-3.5-flash-lite';
+  const model = cleanText(env.GEMINI_ADMISSIONS_MODEL, 100) || 'gemini-2.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const body = {
     systemInstruction: { parts: [{ text: 'Tìm kiếm web là bắt buộc. Dữ kiện không có nguồn chính thức thì để trống, không suy đoán.' }] },
@@ -727,7 +727,7 @@ async function executeLookup({ type, profile, year, env }) {
     success: true,
     provider: 'verified-search',
     normalizer: normalized.provider,
-    modelUsed: cleanText(env.GEMINI_ADMISSIONS_MODEL, 100) || 'gemini-3.5-flash-lite',
+    modelUsed: cleanText(env.GEMINI_ADMISSIONS_MODEL, 100) || 'gemini-2.5-flash-lite',
     fromCache: false,
     analysis
   };

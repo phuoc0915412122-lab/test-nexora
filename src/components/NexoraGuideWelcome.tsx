@@ -163,23 +163,23 @@ export const NexoraGuideWelcome: React.FC<NexoraGuideWelcomeProps> = ({
   if (hasEntered) {
     return (
       <>
-        {/* Floating Guide Button (compact to avoid covering cards) */}
+        {/* Floating Guide Button (compact on mobile to avoid covering table action buttons) */}
         <motion.button
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           onClick={handleFloatingGuideClick}
-          className="fixed bottom-3 right-3 z-50 p-1 pr-3 rounded-full bg-[#0D121D]/90 border border-cyan-500/40 shadow-lg shadow-cyan-950/50 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-2 text-[11px] font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
+          className="fixed bottom-2 right-2 sm:bottom-3 sm:right-3 z-40 p-1 sm:pr-3 rounded-full bg-[#0D121D]/90 border border-cyan-500/40 shadow-lg shadow-cyan-950/50 hover:border-cyan-400 hover:scale-105 transition-all flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono text-cyan-300 backdrop-blur-md cursor-pointer group"
           title="Bấm để được Hướng dẫn viên tham vấn"
         >
           <div className="relative">
             <img
               src="/texture/guide_roamie_icon.png?v=9"
               alt="Roamie Guide"
-              className="w-7 h-7 rounded-full object-cover drop-shadow-[0_0_8px_rgba(40,196,184,0.6)] group-hover:scale-110 transition-transform"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover drop-shadow-[0_0_8px_rgba(40,196,184,0.6)] group-hover:scale-110 transition-transform"
             />
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           </div>
-          <span className="font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">
+          <span className="hidden sm:inline font-semibold text-slate-200 group-hover:text-cyan-300 transition-colors">
             Hướng dẫn viên
           </span>
         </motion.button>

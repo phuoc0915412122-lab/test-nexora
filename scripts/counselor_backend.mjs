@@ -385,7 +385,7 @@ export async function handleCounselorChatRequest({ body, headers = {}, env = pro
 
   // 1. If Gemini Key is present, call Google Gemini with resilient model fallback
   if (geminiKey) {
-    const geminiModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.8-flash'];
+    const geminiModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
     const contents = [];
     const recentHistory = Array.isArray(history) ? history.slice(-6) : [];
 
@@ -581,7 +581,7 @@ export function handleCounselorStatusRequest(env = process.env) {
   const provider = hasDeepSeek ? 'deepseek' : (hasGemini ? 'gemini' : (hasGroq ? 'groq' : 'none'));
   const model = hasDeepSeek
     ? (env.DEEPSEEK_CHAT_MODEL?.trim() || 'deepseek-chat')
-    : (hasGemini ? 'gemini-3.1-flash-lite' : (hasGroq ? 'llama-3.3-70b-versatile' : 'none'));
+    : (hasGemini ? 'gemini-2.5-flash-lite' : (hasGroq ? 'llama-3.3-70b-versatile' : 'none'));
 
   return {
     status: 200,

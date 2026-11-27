@@ -52,7 +52,7 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-              BỨC TRANH TOÀN CẢNH TƯƠNG LAI 360° (AI DEEPSEEK CLASSIFIER)
+              BỨC TRANH TOÀN CẢNH TƯƠNG LAI 360° &amp; ĐỊNH HƯỚNG NGHỀ NGHIỆP
             </span>
             <span className="text-xs font-mono text-slate-400">
               {report.generatedBy} · Lập ngày {report.reportDate}

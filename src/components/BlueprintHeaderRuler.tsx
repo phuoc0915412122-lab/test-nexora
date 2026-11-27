@@ -149,9 +149,9 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   };
 
   return (
-    <header className="w-full bg-[#07080B]/95 border-b border-[#262630]/80 backdrop-blur-md sticky top-0 z-50 text-[11px] font-mono select-none">
+    <header className="w-full max-w-full overflow-x-clip bg-[#07080B]/95 border-b border-[#262630]/80 backdrop-blur-md sticky top-0 z-50 text-[11px] font-mono select-none">
       {/* Precision Scroll Tick Ruler Bar (clean, zero overlapping badge) */}
-      <div className="relative w-full h-1.5 border-b border-[#1c1d22]/80 overflow-hidden flex items-end bg-[#07080B]">
+      <div className="relative w-full h-1 sm:h-1.5 border-b border-[#1c1d22]/80 overflow-hidden hidden sm:flex items-end bg-[#07080B]">
         <div
           ref={progressFillRef}
           className="absolute top-0 left-0 bottom-0 bg-[#3B82F6]/60 border-r border-[#60A5FA] pointer-events-none transition-[width] duration-75"
@@ -168,32 +168,35 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
       </div>
 
       {/* Real-time System Status & Update Counter Bar */}
-      <div className="w-full bg-[#080B10] border-b border-[#1A1D27] px-3 sm:px-6 py-1 text-[10px] font-mono text-slate-400 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-2 shrink-0">
+      <div className="w-full bg-[#080B10] border-b border-[#1A1D27] px-2 sm:px-6 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-mono text-slate-400 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-slate-300">
+          <span className="text-slate-300 hidden sm:inline">
             HỆ THỐNG: <strong className="text-emerald-400 font-bold">HOẠT ĐỘNG CHUẨN XÁC</strong>
+          </span>
+          <span className="text-slate-300 sm:hidden">
+            <strong className="text-emerald-400 font-bold">NEXORA 2026</strong>
           </span>
           <span className="text-slate-600">|</span>
           <span className="px-1.5 py-0.2 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 font-bold flex items-center gap-1">
             <RefreshCw className="w-2.5 h-2.5 text-cyan-400" />
-            <span>CẬP NHẬT LẦN THỨ #{SYSTEM_UPDATE_COUNT}</span>
+            <span>CẬP NHẬT #{SYSTEM_UPDATE_COUNT}</span>
           </span>
         </div>
-        <div className="flex items-center gap-3 shrink-0 text-slate-400 text-[9.5px]">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 text-slate-400 text-[9px] sm:text-[9.5px]">
           <span className="hidden md:inline">300 ĐẠI HỌC · {VERIFIED_COMBINATIONS_219.length} TỔ HỢP · KIỂM CHỨNG ĐỘC LẬP</span>
           <span className="hidden md:inline">·</span>
           <span className="hidden sm:inline">NGÀY {SYSTEM_LAST_UPDATED}</span>
           <span className="px-1.5 py-0.2 bg-[#141923] border border-[#262630] text-[#60A5FA] font-bold">
-            Cuộn {scrollPercent}%
+            {scrollPercent}%
           </span>
         </div>
       </div>
 
       {/* Consolidated Single Header Row */}
-      <div className="max-w-7xl mx-auto px-2 sm:px-6 h-13 flex items-center justify-between gap-1.5 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 h-11 sm:h-13 flex items-center justify-between gap-1 sm:gap-4">
         {/* Left: Brand Monogram & Role */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -201,25 +204,25 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
               onNavigate?.('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-1.5 sm:gap-2 text-left group cursor-pointer"
+            className="flex items-center gap-1 sm:gap-2 text-left group cursor-pointer"
           >
-            <span className="font-bold text-white text-base sm:text-lg tracking-tight font-sans group-hover:text-[#60A5FA] transition-colors">
+            <span className="font-bold text-white text-sm sm:text-lg tracking-tight font-sans group-hover:text-[#60A5FA] transition-colors">
               NX.
             </span>
-            <div className="flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-xs font-mono text-[#D1D5DB] tracking-wider uppercase">
+            <div className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-[#D1D5DB] tracking-wider uppercase">
               <span className="font-semibold text-white">NEXORA</span>
-              <span className="text-slate-500 hidden sm:inline">/</span>
+              <span className="text-slate-500">/</span>
               <span className="text-slate-300 hidden md:inline text-[11px] font-medium">WEBSITE HỖ TRỢ HƯỚNG NGHIỆP</span>
             </div>
           </button>
         </div>
 
         {/* Center: Consolidated Nav Tabs */}
-        <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1">
+        <div className="flex items-center gap-0.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 min-w-0">
           {[
             { id: 'home', num: '01', full: 'Cố Vấn & Tuyển Sinh', short: 'Cố Vấn' },
             { id: 'to-hop', num: '02', full: 'Tra Cứu Tổ Hợp', short: 'Tổ Hợp' },
-            { id: 'truong', num: '03', full: 'Tra Cứu 300 Trường', short: '300 Trường' },
+            { id: 'truong', num: '03', full: 'Tra Cứu 300 Trường', short: 'Trường' },
           ].map((tab) => {
             const isActive = currentTab === tab.id || (tab.id === 'to-hop' && (currentTab === 'to-hop-detail' || currentTab === 'to-hop')) || (tab.id === 'truong' && (currentTab === 'truong-detail' || currentTab === 'truong'));
             return (
@@ -347,22 +350,22 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
       </div>
 
       {/* Top-of-Page Self-Input DeepSeek API Key Bar */}
-      <div className="w-full bg-[#0A0D14] border-t border-[#1D2230] px-3 sm:px-6 py-1.5">
+      <div className="w-full bg-[#0A0D14] border-t border-[#1D2230] px-2 sm:px-6 py-1 sm:py-1.5">
         <form
           onSubmit={handleSaveAndTestDeepSeek}
-          className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px]"
+          className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]"
         >
-          <div className="flex items-center gap-2 shrink-0">
-            <KeyRound className="w-3.5 h-3.5 text-[#60A5FA]" />
+          <div className="flex items-center gap-1.5 shrink-0">
+            <KeyRound className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#60A5FA]" />
             <span className="font-bold text-slate-200 uppercase tracking-wide">
-              DeepSeek API Key:
+              DeepSeek Key:
             </span>
             <span className="hidden md:inline text-slate-400 text-[10px]">
               (Tự nhập khóa cá nhân — lưu cục bộ trên trình duyệt)
             </span>
           </div>
 
-          <div className="flex flex-1 min-w-[230px] max-w-xl items-center gap-1.5">
+          <div className="flex flex-1 min-w-0 max-w-xl items-center gap-1 sm:gap-1.5">
             <div className="relative flex-1">
               <input
                 type={showKeyText ? 'text' : 'password'}

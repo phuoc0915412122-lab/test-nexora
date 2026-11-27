@@ -2,7 +2,7 @@ import 'dotenv/config';
 
 const DEFAULT_KEY = '';
 const key = process.env.GEMINI_API_KEY || DEFAULT_KEY;
-const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${key}`;
+const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${key}`;
 
 const prompt = `Bạn là Hệ thống Trí Tuệ Nhân Tạo Hướng Nghiệp NEXORA.
 Phân tích hồ sơ học sinh:

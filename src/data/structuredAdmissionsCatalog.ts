@@ -45,7 +45,8 @@ export const CULTURAL_SUBJECTS_META: Array<{
   { key: 'history', label: 'Lịch sử' },
   { key: 'geography', label: 'Địa lý' },
   { key: 'informatics', label: 'Tin học' },
-  { key: 'economicLegal', label: 'GDKT & PL' }
+  { key: 'economicLegal', label: 'GDKT & PL' },
+  { key: 'technology', label: 'Công nghệ' }
 ];
 
 export interface MBTIProfileMeta {
@@ -330,6 +331,9 @@ const ELECTIVE_COMBO_MAPPING: Array<{
   { code: 'D15', name: 'Ngữ văn – Địa lý – Tiếng Anh', subjects: ['literature', 'geography', 'english'] },
   { code: 'D66', name: 'Ngữ văn – GDKT&PL – Tiếng Anh', subjects: ['literature', 'economicLegal', 'english'] },
   { code: 'D84', name: 'Toán – GDKT&PL – Tiếng Anh', subjects: ['math', 'economicLegal', 'english'] },
+  { code: 'X03', name: 'Toán – Ngữ văn – Công nghệ', subjects: ['math', 'literature', 'technology'] },
+  { code: 'X07', name: 'Toán – Vật lý – Công nghệ', subjects: ['math', 'physics', 'technology'] },
+  { code: 'X27', name: 'Toán – Công nghệ – Tiếng Anh', subjects: ['math', 'technology', 'english'] },
   { code: 'C00', name: 'Ngữ văn – Lịch sử – Địa lý', subjects: ['literature', 'history', 'geography'] }
 ];
 
@@ -476,17 +480,27 @@ export function analyzeSemesterGradebook(
   }
 
   const [c1, c2, c3] = chosenCombo.subjects;
+  const hasFullComboScores =
+    best12Score > 0 ||
+    (typeof grade12Map[c1] === 'number' &&
+      typeof grade12Map[c2] === 'number' &&
+      typeof grade12Map[c3] === 'number');
+
   const grade12ComboScore = best12Score > 0
     ? best12Score
-    : Number(((grade12Map[c1] || 8.5) + (grade12Map[c2] || 8.5) + (grade12Map[c3] || 8.5)).toFixed(2));
-  const avg6SemComboScore = Number(((avg6Map[c1] || grade12Map[c1] || 8.3) + (avg6Map[c2] || grade12Map[c2] || 8.3) + (avg6Map[c3] || grade12Map[c3] || 8.3)).toFixed(2));
+    : hasFullComboScores
+      ? Number((grade12Map[c1] + grade12Map[c2] + grade12Map[c3]).toFixed(2))
+      : 0;
+  const avg6SemComboScore = hasFullComboScores
+    ? Number(((avg6Map[c1] ?? grade12Map[c1]) + (avg6Map[c2] ?? grade12Map[c2]) + (avg6Map[c3] ?? grade12Map[c3])).toFixed(2))
+    : 0;
 
-  // Realistic National Graduation Exam estimation from transcript score:
-  // Transcript 28.1/30 -> Real exam typically 25.5 - 27.5/30 (deflation of ~0.6 to 2.6 pts due to exam differentiation)
-  const estLow = Number(Math.max(15, Math.min(29.0, grade12ComboScore - 2.6)).toFixed(2));
-  const estHigh = Number(Math.max(estLow + 0.5, Math.min(29.5, grade12ComboScore - 0.6)).toFixed(2));
-  const estMid = Number(((estLow + estHigh) / 2).toFixed(2));
+  // Realistic National Graduation Exam estimation from transcript score (only when candidate has entered scores):
+  const estLow = hasFullComboScores ? Number(Math.max(12, Math.min(29.0, grade12ComboScore - 2.6)).toFixed(2)) : 0;
+  const estHigh = hasFullComboScores ? Number(Math.max(estLow + 0.5, Math.min(29.5, grade12ComboScore - 0.6)).toFixed(2)) : 0;
+  const estMid = hasFullComboScores ? Number(((estLow + estHigh) / 2).toFixed(2)) : 0;
 
+  const hasAnyEnteredScore = rows.some(r => !r.notStudied && (r.avgGrade12 !== null || r.avg6Semesters !== null));
   const strongestSubjects = [...rows]
     .filter(r => !r.notStudied && r.avgGrade12 !== null)
     .sort((a, b) => (b.avgGrade12 || 0) - (a.avgGrade12 || 0))
@@ -494,15 +508,19 @@ export function analyzeSemesterGradebook(
     .map(r => `${r.label} (${r.avgGrade12})`);
 
   const risingSubjects = rows.filter(r => r.trendLabel.startsWith('Tăng mạnh')).map(r => r.label);
-  const seniorGrowthNote = risingSubjects.length > 0
-    ? `Điểm các môn ${risingSubjects.join(', ')} tăng rõ rệt ở lớp 12, cho thấy đà bứt phá rất tốt trước kỳ thi.`
-    : 'Phong độ học tập duy trì ổn định qua cả 3 năm THPT.';
+  const seniorGrowthNote = !hasAnyEnteredScore
+    ? 'Chưa nhập điểm học bạ hoặc điểm thi thử THPT — hãy nhập điểm ở Tab 2 để đánh giá đà tăng trưởng.'
+    : risingSubjects.length > 0
+      ? `Điểm các môn ${risingSubjects.join(', ')} tăng rõ rệt ở lớp 12, cho thấy đà bứt phá rất tốt trước kỳ thi.`
+      : 'Phong độ học tập duy trì ổn định trong dữ liệu đã nhập.';
 
   const litRow = rows.find(r => r.key === 'literature');
   const mathRow = rows.find(r => r.key === 'math');
-  const weakestMandatoryNote = (litRow?.avgGrade12 ?? 8) < (mathRow?.avgGrade12 ?? 8.5)
-    ? `Ngữ văn (TB lớp 12: ${litRow?.avgGrade12 ?? 8.0}) thấp hơn nhóm môn tự nhiên; vì Văn là môn thi bắt buộc của kỳ thi tốt nghiệp THPT nên em cần giữ mức ổn định từ 7.5–8.0 trở lên.`
-    : 'Các môn bắt buộc (Toán, Ngữ văn) đều đạt nền tảng an toàn cao.';
+  const weakestMandatoryNote = !hasAnyEnteredScore
+    ? 'Chưa có dữ liệu điểm Toán và Ngữ văn để so sánh độ cân bằng giữa hai môn bắt buộc.'
+    : litRow?.avgGrade12 != null && mathRow?.avgGrade12 != null && litRow.avgGrade12 < mathRow.avgGrade12
+      ? `Ngữ văn (TB lớp 12: ${litRow.avgGrade12}) thấp hơn Toán (${mathRow.avgGrade12}); vì Văn là môn thi bắt buộc nên cần giữ mức ổn định.`
+      : 'Các môn bắt buộc đã nhập hiện duy trì nền tảng ổn định.';
 
   return {
     subjectRows: rows,
@@ -1361,8 +1379,23 @@ export function buildStructuredFuturePanorama(params: {
   chosenMajorName?: string;
 }): FuturePanoramaReport {
   const name = (params.studentName || '').trim() || 'Học sinh NEXORA';
-  const mbtiKey = (params.mbtiType || 'ESFJ').toUpperCase();
-  const mbti = MBTI_PROFILES_CATALOG[mbtiKey] || MBTI_PROFILES_CATALOG.ESFJ;
+  const mbtiKey = (params.mbtiType || '').trim().toUpperCase();
+  const hasMbti = Boolean(mbtiKey && MBTI_PROFILES_CATALOG[mbtiKey]);
+  const mbti: MBTIProfileMeta = hasMbti
+    ? MBTI_PROFILES_CATALOG[mbtiKey]
+    : {
+        code: 'Chưa đo',
+        title: 'Chưa xác định nhóm tính cách MBTI (Khuyến nghị làm 12 câu MBTI)',
+        archetype: 'Hồ sơ mở · Linh hoạt định vị vai trò theo sở thích và năng lực thực tế',
+        summary: 'Chưa có kết quả MBTI chính thức. Em có thể làm nhanh bài trắc nghiệm 12 câu MBTI để hệ thống gợi ý vai trò nghề nghiệp phù hợp tính cách.',
+        coreTraits: ['Đang chờ hoàn thành khảo sát tính cách 4 trục E/I - S/N - T/F - J/P'],
+        workplaceStrengths: ['Linh hoạt thích nghi theo nhóm ngành mục tiêu'],
+        blindspots: 'Chưa có dữ liệu điểm mù hành vi từ MBTI.',
+        generalFitCareers: [],
+        techHybridRoles: [],
+        businessHybridRoles: [],
+        communicationAdvice: 'Hoàn thành bài kiểm tra MBTI 12 câu sẽ giúp định vị vai trò làm việc (chuyên sâu kỹ thuật hay điều phối đội nhóm) sát hơn.'
+      };
 
   const rScore = typeof params.riasecScores.R === 'number' ? params.riasecScores.R : 0;
   const iScore = typeof params.riasecScores.I === 'number' ? params.riasecScores.I : 0;
@@ -1912,7 +1945,7 @@ export const MBTI_ASSESSMENT_QUESTIONS_12: MbtiAssessmentQuestion[] = [
     axisId: 'EI',
     scenario: 'Câu 2/12 (Năng lượng): Sau một tuần học tập và thi cử căng thẳng, cách nào giúp em hồi phục năng lượng tốt nhất?',
     optionA: { pole: 'E', text: 'Đi chơi, gặp gỡ bạn bè, tham gia câu lạc bộ hoặc hoạt động tập thể đông vui.' },
-    optionB: { pole: 'I', text: 'Ở trong không gian riêng yên tĩnh để chơi game, đọc sách, nghe nhạc hoặccode một mình.' }
+    optionB: { pole: 'I', text: 'Ở trong không gian riêng yên tĩnh để chơi game, đọc sách, nghe nhạc hoặc code một mình.' }
   },
   {
     id: 3,

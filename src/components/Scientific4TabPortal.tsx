@@ -13,6 +13,7 @@ import {
   type GeneratedUniversityRecommendation
 } from '../services/geminiService';
 import { Loader2, Sparkles } from 'lucide-react';
+import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
   MBTI_PROFILES_CATALOG,
   MBTI_DICHOTOMY_AXES,
@@ -227,7 +228,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       history: '',
       geography: '',
       informatics: '',
-      economicLegal: ''
+      economicLegal: '',
+      technology: ''
     }
   );
 
@@ -294,6 +296,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [isGeneratingPanorama, setIsGeneratingPanorama] = useState(false);
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
   const [aiGeneratedMajors, setAiGeneratedMajors] = useState<AIGeneratedMajorRecommendation[]>([]);
+  const [diagnosisUsedRealAI, setDiagnosisUsedRealAI] = useState(false);
+  const [schoolsUsedRealAI, setSchoolsUsedRealAI] = useState(false);
   type Step1NodeKey = 'hub' | 'holland' | 'traits' | 'scores';
   const [step1Node, setStep1Node] = useState<Step1NodeKey>('hub');
   const [step1Phase, setStep1Phase] = useState<'holland' | 'profile'>('holland');
@@ -314,9 +318,11 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [liveSchoolResearchRefresh, setLiveSchoolResearchRefresh] = useState(0);
   const liveSchoolResearchCache = useRef(new Map<string, LiveSchoolResearchResult>());
   const forceNextSchoolResearchRef = useRef(false);
-  const [maxTuition, setMaxTuition] = useState<number | null>(400);
+  const [maxTuition, setMaxTuition] = useState<number | null>(() =>
+    savedDossier && 'maxTuition' in savedDossier ? savedDossier.maxTuition : 400
+  );
   const [targetRegionFilter, setTargetRegionFilter] = useState<'ALL' | 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>('ALL');
-  const [priorityRegion, setPriorityRegion] = useState<'KV1' | 'KV2-NT' | 'KV2' | 'KV3'>('KV2');
+  const [priorityRegion, setPriorityRegion] = useState<'KV1' | 'KV2-NT' | 'KV2' | 'KV3'>('KV3');
   const [priorityObject, setPriorityObject] = useState<'DT_0' | 'DT_NHOM_1' | 'DT_NHOM_2'>('DT_0');
 
   // =========================================================================
@@ -699,13 +705,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   };
 
   // Đặt lại toàn bộ hồ sơ học sinh về trạng thái sạch
-  const handleResetCleanDossier = () => {
-    sfx.playUiClick();
+  const resetWorkspaceDossier = () => {
     setStudentName('');
     setMbtiType('');
     setMbtiQuizAnswers({});
     setRiasecScores({ R: '', I: '', A: '', S: '', E: '', C: '' });
     setRiasecProfile(null);
+    setRiasecMode('survey');
     setCareerInterests('');
     setCareerStrengths('');
     setCareerWeaknesses('');
@@ -719,7 +725,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       history: '',
       geography: '',
       informatics: '',
-      economicLegal: ''
+      economicLegal: '',
+      technology: ''
     });
     setAptitudeScores({
       apt_hinhHoa: '',
@@ -734,16 +741,40 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     });
     setElectiveSubjects(['physics', 'english']);
     setSemesterGradebook(createEmptySemesterGradebook());
+    setMaxTuition(null);
+    setSelectedRegions(['NAM', 'DBSCL']);
+    setPriorityRegion('KV3');
+    setPriorityObject('DT_0');
+    setExpectedScoreInput('');
+    setSelectedMajorCode(null);
+    setSelectedComboCode(null);
+    setSelectedSchoolCode(null);
+    setTargetJob('');
+    setMajorSearchQuery('');
+    setSchoolSearchQuery('');
+    setSchoolMatchFilter('ALL');
+    setShowSuggestedSchools(false);
+    setShowAllSchools(false);
     setAiGeneratedMajors([]);
+    setAiGeneratedSchools([]);
     setGeminiDiagnosis(null);
     setPanoramaReport(null);
+    setDiagnosisUsedRealAI(false);
+    setSchoolsUsedRealAI(false);
     setHasAnalyzedMajor(false);
     setHasGeneratedSchools(false);
+    setIsAnalyzingSchoolsWithAI(false);
+    setAiSchoolSummary(null);
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.removeItem(STUDENT_DOSSIER_STORAGE_KEY);
       } catch {}
     }
+  };
+
+  const handleResetCleanDossier = () => {
+    sfx.playUiClick();
+    resetWorkspaceDossier();
   };
 
   const toggleRegionSelection = (reg: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL') => {
@@ -788,10 +819,18 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         maxTuition: maxTuition ?? 400,
         careerInterests: careerInterests,
         careerStrengths: careerStrengths,
+        careerWeaknesses: careerWeaknesses,
         mbtiType,
         estimatedExamRange: gradebookSummary.estimatedExamRange,
         grade12ComboScore: gradebookSummary.grade12ComboScore
       });
+
+      const usedRealAI = Boolean(
+        res.modelUsed &&
+        !String(res.modelUsed).includes('Đối chiếu') &&
+        !String(res.modelUsed).includes('Động cơ')
+      );
+      setSchoolsUsedRealAI(usedRealAI);
 
       if (res.success && res.schools && res.schools.length > 0) {
         setAiGeneratedSchools(res.schools);
@@ -863,6 +902,12 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       }
 
       if (res.success && res.diagnosis) {
+        const usedRealAI = Boolean(
+          res.modelUsed &&
+          !String(res.modelUsed).includes('Động cơ Cân bằng Đa chiều') &&
+          !String(res.modelUsed).includes('Offline')
+        );
+        setDiagnosisUsedRealAI(usedRealAI);
         setGeminiDiagnosis(res.diagnosis);
         const rawRecs = res.diagnosis.recommendations || [];
         const catalogList = CAREER_CATALOG as any[];
@@ -951,7 +996,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       C02: ['literature', 'math', 'chemistry'],
       C03: ['literature', 'math', 'history'],
       C04: ['literature', 'math', 'geography'],
-      C14: ['literature', 'history', 'economicLegal'],
+      C14: ['math', 'literature', 'economicLegal'],
       C19: ['literature', 'history', 'economicLegal'],
       C20: ['literature', 'geography', 'economicLegal'],
       D01: ['math', 'literature', 'english'],
@@ -964,7 +1009,11 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       D66: ['literature', 'economicLegal', 'english'],
       D78: ['literature', 'history', 'english'],
       D84: ['math', 'economicLegal', 'english'],
-      X06: ['math', 'informatics', 'english'],
+      X03: ['math', 'literature', 'technology'],
+      X06: ['math', 'physics', 'informatics'],
+      X07: ['math', 'physics', 'technology'],
+      X26: ['math', 'informatics', 'english'],
+      X27: ['math', 'technology', 'english'],
       // Aptitude combinations
       H00: ['literature', 'apt_hinhHoa', 'apt_trangTri'],
       H01: ['math', 'literature', 'apt_hinhHoa'],
@@ -977,7 +1026,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       N00: ['literature', 'apt_thamAm', 'apt_thanhNhac'],
       N01: ['literature', 'apt_thamAm', 'apt_thanhNhac'],
       T00: ['math', 'biology', 'apt_theThao'],
-      T01: ['math', 'chemistry', 'apt_theThao'],
+      T01: ['math', 'literature', 'apt_theThao'],
       M00: ['math', 'literature', 'apt_mamNon'],
       M01: ['literature', 'history', 'apt_mamNon'],
       R00: ['literature', 'history', 'apt_baoChi'],
@@ -1033,7 +1082,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const stratifiedSchools = useMemo(() => {
     const institutionsByCode = new Map(AUDITED_INSTITUTIONS_300.map((institution) => [institution.institution_code, institution]));
     const schoolQuery = schoolSearchQuery.trim().toLocaleLowerCase('vi');
+    const weaknessNorm = careerWeaknesses.toLocaleLowerCase('vi');
+    const avoidMedByWeakness = /(sợ máu|không chịu được máu|sợ bệnh viện)/.test(weaknessNorm);
     const visibleInstitutions = AUDITED_INSTITUTIONS_300.filter((institution) => {
+      if (avoidMedByWeakness && institution.primary_sector === 'Y_DUOC_SUC_KHOE') return false;
       if (targetRegionFilter !== 'ALL' && getRegionFromProvinceCity(institution.verified_province_city) !== targetRegionFilter) return false;
       if (schoolQuery) {
         const searchableSchool = [institution.official_name, institution.institution_code, institution.verified_province_city]
@@ -1159,29 +1211,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // Reset entire session
   const handleResetAll = () => {
     sfx.playUiClick();
+    resetWorkspaceDossier();
     setHasMajorChoice(null);
-    setHasAnalyzedMajor(false);
-    setSelectedMajorCode(null);
-    setSelectedComboCode(null);
-    setSelectedSchoolCode(null);
-    setTargetJob('');
-    setExpectedScoreInput('');
-    setCareerInterests('');
-    setCareerStrengths('');
-    setCareerWeaknesses('');
-    setMajorSearchQuery('');
     setStep1Phase('holland');
-    setRiasecProfile(null);
-    setRiasecScores({ R: '', I: '', A: '', S: '', E: '', C: '' });
-    setRiasecMode('survey');
-    setSchoolSearchQuery('');
-    setSchoolMatchFilter('ALL');
-    setShowSuggestedSchools(false);
-    setShowAllSchools(false);
-    setAiGeneratedSchools([]);
-    setHasGeneratedSchools(false);
-    setIsAnalyzingSchoolsWithAI(false);
-    setAiSchoolSummary(null);
     setActiveTab('tab-major');
   };
 
@@ -1242,13 +1274,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const readyInputsCount = (hasHollandData ? 1 : 0) + (hasTraitsData ? 1 : 0) + (hasScoresData ? 1 : 0);
 
   return (
-    <div className="career-flow w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 font-sans text-slate-100 space-y-6">
+    <div className="career-flow w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-8 font-sans text-slate-100 space-y-6">
 
       {/* =========================================================================
           BƯỚC 1: XÁC ĐỊNH NGÀNH HỌC
           ========================================================================= */}
       {activeTab === 'tab-major' && (
-        <section ref={activeSelectionRef} className="space-y-5 scroll-mt-28">
+        <section ref={activeSelectionRef} className="space-y-5 scroll-mt-40 sm:scroll-mt-36">
           {(hasMajorChoice === 'YES' || hasMajorChoice === 'NO') && (
             <div className="space-y-5">
               {/* =========================================================================
@@ -1269,9 +1301,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           </span>
                           <span className="text-xs text-slate-400 font-mono">VÒNG TRÒN THAM SỐ &amp; CHẨN ĐOÁN</span>
                         </div>
-                        <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
+                        <h1 className="text-xl sm:text-2xl font-bold text-white mt-1">
                           Hệ Thống Phân Tích &amp; Chẩn Đoán Ngành Học Toàn Diện
-                        </h2>
+                        </h1>
                         <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mt-0.5">
                           Hệ thống tổng hợp đồng thời cả <strong>3 nguồn thông số</strong> (Mật mã Holland + Sở thích/Điểm yếu + Bảng điểm thi) để đưa ra chẩn đoán khách quan, đa chiều và triệt tiêu mọi thiên lệch.
                         </p>
@@ -1511,7 +1543,11 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
-                            <h3 className="text-lg font-bold text-white">Kết quả phân tích &amp; Đề xuất 9 ngành tiềm năng từ AI</h3>
+                            <h3 className="text-lg font-bold text-white">
+                              {diagnosisUsedRealAI
+                                ? 'Kết quả phân tích & Đề xuất 9 ngành tiềm năng từ AI'
+                                : 'Kết quả phân tích & Đề xuất 9 ngành tiềm năng (CSDL chuẩn hóa)'}
+                            </h3>
                           </div>
                           <p className="text-xs text-slate-300 mt-1">
                             Phân tích cá nhân hóa đa chiều (Sở thích + Năng lực + Điểm yếu + Bảng điểm + Mật mã Holland).
@@ -1537,7 +1573,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         <div className="p-3.5 rounded-xl bg-blue-950/30 border border-blue-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-2.5">
                           <span className="text-base text-blue-400 mt-0.5">🧠</span>
                           <div>
-                            <span className="font-bold text-blue-300 font-mono block text-xs uppercase tracking-wider mb-0.5">Nhận định chuyên sâu từ Cố vấn AI:</span>
+                            <span className="font-bold text-blue-300 font-mono block text-xs uppercase tracking-wider mb-0.5">
+                              {diagnosisUsedRealAI ? 'Nhận định chuyên sâu từ Cố vấn AI:' : 'Nhận định tổng hợp từ CSDL Chuẩn hóa:'}
+                            </span>
                             <p>{geminiDiagnosis.user_profile_summary}</p>
                           </div>
                         </div>
@@ -2449,7 +2487,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                             Tổ hợp tối ưu: <strong className="text-emerald-300">{gradebookSummary.primaryComboCode}</strong> ({gradebookSummary.primaryComboName})
                           </div>
                           <div className="text-white font-mono font-bold">
-                            TB Lớp 12: {gradebookSummary.grade12ComboScore}/30 ➔ Điểm thi ước tính: {gradebookSummary.estimatedExamRange[0]}–{gradebookSummary.estimatedExamRange[1]}/30
+                            {gradebookSummary.grade12ComboScore > 0
+                              ? `TB Lớp 12: ${gradebookSummary.grade12ComboScore}/30 ➔ Điểm thi ước tính: ${gradebookSummary.estimatedExamRange[0]}–${gradebookSummary.estimatedExamRange[1]}/30`
+                              : 'Chưa nhập đủ điểm 3 môn của tổ hợp để ước tính điểm thi'}
                           </div>
                         </div>
                       </div>
@@ -2572,21 +2612,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     <div>
                       <h4 className="mb-3 text-base font-bold text-white flex items-center gap-2">
                         <span>📚</span>
-                        <span>Điểm 10 môn học văn hóa</span>
+                        <span>Điểm {CULTURAL_SUBJECTS_META.length} môn học văn hóa</span>
                       </h4>
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        {[
-                          { key: 'math', label: 'Toán' },
-                          { key: 'literature', label: 'Ngữ văn' },
-                          { key: 'english', label: 'Tiếng Anh' },
-                          { key: 'physics', label: 'Vật lý' },
-                          { key: 'chemistry', label: 'Hóa học' },
-                          { key: 'biology', label: 'Sinh học' },
-                          { key: 'history', label: 'Lịch sử' },
-                          { key: 'geography', label: 'Địa lý' },
-                          { key: 'informatics', label: 'Tin học' },
-                          { key: 'economicLegal', label: 'GDKT & PL' }
-                        ].map((subject) => (
+                        {CULTURAL_SUBJECTS_META.map((subject) => (
                           <label key={subject.key} className="space-y-1 text-sm font-medium text-white block bg-[#141923] p-3 rounded-xl border border-slate-800">
                             <span className="text-slate-300 block">{subject.label}</span>
                             <input
@@ -2767,23 +2796,40 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
                     <div className="text-sm text-slate-300 font-mono">
                       {combo.hasData ? <>Điểm tham khảo: <strong className="text-blue-300 font-bold">{combo.officialScore}đ</strong></> : <span className="text-slate-400">Nhập điểm để so sánh tổ hợp này</span>}
-                      {combo.effectivePriority > 0 && <span className="text-blue-300 text-sm ml-1">(+ {combo.effectivePriority}đ ưu tiên TT06)</span>}
+                      {combo.effectivePriority > 0 && <span className="text-blue-300 text-sm ml-1">(+ {Number(combo.effectivePriority).toFixed(2)}đ ưu tiên TT06)</span>}
                     </div>
 
                     <div className="text-sm text-slate-400">
-                      {combo.code === 'A00' ? 'Toán – Vật lý – Hóa học' :
-                       combo.code === 'A01' ? 'Toán – Vật lý – Tiếng Anh' :
-                       combo.code === 'B00' ? 'Toán – Hóa học – Sinh học' :
-                       combo.code === 'D01' ? 'Toán – Ngữ văn – Tiếng Anh' :
-                       combo.code === 'C00' ? 'Ngữ văn – Lịch sử – Địa lý' :
-                       combo.code === 'H00' ? 'Ngữ văn – Hình họa – Bố cục màu' :
-                       combo.code === 'V00' ? 'Toán – Vật lý – Vẽ mỹ thuật' :
-                       combo.code === 'N00' ? 'Ngữ văn – Thẩm âm – Thanh nhạc' :
-                       combo.code === 'T00' ? 'Toán – Sinh học – Năng khiếu Thể thao' :
-                       combo.code === 'M00' ? 'Toán – Ngữ văn – Năng khiếu Mầm non' :
-                       combo.code === 'R00' ? 'Ngữ văn – Lịch sử – Năng khiếu Báo chí' :
-                       combo.code === 'S00' ? 'Ngữ văn – Năng khiếu Sân khấu 1 – Năng khiếu Sân khấu 2' :
-                       'Tổ hợp chuẩn Bộ GD&ĐT'}
+                      {(() => {
+                        const verifiedMeta = VERIFIED_COMBINATIONS_219.find((c) => c.code === combo.code);
+                        if (verifiedMeta?.subjects?.length) {
+                          return verifiedMeta.subjects.join(' – ');
+                        }
+                        const SUBJECT_LABEL_BY_KEY: Record<string, string> = {
+                          math: 'Toán',
+                          literature: 'Ngữ văn',
+                          english: 'Tiếng Anh',
+                          physics: 'Vật lý',
+                          chemistry: 'Hóa học',
+                          biology: 'Sinh học',
+                          history: 'Lịch sử',
+                          geography: 'Địa lý',
+                          informatics: 'Tin học',
+                          economicLegal: 'GDKT & PL',
+                          technology: 'Công nghệ'
+                        };
+                        const mapped = combo.code === 'S00'
+                          ? ['Ngữ văn', 'Năng khiếu Sân khấu 1', 'Năng khiếu Sân khấu 2']
+                          : combo.code === 'X06'
+                            ? ['Toán', 'Vật lý', 'Tin học']
+                            : combo.code === 'X26'
+                              ? ['Toán', 'Tin học', 'Tiếng Anh']
+                              : combo.code === 'T01'
+                                ? ['Toán', 'Ngữ văn', 'Năng khiếu TDTT']
+                                : null;
+                        if (mapped) return mapped.join(' – ');
+                        return SUBJECT_LABEL_BY_KEY[combo.code] || 'Tổ hợp chuẩn Bộ GD&ĐT';
+                      })()}
                     </div>
 
                     <div className="pt-1 flex items-center justify-between text-sm font-bold text-blue-300">
@@ -2969,7 +3015,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                   <h4 className="font-bold text-white text-base flex items-center gap-2">
                     <span className="text-blue-400 font-mono">✦</span>
-                    Trường đại học do AI đề xuất cho ngành {currentMajor?.name}:
+                    {schoolsUsedRealAI
+                      ? `Trường đại học do AI đề xuất cho ngành ${currentMajor?.name}:`
+                      : `Trường đại học đối chiếu từ CSDL chuẩn cho ngành ${currentMajor?.name}:`}
                   </h4>
                   <span className="text-xs font-mono text-slate-400">
                     Phân tầng chiến lược: Mơ ước · Vừa sức · An toàn
@@ -3018,7 +3066,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                 <div className="flex items-center justify-between text-[11px]">
                                   <span className="text-slate-400">Chênh lệch hồ sơ:</span>
                                   <span className={`font-mono font-semibold ${school.margin >= 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                                    {school.margin >= 0 ? `+${school.margin}đ (Vừa sức)` : `${school.margin}đ (Mơ ước)`}
+                                    {school.margin >= 0 ? `+${school.margin}đ` : `${school.margin}đ`} ({school.tier})
                                   </span>
                                 </div>
                               )}

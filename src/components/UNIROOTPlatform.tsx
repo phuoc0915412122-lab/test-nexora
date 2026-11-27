@@ -1342,7 +1342,9 @@ const CombinationsCatalogView: React.FC<{
                     <div className="flex items-center gap-2 text-[11px] text-[#8E929F]">
                       <span className="font-semibold text-white">{matchingSchoolsCount}</span> trường
                       <span>·</span>
-                      <span className="text-[#3B82F6] font-semibold">{benchmarkRange}đ</span>
+                      <span className="text-[#3B82F6] font-semibold">
+                        {/\d$/.test(String(benchmarkRange).trim()) ? `${benchmarkRange}đ` : benchmarkRange}
+                      </span>
                     </div>
                     <span className="text-[#60A5FA] group-hover:translate-x-1 transition-transform font-bold text-[11px] flex items-center gap-1">
                       Khám phá lộ trình →
@@ -3083,11 +3085,26 @@ const UniversitiesListView: React.FC<{
   const [sectorFilter, setSectorFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [locationFilter, setLocationFilter] = useState('All');
+  const [methodFilter, setMethodFilter] = useState('All');
   const [visibleCount, setVisibleCount] = useState<number>(36);
+
+  const majorStatsBySchool = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    for (const rec of AUDITED_MAJOR_METHOD_SCORING_DB) {
+      if (!rec.institution_code || !rec.audited_major_name) continue;
+      let set = map.get(rec.institution_code);
+      if (!set) {
+        set = new Set<string>();
+        map.set(rec.institution_code, set);
+      }
+      set.add(rec.audited_major_name);
+    }
+    return map;
+  }, []);
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [searchTerm, sectorFilter, statusFilter, locationFilter]);
+  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter]);
 
   const filtered = useMemo(() => {
     const q = removeVietnameseTones(searchTerm);
@@ -3095,10 +3112,20 @@ const UniversitiesListView: React.FC<{
       const matchSearch = !q || 
         u.code.toLowerCase().includes(q) || 
         removeVietnameseTones(u.official_name).includes(q) || 
-        removeVietnameseTones(u.verified_province_city).includes(q);
+        removeVietnameseTones(u.verified_province_city).includes(q) ||
+        (u.latest_admission_methods || []).some(m => removeVietnameseTones(m).includes(q));
       const matchSector = sectorFilter === 'All' || u.primary_sector === sectorFilter;
       const matchStatus = statusFilter === 'All' || u.institution_status === statusFilter;
       
+      let matchMethod = true;
+      if (methodFilter !== 'All') {
+        const methodsJoined = removeVietnameseTones((u.latest_admission_methods || []).join(' '));
+        if (methodFilter === 'THPT') matchMethod = methodsJoined.includes('thpt') || methodsJoined.includes('tot nghiep');
+        else if (methodFilter === 'DGNL') matchMethod = methodsJoined.includes('dgnl') || methodsJoined.includes('dgtd') || methodsJoined.includes('hsa') || methodsJoined.includes('tsa') || methodsJoined.includes('v-act') || methodsJoined.includes('spt') || methodsJoined.includes('vsat') || methodsJoined.includes('danh gia');
+        else if (methodFilter === 'HOC_BA') matchMethod = methodsJoined.includes('hoc ba') || methodsJoined.includes('hoc luc');
+        else if (methodFilter === 'KET_HOP') matchMethod = methodsJoined.includes('ket hop') || methodsJoined.includes('hon hop') || methodsJoined.includes('ielts') || methodsJoined.includes('ccqt') || methodsJoined.includes('ngoai ngu') || methodsJoined.includes('tai nang');
+      }
+
       let matchLocation = true;
       if (locationFilter !== 'All') {
         const uReg = getRegionFromProvinceCity(u.verified_province_city);
@@ -3110,44 +3137,45 @@ const UniversitiesListView: React.FC<{
           matchLocation = removeVietnameseTones(u.verified_province_city).includes(removeVietnameseTones(locationFilter));
         }
       }
-      return matchSearch && matchSector && matchStatus && matchLocation;
+      return matchSearch && matchSector && matchStatus && matchLocation && matchMethod;
     });
-  }, [searchTerm, sectorFilter, statusFilter, locationFilter]);
+  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-10 space-y-6 sm:space-y-8 font-mono text-xs min-w-0">
       <div>
         <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
           <span>DANH BẠ 300 CƠ SỞ ĐÀO TẠO</span>
           <span>·</span>
-          <span className="text-[#C6F135]">ĐÃ KIỂM TOÁN ĐỘC LẬP</span>
+          <span className="text-[#C6F135]">CẬP NHẬT ĐỀ ÁN &amp; ĐIỂM CHUẨN 2026</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
           Hồ Sơ 300 Trường Đại Học &amp; Học Viện
         </h1>
         <p className="text-[#999999] mt-1 max-w-2xl text-xs sm:text-sm">
-          Phân định rõ ràng trường độc lập, phân hiệu các tỉnh, trường sáp nhập (DNV → HCH) và mã trùng (LBS → LBH).
+          Tra cứu phương thức tuyển sinh 2026 mới nhất, điểm chuẩn tham chiếu 2026, danh mục ngành đầy đủ và đường dẫn Đề án tuyển sinh chính thức của từng trường.
         </p>
       </div>
 
       {/* Filter Controls */}
-      <div className="p-4 bg-[#121316] border border-[#262630] space-y-3">
-        <div className="flex flex-col sm:flex-row items-center gap-3">
+      <div className="p-3.5 sm:p-4 bg-[#121316] border border-[#262630] space-y-3 rounded-xl">
+        <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
           <div className="relative flex-1 w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#C6F135]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Tìm theo mã trường (KHA, BKA, QSB...), tên trường (Bách Khoa, Ngoại Thương...), tỉnh thành..."
-              className="w-full bg-[#181920] text-white pl-9 pr-4 py-2 border border-[#2c2d38] focus:border-[#C6F135] focus:outline-none"
+              placeholder="Tìm theo mã trường (KHA, BKA, QSB...), tên trường, tỉnh thành hoặc phương thức..."
+              className="w-full bg-[#181920] text-white pl-9 pr-4 py-2 border border-[#2c2d38] focus:border-[#C6F135] focus:outline-none rounded-lg"
             />
           </div>
 
           <select
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value)}
-            className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto"
+            aria-label="Lọc theo khối ngành"
+            className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto rounded-lg"
           >
             <option value="All">Tất cả khối ngành</option>
             <option value="CNTT_BAN_DAN_AI">CNTT - Bán dẫn - AI</option>
@@ -3163,9 +3191,23 @@ const UniversitiesListView: React.FC<{
           </select>
 
           <select
+            value={methodFilter}
+            onChange={(e) => setMethodFilter(e.target.value)}
+            aria-label="Lọc theo phương thức xét tuyển 2026"
+            className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto rounded-lg"
+          >
+            <option value="All">Tất cả phương thức TS 2026</option>
+            <option value="THPT">Xét điểm thi THPT 2026</option>
+            <option value="DGNL">ĐGNL / ĐGTD (HSA, V-ACT, TSA, SPT)</option>
+            <option value="KET_HOP">Xét kết hợp / Chứng chỉ QT (IELTS/SAT)</option>
+            <option value="HOC_BA">Xét Học bạ THPT</option>
+          </select>
+
+          <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto"
+            aria-label="Lọc theo trạng thái cơ sở đào tạo"
+            className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto rounded-lg"
           >
             <option value="All">Tất cả trạng thái</option>
             <option value="ACTIVE_INDEPENDENT">Độc lập tuyển sinh</option>
@@ -3224,6 +3266,11 @@ const UniversitiesListView: React.FC<{
           const tuitionInfo = getSchoolTuitionEstimate(uni);
           const region = getRegionFromProvinceCity(uni.verified_province_city);
           const regionText = region === 'BAC' ? 'Miền Bắc' : region === 'NAM' ? 'Miền Nam' : region === 'DBSCL' ? 'ĐBSCL' : 'Miền Trung';
+          const majorCount = majorStatsBySchool.get(uni.code)?.size ?? 0;
+          const methods2026 = Array.isArray(uni.latest_admission_methods) ? uni.latest_admission_methods.slice(0, 3) : [];
+          const cutoff2026 = uni.cutoff_2026_summary || '';
+          const schemeLabel = uni.url_type === 'SCHEME_DIRECT' ? 'Đề án TS 2026 ↗' : 'Cổng TS chính thức ↗';
+
           return (
             <div
               key={uni.code}
@@ -3231,11 +3278,18 @@ const UniversitiesListView: React.FC<{
               className="p-4 bg-[#121316] hover:bg-[#181920] border border-[#22232a] hover:border-[#3B82F6] cursor-pointer transition-all flex flex-col justify-between group rounded-xl shadow-sm hover:shadow-lg"
             >
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-base text-[#60A5FA] bg-[#2563EB]/20 border border-[#3B82F6]/40 px-2.5 py-0.5 rounded">
-                    {uni.code}
-                  </span>
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono font-bold text-base text-[#60A5FA] bg-[#2563EB]/20 border border-[#3B82F6]/40 px-2.5 py-0.5 rounded">
+                      {uni.code}
+                    </span>
+                    {majorCount > 0 && (
+                      <span className="text-[10px] font-mono font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
+                        {majorCount} ngành
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-mono text-slate-400 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50">
                       {uni.institution_status === 'ACTIVE_INDEPENDENT' ? 'Độc lập' : 'Phân hiệu'}
                     </span>
@@ -3246,6 +3300,7 @@ const UniversitiesListView: React.FC<{
                         onToggleSave(uni.code);
                       }}
                       className="p-1 hover:text-[#C6F135]"
+                      aria-label="Lưu trường vào danh sách quan tâm"
                     >
                       <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-[#666666]'}`} />
                     </button>
@@ -3257,30 +3312,63 @@ const UniversitiesListView: React.FC<{
                 </h3>
 
                 {/* VỊ TRÍ ĐỊA ĐIỂM DỄ THẤY NỔI BẬT */}
-                <div className="flex items-center gap-1.5 text-xs font-mono text-[#93C5FD] bg-[#172033] border border-[#2B3B59] px-2.5 py-1 rounded-md font-semibold w-fit">
+                <div className="flex items-center gap-1.5 text-xs font-mono text-[#93C5FD] bg-[#172033] border border-[#2B3B59] px-2.5 py-1 rounded-md font-semibold w-fit max-w-full">
                   <MapPin className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
-                  <span className="text-white font-bold">{uni.verified_province_city || 'Toàn quốc'}</span>
+                  <span className="text-white font-bold truncate">{uni.verified_province_city || 'Toàn quốc'}</span>
                   <span className="text-slate-500">·</span>
-                  <span className="text-slate-300 font-normal">{regionText}</span>
+                  <span className="text-slate-300 font-normal shrink-0">{regionText}</span>
                 </div>
 
-                {/* HỌC PHÍ / CHI PHÍ DỰ KIẾN DỄ THẤY NỔI BẬT */}
-                <div className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between ${tuitionInfo.color}`}>
-                  <span className="flex items-center gap-1 text-[11px] font-medium opacity-90">
+                {/* PHƯƠNG THỨC TUYỂN SINH MỚI NHẤT 2026 */}
+                {methods2026.length > 0 && (
+                  <div className="flex flex-wrap gap-1 pt-0.5">
+                    {methods2026.map((methodLabel) => (
+                      <span
+                        key={methodLabel}
+                        className="px-1.5 py-0.5 rounded bg-[#182032] border border-[#2C3A57] text-[10px] font-mono text-[#93C5FD]"
+                      >
+                        {methodLabel}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* ĐIỂM CHUẨN THAM CHIẾU 2026 */}
+                {cutoff2026 && (
+                  <div className="px-2.5 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-950/30 text-[11px] font-mono text-emerald-200 flex items-center justify-between gap-2">
+                    <span className="opacity-85 shrink-0">Điểm chuẩn 2026:</span>
+                    <span className="font-bold text-[#C6F135] truncate">{cutoff2026}</span>
+                  </div>
+                )}
+
+                {/* HỌC PHÍ / CHI PHÍ DỰ KIẾN */}
+                <div className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between gap-2 ${tuitionInfo.color}`}>
+                  <span className="flex items-center gap-1 text-[11px] font-medium opacity-90 shrink-0">
                     <DollarSign className="w-3.5 h-3.5 shrink-0" />
-                    <span>Học phí dự kiến:</span>
+                    <span>Học phí:</span>
                   </span>
-                  <span className="font-bold tracking-tight">{tuitionInfo.text}</span>
+                  <span className="font-bold tracking-tight truncate">{tuitionInfo.text}</span>
                 </div>
 
-                <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed pt-1">
+                <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed pt-0.5">
                   {uni.detailed_address_and_history}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-[#1e1f26] flex items-center justify-between text-xs font-mono">
-                <span className="text-[11px] text-slate-400">Đề án tuyển sinh 2026</span>
-                <span className="text-[#60A5FA] font-bold group-hover:translate-x-1 transition-transform flex items-center gap-1">
+              <div className="mt-4 pt-3 border-t border-[#1e1f26] flex items-center justify-between gap-2 text-xs font-mono">
+                <a
+                  href={uni.official_scheme_or_cutoff_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className={`text-[11px] underline underline-offset-2 truncate ${
+                    uni.url_type === 'SCHEME_DIRECT' ? 'text-cyan-300 hover:text-cyan-200 font-semibold' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                  title={uni.official_scheme_or_cutoff_url}
+                >
+                  {schemeLabel}
+                </a>
+                <span className="text-[#60A5FA] font-bold group-hover:translate-x-1 transition-transform flex items-center gap-1 shrink-0">
                   Hồ sơ trường →
                 </span>
               </div>
@@ -3339,6 +3427,26 @@ function formatInstitutionStatus(status?: string): string {
       return 'Mã đối chiếu Phân hiệu / Trùng lặp cũ';
     default:
       return 'Cơ sở Đào tạo Đại học Chính quy';
+  }
+}
+
+function formatComboBadgeLabel(rawCode?: string): string {
+  const clean = String(rawCode || '').trim().toUpperCase();
+  switch (clean) {
+    case 'DGNL_HN':
+      return 'ĐGNL ĐHQG-HN (HSA)';
+    case 'DGNL_HCM':
+      return 'ĐGNL ĐHQG-HCM (V-ACT)';
+    case 'DGTD_HUST':
+      return 'ĐGTD Bách khoa (TSA)';
+    case 'VSAT':
+      return 'V-SAT';
+    case 'SPT':
+      return 'ĐGNL Sư phạm (SPT)';
+    case 'BTBCA':
+      return 'Bài thi Bộ Công an';
+    default:
+      return rawCode || 'THPT';
   }
 }
 
@@ -3485,10 +3593,51 @@ const UniversityProfileView: React.FC<{
             rel="noreferrer"
             className="px-4 py-2.5 bg-[#181a26] hover:bg-[#222536] border border-[#383a4c] hover:border-[#C6F135] text-xs text-[#C6F135] font-bold flex items-center gap-1.5 self-start rounded-lg transition-colors shadow-sm"
           >
-            <span>Đề án tuyển sinh chính thức</span>
+            <span>
+              {school.url_type === 'SCHEME_DIRECT'
+                ? 'Đề án tuyển sinh 2026 chính thức'
+                : 'Cổng tuyển sinh chính thức'}
+            </span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
+
+        {/* Methods & 2026 Cutoff Summary Strip */}
+        {(school.latest_admission_methods?.length || school.cutoff_2026_summary || school.cutoff_2025_summary) && (
+          <div className="border-t border-[#222536] pt-4 grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+            {Array.isArray(school.latest_admission_methods) && school.latest_admission_methods.length > 0 && (
+              <div className="p-3 rounded-xl bg-[#161925] border border-[#283148] space-y-1.5">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold block">
+                  Phương thức tuyển sinh mới nhất 2026:
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {school.latest_admission_methods.map((m) => (
+                    <span key={m} className="px-2 py-0.5 rounded bg-[#1E273B] border border-blue-500/30 text-blue-200 font-mono text-[11px]">
+                      {m}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {(school.cutoff_2026_summary || school.cutoff_2025_summary) && (
+              <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-1">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold block">
+                  Tóm tắt điểm chuẩn &amp; tham chiếu chính thức:
+                </span>
+                {school.cutoff_2026_summary && (
+                  <p className="text-slate-100 font-mono font-semibold">
+                    2026: <span className="text-[#C6F135]">{school.cutoff_2026_summary}</span>
+                  </p>
+                )}
+                {school.cutoff_2025_summary && (
+                  <p className="text-slate-300 font-mono text-[11px]">
+                    2025: {school.cutoff_2025_summary}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* 6 Tabs */}
         <div className="border-t border-[#222536] pt-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -3617,7 +3766,7 @@ const UniversityProfileView: React.FC<{
                       : 'bg-[#181a26] text-slate-100 hover:text-white hover:bg-[#252838] border border-[#333548]'
                   }`}
                 >
-                  {combo === 'ALL' ? 'Tất cả' : combo}
+                  {combo === 'ALL' ? 'Tất cả' : formatComboBadgeLabel(combo)}
                 </button>
               ))}
             </div>
@@ -3674,7 +3823,7 @@ const UniversityProfileView: React.FC<{
                                 onClick={() => onSelectCombo(c)}
                                 className="px-2 py-0.5 rounded bg-[#1c2236] hover:bg-[#2563EB] text-[#60A5FA] hover:text-white font-mono text-[11px] font-bold border border-[#2b3552] transition-colors cursor-pointer"
                               >
-                                {c}
+                                {formatComboBadgeLabel(c)}
                               </button>
                             ))}
                           </div>
@@ -3877,14 +4026,14 @@ const DEFAULT_CANDIDATE_INPUT: ComprehensiveCandidateInput = {
     overall11: 8.5, 
     overall12: 8.8 
   },
-  ieltsScore: 6.5,
+  ieltsScore: 0,
   dgnlVact1200: 880,
   dgnlHsa150: 105,
   tsaBka100: 78.5,
   btbca100: 75,
   priorityRegionCode: 'KV2-NT',
   priorityObjectCode: 'NONE',
-  rawIncentiveBonus: 0.5,
+  rawIncentiveBonus: 0,
   aspirationOrder: 1,
   graduationYear: 2026,
   admissionYear: 2026
@@ -4596,8 +4745,8 @@ const AdmissionCalculatorView: React.FC<{
               )}
             </div>
 
-            {/* IELTS, Priority & Aspiration Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#22232a]">
+            {/* IELTS, Incentive, Priority Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#22232a]">
               <div>
                 <label className="block text-[#888888] text-[10px] mb-1">Chứng chỉ IELTS (nếu có):</label>
                 <input
@@ -4606,7 +4755,26 @@ const AdmissionCalculatorView: React.FC<{
                   min="0"
                   max="9.0"
                   value={candidateInput.ieltsScore}
-                  onChange={(e) => setCandidateInput(prev => ({ ...prev, ieltsScore: parseFloat(e.target.value) || 0 }))}
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value) || 0;
+                    setCandidateInput(prev => ({
+                      ...prev,
+                      ieltsScore: val,
+                      rawIncentiveBonus: val <= 0 ? 0 : prev.rawIncentiveBonus
+                    }));
+                  }}
+                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-[#888888] text-[10px] mb-1">Điểm cộng / Khuyến khích (0 – 3.0đ):</label>
+                <input
+                  type="number"
+                  step="0.25"
+                  min="0"
+                  max="3.0"
+                  value={candidateInput.rawIncentiveBonus}
+                  onChange={(e) => setCandidateInput(prev => ({ ...prev, rawIncentiveBonus: Math.max(0, Math.min(3.0, parseFloat(e.target.value) || 0)) }))}
                   className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
                 />
               </div>

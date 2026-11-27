@@ -74,8 +74,8 @@ const DEFAULT_SERVER_GEMINI_KEY = '';
 
 export class GeminiProviderAdapter implements AIProviderAdapter {
   name = 'gemini';
-  defaultModel = 'gemini-3.1-flash-lite';
-  candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.8-flash'];
+  defaultModel = 'gemini-2.5-flash-lite';
+  candidateModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
 
   isAvailable(env: Record<string, string | undefined>): boolean {
     const key = env.GEMINI_API_KEY !== undefined ? env.GEMINI_API_KEY.trim() : DEFAULT_SERVER_GEMINI_KEY;

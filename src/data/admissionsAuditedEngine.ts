@@ -52,6 +52,10 @@ export interface Institution {
   detailed_address_and_history: string;
   primary_sector: SectorGroup;
   official_scheme_or_cutoff_url: string;
+  url_type?: 'SCHEME_DIRECT' | 'OFFICIAL_PORTAL';
+  latest_admission_methods?: string[];
+  cutoff_2026_summary?: string;
+  cutoff_2025_summary?: string;
   verification_status: VerificationStatusType;
   redirect_target_code?: string; // Dùng cho trường đã sáp nhập (DNV -> HCH, LBS -> LBH)
 }
@@ -1046,9 +1050,9 @@ export const AUDITED_SOURCE_REGISTRY: SourceRegistryItem[] = [
     verification_status: 'VERIFIED_OFFICIAL'
   },
   {
-    source_id: 'SRC_16_HMU_ADMISSIONS_2026',
+    source_id: 'SRC_16_YHB_ADMISSIONS_2026',
     tier: 'TIER_2_OFFICIAL_UNIVERSITY',
-    issuing_organization: 'Trường Đại học Y Hà Nội (HMU)',
+    issuing_organization: 'Trường Đại học Y Hà Nội (YHB)',
     document_title: 'Đề án tuyển sinh & Biểu học phí Trường ĐH Y Hà Nội 2025-2026',
     direct_url: 'https://tuyensinh.hmu.edu.vn/',
     publication_date: '2026-04-01',

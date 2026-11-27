@@ -45,7 +45,7 @@ const LOCAL_PACING_DELAY_STORAGE = 'nexora_request_delay_ms';
 const LOCAL_AI_PROVIDER_STORAGE = 'nexora_ai_provider';
 export const LOCAL_SUPREME_MODE_STORAGE = 'nexora_supreme_mode';
 export const LOCAL_SELECTED_MODEL_STORAGE = 'nexora_selected_model';
-const RECOMMENDED_MODEL = 'gemini-3.8-flash (Chuyên gia Tuyển sinh)';
+const RECOMMENDED_MODEL = 'gemini-2.5-flash (Chuyên gia Tuyển sinh)';
 export const DEFAULT_GEMINI_KEY = '';
 export const DEFAULT_DEEPSEEK_KEY = HARDCODED_DEEPSEEK_API_KEY;
 
@@ -150,9 +150,9 @@ export const setStoredSupremeMode = (val: boolean): void => {
 export const getStoredSelectedModel = (): string => {
   try {
     const saved = localStorage.getItem(LOCAL_SELECTED_MODEL_STORAGE);
-    if (saved && saved.trim()) return saved.trim();
+    if (saved && saved.trim() && !/^gemini-3\./i.test(saved.trim())) return saved.trim();
   } catch {}
-  return 'gemini-3.1-flash-lite';
+  return 'gemini-2.5-flash-lite';
 };
 
 export const setStoredSelectedModel = (model: string): void => {
@@ -199,7 +199,7 @@ export const setStoredAiProvider = (p: 'gemini' | 'groq' | 'deepseek'): void => 
   } catch {}
 };
 
-export async function testGeminiApiKey(apiKey: string, modelName: string = 'gemini-3.1-flash-lite'): Promise<{ success: boolean; message: string }> {
+export async function testGeminiApiKey(apiKey: string, modelName: string = 'gemini-2.5-flash-lite'): Promise<{ success: boolean; message: string }> {
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey.trim()}`, {
       method: 'POST',
@@ -1205,7 +1205,7 @@ export async function callDirectGeminiAPI(
   apiKey: string,
   messages: { role: string; content: string }[],
   systemPrompt: string,
-  modelName: string = 'gemini-3.8-flash'
+  modelName: string = 'gemini-2.5-flash'
 ): Promise<{ text: string; sources?: { title: string; url: string }[] }> {
   const rawContents = messages.map(m => ({
     role: (m.role === 'model' || m.role === 'assistant' ? 'model' : 'user') as 'user' | 'model',
@@ -1237,7 +1237,12 @@ export async function callDirectGeminiAPI(
     }
   };
 
-  const candidateModels = [modelName, 'gemini-3.1-flash-lite', 'gemini-3.5-flash'].filter(Boolean);
+  const candidateModels = [
+    modelName && !/^gemini-3\./i.test(modelName) ? modelName : 'gemini-2.5-flash-lite',
+    'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
+    'gemini-2.0-flash'
+  ].filter(Boolean);
   const uniqueModels = Array.from(new Set(candidateModels));
 
   let lastError: any = null;
@@ -2144,7 +2149,7 @@ USER_REQUEST:
 
   // 1. Try Direct Gemini API across available keys and models
   for (const currentKey of keysToTry) {
-    const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+    const candidateModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
     for (const model of candidateModels) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${currentKey.trim()}`;
@@ -2288,26 +2293,36 @@ USER_REQUEST:
   const wRiasec = hasValidRiasec ? 0.25 : 0.10;
   const wSum = wTrait + wAcad + wRiasec;
 
+  const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const hasToken = (haystack: string, needle: string): boolean => {
+    if (!haystack || !needle) return false;
+    if (needle.length <= 3) {
+      return new RegExp(`(?:^|[^a-z0-9])${escapeRegex(needle)}(?:$|[^a-z0-9])`).test(haystack);
+    }
+    return haystack.includes(needle);
+  };
+
   const DOMAIN_RULES: Array<{
+    label: string;
     keywords: string[];
     sectors?: string[];
     majorBoosts?: string[];
   }> = [
-    { keywords: ['mua', 'nhay', 'bien dao', 'vu dao', 'khieu vu', 'dan vu', 'ballet', 'hiphop'], majorBoosts: ['mua', 'bien dao', 'huan luyen mua', 'dien vien mua', 'dien vien san khau'] },
-    { keywords: ['quoc phong', 'quan doi', 'quan su', 'si quan', 'luc quan', 'hai quan', 'khong quan', 'bien phong', 'hau can', 'cong an', 'canh sat', 'an ninh', 'dieu tra', 'trinh sat', 'vu trang', 'quan y'], sectors: ['CONG_AN_QUAN_DOI'], majorBoosts: ['quan su', 'an ninh', 'canh sat', 'dieu tra', 'quan y', 'vu khi'] },
-    { keywords: ['dien vien', 'san khau', 'dien anh', 'dao dien', 'mc', 'kich'], majorBoosts: ['dien vien', 'san khau', 'truyen thong'] },
-    { keywords: ['am nhac', 'thanh nhac', 'hat', 'nhac cu', 'piano', 'guitar', 'producer'], majorBoosts: ['thanh nhac', 'am nhac', 'nhac cu'] },
-    { keywords: ['thiet ke', 'do hoa', 've', 'my thuat', 'hoi hoa', 'kien truc', 'noi that', 'thoi trang'], majorBoosts: ['thiet ke', 'kien truc', 'hoi hoa', 'my thuat'] },
-    { keywords: ['the thao', 'huan luyen', 'the hinh', 'gym', 'bong da', 'boi loi'], majorBoosts: ['the chat', 'the thao'] },
-    { keywords: ['mam non', 'tre em', 'cham soc tre'], majorBoosts: ['mam non', 'giao duc'] },
-    { keywords: ['su pham', 'giao vien', 'giang day', 'day hoc'], sectors: ['SU_PHAM_GIAO_DUC'] },
-    { keywords: ['bao chi', 'truyen thong', 'viet lach', 'pr', 'quan he cong chung', 'ngon ngu', 'ngoai giao', 'tam ly', 'xa hoi'], sectors: ['XA_HOI_NHAN_VAN'] },
-    { keywords: ['luat', 'phap ly', 'toa an', 'kiem sat', 'hanh chinh'], sectors: ['LUAT_HANH_CHINH'] },
-    { keywords: ['ai', 'tri tue nhan tao', 'cong nghe', 'phan mem', 'lap trinh', 'may tinh', 'du lieu', 'an ninh mang', 'ban dan', 'vi mach'], sectors: ['CNTT_BAN_DAN_AI'] },
-    { keywords: ['co khi', 'ky thuat', 'tu dong hoa', 'robot', 'dien tu', 'o to', 'xay dung', 'che tao'], sectors: ['KY_THUAT_CONG_NGHE'] },
-    { keywords: ['y khoa', 'bac si', 'duoc', 'dieu duong', 'y te', 'rang ham mat', 'cham soc suc khoe'], sectors: ['Y_DUOC_SUC_KHOE'] },
-    { keywords: ['kinh doanh', 'quan tri', 'tai chinh', 'ngan hang', 'ke toan', 'kiem toan', 'marketing', 'thuong mai', 'logistics', 'khoi nghiep', 'kinh te'], sectors: ['KINH_TE_QUAN_TRI'] },
-    { keywords: ['nong nghiep', 'lam nghiep', 'thuy san', 'thu y', 'moi truong', 'sinh hoc', 'thuc pham'], sectors: ['NONG_LAM_NGU_SINH_HOC'] }
+    { label: 'Nghệ thuật Múa & Vũ đạo', keywords: ['mua', 'nhay', 'bien dao', 'vu dao', 'khieu vu', 'dan vu', 'ballet', 'hiphop'], majorBoosts: ['mua', 'bien dao', 'huan luyen mua', 'dien vien mua', 'dien vien san khau'] },
+    { label: 'Quốc phòng & An ninh', keywords: ['quoc phong', 'quan doi', 'quan su', 'si quan', 'luc quan', 'hai quan', 'khong quan', 'bien phong', 'hau can', 'cong an', 'canh sat', 'an ninh', 'dieu tra', 'trinh sat', 'vu trang', 'quan y'], sectors: ['CONG_AN_QUAN_DOI'], majorBoosts: ['quan su', 'an ninh', 'canh sat', 'dieu tra', 'quan y', 'vu khi'] },
+    { label: 'Sân khấu & Điện ảnh', keywords: ['dien vien', 'san khau', 'dien anh', 'dao dien', 'mc', 'kich'], majorBoosts: ['dien vien', 'san khau', 'truyen thong'] },
+    { label: 'Âm nhạc & Biểu diễn', keywords: ['am nhac', 'thanh nhac', 'hat', 'nhac cu', 'piano', 'guitar', 'producer'], majorBoosts: ['thanh nhac', 'am nhac', 'nhac cu'] },
+    { label: 'Thiết kế, Kiến trúc & Mỹ thuật', keywords: ['thiet ke', 'do hoa', 've', 'my thuat', 'hoi hoa', 'kien truc', 'noi that', 'thoi trang'], majorBoosts: ['thiet ke', 'kien truc', 'hoi hoa', 'my thuat'] },
+    { label: 'Thể dục Thể thao', keywords: ['the thao', 'huan luyen', 'the hinh', 'gym', 'bong da', 'boi loi'], majorBoosts: ['the chat', 'the thao'] },
+    { label: 'Giáo dục Mầm non', keywords: ['mam non', 'tre em', 'cham soc tre'], majorBoosts: ['mam non', 'giao duc'] },
+    { label: 'Sư phạm & Giảng dạy', keywords: ['su pham', 'giao vien', 'giang day', 'day hoc'], sectors: ['SU_PHAM_GIAO_DUC'] },
+    { label: 'Báo chí, Truyền thông & Ngoại giao', keywords: ['bao chi', 'truyen thong', 'viet lach', 'pr', 'quan he cong chung', 'ngon ngu', 'ngoai giao', 'tam ly', 'xa hoi'], sectors: ['XA_HOI_NHAN_VAN'] },
+    { label: 'Luật & Hành chính', keywords: ['luat', 'phap ly', 'toa an', 'kiem sat', 'hanh chinh'], sectors: ['LUAT_HANH_CHINH'] },
+    { label: 'Công nghệ thông tin & AI', keywords: ['ai', 'tri tue nhan tao', 'phan mem', 'lap trinh', 'may tinh', 'du lieu', 'an ninh mang', 'ban dan', 'vi mach', 'cntt', 'mang may tinh'], sectors: ['CNTT_BAN_DAN_AI'] },
+    { label: 'Kỹ thuật & Công nghệ', keywords: ['co khi', 'ky thuat', 'tu dong hoa', 'robot', 'dien tu', 'o to', 'xay dung', 'che tao'], sectors: ['KY_THUAT_CONG_NGHE'] },
+    { label: 'Y Dược & Sức khỏe', keywords: ['y khoa', 'bac si', 'duoc', 'dieu duong', 'y te', 'rang ham mat', 'cham soc suc khoe'], sectors: ['Y_DUOC_SUC_KHOE'] },
+    { label: 'Kinh tế, Tài chính & Logistics', keywords: ['kinh doanh', 'quan tri', 'tai chinh', 'ngan hang', 'ke toan', 'kiem toan', 'marketing', 'logistics', 'khoi nghiep', 'kinh te', 'thuong mai', 'chuoi cung ung'], sectors: ['KINH_TE_QUAN_TRI'] },
+    { label: 'Nông Lâm Ngư & Sinh học', keywords: ['nong nghiep', 'lam nghiep', 'thuy san', 'thu y', 'moi truong', 'sinh hoc', 'thuc pham'], sectors: ['NONG_LAM_NGU_SINH_HOC'] }
   ];
 
   const WEAKNESS_PENALTIES: Array<{
@@ -2349,27 +2364,29 @@ USER_REQUEST:
         matchedReasons.push(`Khớp trực tiếp định hướng "${major.name}"`);
       }
       for (const rule of DOMAIN_RULES) {
-        const hitTerms = rule.keywords.filter((kw) => profileNorm.includes(kw));
+        const hitTerms = rule.keywords.filter((kw) => hasToken(profileNorm, kw));
         if (hitTerms.length === 0) continue;
         const hitsSector = rule.sectors?.includes(sectorKey);
         const hitsMajor = rule.majorBoosts?.some((b) => majorNameNorm.includes(b));
         if (hitsMajor) {
           traitScore += Math.min(48, 28 + hitTerms.length * 10);
-          matchedReasons.push(`Đúng sở thích & thế mạnh (${hitTerms.slice(0, 2).join(', ')})`);
+          matchedReasons.push(`Đúng sở thích & thế mạnh nhóm ${rule.label}`);
         } else if (hitsSector) {
           traitScore += Math.min(35, 20 + hitTerms.length * 8);
-          matchedReasons.push(`Phù hợp thiên hướng lĩnh vực (${hitTerms.slice(0, 2).join(', ')})`);
+          matchedReasons.push(`Phù hợp thiên hướng lĩnh vực ${rule.label}`);
         }
       }
     }
 
+    let hasHardConflict = false;
     if (weaknessesNorm) {
       for (const pen of WEAKNESS_PENALTIES) {
         if (pen.weakKeywords.some((wk) => weaknessesNorm.includes(wk))) {
           const hitWeakSector = pen.conflictSectors?.includes(sectorKey);
           const hitWeakMajor = pen.conflictMajors?.some((m) => majorNameNorm.includes(m));
           if (hitWeakMajor || hitWeakSector) {
-            traitScore -= hitWeakMajor ? 55 : 40;
+            traitScore -= hitWeakMajor ? 75 : 65;
+            hasHardConflict = true;
             matchedWarnings.push(pen.warning);
           }
         }
@@ -2439,11 +2456,13 @@ USER_REQUEST:
       matchedReasons.push(`Lợi thế điểm năng khiếu Báo chí (${aptScoresObj.baoChi.toFixed(1)}đ)`);
     }
 
-    const totalScore = Math.round((wTrait * traitScore + wAcad * academicScore + wRiasec * riasecFit) / wSum);
+    const baseTotal = Math.round((wTrait * traitScore + wAcad * academicScore + wRiasec * riasecFit) / wSum);
+    const totalScore = hasHardConflict ? Math.max(5, Math.min(35, baseTotal - 35)) : baseTotal;
 
     return {
       major,
       sectorKey,
+      hasHardConflict,
       traitScore,
       academicScore,
       riasecFit,
@@ -2456,13 +2475,15 @@ USER_REQUEST:
   });
 
   scoredMajors.sort((a, b) => {
+    if (a.hasHardConflict !== b.hasHardConflict) return Number(a.hasHardConflict) - Number(b.hasHardConflict);
     if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
     if (b.traitScore !== a.traitScore) return b.traitScore - a.traitScore;
     if (b.academicScore !== a.academicScore) return b.academicScore - a.academicScore;
     return (b.major.isOfficialCode ? 1 : 0) - (a.major.isOfficialCode ? 1 : 0);
   });
 
-  const top9 = scoredMajors.slice(0, 9);
+  const nonConflicted = scoredMajors.filter((item) => !item.hasHardConflict);
+  const top9 = (nonConflicted.length >= 9 ? nonConflicted : scoredMajors).slice(0, 9);
   const topSectors = [...new Set(top9.map((item) => item.sectorKey))].slice(0, 3);
   const dominantLabel = (params.dominantRiasec || '').toUpperCase() || (hasValidRiasec ? Object.entries(riasecNums).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]).join('') : '');
 
@@ -2592,6 +2613,7 @@ export async function requestGeminiUniversityRecommendations(params: {
   maxTuition?: number;
   careerInterests?: string;
   careerStrengths?: string;
+  careerWeaknesses?: string;
   mbtiType?: string;
   estimatedExamRange?: [number, number];
   grade12ComboScore?: number;
@@ -2753,11 +2775,24 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC CHO AI:
     majorLower.includes('fintech');
   const isPedagogy = !isStageDanceFilm && (majorLower.includes('sư phạm') || majorLower.includes('giáo dục') || majorLower.includes('tiểu học') || majorLower.includes('mầm non'));
 
-  // Helper to guard AI outputs against hallucinating incompatible tech schools (e.g. BKA for S00)
+  // Helper to guard AI outputs against hallucinating incompatible schools (e.g. YHB when fear of blood or BKA for S00)
+  const weaknessesLower = (params.careerWeaknesses || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .toLowerCase();
+  const hasFearOfBlood = /(so mau|khong chiu duoc mau|so benh vien|ngat xiu)/.test(weaknessesLower);
+
   const isCompatibleSchoolForRequest = (code: string, schoolName: string): boolean => {
     const cleanCode = String(code || '').toUpperCase().trim();
     const inst = institutionMap.get(cleanCode);
     const nameLower = `${schoolName || ''} ${inst?.official_name || ''}`.toLowerCase();
+    if (hasFearOfBlood && (inst?.primary_sector === 'Y_DUOC_SUC_KHOE' || ['YHB', 'YDS', 'YCT', 'YTB', 'YTC', 'YHP', 'YHV', 'QSY'].includes(cleanCode) || /y khoa|y dược|điều dưỡng/.test(nameLower))) {
+      return false;
+    }
+    if (!isHealth && inst?.primary_sector === 'Y_DUOC_SUC_KHOE') {
+      return false;
+    }
     if (isStageDanceFilm || isMusicArts || comboUpper === 'S00' || comboUpper === 'N00') {
       if (['BKA', 'QSB', 'QHI', 'DDK', 'UIT', 'QSC', 'PTIT', 'BVH', 'SPK', 'HUST'].includes(cleanCode)) {
         return false;
@@ -2901,7 +2936,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
 
   // 1c. Try Live Gemini API call if client key configured
   for (const currentKey of keysToTry) {
-    const candidateModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+    const candidateModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
     for (const model of candidateModels) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${currentKey.trim()}`;
@@ -3925,13 +3960,29 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     ? combinedSeeds.filter(s => multiRegions.includes(s.region))
     : (reg === 'ALL' ? combinedSeeds : combinedSeeds.filter(s => s.region === reg));
 
-  // If strict region filter has fewer than 3 schools in domainSeeds, supplement ONLY from AUDITED_INSTITUTIONS_300 within the SAME selected region(s)
+  // If strict region filter has fewer than 3 schools in domainSeeds, supplement ONLY from compatible AUDITED_INSTITUTIONS_300 within the SAME selected region(s)
   if (filtered.length < 3) {
     const activeRegs = multiRegions.length > 0 ? multiRegions : (reg !== 'ALL' ? [reg as any] : []);
+    const expectedSectors = isHealth
+      ? ['Y_DUOC_SUC_KHOE']
+      : isLaw
+        ? ['LUAT_HANH_CHINH', 'KINH_TE_QUAN_TRI']
+        : isBusiness
+          ? ['KINH_TE_QUAN_TRI']
+          : isPedagogy
+            ? ['SU_PHAM_GIAO_DUC']
+            : isDefense
+              ? ['CONG_AN_QUAN_DOI']
+              : isStageDanceFilm || isMusicArts
+                ? ['KIEN_TRUC_NGHE_THUAT_TDTT']
+                : isJournalismMedia
+                  ? ['XA_HOI_NHAN_VAN']
+                  : ['CNTT_BAN_DAN_AI', 'KY_THUAT_CONG_NGHE'];
     const sameRegionInstitutions = AUDITED_INSTITUTIONS_300
       .filter((inst) => {
         if (inst.verification_status !== 'VERIFIED_OFFICIAL') return false;
         if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) return false;
+        if (!expectedSectors.includes(inst.primary_sector)) return false;
         if (filtered.some((f) => f.code === inst.institution_code)) return false;
         const r = getRegionFromProvinceCity(inst.verified_province_city);
         return activeRegs.length === 0 || activeRegs.includes(r);
@@ -3964,14 +4015,16 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     filtered = [...filtered, ...sameRegionInstitutions];
   }
 
-  // 2. Budget filter check and tier assignment
+  // 2. Budget filter check and consistent margin-based tier assignment
   let localPool: GeneratedUniversityRecommendation[] = filtered.map(s => {
     const margin = Number((candScore - s.benchmark).toFixed(2));
     let tier: 'Mơ ước' | 'Vừa sức' | 'An toàn' = 'Vừa sức';
-    if (s.code === 'QSB' || candScore < s.benchmark - 0.5) {
-      tier = 'Mơ ước';
-    } else if (s.code === 'TCT' || s.code === 'IUH' || s.code === 'KCC' || s.code === 'FPT' || candScore > s.benchmark + 1.0) {
+    if (margin >= 1.5) {
       tier = 'An toàn';
+    } else if (margin >= -0.7) {
+      tier = 'Vừa sức';
+    } else {
+      tier = 'Mơ ước';
     }
 
     const isBudgetFeasible = s.estimatedTuitionMln <= maxT;

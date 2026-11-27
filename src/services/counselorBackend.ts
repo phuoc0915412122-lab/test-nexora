@@ -629,10 +629,13 @@ export function linkAndRankMajorsWithDossier(
     } as any;
   });
 
+  const isConflictedSector = (sectorKey: string) =>
+    Boolean(weaknessesText) && (WEAKNESS_CONFLICT_MAP[sectorKey] || []).some(t => weaknessesText.includes(t));
+
   mapped.sort((a: any, b: any) => {
     if (weaknessesText) {
-      const aConflict = (WEAKNESS_CONFLICT_MAP[a.sector] || []).some(t => weaknessesText.includes(t)) ? 1 : 0;
-      const bConflict = (WEAKNESS_CONFLICT_MAP[b.sector] || []).some(t => weaknessesText.includes(t)) ? 1 : 0;
+      const aConflict = isConflictedSector(a.sector) ? 1 : 0;
+      const bConflict = isConflictedSector(b.sector) ? 1 : 0;
       if (aConflict !== bConflict) return aConflict - bConflict;
     }
 
@@ -808,7 +811,7 @@ Hãy phân tích toàn diện và trả về JSON theo đúng định dạng.`;
 
   // 1. Try Gemini
   if (geminiKey) {
-    const geminiModels = ['gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+    const geminiModels = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
     for (const model of geminiModels) {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`;
       try {

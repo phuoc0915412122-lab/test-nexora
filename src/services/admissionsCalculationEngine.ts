@@ -156,9 +156,22 @@ export function calculateBasePriority30(
   }
 
   let dtBonus = 0;
-  const objNorm = (object || '').toUpperCase();
-  if (objNorm === 'DT_NHOM_1' || objNorm === 'DT_1' || objNorm === 'UT1') dtBonus = 2.0;
-  else if (objNorm === 'DT_NHOM_2' || objNorm === 'DT_2' || objNorm === 'UT2') dtBonus = 1.0;
+  const objNorm = (object || '').toUpperCase().trim();
+  if (
+    objNorm === 'DT_NHOM_1' ||
+    objNorm === 'DT_1' ||
+    objNorm === 'UT1' ||
+    /^DT_?0?[1-4]$/.test(objNorm)
+  ) {
+    dtBonus = 2.0;
+  } else if (
+    objNorm === 'DT_NHOM_2' ||
+    objNorm === 'DT_2' ||
+    objNorm === 'UT2' ||
+    /^DT_?0?[5-7]$/.test(objNorm)
+  ) {
+    dtBonus = 1.0;
+  }
 
   return kvBonus + dtBonus;
 }

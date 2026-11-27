@@ -104,7 +104,7 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
   const [customGroqKey, setCustomGroqKey] = useState('');
   const [customDeepSeekKey, setCustomDeepSeekKey] = useState('');
   const [aiProvider, setAiProvider] = useState<'gemini' | 'groq' | 'deepseek'>('gemini');
-  const [selectedModel, setSelectedModel] = useState<string>('gemini-3.1-flash-lite');
+  const [selectedModel, setSelectedModel] = useState<string>('gemini-2.5-flash-lite');
   const [testKeyStatus, setTestKeyStatus] = useState<{ testing: boolean; message: string; success?: boolean } | null>(null);
 
   const chatEndRef = useRef<HTMLDivElement>(null);

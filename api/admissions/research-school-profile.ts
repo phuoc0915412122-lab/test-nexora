@@ -1,11 +1,39 @@
-// @ts-nocheck
+import fs from 'node:fs';
+import path from 'node:path';
 import { researchSchoolProfile } from '../../scripts/school_profile_research.mjs';
-import { AUDITED_INSTITUTIONS_300 } from '../../src/data/auditedInstitutionsData';
 import { getInstitutionPolicyByCode } from '../../src/data/institutionPolicyDirectory.js';
 
 export const maxDuration = 60;
 
-export default async function handler(req: any, res: any) {
+type ApiReq = {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string | string[] | undefined>;
+  socket?: { remoteAddress?: string };
+};
+type ApiRes = {
+  setHeader: (name: string, value: string) => void;
+  status: (code: number) => { json: (data: unknown) => unknown };
+};
+
+let cachedInstitutions: unknown[] | null = null;
+
+function loadInstitutionsFromDist() {
+  if (cachedInstitutions) return cachedInstitutions;
+  const candidates = [
+    path.join(process.cwd(), 'src/data/audited_dist/02_institutions.json'),
+    path.resolve(process.cwd(), 'NX/src/data/audited_dist/02_institutions.json')
+  ];
+  for (const filePath of candidates) {
+    if (fs.existsSync(filePath)) {
+      cachedInstitutions = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      return cachedInstitutions;
+    }
+  }
+  return [];
+}
+
+export default async function handler(req: ApiReq, res: ApiRes) {
   if (req.method !== 'POST') {
     return res.status(405).json({ success: false, error: 'Method Not Allowed' });
   }
@@ -21,16 +49,17 @@ export default async function handler(req: any, res: any) {
       body,
       clientKey,
       env: process.env,
-      loadInstitutions: async () => AUDITED_INSTITUTIONS_300,
+      loadInstitutions: async () => loadInstitutionsFromDist(),
       loadPolicy: async (institutionCode: string) => getInstitutionPolicyByCode(institutionCode)
     });
 
     for (const [name, value] of Object.entries(result.headers || {})) {
-      res.setHeader(name, value);
+      res.setHeader(name, String(value));
     }
     return res.status(result.status).json(result.body);
-  } catch (err: any) {
-    console.warn('[Vercel research-school-profile]', err?.message);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn('[Vercel research-school-profile]', message);
     return res.status(500).json({
       success: false,
       error: 'Không thể xử lý yêu cầu tra cứu trường lúc này.'
