@@ -2236,10 +2236,10 @@ USER_REQUEST:
     }
   }
 
-  // 2. Try the serverless admissions endpoint with fast fail-over so UI never hangs
+  // 2. Try the serverless admissions endpoint (uses APIKDS / DEEPSEEK_API_KEY on Vercel)
   try {
     const proxyController = new AbortController();
-    const proxyTimeout = setTimeout(() => proxyController.abort(), 5500);
+    const proxyTimeout = setTimeout(() => proxyController.abort(), 38000);
     const mergedInterests = [params.careerInterests, params.personalInterests].filter(Boolean).join('. ');
     const res = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
@@ -3039,10 +3039,10 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     }
   }
 
-  // 1d. Try Serverless DeepSeek /api/ai/counselor/analyze (analysisType: 'schools') with fast timeout
+  // 1d. Try Serverless DeepSeek /api/ai/counselor/analyze (analysisType: 'schools')
   try {
     const proxyController = new AbortController();
-    const proxyTimer = setTimeout(() => proxyController.abort(), 5500);
+    const proxyTimer = setTimeout(() => proxyController.abort(), 38000);
     const proxyRes = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -4135,28 +4135,54 @@ export async function requestDeepSeekFullPanoramaReport(params: {
   // 1. Khởi tạo khung báo cáo chuẩn xác từ kho dữ liệu đã tổ chức
   const baseReport = buildStructuredFuturePanorama(params);
 
-  // 2. Nếu có DeepSeek API Key, gửi Bảng Hồ sơ + Bộ Hướng dẫn để DeepSeek phân loại và tinh chỉnh nhận định chuyên sâu
+  // 2. Nếu có DeepSeek API Key trên trình duyệt -> gọi thẳng; nếu không -> thử gọi proxy server (/api/ai/counselor/chat dùng APIKDS)
   const deepseekKey = getStoredDeepSeekKey();
-  if (!deepseekKey) {
-    return baseReport;
-  }
+  const { systemInstruction, userDossierPrompt } = buildDeepSeekClassificationPrompt(params);
 
   try {
-    const { systemInstruction, userDossierPrompt } = buildDeepSeekClassificationPrompt(params);
-    const res = await callDirectDeepSeekAPI(
-      deepseekKey,
-      [{ role: 'user', content: userDossierPrompt }],
-      systemInstruction,
-      'deepseek-chat',
-      { responseJson: true, timeoutMs: 38000 }
-    );
+    let rawText = '';
+    let resolvedLabel = 'DeepSeek-V3 AI Classifier & NEXORA 2026 Audited Data';
 
-    const rawText = (res.text || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    if (deepseekKey) {
+      const res = await callDirectDeepSeekAPI(
+        deepseekKey,
+        [{ role: 'user', content: userDossierPrompt }],
+        systemInstruction,
+        'deepseek-chat',
+        { responseJson: true, timeoutMs: 38000 }
+      );
+      rawText = res.text || '';
+    } else {
+      const srvController = new AbortController();
+      const srvTimer = setTimeout(() => srvController.abort(), 38000);
+      try {
+        const srvRes = await fetch('/api/ai/counselor/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `${systemInstruction}\n\n${userDossierPrompt}`,
+            history: [],
+            profile: {}
+          }),
+          signal: srvController.signal
+        });
+        clearTimeout(srvTimer);
+        if (!srvRes.ok) return baseReport;
+        const srvData = await srvRes.json();
+        rawText = srvData?.replyText || srvData?.contract?.reply || '';
+        resolvedLabel = `DeepSeek Cloud (${srvData?.modelUsed || 'deepseek-chat'}) & NEXORA 2026`;
+      } catch {
+        clearTimeout(srvTimer);
+        return baseReport;
+      }
+    }
+
+    const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
     let parsed: any = null;
     try {
-      parsed = JSON.parse(rawText);
+      parsed = JSON.parse(cleanedText);
     } catch {
-      const m = rawText.match(/\{[\s\S]*\}/);
+      const m = cleanedText.match(/\{[\s\S]*\}/);
       if (m) {
         try { parsed = JSON.parse(m[0]); } catch {}
       }
@@ -4165,7 +4191,7 @@ export async function requestDeepSeekFullPanoramaReport(params: {
     if (parsed && typeof parsed === 'object') {
       return {
         ...baseReport,
-        generatedBy: 'DeepSeek-V3 AI Classifier & NEXORA 2026 Audited Data',
+        generatedBy: resolvedLabel,
         identitySection: {
           ...baseReport.identitySection,
           synthesisInsight:

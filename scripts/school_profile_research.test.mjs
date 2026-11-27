@@ -134,7 +134,7 @@ assert.equal(calls.filter((call) => call.url.endsWith('/chat/completions')).leng
 assert.ok(calls.every((call) => call.authorization === 'Bearer test-key'));
 assert.ok(calls.filter((call) => call.url.endsWith('/tools/search')).every((call) => call.request.need_content === true));
 assert.equal(result.body.data.provider, 'DeepSeek');
-assert.equal(result.body.data.model, 'deepseek-flash');
+assert.equal(result.body.data.model, 'deepseek-chat');
 assert.equal(result.body.data.admissionsYear, '2026');
 assert.equal(result.body.data.admissionMethods.length, 1);
 assert.equal(result.body.data.cutoffFacts.length, 1);

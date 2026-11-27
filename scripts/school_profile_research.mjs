@@ -2,7 +2,7 @@ import { resolveServerDeepSeekKey } from './deepseek_config.mjs';
 
 const SEARCH_ENDPOINT = 'https://api.deepseek.com/v1/tools/search';
 const CHAT_ENDPOINT = 'https://api.deepseek.com/chat/completions';
-const DEFAULT_MODEL = 'deepseek-flash';
+const DEFAULT_MODEL = 'deepseek-chat';
 const GOVERNMENT_ROOTS = new Set(['moet.gov.vn', 'chinhphu.vn']);
 
 const researchCache = new Map();
@@ -420,7 +420,7 @@ export async function researchSchoolProfile({ body = {}, clientKey = 'unknown-cl
       };
     }
 
-    const model = ['deepseek-flash', 'deepseek-v4-pro'].includes(env.DEEPSEEK_MODEL) ? env.DEEPSEEK_MODEL : DEFAULT_MODEL;
+    const model = ['deepseek-chat', 'deepseek-reasoner', 'deepseek-flash', 'deepseek-v4-pro'].includes(env.DEEPSEEK_MODEL) ? env.DEEPSEEK_MODEL : DEFAULT_MODEL;
     const currentTarget = JSON.stringify({
       institutionCode,
       institutionName: school.official_name,
@@ -454,8 +454,7 @@ export async function researchSchoolProfile({ body = {}, clientKey = 'unknown-cl
       response_format: { type: 'json_object' },
       temperature: 0.1,
       max_tokens: 5000,
-      stream: false,
-      thinking: { type: 'disabled' }
+      stream: false
     }, 25_000);
 
     const content = completion?.choices?.[0]?.message?.content;

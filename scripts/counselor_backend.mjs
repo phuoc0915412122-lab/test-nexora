@@ -291,7 +291,7 @@ export async function handleCounselorChatRequest({ body, headers = {}, env = pro
       data: {
         success: false,
         code: 'ADMIN_KEY_REQUIRED',
-        error: 'Hệ thống AI chưa được cấu hình API Key trên máy chủ (biến DEEPSEEK_API_KEY, DAMINFINITE hoặc GEMINI_API_KEY trong .env / Vercel, hoặc HARDCODED_DEEPSEEK_API_KEY trong src/config/aiKeyConfig.js). Quản trị viên vui lòng cấu hình để kích hoạt AI Career Counselor thời gian thực.'
+        error: 'Hệ thống AI chưa được cấu hình API Key trên máy chủ (biến APIKDS, DEEPSEEK_API_KEY, DAMINFINITE hoặc GEMINI_API_KEY trên Vercel). Quản trị viên vui lòng cấu hình hoặc người dùng tự dán key cá nhân ở thanh đầu trang.'
       }
     };
   }

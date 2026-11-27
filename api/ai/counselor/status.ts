@@ -1,9 +1,10 @@
-// @ts-nocheck
 import { handleCounselorStatusRequest } from '../../../scripts/counselor_backend.mjs';
 
 export const maxDuration = 60;
 
-export default async function handler(req: any, res: any) {
+type ApiRes = { status: (code: number) => { json: (data: unknown) => unknown } };
+
+export default async function handler(req: { method?: string }, res: ApiRes) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, error: 'Method Not Allowed' });
   }
@@ -11,11 +12,12 @@ export default async function handler(req: any, res: any) {
   try {
     const result = handleCounselorStatusRequest(process.env);
     return res.status(result.status).json(result.data);
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Lỗi kiểm tra trạng thái AI';
     return res.status(500).json({
       success: false,
       code: 'SERVER_ERROR',
-      error: err.message || 'Lỗi kiểm tra trạng thái AI'
+      error: message
     });
   }
 }

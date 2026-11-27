@@ -324,7 +324,7 @@ function parseDeepSeekResult(raw, type, profile = {}, year = new Date().getFullY
 async function askDeepSeek({ type, profile, year, env, timeoutMs }) {
   const apiKey = resolveServerDeepSeekKey(env);
   if (!apiKey) throw Object.assign(new Error('DEEPSEEK_NOT_CONFIGURED'), { status: 503 });
-  const model = text(env.DEEPSEEK_ADMISSIONS_MODEL, 100) || 'deepseek-flash';
+  const model = text(env.DEEPSEEK_ADMISSIONS_MODEL, 100) || 'deepseek-chat';
   const deadline = Date.now() + Math.max(1, timeoutMs);
   const maxAttempts = 2;
   let lastError = null;
@@ -346,7 +346,6 @@ async function askDeepSeek({ type, profile, year, env, timeoutMs }) {
         provider: 'DEEPSEEK',
         body: {
           model,
-          thinking: { type: 'disabled' },
           temperature: 0.25,
           max_tokens: type === 'schools' ? 2800 : 3800,
           messages: [

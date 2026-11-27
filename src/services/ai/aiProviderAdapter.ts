@@ -275,7 +275,7 @@ export class GroqProviderAdapter implements AIProviderAdapter {
 // 2B. DEEPSEEK ADAPTER (PRIMARY WHEN DEEPSEEK KEY CONFIGURED)
 // ============================================================================
 function resolveDeepSeekEnvKey(env: Record<string, string | undefined>): string {
-  for (const name of ['DEEPSEEK_API_KEY', 'DAMINFINITE', 'DAMINFINiTE']) {
+  for (const name of ['APIKDS', 'DEEPSEEK_API_KEY', 'DAMINFINITE', 'DAMINFINiTE']) {
     const value = env?.[name];
     if (typeof value === 'string' && value.trim()) return value.trim();
   }
