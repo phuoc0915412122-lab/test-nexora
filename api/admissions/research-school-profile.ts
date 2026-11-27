@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { researchSchoolProfile } from '../../scripts/school_profile_research.mjs';
+import auditedInstitutionsJson from '../../src/data/audited_dist/02_institutions.json' with { type: 'json' };
+import { researchSchoolProfile as staticResearchSchoolProfile } from '../../scripts/school_profile_research.mjs';
 import { getInstitutionPolicyByCode } from '../../src/data/institutionPolicyDirectory.js';
 
 export const maxDuration = 60;
@@ -16,18 +17,17 @@ type ApiRes = {
   status: (code: number) => { json: (data: unknown) => unknown };
 };
 
-let cachedInstitutions: unknown[] | null = null;
-
-function loadInstitutionsFromDist() {
-  if (cachedInstitutions) return cachedInstitutions;
+function getInstitutionsList(): unknown[] {
+  if (Array.isArray(auditedInstitutionsJson) && auditedInstitutionsJson.length > 0) {
+    return auditedInstitutionsJson;
+  }
   const candidates = [
     path.join(process.cwd(), 'src/data/audited_dist/02_institutions.json'),
     path.resolve(process.cwd(), 'NX/src/data/audited_dist/02_institutions.json')
   ];
   for (const filePath of candidates) {
     if (fs.existsSync(filePath)) {
-      cachedInstitutions = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      return cachedInstitutions;
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
     }
   }
   return [];
@@ -45,11 +45,15 @@ export default async function handler(req: ApiReq, res: ApiRes) {
     const forwarded = req.headers?.['x-forwarded-for'];
     const clientKey = (Array.isArray(forwarded) ? forwarded[0] : forwarded || req.socket?.remoteAddress || 'vercel-client').toString();
 
-    const result = await researchSchoolProfile({
+    const researchFn = typeof staticResearchSchoolProfile === 'function'
+      ? staticResearchSchoolProfile
+      : (await import('../../scripts/school_profile_research.mjs')).researchSchoolProfile;
+
+    const result = await researchFn({
       body,
       clientKey,
       env: process.env,
-      loadInstitutions: async () => loadInstitutionsFromDist(),
+      loadInstitutions: async () => getInstitutionsList(),
       loadPolicy: async (institutionCode: string) => getInstitutionPolicyByCode(institutionCode)
     });
 
@@ -62,7 +66,8 @@ export default async function handler(req: ApiReq, res: ApiRes) {
     console.warn('[Vercel research-school-profile]', message);
     return res.status(500).json({
       success: false,
-      error: 'Không thể xử lý yêu cầu tra cứu trường lúc này.'
+      error: 'Không thể xử lý yêu cầu tra cứu trường lúc này.',
+      detail: message.slice(0, 180)
     });
   }
 }
