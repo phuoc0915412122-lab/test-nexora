@@ -275,6 +275,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             { id: 'home', num: '01', full: 'Cố Vấn & Tuyển Sinh', short: 'Cố Vấn' },
             { id: 'to-hop', num: '02', full: 'Tra Cứu Tổ Hợp', short: 'Tổ Hợp' },
             { id: 'truong', num: '03', full: 'Tra Cứu 300 Trường', short: 'Trường' },
+            { id: 'lich-thi', num: '04', full: 'Lịch Thi & Hồ Sơ', short: 'Lịch Thi' },
           ].map((tab) => {
             const isActive = currentTab === tab.id || (tab.id === 'to-hop' && (currentTab === 'to-hop-detail' || currentTab === 'to-hop')) || (tab.id === 'truong' && (currentTab === 'truong-detail' || currentTab === 'truong'));
             return (

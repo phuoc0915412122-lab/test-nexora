@@ -39,6 +39,7 @@ import {
   AUDITED_INSTITUTIONS_300,
   getAuditedInstitution
 } from '../data/auditedInstitutionsData';
+import { AdmissionsScheduleAndDossierView } from './AdmissionsScheduleAndDossierView';
 import { 
   AUDITED_MAJOR_METHOD_SCORING_DB 
 } from '../data/auditedMajorScoringDatabase';
@@ -108,6 +109,7 @@ export type ViewRoute =
   | 'ban-do' 
   | 'so-sanh' 
   | 'nguon-du-lieu'
+  | 'lich-thi'
   | 'motion-suite';
 
 const DEFAULT_BKA_RECORD_ID =
@@ -118,7 +120,7 @@ const DEFAULT_BKA_RECORD_ID =
 const VALID_SPA_ROUTES: ViewRoute[] = [
   'home', 'to-hop', 'to-hop-detail', 'nganh', 'nganh-detail',
   'truong', 'truong-detail', 'tinh-diem', 'diem-chuan', 'hoc-phi',
-  'ban-do', 'so-sanh', 'nguon-du-lieu', 'motion-suite'
+  'ban-do', 'so-sanh', 'nguon-du-lieu', 'lich-thi', 'motion-suite'
 ];
 
 function parseHashRouteState(): {
@@ -240,6 +242,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     'ban-do': 'Bản Đồ Cơ Sở Đào Tạo',
     'so-sanh': 'So Sánh & Kế Hoạch',
     'nguon-du-lieu': 'Minh Bạch Nguồn Gốc',
+    'lich-thi': 'Lịch Thi & Hồ Sơ 2026',
     'motion-suite': 'Motion & Micro-interactions Suite'
   };
 
@@ -649,6 +652,18 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
               transition={{ duration: 0.25 }}
             >
               <DataProvenanceView onOpenModal={onOpenDataModal} />
+            </motion.div>
+          )}
+
+          {currentRoute === 'lich-thi' && (
+            <motion.div
+              key="lich-thi"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <AdmissionsScheduleAndDossierView />
             </motion.div>
           )}
 
