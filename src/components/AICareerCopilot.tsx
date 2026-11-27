@@ -390,26 +390,27 @@ Bạn dự định xét tuyển theo tổ hợp môn nào (VD: ${combos.split(',
         let rec1 = 'Công nghệ thông tin & Trí tuệ nhân tạo (AI)', rec2 = 'Kỹ thuật Phần mềm';
         let reason = 'Tư duy logic, giải thuật và năng lực công nghệ';
         let suggestedStream = prof.stream || 'Tự nhiên';
+        let streamDisplay: string = suggestedStream;
 
         if (suggestedStream === 'Khai phóng' || lower.includes('nghệ thuật') || lower.includes('âm nhạc') || lower.includes('thanh nhạc') || lower.includes('vẽ')) {
-          suggestedStream = 'Khai phóng & Nghệ thuật';
+          streamDisplay = 'Khai phóng & Nghệ thuật';
           rec1 = 'Thanh nhạc & Biểu diễn Âm nhạc (Xét tổ hợp N00 - N05)';
           rec2 = 'Thiết kế đồ họa & Nghệ thuật thị giác (Xét tổ hợp H00, V00, D01)';
           reason = 'Thiên hướng thẩm mỹ, cảm thụ âm thanh, sáng tạo không gian và nghệ thuật tự do';
         } else if (suggestedStream === 'Xã hội' || lower.includes('văn') || lower.includes('sử') || lower.includes('địa') || lower.includes('kinh tế') || lower.includes('luật') || lower.includes('báo chí')) {
-          suggestedStream = 'Khoa học Xã hội & Kinh tế';
+          streamDisplay = 'Khoa học Xã hội & Kinh tế';
           rec1 = 'Quản trị kinh doanh & Kinh doanh quốc tế (Tổ hợp D01, A01, C00)';
           rec2 = 'Báo chí & Truyền thông đa phương tiện (Tổ hợp C00, D01, D14, R00)';
           reason = 'Khả năng biểu đạt ngôn ngữ, kết nối con người và tư duy thị trường nhạy bén';
         } else if (lower.includes('hóa') || lower.includes('sinh') || lower.includes('y')) {
-          suggestedStream = 'Khoa học Tự nhiên & Sức khỏe';
+          streamDisplay = 'Khoa học Tự nhiên & Sức khỏe';
           rec1 = 'Y khoa & Răng Hàm Mặt (Tổ hợp B00)';
           rec2 = 'Dược học & Công nghệ Sinh học (Tổ hợp B00, A00, D07)';
           reason = 'Năng khiếu khoa học tự nhiên và định hướng chăm sóc sức khỏe cộng đồng';
         }
 
         return `📌 **[HỒ SƠ ĐÃ LƯU]**
-- Khối ngành: ${suggestedStream}
+- Khối ngành: ${streamDisplay}
 - Ngành học: Chưa xác định (Đang gợi ý)
 - Tổ hợp & Điểm dự kiến: Chưa xác định
 - Việc làm mục tiêu: Chưa xác định

@@ -7,6 +7,7 @@ import { SECTOR_RIASEC_VECTORS } from '../data/riasecSectorProfiles';
 import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessment/recommendationEngine';
 import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
+import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
 import { getRegionFromProvinceCity } from './unifiedSearchEngine';
 import { HARDCODED_DEEPSEEK_API_KEY } from '../config/aiKeyConfig';
 import {
@@ -2508,7 +2509,7 @@ USER_REQUEST:
       missing_information: [],
       suitableCombos: m.admissionsCombos?.length ? m.admissionsCombos.slice(0, 4) : ['A00', 'A01', 'D01'],
       matchScore: item.totalScore,
-      matchTier: idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'),
+      matchTier: (idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt')) as 'Khuyến nghị hàng đầu' | 'Tiềm năng cao' | 'Phù hợp tốt',
       riasecMatch: item.riasecFit,
       academicMatch: item.academicScore
     };
@@ -3448,7 +3449,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         matchScore: 90
       },
       {
-        code: 'DDC',
+        code: 'DDS',
         name: 'Trường Đại Học Sư Phạm – Đại Học Đà Nẵng',
         city: 'Đà Nẵng',
         region: 'TRUNG',
@@ -3484,7 +3485,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
   } else if (isHealth) {
     domainSeeds = [
       {
-        code: 'HMU',
+        code: 'YHB',
         name: 'Trường Đại Học Y Hà Nội',
         city: 'Hà Nội',
         region: 'BAC',
@@ -3575,7 +3576,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         matchScore: 99
       },
       {
-        code: 'TMA',
+        code: 'TMU',
         name: 'Trường Đại Học Thương Mại',
         city: 'Hà Nội',
         region: 'BAC',
@@ -3608,7 +3609,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         matchScore: 90
       },
       {
-        code: 'UEH',
+        code: 'KSA',
         name: 'Đại Học Kinh Tế TP. Hồ Chí Minh (UEH)',
         city: 'TP. Hồ Chí Minh',
         region: 'NAM',
@@ -3791,14 +3792,14 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         matchScore: 94
       },
       {
-        code: 'FPT',
-        name: 'Trường Đại Học FPT Đà Nẵng',
+        code: 'DSK',
+        name: 'Trường Đại Học Sư Phạm Kỹ Thuật – Đại Học Đà Nẵng',
         city: 'Đà Nẵng',
         region: 'TRUNG',
-        benchmark: 21.0,
-        estimatedTuitionMln: 35,
-        fitReason: 'Doanh nghiệp FPT bảo trợ trực tiếp, chương trình đào tạo gắn liền dự án phần mềm và ngoại ngữ chuyên ngành.',
-        programHighlights: '100% sinh viên làm đồ án thực tế và thực tập OJT',
+        benchmark: 21.5,
+        estimatedTuitionMln: 21,
+        fitReason: 'Đào tạo kỹ thuật ứng dụng, cơ điện tử và CNTT trọng điểm khu vực miền Trung với học phí công lập tiết kiệm.',
+        programHighlights: 'Gắn kết thực hành xưởng và khu công nghiệp Đà Nẵng',
         matchScore: 91
       },
       {
@@ -3936,17 +3937,30 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         return activeRegs.length === 0 || activeRegs.includes(r);
       })
       .slice(0, 4)
-      .map((inst): CandidateSchoolSeed => ({
-        code: inst.institution_code,
-        name: inst.official_name,
-        city: inst.verified_province_city,
-        region: getRegionFromProvinceCity(inst.verified_province_city),
-        benchmark: 21.5,
-        estimatedTuitionMln: 24,
-        fitReason: `Trường đại học chính quy tại ${inst.verified_province_city} phù hợp với khu vực bạn đã chọn.`,
-        programHighlights: `Cơ sở đào tạo đại học đã xác minh tại ${inst.verified_province_city}`,
-        matchScore: 88
-      }));
+      .map((inst): CandidateSchoolSeed => {
+        const instCutoffs = AUDITED_MAJOR_METHOD_SCORING_DB
+          .filter(r => r.institution_code === inst.institution_code && r.scale_max === 30 && typeof r.audited_official_cutoff === 'number')
+          .map(r => r.audited_official_cutoff);
+        const avgCutoff = instCutoffs.length > 0
+          ? Math.round((instCutoffs.reduce((s, v) => s + v, 0) / instCutoffs.length) * 100) / 100
+          : 22.0;
+        const estTuition = inst.primary_sector === 'SU_PHAM_GIAO_DUC'
+          ? 0
+          : inst.primary_sector === 'Y_DUOC_SUC_KHOE'
+            ? 42
+            : 25;
+        return {
+          code: inst.institution_code,
+          name: inst.official_name,
+          city: inst.verified_province_city,
+          region: getRegionFromProvinceCity(inst.verified_province_city),
+          benchmark: avgCutoff,
+          estimatedTuitionMln: estTuition,
+          fitReason: `Trường đại học chính quy tại ${inst.verified_province_city} phù hợp với khu vực bạn đã chọn.`,
+          programHighlights: `Cơ sở đào tạo đại học đã xác minh tại ${inst.verified_province_city}`,
+          matchScore: 88
+        };
+      });
     filtered = [...filtered, ...sameRegionInstitutions];
   }
 

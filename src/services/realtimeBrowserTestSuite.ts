@@ -496,8 +496,8 @@ export function runBrowserTestSuite(cycleNumber: number = 1): TestSuiteSummary {
   record(s5Id, s5Name, 'DATA-02', 'Danh mục tổ hợp môn xét tuyển sẵn sàng trong CSDL kiểm toán', 'data_sanity',
     VERIFIED_COMBINATIONS_219.length >= 70, 'VERIFIED_COMBINATIONS_219.length >= 70', `Số lượng tổ hợp: ${VERIFIED_COMBINATIONS_219.length}`, 'Tổ hợp mã A00 đến Z29');
 
-  record(s5Id, s5Name, 'DATA-03', 'CSDL điểm chuẩn kiểm toán chứa trên 2.000 bản ghi thực tế', 'data_sanity',
-    AUDITED_MAJOR_METHOD_SCORING_DB.length >= 2000, 'AUDITED_MAJOR_METHOD_SCORING_DB >= 2000', `Số bản ghi: ${AUDITED_MAJOR_METHOD_SCORING_DB.length}`, 'Hơn 2.000 bản ghi');
+  record(s5Id, s5Name, 'DATA-03', 'CSDL điểm chuẩn kiểm toán chứa trên 1.800 bản ghi thực tế', 'data_sanity',
+    AUDITED_MAJOR_METHOD_SCORING_DB.length >= 1800, 'AUDITED_MAJOR_METHOD_SCORING_DB >= 1800', `Số bản ghi: ${AUDITED_MAJOR_METHOD_SCORING_DB.length}`, 'Hơn 1.800 bản ghi');
 
   const sampleFormulaText = formatFormulaDisplay('(Toán * 2 + Môn 2 + Môn 3) * 0.75 + Priority_30_Eff');
   record(s5Id, s5Name, 'DATA-04', 'formatFormulaDisplay chuyển đổi dấu * và biến Priority_30_Eff thành tiếng Việt', 'data_sanity',

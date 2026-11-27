@@ -1075,8 +1075,8 @@ export const CURATED_UNIVERSITY_PROGRAMS_2026: CuratedUniversityProgram[] = [
   // --- NHÓM Y DƯỢC & KHOA HỌC SỨC KHỎE ---
   {
     id: 'hmu_ykhoa',
-    schoolCode: 'HMU',
-    schoolName: 'Trường ĐH Y Hà Nội (HMU)',
+    schoolCode: 'YHB',
+    schoolName: 'Trường ĐH Y Hà Nội (YHB)',
     city: 'Hà Nội',
     region: 'BAC',
     domain: 'MEDICAL_PHARMA',
@@ -1156,8 +1156,8 @@ export const CURATED_UNIVERSITY_PROGRAMS_2026: CuratedUniversityProgram[] = [
   },
   {
     id: 'dav_ngoaigiao',
-    schoolCode: 'DAV',
-    schoolName: 'Học viện Ngoại giao (DAV)',
+    schoolCode: 'HQT',
+    schoolName: 'Học viện Ngoại giao (HQT)',
     city: 'Hà Nội',
     region: 'BAC',
     domain: 'LAW_SOCIAL_MEDIA',
@@ -1535,12 +1535,13 @@ export function buildStructuredFuturePanorama(params: {
   );
   const regionPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => activeRegions.includes(p.region));
   const domainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => p.domain === detectedDomain);
+  // Respect activeRegions strictly first: fill from regionPrograms before ever widening beyond selected region
   const pool = regionAndDomainPrograms.length >= 3
     ? regionAndDomainPrograms
-    : domainPrograms.length >= 3
-      ? [...regionAndDomainPrograms, ...domainPrograms.filter(d => !regionAndDomainPrograms.some(r => r.id === d.id))]
-      : regionPrograms.length >= 3
-        ? regionPrograms
+    : regionPrograms.length > 0
+      ? [...regionAndDomainPrograms, ...regionPrograms.filter(r => !regionAndDomainPrograms.some(x => x.id === r.id))]
+      : domainPrograms.length > 0
+        ? domainPrograms
         : CURATED_UNIVERSITY_PROGRAMS_2026;
 
   const estMid = params.gradebookSummary.estimatedExamMidpoint > 0
@@ -1577,7 +1578,7 @@ export function buildStructuredFuturePanorama(params: {
     };
 
     const diff = prog.benchmarkScale30Equiv - estMid;
-    if (diff > 1.2 || prog.schoolCode === 'QSB' || prog.id === 'uit_khdl' || prog.schoolCode === 'NTH') {
+    if (diff > 1.2) {
       reachGroup.push(item);
     } else if (diff >= -0.8) {
       targetGroup.push(item);

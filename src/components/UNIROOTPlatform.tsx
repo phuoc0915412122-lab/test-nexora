@@ -36,7 +36,8 @@ import {
 } from 'lucide-react';
 
 import { 
-  AUDITED_INSTITUTIONS_300 
+  AUDITED_INSTITUTIONS_300,
+  getAuditedInstitution
 } from '../data/auditedInstitutionsData';
 import { 
   AUDITED_MAJOR_METHOD_SCORING_DB 
@@ -3403,12 +3404,14 @@ const UniversityProfileView: React.FC<{
   }, [schoolCode, initialMajorSearch, initialTab]);
 
   const school = useMemo(() => {
-    return AUDITED_INSTITUTIONS_300.find(u => u.code === schoolCode) || AUDITED_INSTITUTIONS_300[0];
+    return getAuditedInstitution(schoolCode);
   }, [schoolCode]);
 
+  const resolvedSchoolCode = school?.code || schoolCode;
+
   const schoolRecords = useMemo(() => {
-    return AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === schoolCode);
-  }, [schoolCode]);
+    return AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === resolvedSchoolCode);
+  }, [resolvedSchoolCode]);
 
   const filteredSchoolRecords = useMemo(() => {
     return schoolRecords.filter(r => {
@@ -3423,6 +3426,25 @@ const UniversityProfileView: React.FC<{
       return matchQuery && matchCombo;
     });
   }, [schoolRecords, majorSearchQuery, selectedComboFilter]);
+
+  if (!school) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-6 font-mono text-center">
+        <AlertTriangle className="w-10 h-10 text-amber-400 mx-auto" />
+        <h2 className="text-xl font-bold text-white">Không tìm thấy hồ sơ trường mã &quot;{schoolCode}&quot;</h2>
+        <p className="text-xs text-slate-300">
+          Mã trường này chưa có trong danh bạ 300 cơ sở đào tạo chính quy hoặc đã sáp nhập theo mã mới.
+        </p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="px-4 py-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold rounded-lg cursor-pointer"
+        >
+          ← Quay lại danh sách 300 trường
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
@@ -4522,11 +4544,11 @@ const AdmissionCalculatorView: React.FC<{
                     };
                     const ranked = VERIFIED_COMBINATIONS_219
                       .filter(c => !c.isLegacy2006 && c.subjects.length === 3)
-                      .map(c => {
+                      .map((c): { code: string; subjects: string[]; total: number } | null => {
                         const keys = c.subjects.map(mapSubToKey);
                         if (keys.some(k => k === null)) return null;
                         const total = keys.reduce((acc, k) => acc + (candidateInput.thptScores[k!] ?? 0), 0);
-                        return { code: c.code, subjects: c.subjects, total: Math.round(total * 100) / 100 };
+                        return { code: c.code, subjects: [...c.subjects], total: Math.round(total * 100) / 100 };
                       })
                       .filter((x): x is { code: string; subjects: string[]; total: number } => x !== null)
                       .sort((a, b) => b.total - a.total)

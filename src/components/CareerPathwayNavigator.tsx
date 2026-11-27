@@ -2004,7 +2004,7 @@ export const CareerPathwayNavigator: React.FC<CareerPathwayNavigatorProps> = ({
 
   // API Key & Provider Management
   const [apiKey, setApiKey] = useState<string>(() => getStoredApiKey() || getStoredGroqKey());
-  const [provider, setProvider] = useState<'gemini' | 'groq'>(() => getStoredAiProvider());
+  const [provider, setProvider] = useState<'gemini' | 'groq' | 'deepseek'>(() => getStoredAiProvider());
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [showKeyText, setShowKeyText] = useState(false);

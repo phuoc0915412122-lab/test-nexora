@@ -3039,10 +3039,35 @@ export const AUDITED_INSTITUTIONS_300: Institution[] = RAW_INSTITUTIONS_300.map(
   code: inst.institution_code
 }));
 
-// Helper to lookup institution
+const INSTITUTION_CODE_ALIASES: Record<string, string> = {
+  HMU: 'YHB',
+  UEH: 'KSA',
+  TMA: 'TMU',
+  DAV: 'HQT',
+  DDC: 'DDS',
+  NEU: 'KHA',
+  HUST: 'BKA',
+  FTU: 'NTH',
+  FTU2: 'NTS',
+  CTU: 'TCT',
+  DUT: 'DDK',
+  UIT: 'QSC',
+  HCMUT: 'QSB',
+  HCMUTE: 'SPK',
+  HNUE: 'SPH',
+  HCMUE: 'SPS',
+  PTIT: 'BVH',
+  UET: 'QHI',
+  UMP: 'YDS',
+  HLU: 'LPH',
+  ULAW: 'LPS'
+};
+
+// Helper to lookup institution (resolves aliases & redirects cleanly)
 export function getAuditedInstitution(code: string): Institution | undefined {
   if (!code) return undefined;
-  const targetCode = code.toUpperCase().trim();
+  const rawCode = code.toUpperCase().trim();
+  const targetCode = INSTITUTION_CODE_ALIASES[rawCode] || rawCode;
   const found = AUDITED_INSTITUTIONS_300.find(i => i.institution_code === targetCode || i.code === targetCode);
   if (found?.redirect_target_code) {
     return AUDITED_INSTITUTIONS_300.find(i => i.institution_code === found.redirect_target_code || i.code === found.redirect_target_code) || found;

@@ -186,7 +186,8 @@ export function buildCounselorSystemPrompt(profileOrOpts, maybeRealityAnswer, tu
   const workEnv = (profile?.workPreferences || profile?.workEnvironmentPrefs || []).join(', ') || 'Chưa rõ';
   const constraints = (profile?.constraints || profile?.realConstraints || []).join(', ') || 'Không có';
   const values = (profile?.values || profile?.personalValues || []).join(', ') || 'Chưa rõ';
-  const contradictions = (profile?.unresolvedContradictions || []).join(', ') || 'Không có';
+  const contradictionItems = profile?.unresolvedContradictions || [];
+  const contradictions = contradictionItems.join(', ') || 'Không có';
   const turns = profile?.turnsCount || 1;
 
   const hasInterests = (profile?.interests || profile?.statedInterests || []).length > 0;
@@ -196,7 +197,7 @@ export function buildCounselorSystemPrompt(profileOrOpts, maybeRealityAnswer, tu
   const hasEnv =
     (profile?.workPreferences || profile?.workEnvironmentPrefs || []).length > 0 ||
     (profile?.values || profile?.personalValues || []).length > 0;
-  const isReady = hasInterests && hasCapabilities && hasEnv && !contradictions.length && turns >= 2;
+  const isReady = hasInterests && hasCapabilities && hasEnv && contradictionItems.length === 0 && turns >= 2;
 
   return `# VAI TRÒ (ROLE)
 Bạn là Hệ thống AI Tư vấn Hướng nghiệp & Tuyển sinh thông minh tại Việt Nam. Nhiệm vụ của bạn là dẫn dắt học sinh qua quy trình 4 bước: (1) Xác định Ngành -> (2) Chọn Tổ hợp môn -> (3) Định hướng Việc làm -> (4) Đối chiếu & Phân tích chuỗi ảnh hưởng.

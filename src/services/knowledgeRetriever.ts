@@ -20,7 +20,7 @@ export function retrieveRelevantWebData(userQuery: string): string {
   for (const school of AUDITED_INSTITUTIONS_300) {
     const code = (school.code || '').toLowerCase();
     const name = (school.official_name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const shortName = (school.short_name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const shortName = ((school as { short_name?: string }).short_name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
     if (
       (code && q.includes(code)) ||
