@@ -10,22 +10,93 @@ import {
   ExternalLink,
   Search,
   Sparkles,
-  RotateCcw
+  RotateCcw,
+  Download,
+  Printer
 } from 'lucide-react';
 import {
-  ADMISSIONS_2026_TIMELINE,
-  SEPARATE_EXAMS_2026,
-  DOSSIER_CHECKLIST_2026,
-  type ExamRegion
+  ADMISSIONS_TIMELINE_2027,
+  ADMISSIONS_TIMELINE_2026,
+  SEPARATE_EXAMS_LIST,
+  DOSSIER_CHECKLIST_ITEMS,
+  type AdmissionsSeasonYear,
+  type ExamRegion,
+  type MilestonePhase,
+  type AdmissionsMilestone
 } from '../data/admissionsSchedule2026';
 
 const STORAGE_KEY_CHECKLIST = 'nexora_dossier_checklist_2026_v1';
 
+function getMilestoneRealtimeBadge(milestone: AdmissionsMilestone): {
+  label: string;
+  badgeClass: string;
+} {
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if (todayIso > milestone.endDate) {
+    return {
+      label: 'Đã qua',
+      badgeClass: 'bg-slate-800/90 text-slate-400 border-slate-700'
+    };
+  }
+  if (todayIso >= milestone.startDate && todayIso <= milestone.endDate) {
+    return {
+      label: 'Đang mở',
+      badgeClass: 'bg-emerald-950 text-emerald-300 border-emerald-500/50'
+    };
+  }
+  const startMs = new Date(`${milestone.startDate}T00:00:00`).getTime();
+  const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
+  const diffDays = Math.max(1, Math.ceil((startMs - todayMs) / (1000 * 60 * 60 * 24)));
+  return {
+    label: diffDays <= 180 ? `Còn ${diffDays} ngày` : `Mùa ${milestone.year}`,
+    badgeClass: 'bg-cyan-950 text-cyan-300 border-cyan-500/40'
+  };
+}
+
+function downloadTimelineIcs(year: AdmissionsSeasonYear, milestones: AdmissionsMilestone[]) {
+  const lines: string[] = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//NEXORA//Admissions Schedule//VI',
+    'CALSCALE:GREGORIAN'
+  ];
+
+  for (const m of milestones) {
+    const dtStart = m.startDate.replace(/-/g, '');
+    const endObj = new Date(`${m.endDate}T00:00:00`);
+    endObj.setDate(endObj.getDate() + 1);
+    const dtEnd = `${endObj.getFullYear()}${String(endObj.getMonth() + 1).padStart(2, '0')}${String(endObj.getDate()).padStart(2, '0')}`;
+    const summary = `[Tuyển sinh ${year}] ${m.title}`.replace(/[,;]/g, ' ');
+    const desc = `${m.actionRequired} | Nơi thực hiện: ${m.whereToSubmit}`.replace(/[,;\n]/g, ' ');
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${m.id}@test-nexora.vercel.app`);
+    lines.push(`DTSTART;VALUE=DATE:${dtStart}`);
+    lines.push(`DTEND;VALUE=DATE:${dtEnd}`);
+    lines.push(`SUMMARY:${summary}`);
+    lines.push(`DESCRIPTION:${desc}`);
+    lines.push('END:VEVENT');
+  }
+
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `lich-tuyen-sinh-${year}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 export const AdmissionsScheduleAndDossierView: React.FC = () => {
+  const [activeYear, setActiveYear] = useState<AdmissionsSeasonYear>(2027);
   const [activeSection, setActiveSection] = useState<'timeline' | 'exams' | 'dossier'>('timeline');
-  const [timelinePhaseFilter, setTimelinePhaseFilter] = useState<'ALL' | 'TRUOC_THI' | 'SAU_CO_DIEM' | 'NHAP_HOC'>('ALL');
+  const [timelinePhaseFilter, setTimelinePhaseFilter] = useState<'ALL' | MilestonePhase>('ALL');
   const [examRegionFilter, setExamRegionFilter] = useState<'ALL' | ExamRegion>('ALL');
   const [examSearch, setExamSearch] = useState('');
+  const [candidateGender, setCandidateGender] = useState<'ALL' | 'MALE' | 'FEMALE'>('ALL');
   const [checkedIds, setCheckedIds] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
@@ -52,14 +123,16 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
     );
   };
 
+  const activeTimeline = activeYear === 2027 ? ADMISSIONS_TIMELINE_2027 : ADMISSIONS_TIMELINE_2026;
+
   const filteredTimeline = useMemo(() => {
-    if (timelinePhaseFilter === 'ALL') return ADMISSIONS_2026_TIMELINE;
-    return ADMISSIONS_2026_TIMELINE.filter((m) => m.phase === timelinePhaseFilter);
-  }, [timelinePhaseFilter]);
+    if (timelinePhaseFilter === 'ALL') return activeTimeline;
+    return activeTimeline.filter((m) => m.phase === timelinePhaseFilter);
+  }, [activeTimeline, timelinePhaseFilter]);
 
   const filteredExams = useMemo(() => {
     const q = examSearch.trim().toLowerCase();
-    return SEPARATE_EXAMS_2026.filter((exam) => {
+    return SEPARATE_EXAMS_LIST.filter((exam) => {
       const matchRegion =
         examRegionFilter === 'ALL' ||
         exam.regions.includes(examRegionFilter) ||
@@ -75,9 +148,16 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
     });
   }, [examRegionFilter, examSearch]);
 
+  const visibleDossierItems = useMemo(() => {
+    return DOSSIER_CHECKLIST_ITEMS.filter((item) => {
+      if (candidateGender === 'FEMALE' && item.genderScope === 'MALE_ONLY') return false;
+      return true;
+    });
+  }, [candidateGender]);
+
   const dossierGroups = useMemo(() => {
-    const groups: { key: string; label: string; items: typeof DOSSIER_CHECKLIST_2026 }[] = [];
-    for (const item of DOSSIER_CHECKLIST_2026) {
+    const groups: { key: string; label: string; items: typeof DOSSIER_CHECKLIST_ITEMS }[] = [];
+    for (const item of visibleDossierItems) {
       let existing = groups.find((g) => g.key === item.group);
       if (!existing) {
         existing = { key: item.group, label: item.groupLabel, items: [] };
@@ -86,37 +166,64 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
       existing.items.push(item);
     }
     return groups;
-  }, []);
+  }, [visibleDossierItems]);
 
-  const progressPct = Math.round((checkedIds.length / DOSSIER_CHECKLIST_2026.length) * 100);
+  const checkedVisibleCount = visibleDossierItems.filter((i) => checkedIds.includes(i.id)).length;
+  const progressPct =
+    visibleDossierItems.length > 0
+      ? Math.round((checkedVisibleCount / visibleDossierItems.length) * 100)
+      : 0;
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-6 space-y-6 text-slate-100">
       {/* Header */}
       <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-[#0F172A] via-[#0B111E] to-[#080B12] p-5 sm:p-7 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-              CẨM NANG MỐC THỜI GIAN, HỒ SƠ &amp; LỊCH THI RIÊNG 2026
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
+                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                CẨM NANG MỐC THỜI GIAN, HỒ SƠ &amp; LỊCH THI RIÊNG
+              </span>
+              {/* Season Switcher */}
+              <div className="inline-flex items-center rounded-full bg-[#121723] border border-slate-700 p-0.5 text-xs font-mono">
+                <button
+                  type="button"
+                  onClick={() => setActiveYear(2027)}
+                  className={`px-2.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
+                    activeYear === 2027 ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Mùa 2027 (Hiện hành)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveYear(2026)}
+                  className={`px-2.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
+                    activeYear === 2026 ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Lưu trữ 2026
+                </button>
+              </div>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Không Bỏ Lỡ Hạn Nộp Hồ Sơ &amp; Lịch Thi ĐGNL / V-SAT 2026
+              Lịch Tuyển Sinh {activeYear}, Hồ Sơ &amp; Kỳ Thi ĐGNL / V-SAT
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl">
-              Tổng hợp đầy đủ lịch tuyển sinh Bộ GD&amp;ĐT 2026, danh mục giấy tờ cần chuẩn bị trong hồ sơ và lịch thi + địa điểm của 7 kỳ thi riêng lớn (V-ACT, HSA, TSA, V-SAT, SPT, H-SCA, Bộ Công An).
+              Theo dõi mốc nộp hồ sơ Bộ GD&amp;ĐT (Thông tư 06/2026/TT-BGDĐT — tối đa 15 NV, Sư phạm xét NV 1–5), checklist giấy tờ cá nhân hóa và lịch + địa điểm 7 kỳ thi riêng (V-ACT, HSA, TSA, V-SAT, SPT, H-SCA, Bộ Công An).
             </p>
           </div>
           <div className="rounded-2xl bg-[#12192B] border border-emerald-500/40 px-4 py-3 text-right shrink-0">
             <span className="text-[11px] font-mono text-emerald-400 uppercase block">Tiến độ hồ sơ</span>
             <span className="text-xl font-extrabold text-white font-mono">
-              {checkedIds.length}/{DOSSIER_CHECKLIST_2026.length} mục ({progressPct}%)
+              {checkedVisibleCount}/{visibleDossierItems.length} mục ({progressPct}%)
             </span>
           </div>
         </div>
 
         {/* 3 Sub-tabs */}
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="flex flex-wrap gap-2 pt-1 print:hidden">
           <button
             type="button"
             onClick={() => setActiveSection('timeline')}
@@ -127,7 +234,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>1. Lịch Tuyển Sinh &amp; Hạn Nộp Hồ Sơ ({ADMISSIONS_2026_TIMELINE.length})</span>
+            <span>1. Lịch Tuyển Sinh &amp; Nộp Hồ Sơ ({activeTimeline.length})</span>
           </button>
 
           <button
@@ -140,7 +247,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
             }`}
           >
             <MapPin className="w-4 h-4" />
-            <span>2. Lịch &amp; Địa Điểm Thi ĐGNL / V-SAT ({SEPARATE_EXAMS_2026.length} kỳ thi)</span>
+            <span>2. Lịch &amp; Địa Điểm Thi ĐGNL / V-SAT ({SEPARATE_EXAMS_LIST.length} kỳ thi)</span>
           </button>
 
           <button
@@ -153,7 +260,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
             }`}
           >
             <FileCheck2 className="w-4 h-4" />
-            <span>3. Checklist Hồ Sơ Gồm Những Gì ({checkedIds.length}/{DOSSIER_CHECKLIST_2026.length})</span>
+            <span>3. Checklist Hồ Sơ ({checkedVisibleCount}/{visibleDossierItems.length})</span>
           </button>
         </div>
       </div>
@@ -165,8 +272,9 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
             <div className="flex flex-wrap gap-1.5 text-xs">
               {(
                 [
-                  { id: 'ALL', label: 'Tất cả mốc 2026' },
+                  { id: 'ALL', label: `Tất cả mốc ${activeYear}` },
                   { id: 'TRUOC_THI', label: 'Trước kỳ thi THPT' },
+                  { id: 'THI_VA_CHO_DIEM', label: 'Kỳ thi THPT & Chờ điểm' },
                   { id: 'SAU_CO_DIEM', label: 'Sau có điểm thi' },
                   { id: 'NHAP_HOC', label: 'Lọc ảo & Nhập học' }
                 ] as const
@@ -185,47 +293,64 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                 </button>
               ))}
             </div>
-            <span className="text-xs text-slate-400 font-mono">
-              Đánh dấu đỏ = mốc bắt buộc không được trễ hạn
-            </span>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs text-red-300 font-mono">
+                Đánh dấu đỏ = mốc bắt buộc không được trễ hạn
+              </span>
+              <button
+                type="button"
+                onClick={() => downloadTimelineIcs(activeYear, activeTimeline)}
+                className="px-3 py-1.5 rounded-xl bg-[#121723] hover:bg-slate-800 border border-cyan-500/40 text-xs font-bold text-cyan-300 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Xuất lịch (.ics)</span>
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
-            {filteredTimeline.map((m) => (
-              <div
-                key={m.id}
-                className={`rounded-2xl border p-4 sm:p-5 transition-colors ${
-                  m.isCritical
-                    ? 'bg-[#141422] border-amber-500/40'
-                    : 'bg-[#111622] border-slate-800'
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-blue-950 text-blue-300 border border-blue-500/40 text-xs font-mono font-bold flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      {m.dateRange}
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-mono">
-                      {m.phaseLabel}
-                    </span>
-                    {m.deadlineNote && (
-                      <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/40 text-[11px] font-mono font-bold flex items-center gap-1">
-                        <AlertCircle className="w-3 h-3" />
-                        {m.deadlineNote}
+            {filteredTimeline.map((m) => {
+              const status = getMilestoneRealtimeBadge(m);
+              return (
+                <div
+                  key={m.id}
+                  className={`rounded-2xl border p-4 sm:p-5 transition-colors ${
+                    m.isCritical
+                      ? 'bg-[#1A1118] border-red-500/50'
+                      : 'bg-[#111622] border-slate-800'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-blue-950 text-blue-300 border border-blue-500/40 text-xs font-mono font-bold flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5" />
+                        {m.dateRange}
                       </span>
-                    )}
+                      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px] font-mono">
+                        {m.phaseLabel}
+                      </span>
+                      {m.deadlineNote && (
+                        <span className="px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-500/50 text-[11px] font-mono font-bold flex items-center gap-1">
+                          <AlertCircle className="w-3 h-3" />
+                          {m.deadlineNote}
+                        </span>
+                      )}
+                    </div>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${status.badgeClass}`}>
+                      {status.label}
+                    </span>
                   </div>
+                  <h3 className="text-base sm:text-lg font-bold text-white">{m.title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-200 mt-1.5 leading-relaxed">
+                    <strong className="text-emerald-300">Việc cần làm:</strong> {m.actionRequired}
+                  </p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    <strong className="text-cyan-300">Nơi nộp / thực hiện:</strong> {m.whereToSubmit}
+                  </p>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-white">{m.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-200 mt-1.5 leading-relaxed">
-                  <strong className="text-emerald-300">Việc cần làm:</strong> {m.actionRequired}
-                </p>
-                <p className="text-xs text-slate-400 mt-1">
-                  <strong className="text-cyan-300">Nơi nộp / thực hiện:</strong> {m.whereToSubmit}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -258,13 +383,13 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               ))}
             </div>
 
-            <div className="relative w-full sm:w-72">
+            <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={examSearch}
                 onChange={(e) => setExamSearch(e.target.value)}
-                placeholder="Tìm kỳ thi hoặc tỉnh/thành (VD: Cần Thơ, V-SAT)…"
+                placeholder="Tìm kỳ thi hoặc tỉnh/thành (VD: Cần Thơ)"
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#121723] border border-slate-700 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400"
               />
             </div>
@@ -289,42 +414,54 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                       Đơn vị tổ chức: <strong className="text-white">{exam.organizer}</strong> · {exam.formatAndScale}
                     </p>
                   </div>
-                  {exam.officialPortal.startsWith('http') ? (
-                    <a
-                      href={exam.officialPortal}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-blue-950/70 hover:bg-blue-600 border border-blue-500/40 text-xs font-bold text-blue-200 hover:text-white flex items-center gap-1.5 transition-colors shrink-0"
-                    >
-                      <span>Cổng đăng ký</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <span className="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300 font-mono">
-                      {exam.officialPortal}
-                    </span>
-                  )}
+                  <a
+                    href={exam.officialPortal}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-lg bg-blue-950/70 hover:bg-blue-600 border border-blue-500/40 text-xs font-bold text-blue-200 hover:text-white flex items-center gap-1.5 transition-colors shrink-0"
+                  >
+                    <span>Cổng đăng ký</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </div>
 
+                {exam.portalLinks && exam.portalLinks.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="text-slate-400 font-mono mr-1">Cổng thi các trường thành viên:</span>
+                    {exam.portalLinks.map((pl) => (
+                      <a
+                        key={pl.url}
+                        href={pl.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-lg bg-cyan-950/60 hover:bg-cyan-700 border border-cyan-500/30 text-cyan-200 hover:text-white inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>{pl.label}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <table className="w-full table-fixed min-w-[680px] text-left border-collapse text-xs sm:text-sm">
                     <thead>
                       <tr className="border-b border-slate-800 text-slate-400 font-mono text-xs">
-                        <th className="py-2 pr-3">Đợt thi</th>
-                        <th className="py-2 px-3">Thời gian đăng ký</th>
-                        <th className="py-2 px-3">Ngày thi</th>
-                        <th className="py-2 px-3">Công bố điểm</th>
-                        <th className="py-2 pl-3">Địa điểm / Cụm thi</th>
+                        <th className="py-2 pr-3 w-[14%]">Đợt thi</th>
+                        <th className="py-2 px-3 w-[20%]">Thời gian đăng ký</th>
+                        <th className="py-2 px-3 w-[20%]">Ngày thi</th>
+                        <th className="py-2 px-3 w-[20%]">Công bố điểm</th>
+                        <th className="py-2 pl-3 w-[26%]">Địa điểm / Cụm thi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/70">
                       {exam.rounds.map((r, i) => (
-                        <tr key={i}>
-                          <td className="py-2.5 pr-3 font-bold text-cyan-300 whitespace-nowrap">{r.roundName}</td>
-                          <td className="py-2.5 px-3 text-slate-200 whitespace-nowrap">{r.registerWindow}</td>
-                          <td className="py-2.5 px-3 font-bold text-emerald-300 whitespace-nowrap">{r.examDate}</td>
-                          <td className="py-2.5 px-3 text-slate-300 whitespace-nowrap">{r.resultDate}</td>
-                          <td className="py-2.5 pl-3 text-slate-300 text-xs leading-relaxed">{r.locations}</td>
+                        <tr key={i} className="align-top">
+                          <td className="py-2.5 pr-3 font-bold text-cyan-300 whitespace-normal break-words">{r.roundName}</td>
+                          <td className="py-2.5 px-3 text-slate-200 whitespace-normal break-words">{r.registerWindow}</td>
+                          <td className="py-2.5 px-3 font-bold text-emerald-300 whitespace-normal break-words">{r.examDate}</td>
+                          <td className="py-2.5 px-3 text-slate-300 whitespace-normal break-words">{r.resultDate}</td>
+                          <td className="py-2.5 pl-3 text-slate-300 text-xs leading-relaxed whitespace-normal break-words">{r.locations}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -343,11 +480,11 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
       {/* SECTION 3: DOSSIER CHECKLIST */}
       {activeSection === 'dossier' && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#121723] border border-slate-800 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#121723] border border-slate-800 p-4">
             <div className="space-y-1 flex-1 min-w-[220px]">
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-emerald-300 font-bold">
-                  Đã đánh dấu chuẩn bị: {checkedIds.length} / {DOSSIER_CHECKLIST_2026.length} giấy tờ
+                  Đã chuẩn bị: {checkedVisibleCount} / {visibleDossierItems.length} giấy tờ
                 </span>
                 <span className="text-white font-bold">{progressPct}%</span>
               </div>
@@ -358,16 +495,49 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                 />
               </div>
             </div>
-            {checkedIds.length > 0 && (
+
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <div className="inline-flex items-center rounded-xl bg-[#0A0E17] border border-slate-700 p-0.5 text-xs font-mono">
+                {(
+                  [
+                    { id: 'ALL', label: 'Tất cả' },
+                    { id: 'FEMALE', label: 'Thí sinh Nữ' },
+                    { id: 'MALE', label: 'Thí sinh Nam' }
+                  ] as const
+                ).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setCandidateGender(g.id)}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      candidateGender === g.id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
-                onClick={() => setCheckedIds([])}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 flex items-center gap-1.5 cursor-pointer"
+                onClick={() => typeof window !== 'undefined' && window.print()}
+                className="px-3 py-1.5 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1.5 cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Đặt lại</span>
+                <Printer className="w-3.5 h-3.5" />
+                <span>In / Lưu PDF</span>
               </button>
-            )}
+
+              {checkedIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCheckedIds([])}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Đặt lại</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {dossierGroups.map((grp) => (
@@ -378,6 +548,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               <div className="divide-y divide-slate-800/70">
                 {grp.items.map((item) => {
                   const isChecked = checkedIds.includes(item.id);
+                  const resolvedTitle = item.titleTemplate.replace(/\{year\}/g, String(activeYear));
                   return (
                     <button
                       key={item.id}
@@ -395,11 +566,16 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                       <div className="space-y-1 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className={`text-sm font-bold ${isChecked ? 'line-through text-slate-400' : 'text-white'}`}>
-                            {item.title}
+                            {resolvedTitle}
                           </span>
                           <span className="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">
                             {item.requirementType}
                           </span>
+                          {item.genderScope === 'MALE_ONLY' && (
+                            <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">
+                              Chỉ áp dụng thí sinh nam
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs text-slate-300">
                           <strong className="text-slate-400">Đối tượng:</strong> {item.whoNeedsIt} ·{' '}
