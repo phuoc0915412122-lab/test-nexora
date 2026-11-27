@@ -57,8 +57,10 @@ function cleanScalarText(value, maxLength) {
   return typeof value === 'number' && Number.isFinite(value) ? String(value) : cleanText(value, maxLength);
 }
 
-function getDeepSeekApiKey(env) {
-  return resolveServerDeepSeekKey(env);
+function getDeepSeekApiKey(env, clientKey) {
+  const serverKey = resolveServerDeepSeekKey(env);
+  if (serverKey) return serverKey;
+  return typeof clientKey === 'string' ? clientKey.trim().replace(/^["']|["']$/g, '').slice(0, 200) : '';
 }
 
 function cleanSearchTerm(value, maxLength = 60) {
@@ -311,7 +313,7 @@ function normalizeModelData(parsed, sources, institutionCode, school, model) {
   };
 }
 
-export async function researchSchoolProfile({ body = {}, clientKey = 'unknown-client', env = process.env, loadInstitutions, loadPolicy, fetchImpl = globalThis.fetch }) {
+export async function researchSchoolProfile({ body = {}, clientKey = 'unknown-client', clientDeepSeekKey = '', env = process.env, loadInstitutions, loadPolicy, fetchImpl = globalThis.fetch }) {
   const institutionCode = typeof body.institutionCode === 'string'
     ? body.institutionCode.trim().toUpperCase().slice(0, 16)
     : '';
@@ -365,7 +367,7 @@ export async function researchSchoolProfile({ body = {}, clientKey = 'unknown-cl
       return { status: 200, body: { success: true, cached: true, data: cached.data } };
     }
 
-    const deepSeekApiKey = getDeepSeekApiKey(env);
+    const deepSeekApiKey = getDeepSeekApiKey(env, clientDeepSeekKey);
     if (!deepSeekApiKey) {
       return {
         status: 503,

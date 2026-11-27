@@ -9,7 +9,6 @@ import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
 import { getRegionFromProvinceCity } from './unifiedSearchEngine';
-import { HARDCODED_DEEPSEEK_API_KEY } from '../config/aiKeyConfig';
 import {
   MBTI_PROFILES_CATALOG,
   CURATED_UNIVERSITY_PROGRAMS_2026,
@@ -47,34 +46,48 @@ export const LOCAL_SUPREME_MODE_STORAGE = 'nexora_supreme_mode';
 export const LOCAL_SELECTED_MODEL_STORAGE = 'nexora_selected_model';
 const RECOMMENDED_MODEL = 'gemini-2.5-flash (Chuyên gia Tuyển sinh)';
 export const DEFAULT_GEMINI_KEY = '';
-export const DEFAULT_DEEPSEEK_KEY = HARDCODED_DEEPSEEK_API_KEY;
+export const DEFAULT_DEEPSEEK_KEY = '';
+
+const sanitizeApiKeyInput = (raw: string): string =>
+  (raw || '').trim().replace(/^["']|["']$/g, '').trim();
+
+const emitKeysChanged = (provider: 'gemini' | 'groq' | 'deepseek', hasKey: boolean) => {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent('nexora_ai_keys_changed', { detail: { provider, hasKey } }));
+    if (provider === 'deepseek') {
+      window.dispatchEvent(new CustomEvent('nexora_deepseek_key_changed', { detail: { hasKey } }));
+    }
+  } catch {}
+};
 
 export const getStoredApiKey = (): string => {
   try {
     const saved = localStorage.getItem(LOCAL_KEY_STORAGE);
     if (saved && saved.trim().length >= 20) {
-      return saved.trim();
+      return sanitizeApiKeyInput(saved);
     }
   } catch {}
 
   try {
-    const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY || (typeof process !== 'undefined' ? (process.env?.VITE_GEMINI_API_KEY || process.env?.GEMINI_API_KEY) : '');
+    const envKey = (import.meta as any).env?.VITE_GEMINI_API_KEY || '';
     if (envKey && typeof envKey === 'string' && envKey.trim().length >= 20) {
-      return envKey.trim();
+      return sanitizeApiKeyInput(envKey);
     }
   } catch {}
 
-  return DEFAULT_GEMINI_KEY;
+  return '';
 };
 
 export const setStoredApiKey = (key: string): void => {
   try {
-    const trimmed = key.trim();
+    const trimmed = sanitizeApiKeyInput(key);
     if (trimmed) {
       localStorage.setItem(LOCAL_KEY_STORAGE, trimmed);
     } else {
       localStorage.removeItem(LOCAL_KEY_STORAGE);
     }
+    emitKeysChanged('gemini', Boolean(trimmed));
   } catch {}
 };
 
@@ -82,7 +95,7 @@ export const getStoredGroqKey = (): string => {
   try {
     const saved = localStorage.getItem(LOCAL_GROQ_KEY_STORAGE);
     if (saved && saved.trim().length >= 20) {
-      return saved.trim();
+      return sanitizeApiKeyInput(saved);
     }
   } catch {}
   return '';
@@ -90,12 +103,13 @@ export const getStoredGroqKey = (): string => {
 
 export const setStoredGroqKey = (key: string): void => {
   try {
-    const trimmed = key.trim();
+    const trimmed = sanitizeApiKeyInput(key);
     if (trimmed) {
       localStorage.setItem(LOCAL_GROQ_KEY_STORAGE, trimmed);
     } else {
       localStorage.removeItem(LOCAL_GROQ_KEY_STORAGE);
     }
+    emitKeysChanged('groq', Boolean(trimmed));
   } catch {}
 };
 
@@ -103,31 +117,29 @@ export const getStoredDeepSeekKey = (): string => {
   try {
     const saved = localStorage.getItem(LOCAL_DEEPSEEK_KEY_STORAGE);
     if (saved && saved.trim().length >= 10) {
-      return saved.trim();
+      return sanitizeApiKeyInput(saved);
     }
   } catch {}
 
   try {
-    const envKey = (import.meta as any).env?.VITE_DEEPSEEK_API_KEY || (typeof process !== 'undefined' ? (process.env?.VITE_DEEPSEEK_API_KEY || process.env?.DEEPSEEK_API_KEY) : '');
+    const envKey = (import.meta as any).env?.VITE_DEEPSEEK_API_KEY || '';
     if (envKey && typeof envKey === 'string' && envKey.trim().length >= 10) {
-      return envKey.trim();
+      return sanitizeApiKeyInput(envKey);
     }
   } catch {}
 
-  return (DEFAULT_DEEPSEEK_KEY || '').trim();
+  return '';
 };
 
 export const setStoredDeepSeekKey = (key: string): void => {
   try {
-    const trimmed = key.trim();
+    const trimmed = sanitizeApiKeyInput(key);
     if (trimmed) {
       localStorage.setItem(LOCAL_DEEPSEEK_KEY_STORAGE, trimmed);
     } else {
       localStorage.removeItem(LOCAL_DEEPSEEK_KEY_STORAGE);
     }
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('nexora_deepseek_key_changed', { detail: { hasKey: Boolean(trimmed) } }));
-    }
+    emitKeysChanged('deepseek', Boolean(trimmed));
   } catch {}
 };
 
@@ -199,70 +211,108 @@ export const setStoredAiProvider = (p: 'gemini' | 'groq' | 'deepseek'): void => 
   } catch {}
 };
 
+function formatApiTestError(providerName: string, status: number, rawMessage?: string): string {
+  const msg = String(rawMessage || '');
+  if (status === 401 || /invalid|unauthorized|authentication|api key/i.test(msg)) {
+    return `${providerName}: API Key không hợp lệ hoặc đã bị thu hồi (HTTP ${status}).`;
+  }
+  if (status === 402 || /insufficient balance|balance|quota/i.test(msg)) {
+    return `${providerName}: Tài khoản hết số dư hoặc vượt hạn mức (HTTP ${status}).`;
+  }
+  if (status === 429 || /rate limit/i.test(msg)) {
+    return `${providerName}: Gửi quá nhanh, vượt giới hạn tần suất (HTTP 429).`;
+  }
+  return msg ? `${providerName}: ${msg} (HTTP ${status})` : `${providerName}: Lỗi HTTP ${status}`;
+}
+
 export async function testGeminiApiKey(apiKey: string, modelName: string = 'gemini-2.5-flash-lite'): Promise<{ success: boolean; message: string }> {
+  const cleanKey = sanitizeApiKeyInput(apiKey);
+  if (!cleanKey) return { success: false, message: 'Vui lòng nhập Gemini API Key (AIza...).' };
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey.trim()}`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${cleanKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: 'Ping. Phản hồi "OK".' }] }]
-      })
+      }),
+      signal: controller.signal
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      return { success: false, message: err?.error?.message || `HTTP ${res.status}` };
+      return { success: false, message: formatApiTestError('Gemini', res.status, err?.error?.message) };
     }
-    return { success: true, message: 'Kết nối Google Gemini thành công! (Mode Supreme đã sẵn sàng)' };
+    return { success: true, message: 'Kết nối Google Gemini thành công!' };
   } catch (err: any) {
-    return { success: false, message: err?.message || 'Lỗi mạng khi kiểm tra API key' };
+    if (err?.name === 'AbortError') return { success: false, message: 'Gemini: Quá thời gian chờ kiểm tra kết nối (15s).' };
+    return { success: false, message: err?.message || 'Lỗi mạng khi kiểm tra Gemini API Key' };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
 export async function testGroqApiKey(apiKey: string): Promise<{ success: boolean; message: string }> {
+  const cleanKey = sanitizeApiKeyInput(apiKey);
+  if (!cleanKey) return { success: false, message: 'Vui lòng nhập Groq API Key (gsk_...).' };
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey.trim()}`
+        'Authorization': `Bearer ${cleanKey}`
       },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
         messages: [{ role: 'user', content: 'Ping' }],
         max_tokens: 10
-      })
+      }),
+      signal: controller.signal
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      return { success: false, message: err?.error?.message || `HTTP ${res.status}` };
+      return { success: false, message: formatApiTestError('Groq', res.status, err?.error?.message) };
     }
-    return { success: true, message: 'Kết nối Groq Llama-3.3 thành công! (Mode Supreme đã sẵn sàng)' };
+    return { success: true, message: 'Kết nối Groq Llama-3.3 thành công!' };
   } catch (err: any) {
-    return { success: false, message: err?.message || 'Lỗi mạng khi kiểm tra Groq key' };
+    if (err?.name === 'AbortError') return { success: false, message: 'Groq: Quá thời gian chờ kiểm tra kết nối (15s).' };
+    return { success: false, message: err?.message || 'Lỗi mạng khi kiểm tra Groq API Key' };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
 export async function testDeepSeekApiKey(apiKey: string): Promise<{ success: boolean; message: string }> {
+  const cleanKey = sanitizeApiKeyInput(apiKey);
+  if (!cleanKey) return { success: false, message: 'Vui lòng nhập DeepSeek API Key (sk-...).' };
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     const res = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey.trim()}`
+        'Authorization': `Bearer ${cleanKey}`
       },
       body: JSON.stringify({
         model: 'deepseek-chat',
         messages: [{ role: 'user', content: 'Ping. Phản hồi "OK".' }],
         max_tokens: 10
-      })
+      }),
+      signal: controller.signal
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      return { success: false, message: err?.error?.message || `HTTP ${res.status}: ${err?.message || 'Lỗi kết nối'}` };
+      return { success: false, message: formatApiTestError('DeepSeek', res.status, err?.error?.message || err?.message) };
     }
-    return { success: true, message: 'Kết nối DeepSeek API thành công! Mô hình deepseek-chat đã sẵn sàng hỗ trợ.' };
+    return { success: true, message: 'Kết nối DeepSeek API thành công (deepseek-chat)!' };
   } catch (err: any) {
+    if (err?.name === 'AbortError') return { success: false, message: 'DeepSeek: Quá thời gian chờ kiểm tra kết nối (15s).' };
     return { success: false, message: err?.message || 'Lỗi kết nối mạng đến máy chủ DeepSeek' };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -1348,7 +1398,7 @@ export async function callDirectDeepSeekAPI(
   ];
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), options?.timeoutMs ?? 20000);
+  const timeoutId = setTimeout(() => controller.abort(), options?.timeoutMs ?? 38000);
 
   try {
     const body: any = {
@@ -2128,7 +2178,7 @@ USER_REQUEST:
         [{ role: 'user', content: userPrompt }],
         systemPrompt,
         'deepseek-chat',
-        { responseJson: true, timeoutMs: 12000 }
+        { responseJson: true, timeoutMs: 38000 }
       );
       const normalized = normalizeDiagnosisResponse(dsRes.text || '', 'DeepSeek-V3 Live AI');
       if (normalized && normalized.diagnosis && (normalized.diagnosis.recommendations?.length || 0) > 0) {
@@ -4098,7 +4148,7 @@ export async function requestDeepSeekFullPanoramaReport(params: {
       [{ role: 'user', content: userDossierPrompt }],
       systemInstruction,
       'deepseek-chat',
-      { responseJson: true, timeoutMs: 18000 }
+      { responseJson: true, timeoutMs: 38000 }
     );
 
     const rawText = (res.text || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();

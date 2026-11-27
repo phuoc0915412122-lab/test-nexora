@@ -1,9 +1,5 @@
-import { HARDCODED_DEEPSEEK_API_KEY } from '../src/config/aiKeyConfig.js';
-
 /**
- * Resolves the DeepSeek API key for server-side handlers.
- * Priority: Server environment variables (`DEEPSEEK_API_KEY`, `DAMINFINITE`, `DAMINFINiTE`)
- * followed by optional centralized config constant `HARDCODED_DEEPSEEK_API_KEY`.
+ * Resolves the DeepSeek API key for server-side handlers from environment variables only.
  */
 export function resolveServerDeepSeekKey(env = process.env) {
   for (const name of ['DEEPSEEK_API_KEY', 'DAMINFINITE', 'DAMINFINiTE']) {
@@ -12,5 +8,5 @@ export function resolveServerDeepSeekKey(env = process.env) {
       return value.trim();
     }
   }
-  return typeof HARDCODED_DEEPSEEK_API_KEY === 'string' ? HARDCODED_DEEPSEEK_API_KEY.trim() : '';
+  return '';
 }

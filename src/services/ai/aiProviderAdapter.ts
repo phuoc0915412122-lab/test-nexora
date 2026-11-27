@@ -1,10 +1,8 @@
 /**
  * NEXORA AI PROVIDER ADAPTER LAYER
- * Decoupled multi-provider abstraction supporting Google Gemini & Groq (OpenAI-compatible).
- * Enforces server-side API key protection, timeout control, and in-memory rate limiting.
+ * Decoupled multi-provider abstraction supporting Google Gemini, Groq, and DeepSeek.
+ * Enforces server-side env protection, timeout control, and in-memory rate limiting.
  */
-
-import { HARDCODED_DEEPSEEK_API_KEY } from '../../config/aiKeyConfig';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'model' | 'system';
@@ -281,7 +279,7 @@ function resolveDeepSeekEnvKey(env: Record<string, string | undefined>): string 
     const value = env?.[name];
     if (typeof value === 'string' && value.trim()) return value.trim();
   }
-  return HARDCODED_DEEPSEEK_API_KEY?.trim() || '';
+  return '';
 }
 
 export class DeepSeekProviderAdapter implements AIProviderAdapter {

@@ -120,9 +120,11 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
       setSelectedModel(getStoredSelectedModel());
     };
     syncStoredKeys();
+    window.addEventListener('nexora_ai_keys_changed', syncStoredKeys);
     window.addEventListener('nexora_deepseek_key_changed', syncStoredKeys);
     window.addEventListener('storage', syncStoredKeys);
     return () => {
+      window.removeEventListener('nexora_ai_keys_changed', syncStoredKeys);
       window.removeEventListener('nexora_deepseek_key_changed', syncStoredKeys);
       window.removeEventListener('storage', syncStoredKeys);
     };

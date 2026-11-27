@@ -7,8 +7,15 @@ import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
   getStoredDeepSeekKey,
   setStoredDeepSeekKey,
+  getStoredApiKey,
+  setStoredApiKey,
+  getStoredGroqKey,
+  setStoredGroqKey,
+  getStoredAiProvider,
   setStoredAiProvider,
-  testDeepSeekApiKey
+  testDeepSeekApiKey,
+  testGeminiApiKey,
+  testGroqApiKey
 } from '../services/geminiService';
 
 interface BlueprintHeaderRulerProps {
@@ -46,36 +53,64 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   const [scrollPercent, setScrollPercent] = useState(0);
   const [isAudioMuted, setIsAudioMuted] = useState(false);
 
-  // Top-bar DeepSeek API Key self-input state (never pre-filled from source)
-  const [deepseekInput, setDeepseekInput] = useState<string>(() => getStoredDeepSeekKey());
+  type TopBarProvider = 'deepseek' | 'gemini' | 'groq';
+  const [activeKeyProvider, setActiveKeyProvider] = useState<TopBarProvider>(() => {
+    const p = getStoredAiProvider();
+    return p === 'gemini' || p === 'groq' ? p : 'deepseek';
+  });
+
+  const readProviderKey = (provider: TopBarProvider): string =>
+    provider === 'deepseek' ? getStoredDeepSeekKey() : provider === 'gemini' ? getStoredApiKey() : getStoredGroqKey();
+
+  const writeProviderKey = (provider: TopBarProvider, val: string) => {
+    if (provider === 'deepseek') setStoredDeepSeekKey(val);
+    else if (provider === 'gemini') setStoredApiKey(val);
+    else setStoredGroqKey(val);
+  };
+
+  // Top-bar API Keys self-input state (never pre-filled from source)
+  const [keyInput, setKeyInput] = useState<string>(() => readProviderKey(getStoredAiProvider()));
   const [showKeyText, setShowKeyText] = useState(false);
+  const [connectedProviders, setConnectedProviders] = useState<Record<TopBarProvider, boolean>>(() => ({
+    deepseek: Boolean(getStoredDeepSeekKey()),
+    gemini: Boolean(getStoredApiKey()),
+    groq: Boolean(getStoredGroqKey())
+  }));
   const [keyStatus, setKeyStatus] = useState<{
     type: 'idle' | 'testing' | 'ok' | 'error';
     message: string;
-  }>(() =>
-    getStoredDeepSeekKey()
-      ? { type: 'ok', message: 'Đã lưu DeepSeek Key cục bộ' }
-      : { type: 'idle', message: '' }
-  );
+  }>(() => {
+    const initialP = getStoredAiProvider();
+    return readProviderKey(initialP)
+      ? { type: 'ok', message: `Đã lưu ${initialP.toUpperCase()} Key cục bộ` }
+      : { type: 'idle', message: '' };
+  });
 
-  // Sync if key is updated from AICareerCopilot drawer or another tab
+  // Sync if keys are updated from AICareerCopilot drawer or another tab
   useEffect(() => {
-    const syncKey = () => {
-      const latest = getStoredDeepSeekKey();
-      setDeepseekInput(latest);
+    const syncKeys = () => {
+      setConnectedProviders({
+        deepseek: Boolean(getStoredDeepSeekKey()),
+        gemini: Boolean(getStoredApiKey()),
+        groq: Boolean(getStoredGroqKey())
+      });
+      const latest = readProviderKey(activeKeyProvider);
+      setKeyInput(latest);
       setKeyStatus(
         latest
-          ? { type: 'ok', message: 'Đã lưu DeepSeek Key cục bộ' }
+          ? { type: 'ok', message: `Đã lưu ${activeKeyProvider.toUpperCase()} Key cục bộ` }
           : { type: 'idle', message: '' }
       );
     };
-    window.addEventListener('nexora_deepseek_key_changed', syncKey);
-    window.addEventListener('storage', syncKey);
+    window.addEventListener('nexora_ai_keys_changed', syncKeys);
+    window.addEventListener('nexora_deepseek_key_changed', syncKeys);
+    window.addEventListener('storage', syncKeys);
     return () => {
-      window.removeEventListener('nexora_deepseek_key_changed', syncKey);
-      window.removeEventListener('storage', syncKey);
+      window.removeEventListener('nexora_ai_keys_changed', syncKeys);
+      window.removeEventListener('nexora_deepseek_key_changed', syncKeys);
+      window.removeEventListener('storage', syncKeys);
     };
-  }, []);
+  }, [activeKeyProvider]);
 
   useEffect(() => {
     let ticking = false;
@@ -120,31 +155,48 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
     }
   };
 
-  const handleSaveAndTestDeepSeek = async (e?: React.FormEvent) => {
+  const handleSelectKeyProvider = (provider: TopBarProvider) => {
+    sfx.playUiClick();
+    setActiveKeyProvider(provider);
+    const stored = readProviderKey(provider);
+    setKeyInput(stored);
+    if (stored) {
+      setStoredAiProvider(provider);
+      setKeyStatus({ type: 'ok', message: `Đã lưu ${provider.toUpperCase()} Key cục bộ` });
+    } else {
+      setKeyStatus({ type: 'idle', message: '' });
+    }
+  };
+
+  const handleSaveAndTestApiKey = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     sfx.playUiClick();
-    const trimmed = deepseekInput.trim();
+    const trimmed = keyInput.trim().replace(/^["']|["']$/g, '').trim();
     if (!trimmed) {
-      setStoredDeepSeekKey('');
+      writeProviderKey(activeKeyProvider, '');
       setKeyStatus({ type: 'idle', message: '' });
       return;
     }
-    setStoredDeepSeekKey(trimmed);
-    setStoredAiProvider('deepseek');
-    setKeyStatus({ type: 'testing', message: 'Đang kiểm tra kết nối DeepSeek...' });
-    const res = await testDeepSeekApiKey(trimmed);
+    writeProviderKey(activeKeyProvider, trimmed);
+    setStoredAiProvider(activeKeyProvider);
+    setKeyStatus({ type: 'testing', message: `Đang kiểm tra ${activeKeyProvider.toUpperCase()}...` });
+    const res = activeKeyProvider === 'deepseek'
+      ? await testDeepSeekApiKey(trimmed)
+      : activeKeyProvider === 'gemini'
+        ? await testGeminiApiKey(trimmed)
+        : await testGroqApiKey(trimmed);
     if (res.success) {
-      setKeyStatus({ type: 'ok', message: 'Đã kết nối DeepSeek AI' });
+      setKeyStatus({ type: 'ok', message: res.message });
       sfx.playActionSuccess();
     } else {
       setKeyStatus({ type: 'error', message: res.message || 'Key chưa hợp lệ hoặc lỗi kết nối' });
     }
   };
 
-  const handleClearDeepSeek = () => {
+  const handleClearApiKey = () => {
     sfx.playUiClick();
-    setDeepseekInput('');
-    setStoredDeepSeekKey('');
+    setKeyInput('');
+    writeProviderKey(activeKeyProvider, '');
     setKeyStatus({ type: 'idle', message: '' });
   };
 
@@ -349,32 +401,57 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
         </div>
       </div>
 
-      {/* Top-of-Page Self-Input DeepSeek API Key Bar */}
+      {/* Top-of-Page Self-Input Multi-Provider AI API Key Bar (DeepSeek / Gemini / Groq) */}
       <div className="w-full bg-[#0A0D14] border-t border-[#1D2230] px-2 sm:px-6 py-1 sm:py-1.5">
         <form
-          onSubmit={handleSaveAndTestDeepSeek}
+          onSubmit={handleSaveAndTestApiKey}
           className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]"
         >
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             <KeyRound className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#60A5FA]" />
-            <span className="font-bold text-slate-200 uppercase tracking-wide">
-              DeepSeek Key:
-            </span>
-            <span className="hidden md:inline text-slate-400 text-[10px]">
-              (Tự nhập khóa cá nhân — lưu cục bộ trên trình duyệt)
-            </span>
+            <div className="flex items-center rounded bg-[#121622] border border-[#242C3F] p-0.5 gap-0.5">
+              {([
+                { id: 'deepseek', label: 'DeepSeek' },
+                { id: 'gemini', label: 'Gemini' },
+                { id: 'groq', label: 'Groq' }
+              ] as const).map((p) => {
+                const isSelected = activeKeyProvider === p.id;
+                const hasStored = connectedProviders[p.id];
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleSelectKeyProvider(p.id)}
+                    className={`px-1.5 sm:px-2 py-0.5 rounded text-[9.5px] sm:text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                      isSelected
+                        ? 'bg-[#2563EB] text-white'
+                        : 'text-slate-300 hover:text-white hover:bg-[#1B2132]'
+                    }`}
+                  >
+                    <span>{p.label}</span>
+                    {hasStored && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title={`Đã lưu ${p.label} Key`} />}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex flex-1 min-w-0 max-w-xl items-center gap-1 sm:gap-1.5">
             <div className="relative flex-1">
               <input
                 type={showKeyText ? 'text' : 'password'}
-                value={deepseekInput}
-                onChange={(e) => setDeepseekInput(e.target.value)}
+                value={keyInput}
+                onChange={(e) => setKeyInput(e.target.value)}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Dán DeepSeek API Key (sk-...) của bạn để bật AI phân loại & Bức tranh 360°..."
-                aria-label="Nhập DeepSeek API Key cá nhân"
+                placeholder={
+                  activeKeyProvider === 'deepseek'
+                    ? 'Dán DeepSeek API Key (sk-...) — lưu cục bộ trên trình duyệt'
+                    : activeKeyProvider === 'gemini'
+                      ? 'Dán Google Gemini API Key (AIza...) — lưu cục bộ'
+                      : 'Dán Groq API Key (gsk_...) — lưu cục bộ'
+                }
+                aria-label={`Nhập ${activeKeyProvider.toUpperCase()} API Key cá nhân`}
                 className="w-full h-7 bg-[#121622] border border-[#2A3244] focus:border-[#3B82F6] px-2.5 pr-8 text-[11px] font-mono text-white placeholder-slate-400 focus:outline-none"
               />
               <button
@@ -403,10 +480,10 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
               )}
             </button>
 
-            {deepseekInput.trim().length > 0 && (
+            {keyInput.trim().length > 0 && (
               <button
                 type="button"
-                onClick={handleClearDeepSeek}
+                onClick={handleClearApiKey}
                 title="Xóa khóa API khỏi trình duyệt"
                 aria-label="Xóa khóa API khỏi trình duyệt"
                 className="h-7 px-2 bg-[#161925] hover:bg-rose-950/70 border border-[#2C3347] hover:border-rose-500/60 text-slate-300 hover:text-rose-300 text-[10px] cursor-pointer shrink-0 flex items-center gap-1"
@@ -419,17 +496,17 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
 
           <div className="flex items-center gap-1.5 shrink-0 text-[10px]">
             {keyStatus.type === 'ok' ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-semibold">
-                <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                <span>{keyStatus.message}</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-semibold max-w-[260px] truncate" title={keyStatus.message}>
+                <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span className="truncate">{keyStatus.message}</span>
               </span>
             ) : keyStatus.type === 'error' ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold max-w-[260px] truncate" title={keyStatus.message}>
-                <span>⚠ {keyStatus.message}</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-950/60 border border-rose-500/40 text-rose-300 font-semibold max-w-[280px] truncate" title={keyStatus.message}>
+                <span className="truncate">⚠ {keyStatus.message}</span>
               </span>
             ) : (
               <span className="text-slate-400">
-                Đang chạy chế độ CSDL Chuẩn (nhập key sk-... để bật AI DeepSeek)
+                Chế độ CSDL Chuẩn (chọn DeepSeek / Gemini / Groq để nhập key)
               </span>
             )}
           </div>

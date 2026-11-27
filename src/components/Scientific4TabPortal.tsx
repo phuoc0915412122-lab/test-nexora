@@ -9,6 +9,7 @@ import {
   requestGeminiDossierDiagnosis,
   requestGeminiUniversityRecommendations,
   requestDeepSeekFullPanoramaReport,
+  getStoredDeepSeekKey,
   type GeminiDiagnosisResponse,
   type GeneratedUniversityRecommendation
 } from '../services/geminiService';
@@ -446,9 +447,15 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setLiveSchoolResearchError('');
     setLiveSchoolResearchLoading(true);
 
+    const clientDsKey = getStoredDeepSeekKey();
+    const requestHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (clientDsKey) {
+      requestHeaders['x-deepseek-api-key'] = clientDsKey;
+    }
+
     fetch('/api/admissions/research-school-profile', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: requestHeaders,
       body: JSON.stringify({ institutionCode, majorName, comboCode, forceRefresh }),
       signal: controller.signal
     })

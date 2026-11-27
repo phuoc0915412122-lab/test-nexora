@@ -49,9 +49,13 @@ export default async function handler(req: ApiReq, res: ApiRes) {
       ? staticResearchSchoolProfile
       : (await import('../../scripts/school_profile_research.mjs')).researchSchoolProfile;
 
+    const rawHeaderKey = req.headers?.['x-deepseek-api-key'];
+    const clientDeepSeekKey = (Array.isArray(rawHeaderKey) ? rawHeaderKey[0] : rawHeaderKey || '').toString().trim();
+
     const result = await researchFn({
       body,
       clientKey,
+      clientDeepSeekKey,
       env: process.env,
       loadInstitutions: async () => getInstitutionsList(),
       loadPolicy: async (institutionCode: string) => getInstitutionPolicyByCode(institutionCode)
