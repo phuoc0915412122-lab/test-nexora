@@ -335,6 +335,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setSelectedMajorCode(code);
     setSelectedComboCode(null);
     setSelectedSchoolCode(null);
+    setAiGeneratedSchools([]);
+    setHasGeneratedSchools(false);
+    setShowSuggestedSchools(false);
     setTargetJob('');
     setExpectedScoreInput('');
     setActiveTab(nextTab);
@@ -1029,12 +1032,14 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     );
   }, [scores, aptitudeScores, effectiveRiasecProfile, careerProfileText, careerWeaknesses, profileDiagnosis, geminiDiagnosis, catalog]);
 
-  // Mỗi tổ hợp lấy từ danh mục ngành và dữ liệu tuyển sinh liên quan.
-  const validCombosForMajor = useMemo(() => {
+  // Chỉ giữ các tổ hợp thực sự có trường tuyển sinh trong CSDL khi dữ liệu DB tồn tại.
+  const validCombosForMajor = useMemo<string[]>(() => {
     if (!currentMajor) return [];
-    const dataCombos = getMajorAdmissionRecords(currentMajor.name)
-      .flatMap((record) => record.subject_combinations || []);
-    return [...new Set([...(currentMajor.admissionsCombos || []), ...dataCombos])].sort();
+    const dataCombos = [...new Set<string>(
+      getMajorAdmissionRecords(currentMajor.name)
+        .flatMap((record) => record.subject_combinations || [])
+    )].sort();
+    return dataCombos.length > 0 ? dataCombos : [...new Set<string>(currentMajor.admissionsCombos || [])].sort();
   }, [currentMajor]);
 
   // Evaluated Combinations Scores for the Selected Major
@@ -1267,6 +1272,18 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeTab, selectedSchoolCode]);
+
+  const lastAutoSchoolKeyRef = useRef<string>('');
+  useEffect(() => {
+    if (activeTab !== 'tab-university' || !currentMajor || isAnalyzingSchoolsWithAI || hasGeneratedSchools) return;
+    const chosenCombo = selectedComboCode || gradebookSummary.primaryComboCode || (topCombo?.hasSubjectScores ? topCombo.code : (currentMajor.admissionsCombos?.[0] || ''));
+    const regionKey = isAllRegionsSelected ? 'ALL' : [...selectedRegions].sort().join(',');
+    const nextKey = `${currentMajor.name}::${chosenCombo}::${regionKey}`;
+    if (lastAutoSchoolKeyRef.current !== nextKey) {
+      lastAutoSchoolKeyRef.current = nextKey;
+      void handleRunAIUniversityRecommendation();
+    }
+  }, [activeTab, currentMajor, selectedComboCode, selectedRegions, isAllRegionsSelected, hasGeneratedSchools, isAnalyzingSchoolsWithAI]);
 
   // Reset entire session
   const handleResetAll = () => {
@@ -2849,6 +2866,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       sfx.playActionSuccess();
                       setSelectedComboCode(combo.code);
                       setSelectedSchoolCode(null);
+                      setAiGeneratedSchools([]);
+                      setHasGeneratedSchools(false);
+                      setShowSuggestedSchools(false);
                       setActiveTab('tab-university');
                     }}
                     className={`p-4 rounded-xl border text-left cursor-pointer transition-all space-y-2 ${

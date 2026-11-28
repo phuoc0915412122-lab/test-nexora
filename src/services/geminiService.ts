@@ -2697,55 +2697,6 @@ export async function requestGeminiUniversityRecommendations(params: {
     ? multiRegions.map(r => regionMap[r] || r).join(' hoặc ')
     : (regionMap[params.region || 'ALL'] || 'Toàn quốc');
 
-  const curatedRefLines = CURATED_UNIVERSITY_PROGRAMS_2026
-    .filter(p => multiRegions.length === 0 || multiRegions.includes(p.region))
-    .map(p => `- [${p.schoolCode}] ${p.schoolName} (${p.city}): ${p.programName} | Điểm chuẩn: ${p.benchmarkDisplay} (~${p.benchmarkScale30Equiv}/30) | Học phí: ${p.tuitionDisplay} | Lưu ý: ${p.strategicNote}`)
-    .join('\n');
-
-  const examRangeNote = params.estimatedExamRange
-    ? `Điểm TB học bạ lớp 12 tổ hợp: ${params.grade12ComboScore ?? params.candidateScore}/30 -> Điểm thi THPT thực tế ước tính: ${params.estimatedExamRange[0]} – ${params.estimatedExamRange[1]}/30`
-    : `${typeof params.candidateScore === 'number' ? params.candidateScore.toFixed(2) + ' điểm' : '26.5 điểm (tham chiếu)'}`;
-
-  const userPrompt = `BẢNG THÔNG TIN HỒ SƠ THÍ SINH CẦN AI DEEPSEEK PHÂN LOẠI & TỔ CHỨC TRƯỜNG ĐẠI HỌC:
-- Ngành đào tạo mục tiêu: ${params.majorName} (Mã ngành: ${params.majorCode || 'Chuẩn Bộ GD&ĐT'})
-- Tổ hợp môn xét tuyển: ${params.comboCode || 'A01'}
-- Năng lực điểm số: ${examRangeNote}
-- Địa điểm học dự kiến: ${regionLabel}
-- Ngân sách học phí 1 năm của gia đình: ${params.maxTuition ? params.maxTuition + ' triệu VNĐ/năm' : '400 triệu VNĐ/năm'}
-- Tính cách MBTI & Sở thích / Thế mạnh: ${params.mbtiType || 'ESFJ'} · ${params.careerInterests || 'Khoa học máy tính'} · ${params.careerStrengths || 'Tư duy logic'}
-
-KHO DỮ LIỆU CHƯƠNG TRÌNH & ĐIỂM CHUẨN THỰC TẾ ĐỂ ĐỐI CHIẾU:
-${curatedRefLines}
-
-BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC CHO AI:
-1. Đề xuất từ 6 đến 9 chương trình / trường đại học CÓ THẬT, UY TÍN TẠI VIỆT NAM đào tạo đúng ngành "${params.majorName}" (hoặc các ngành cùng nhóm CNTT/KHMT/KTPM/KTDL/ATTT) tại đúng địa điểm "${regionLabel}".
-2. Nếu thí sinh chọn Cần Thơ hoặc TP.HCM cho nhóm ngành Khoa học máy tính / CNTT, BẮT BUỘC phải bao phủ đầy đủ 3 tầng:
-   - Tầng "An toàn" (khả năng đậu rất cao): ĐH Cần Thơ (CNTT 24.78, KHMT 23.07, AI 23.04, CNTT CLC 20.25), ĐH Sư phạm Kỹ thuật / Công nghệ Kỹ thuật TP.HCM (ATTT 24.20, Kỹ thuật dữ liệu 24.75, CNTT 26.40), ĐH Công nghiệp TP.HCM (IUH ~24.5).
-   - Tầng "Vừa sức" (cần cố gắng & thi ĐGNL): ĐH CNTT - ĐHQG TP.HCM (UIT: Kỹ thuật phần mềm 76/100 ~22.8/30, CNTT 84.2/100 ~25.26/30, Kỹ thuật máy tính 84/100 ~25.2/30, KHMT 88.5/100 ~26.55/30, ATTT 88.7/100).
-   - Tầng "Mơ ước" (Thử sức mục tiêu cao & chương trình ngách khôn ngoan): ĐH Bách khoa - ĐHQG TP.HCM (KHMT chuẩn 84.23/100, KHMT Định hướng Nhật Bản 78.69/100, KHMT Chuyển tiếp Quốc tế Úc/NZ 70.84/100) và UIT Khoa học dữ liệu (91.7/100).
-3. Ghi rõ điểm chuẩn thực tế (kèm chú thích Thang 100 ĐGNL nếu là UIT/Bách khoa) và học phí/năm sát thực tế.
-4. Trả về đúng định dạng JSON:
-{
-  "headline": "Tiêu đề chiến lược phân tầng trường đại học",
-  "summary": "Tóm tắt chiến lược sắp xếp nguyện vọng (An toàn - Vừa sức - Thử sức) và nhận xét ngân sách",
-  "schools": [
-    {
-      "code": "Mã trường (ví dụ TCT, SPK, IUH, QSC, QSB, FPT...)",
-      "name": "Tên trường & Chương trình cụ thể (ví dụ: ĐH Bách khoa – ĐHQG TP.HCM (KHMT Định hướng Nhật Bản))",
-      "city": "Tỉnh / Thành phố (TP.HCM hoặc Cần Thơ...)",
-      "region": "NAM hoặc DBSCL hoặc BAC hoặc TRUNG",
-      "tier": "Mơ ước" hoặc "Vừa sức" hoặc "An toàn",
-      "benchmark": 25.26,
-      "margin": 1.2,
-      "estimatedTuitionMln": 37,
-      "isBudgetFeasible": true,
-      "matchScore": 96,
-      "fitReason": "Phân tích rõ điểm chuẩn (cả thang 30 hoặc thang 100 tổng hợp), học phí và lý do phù hợp với hồ sơ",
-      "programHighlights": "Điểm nhấn chiến lược (ví dụ: Điểm chuẩn 84.2/100 (~25.26/30), cần thi ĐGNL ĐHQG-HCM...)"
-    }
-  ]
-}`;
-
   const comboUpper = (params.comboCode || '').trim().toUpperCase();
   const majorLower = (params.majorName || '').toLowerCase();
   const reg = (params.region || 'ALL').toUpperCase();
@@ -2857,50 +2808,248 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC CHO AI:
     return true;
   };
 
+  interface CandidateSchoolSeed {
+    code: string;
+    name: string;
+    city: string;
+    region: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+    benchmark: number;
+    estimatedTuitionMln: number;
+    fitReason: string;
+    programHighlights: string;
+    matchScore: number;
+  }
+
+  // Extract verified schools directly from AUDITED_MAJOR_METHOD_SCORING_DB for this exact major (+ combo)
+  const buildSeedsFromDbRecords = (recordsList: any[], isExactCombo: boolean): CandidateSchoolSeed[] => {
+    const groups = new Map<string, { inst: any; recs: any[]; cutoffs: number[] }>();
+    for (const rec of recordsList) {
+      const inst = institutionMap.get(rec.institution_code);
+      if (!inst || inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
+      if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) continue;
+      const cutoff = rec.audited_official_scale === 'THANG_100'
+        ? Number(rec.analytical_normalized_100) * 0.3
+        : Number(rec.audited_official_cutoff);
+      if (!Number.isFinite(cutoff) || cutoff <= 0) continue;
+      const g = groups.get(inst.institution_code) || { inst, recs: [], cutoffs: [] };
+      g.recs.push(rec);
+      g.cutoffs.push(cutoff);
+      groups.set(inst.institution_code, g);
+    }
+
+    const PRIORITY_ARTS = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'NVH', 'NVS', 'HVA', 'DHN', 'QHK', 'MTC', 'MTH', 'MTS']);
+    return [...groups.values()].map(({ inst, recs, cutoffs }) => {
+      const sorted = [...cutoffs].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const medianCutoff = Number((sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(2));
+      const anchor = anchorMap.get(inst.institution_code);
+      const sectorTuition = getSectorTuitionBenchmark(inst.primary_sector)?.avg2026_2027;
+      const isFreeMajor =
+        isPedagogy ||
+        inst.primary_sector === 'SU_PHAM_GIAO_DUC' ||
+        inst.primary_sector === 'CONG_AN_QUAN_DOI' ||
+        inst.institution_code === 'ZNH';
+      const estimatedTuition = isFreeMajor
+        ? 0
+        : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : (typeof sectorTuition === 'number' ? Math.round(sectorTuition) : 24));
+      const schoolRegion = getRegionFromProvinceCity(inst.verified_province_city);
+      const programNames = [...new Set(recs.map(r => r.audited_major_name))].slice(0, 2).join(' / ');
+      const availCombos = [...new Set(recs.flatMap(r => r.subject_combinations || []))].slice(0, 5).join(', ');
+      const isArtsSpecialized = (isStageDanceFilm || isMusicArts) && (PRIORITY_ARTS.has(inst.institution_code) || inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT');
+      const freeNote = isFreeMajor ? ' · Miễn 100% học phí theo NĐ 116 / quy định ngành' : '';
+
+      return {
+        code: inst.institution_code,
+        name: inst.official_name,
+        city: inst.verified_province_city,
+        region: schoolRegion,
+        benchmark: medianCutoff,
+        estimatedTuitionMln: estimatedTuition,
+        fitReason: isExactCombo
+          ? `Đào tạo chính quy ngành ${programNames}${comboUpper ? ` · tổ hợp ${comboUpper}` : ''} (điểm chuẩn tham chiếu ${medianCutoff}đ${freeNote}).`
+          : `Đào tạo chính quy ngành ${programNames} (tổ hợp trường xét: ${availCombos || 'theo đề án'} · điểm chuẩn ${medianCutoff}đ${freeNote}).`,
+        programHighlights: `${inst.verified_province_city} · Tổ hợp: ${availCombos || comboUpper || 'Theo đề án trường'}`,
+        matchScore: isExactCombo ? (isArtsSpecialized ? 99 : 95) : 90
+      };
+    });
+  };
+
+  const allMajorDbRecords = getMajorAdmissionRecords(params.majorName)
+    .filter((rec) => rec.verification_status === 'VERIFIED_OFFICIAL');
+  const exactComboDbRecords = comboUpper
+    ? allMajorDbRecords.filter((rec) =>
+        rec.subject_combinations?.some((c) => c.trim().toUpperCase() === comboUpper)
+      )
+    : allMajorDbRecords;
+
+  const exactSeeds = buildSeedsFromDbRecords(exactComboDbRecords, true);
+  const anyComboSeeds = buildSeedsFromDbRecords(allMajorDbRecords, false);
+  const matchesSelectedRegions = (r: string) =>
+    multiRegions.length > 0 ? multiRegions.includes(r as any) : (reg === 'ALL' || r === reg);
+
+  const regionExactSeeds = exactSeeds.filter((s) => matchesSelectedRegions(s.region));
+  const regionAnySeeds = anyComboSeeds.filter((s) => matchesSelectedRegions(s.region));
+
+  const verifiedList: CandidateSchoolSeed[] = [];
+  const addedCodes = new Set<string>();
+  const pushSeeds = (list: CandidateSchoolSeed[]) => {
+    for (const s of list) {
+      if (!addedCodes.has(s.code)) {
+        addedCodes.add(s.code);
+        verifiedList.push(s);
+      }
+    }
+  };
+
+  if (regionExactSeeds.length > 0) {
+    pushSeeds(regionExactSeeds);
+    if (verifiedList.length < 3) pushSeeds(regionAnySeeds);
+  } else if (regionAnySeeds.length > 0) {
+    pushSeeds(regionAnySeeds);
+  } else if (exactSeeds.length > 0) {
+    pushSeeds(exactSeeds);
+  } else {
+    pushSeeds(anyComboSeeds);
+  }
+
+  const verifiedMajorSchoolMap = new Map<string, CandidateSchoolSeed>(
+    verifiedList.map((s) => [s.code, s])
+  );
+
+  const verifiedPromptRefLines = verifiedList
+    .slice(0, 18)
+    .map(p => `- [${p.code}] ${p.name} (${p.city}): Điểm chuẩn ${p.benchmark}đ | Học phí ~${p.estimatedTuitionMln} tr/năm | ${p.programHighlights}`)
+    .join('\n');
+
+  const curatedRefLines = verifiedPromptRefLines || CURATED_UNIVERSITY_PROGRAMS_2026
+    .filter(p => multiRegions.length === 0 || multiRegions.includes(p.region))
+    .map(p => `- [${p.schoolCode}] ${p.schoolName} (${p.city}): ${p.programName} | Điểm chuẩn: ${p.benchmarkDisplay} (~${p.benchmarkScale30Equiv}/30) | Học phí: ${p.tuitionDisplay} | Lưu ý: ${p.strategicNote}`)
+    .join('\n');
+
+  const examRangeNote = params.estimatedExamRange
+    ? `Điểm TB học bạ lớp 12 tổ hợp: ${params.grade12ComboScore ?? params.candidateScore}/30 -> Điểm thi THPT thực tế ước tính: ${params.estimatedExamRange[0]} – ${params.estimatedExamRange[1]}/30`
+    : `${typeof params.candidateScore === 'number' ? params.candidateScore.toFixed(2) + ' điểm' : '26.5 điểm (tham chiếu)'}`;
+
+  const userPrompt = `BẢNG THÔNG TIN HỒ SƠ THÍ SINH CẦN PHÂN LOẠI & ĐỀ XUẤT TRƯỜNG ĐẠI HỌC:
+- Ngành đào tạo mục tiêu: ${params.majorName} (Mã ngành: ${params.majorCode || 'Chuẩn Bộ GD&ĐT'})
+- Tổ hợp môn xét tuyển: ${params.comboCode || 'Theo đề án'}
+- Năng lực điểm số: ${examRangeNote}
+- Địa điểm học dự kiến: ${regionLabel}
+- Ngân sách học phí 1 năm của gia đình: ${params.maxTuition ? params.maxTuition + ' triệu VNĐ/năm' : 'Linh hoạt'}
+- Tính cách MBTI & Sở thích / Thế mạnh: ${params.mbtiType || 'Chưa rõ'} · ${params.careerInterests || params.majorName} · ${params.careerStrengths || 'Phù hợp ngành'}
+
+KHO DỮ LIỆU TRƯỜNG CÓ ĐÀO TẠO ĐÚNG NGÀNH "${params.majorName}" ĐÃ XÁC MINH ĐỂ ĐỐI CHIẾU:
+${curatedRefLines}
+
+BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC:
+1. CHỈ đề xuất từ 5 đến 9 trường CÓ THẬT trong danh sách đối chiếu bên trên đào tạo ĐÚNG NGÀNH "${params.majorName}"${comboUpper ? ` (ưu tiên tổ hợp ${comboUpper})` : ''} tại khu vực "${regionLabel}". Tuyệt đối KHÔNG chèn trường không đào tạo ngành này.
+2. Phân tầng rõ theo điểm thí sinh: Mơ ước / Vừa sức / An toàn và nêu học phí thực tế (0 triệu nếu Sư phạm NĐ 116 hoặc Quân đội/Công an).
+3. Trả về đúng định dạng JSON:
+{
+  "headline": "Tiêu đề chiến lược phân tầng trường đại học",
+  "summary": "Tóm tắt chiến lược sắp xếp nguyện vọng (An toàn - Vừa sức - Mơ ước) và nhận xét ngân sách",
+  "schools": [
+    {
+      "code": "Mã trường (VD: SPH, SPS, QSA, TCT...)",
+      "name": "Tên trường & Chương trình cụ thể",
+      "city": "Tỉnh / Thành phố",
+      "region": "NAM hoặc DBSCL hoặc BAC hoặc TRUNG",
+      "tier": "Mơ ước" hoặc "Vừa sức" hoặc "An toàn",
+      "benchmark": 25.5,
+      "margin": 1.2,
+      "estimatedTuitionMln": 0,
+      "isBudgetFeasible": true,
+      "matchScore": 96,
+      "fitReason": "Phân tích rõ điểm chuẩn, tổ hợp và học phí phù hợp với hồ sơ",
+      "programHighlights": "Điểm nhấn chiến lược của trường"
+    }
+  ]
+}`;
+
+  const toRecommendationFromSeed = (s: CandidateSchoolSeed): GeneratedUniversityRecommendation => {
+    const margin = Number((candScore - s.benchmark).toFixed(2));
+    const tier: 'Mơ ước' | 'Vừa sức' | 'An toàn' =
+      margin >= 1.5 ? 'An toàn' : margin >= -0.7 ? 'Vừa sức' : 'Mơ ước';
+    const isBudgetFeasible = s.estimatedTuitionMln <= maxT;
+    return {
+      code: s.code,
+      name: s.name,
+      city: s.city,
+      region: s.region,
+      tier,
+      benchmark: s.benchmark,
+      margin,
+      estimatedTuitionMln: s.estimatedTuitionMln,
+      isBudgetFeasible,
+      matchScore: isBudgetFeasible ? s.matchScore : Math.max(72, s.matchScore - 8),
+      fitReason: s.fitReason,
+      programHighlights: s.programHighlights
+    };
+  };
+
   const normalizeAISchools = (rawList: any[], defaultScore: number): GeneratedUniversityRecommendation[] => {
-    return (Array.isArray(rawList) ? rawList : [])
-      .filter((s: any) => s && isCompatibleSchoolForRequest(s.code || s.institutionCode, s.name))
+    const mapped = (Array.isArray(rawList) ? rawList : [])
+      .filter((s: any) => {
+        if (!s) return false;
+        const code = String(s.code || s.institutionCode || '').toUpperCase().trim();
+        if (!isCompatibleSchoolForRequest(code, s.name)) return false;
+        // Strict ground-truth enforcement: never allow off-major schools when verified major DB matches exist
+        if (verifiedMajorSchoolMap.size > 0 && !verifiedMajorSchoolMap.has(code)) {
+          return false;
+        }
+        return true;
+      })
       .map((s: any) => {
         const code = String(s.code || s.institutionCode || '').toUpperCase().trim();
         const inst = institutionMap.get(code);
         const anchor = anchorMap.get(code);
-        const city = String(s.city || inst?.verified_province_city || anchor?.city || '');
-        const inferredRegion = city ? getRegionFromProvinceCity(city) : ((s.region || anchor?.region || (params.region && params.region !== 'ALL' ? params.region : 'BAC')) as any);
+        const verifiedSeed = verifiedMajorSchoolMap.get(code);
+        const city = verifiedSeed?.city || String(s.city || inst?.verified_province_city || anchor?.city || '');
+        const inferredRegion = verifiedSeed?.region || (city ? getRegionFromProvinceCity(city) : ((s.region || anchor?.region || (params.region && params.region !== 'ALL' ? params.region : 'BAC')) as any));
         const parsedBenchmark = Number(s.benchmark ?? s.cutoffBenchmark);
-        const benchmark = Number.isFinite(parsedBenchmark) && parsedBenchmark > 0 ? parsedBenchmark : (anchor?.benchmarks?.['2026_est'] ?? 23.5);
+        const benchmark = verifiedSeed
+          ? verifiedSeed.benchmark
+          : (Number.isFinite(parsedBenchmark) && parsedBenchmark > 0 ? parsedBenchmark : (anchor?.benchmarks?.['2026_est'] ?? 23.5));
         const parsedTuition = s.estimatedTuitionMln != null || s.tuitionAnnualMillions != null
           ? Number(s.estimatedTuitionMln ?? s.tuitionAnnualMillions)
           : NaN;
-        const estimatedTuitionMln = Number.isFinite(parsedTuition) && parsedTuition >= 0
-          ? parsedTuition
-          : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : 22);
-        const margin = typeof s.margin === 'number'
-          ? s.margin
-          : (typeof params.candidateScore === 'number' ? Number((params.candidateScore - benchmark).toFixed(1)) : null);
+        const estimatedTuitionMln = verifiedSeed
+          ? verifiedSeed.estimatedTuitionMln
+          : (Number.isFinite(parsedTuition) && parsedTuition >= 0
+              ? parsedTuition
+              : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : 22));
+        const margin = typeof params.candidateScore === 'number'
+          ? Number((params.candidateScore - benchmark).toFixed(2))
+          : (typeof s.margin === 'number' ? s.margin : null);
         const tier: 'Mơ ước' | 'Vừa sức' | 'An toàn' =
-          (s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn')
-            ? s.tier
-            : (margin !== null && margin < -0.7 ? 'Mơ ước' : margin !== null && margin > 1.2 ? 'An toàn' : 'Vừa sức');
+          margin !== null
+            ? (margin < -0.7 ? 'Mơ ước' : margin >= 1.5 ? 'An toàn' : 'Vừa sức')
+            : ((s.tier === 'Mơ ước' || s.tier === 'Vừa sức' || s.tier === 'An toàn') ? s.tier : 'Vừa sức');
+
+        const rawReason = String(s.fitReason || s.whyFit || '').trim();
+        const isGenericUnverifiedReason = /chưa (có thông tin )?xác nhận|chỉ là gợi ý|tìm hiểu thêm/i.test(rawReason);
+        const fitReason = verifiedSeed && (!rawReason || isGenericUnverifiedReason)
+          ? verifiedSeed.fitReason
+          : (rawReason || verifiedSeed?.fitReason || 'Trường có chương trình đào tạo phù hợp với ngành và tổ hợp đã chọn.');
 
         return {
           code,
-          name: String(s.name || inst?.official_name || anchor?.name || code),
+          name: verifiedSeed?.name || String(s.name || inst?.official_name || anchor?.name || code),
           city,
           region: inferredRegion,
           tier,
           benchmark,
           margin,
           estimatedTuitionMln,
-          isBudgetFeasible: s.isBudgetFeasible !== undefined ? Boolean(s.isBudgetFeasible) : (estimatedTuitionMln <= maxT),
-          matchScore: Number(s.matchScore) || defaultScore,
-          fitReason: String(s.fitReason || s.whyFit || 'Trường có chương trình đào tạo phù hợp với ngành và tổ hợp đã chọn.'),
-          programHighlights: s.programHighlights
+          isBudgetFeasible: estimatedTuitionMln <= maxT,
+          matchScore: verifiedSeed ? Math.max(verifiedSeed.matchScore, Number(s.matchScore) || defaultScore) : (Number(s.matchScore) || defaultScore),
+          fitReason,
+          programHighlights: verifiedSeed?.programHighlights || (s.programHighlights
             ? String(s.programHighlights)
-            : (Array.isArray(s.questionsToVerify) && s.questionsToVerify[0] ? String(s.questionsToVerify[0]) : undefined)
+            : (Array.isArray(s.questionsToVerify) && s.questionsToVerify[0] ? String(s.questionsToVerify[0]) : undefined))
         };
       })
       .filter((item) => {
-        // Strictly enforce region filter on AI-returned schools so selecting ĐBSCL or TP.HCM never leaks Hà Nội schools
         if (multiRegions.length > 0) {
           return multiRegions.includes(item.region);
         }
@@ -2909,6 +3058,16 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC CHO AI:
         }
         return true;
       });
+
+    if (verifiedMajorSchoolMap.size > 0) {
+      const seen = new Set(mapped.map((x) => x.code));
+      const extras = verifiedList
+        .filter((s) => !seen.has(s.code))
+        .map(toRecommendationFromSeed)
+        .sort((a, b) => Number(b.isBudgetFeasible) - Number(a.isBudgetFeasible) || Math.abs(a.margin ?? 0) - Math.abs(b.margin ?? 0));
+      return [...mapped, ...extras].slice(0, 9);
+    }
+    return mapped;
   };
 
   const systemPrompt = `Bạn là Chuyên gia Cố vấn Tuyển sinh Đại học & Phân bổ Nguyện vọng Cấp cao của NX NEXORA (Bộ dữ liệu Tuyển sinh 2026).
@@ -3083,65 +3242,26 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     // Graceful fallback to audited database + domain-verified seeds below
   }
 
-  // 2. Deterministic Audited Database & Domain-Verified Multi-Major, Region & Budget Fallback
-  interface CandidateSchoolSeed {
-    code: string;
-    name: string;
-    city: string;
-    region: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
-    benchmark: number;
-    estimatedTuitionMln: number;
-    fitReason: string;
-    programHighlights: string;
-    matchScore: number;
-  }
-
-  // First extract schools directly verified in AUDITED_MAJOR_METHOD_SCORING_DB for this major + combo
-  const exactRecords = getMajorAdmissionRecords(params.majorName, comboUpper || undefined)
-    .filter((rec) => rec.verification_status === 'VERIFIED_OFFICIAL');
-  const dbGroups = new Map<string, { inst: any; cutoffs: number[] }>();
-  for (const rec of exactRecords) {
-    const inst = institutionMap.get(rec.institution_code);
-    if (!inst) continue;
-    if (inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
-    if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) continue;
-    const cutoff = rec.audited_official_scale === 'THANG_100'
-      ? Number(rec.analytical_normalized_100) * 0.3
-      : Number(rec.audited_official_cutoff);
-    if (!Number.isFinite(cutoff)) continue;
-    const g = dbGroups.get(inst.institution_code) || { inst, cutoffs: [] };
-    g.cutoffs.push(cutoff);
-    dbGroups.set(inst.institution_code, g);
-  }
-
-  const PRIORITY_ARTS_CODES = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'NVH', 'NVS', 'HVA', 'DHN', 'QHK', 'MTC', 'MTH', 'MTS']);
-  const dbMatchedSeeds: CandidateSchoolSeed[] = [...dbGroups.values()].map(({ inst, cutoffs }) => {
-    const sorted = [...cutoffs].sort((a, b) => a - b);
-    const mid = Math.floor(sorted.length / 2);
-    const medianCutoff = Number((sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(2));
-    const anchor = anchorMap.get(inst.institution_code);
-    const sectorTuition = getSectorTuitionBenchmark(inst.primary_sector)?.avg2026_2027;
-    const isMilitaryFree = inst.primary_sector === 'CONG_AN_QUAN_DOI' || inst.institution_code === 'ZNH';
-    const estimatedTuition = isMilitaryFree
-      ? 0
-      : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : (typeof sectorTuition === 'number' ? sectorTuition : 22));
-    const schoolRegion = getRegionFromProvinceCity(inst.verified_province_city);
-    const isArtsSpecialized = (isStageDanceFilm || isMusicArts) && (PRIORITY_ARTS_CODES.has(inst.institution_code) || inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT');
-
+  // 2. If audited DB records already match the requested major, return those verified schools directly without mixing generic domainSeeds!
+  if (verifiedList.length > 0) {
+    const dbOnlyPool = verifiedList.map(toRecommendationFromSeed);
+    dbOnlyPool.sort((a, b) => {
+      if (a.isBudgetFeasible !== b.isBudgetFeasible) {
+        return a.isBudgetFeasible ? -1 : 1;
+      }
+      const distA = Math.abs(a.margin ?? 0);
+      const distB = Math.abs(b.margin ?? 0);
+      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+      return distA - distB;
+    });
     return {
-      code: inst.institution_code,
-      name: inst.official_name,
-      city: inst.verified_province_city,
-      region: schoolRegion,
-      benchmark: medianCutoff,
-      estimatedTuitionMln: estimatedTuition,
-      fitReason: `Có dữ liệu xét tuyển chính thức ngành ${params.majorName}${comboUpper ? ` bằng tổ hợp ${comboUpper}` : ''} (điểm chuẩn tham chiếu ${medianCutoff}đ).`,
-      programHighlights: inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT'
-        ? `Cơ sở đào tạo chuyên ngành Nghệ thuật / Sân khấu tại ${inst.verified_province_city}`
-        : `Đào tạo chính quy đã đối chiếu trong CSDL 300 trường`,
-      matchScore: isArtsSpecialized ? 98 : 91
+      success: true,
+      modelUsed: 'Hệ thống Đối chiếu CSDL 300 Trường (Kiểm chứng Bộ GD&ĐT)',
+      headline: `Đề xuất trường đào tạo đúng ngành ${params.majorName} (${regionLabel})`,
+      summary: `Đã lọc ${dbOnlyPool.length} trường có đào tạo ngành ${params.majorName}${comboUpper ? ` (ưu tiên tổ hợp ${comboUpper})` : ''}.`,
+      schools: dbOnlyPool.slice(0, 9)
     };
-  });
+  }
 
   let domainSeeds: CandidateSchoolSeed[] = [];
 
@@ -3978,28 +4098,11 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     ];
   }
 
-  // Merge audited DB matches first with domain seeds (deduped by school code)
+  // Merge audited DB matches with domain seeds (when DB had zero direct hits)
   const mergedCandidatesMap = new Map<string, CandidateSchoolSeed>();
-  for (const seed of dbMatchedSeeds) {
-    if (!mergedCandidatesMap.has(seed.code)) {
-      mergedCandidatesMap.set(seed.code, seed);
-    }
-  }
   for (const seed of domainSeeds) {
     if (!mergedCandidatesMap.has(seed.code)) {
       mergedCandidatesMap.set(seed.code, seed);
-    } else {
-      // Prefer rich domain profile benchmark & fitReason while keeping verified code
-      const existing = mergedCandidatesMap.get(seed.code)!;
-      mergedCandidatesMap.set(seed.code, {
-        ...existing,
-        name: seed.name || existing.name,
-        benchmark: seed.benchmark || existing.benchmark,
-        estimatedTuitionMln: seed.estimatedTuitionMln || existing.estimatedTuitionMln,
-        fitReason: seed.fitReason || `${existing.fitReason} ${seed.fitReason}`,
-        programHighlights: seed.programHighlights || existing.programHighlights,
-        matchScore: Math.max(existing.matchScore, seed.matchScore)
-      });
     }
   }
   const combinedSeeds = [...mergedCandidatesMap.values()];

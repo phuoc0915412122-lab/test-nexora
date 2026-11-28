@@ -134,17 +134,81 @@ function resolveStandard7DigitMajorCode(majorName: string, sector?: string): str
   return '';
 }
 
+const baseNormalizeName = (value: string): string => normalizeName(
+  String(value || '').replace(/\s*\([^)]*\)/g, ' ').replace(/\s*—.*$/, ' ')
+);
+
+const MAJOR_FAMILY_MATCHERS: Array<{
+  matchesQuery: (n: string) => boolean;
+  matchesRecord: (rn: string) => boolean;
+}> = [
+  { matchesQuery: (n) => /vi mach|ban dan/.test(n), matchesRecord: (rn) => /vi mach|ban dan/.test(rn) },
+  { matchesQuery: (n) => /su pham.*the chat|^giao duc the chat$/.test(n), matchesRecord: (rn) => /^(su pham )?giao duc the chat$/.test(rn) },
+  { matchesQuery: (n) => /quan ly the duc the thao|huan luyen the thao/.test(n), matchesRecord: (rn) => /quan ly the duc the thao|huan luyen the thao/.test(rn) },
+  { matchesQuery: (n) => /chi huy tham muu|luc quan/.test(n), matchesRecord: (rn) => /chi huy.*tham muu|hau can quan su/.test(rn) },
+  { matchesQuery: (n) => /nghiep vu an ninh|nghiep vu canh sat|dieu tra hinh su/.test(n), matchesRecord: (rn) => /nghiep vu an ninh|nghiep vu canh sat|an ninh mang va phong|hau can cand|phong chay chua chay/.test(rn) },
+  { matchesQuery: (n) => /ky su quan su|ky thuat vu khi/.test(n), matchesRecord: (rn) => /quan ly ky thuat he quan su|ten lua|ra da|ky thuat hoa hoc|ky thuat cong binh|trinh sat ky thuat/.test(rn) },
+  { matchesQuery: (n) => /su pham toan/.test(n), matchesRecord: (rn) => /^su pham toan/.test(rn) },
+  { matchesQuery: (n) => /su pham tin/.test(n), matchesRecord: (rn) => /^su pham tin/.test(rn) },
+  { matchesQuery: (n) => /su pham tieng anh|su pham anh/.test(n), matchesRecord: (rn) => /^su pham (tieng )?anh/.test(rn) },
+  { matchesQuery: (n) => /su pham ngu van|su pham van/.test(n), matchesRecord: (rn) => /^su pham (ngu )?van/.test(rn) },
+  { matchesQuery: (n) => /su pham vat ly|su pham ly/.test(n), matchesRecord: (rn) => /^su pham (vat )?ly/.test(rn) },
+  { matchesQuery: (n) => /su pham hoa/.test(n), matchesRecord: (rn) => /^su pham hoa/.test(rn) },
+  { matchesQuery: (n) => /su pham sinh/.test(n), matchesRecord: (rn) => /^su pham sinh/.test(rn) },
+  { matchesQuery: (n) => /su pham lich su|su pham su/.test(n), matchesRecord: (rn) => /^su pham (lich )?su/.test(rn) },
+  { matchesQuery: (n) => /su pham dia/.test(n), matchesRecord: (rn) => /^su pham dia/.test(rn) },
+  { matchesQuery: (n) => /su pham am nhac/.test(n), matchesRecord: (rn) => /su pham am nhac/.test(rn) },
+  { matchesQuery: (n) => /su pham my thuat/.test(n), matchesRecord: (rn) => /su pham my thuat/.test(rn) },
+  { matchesQuery: (n) => /giao duc tieu hoc/.test(n), matchesRecord: (rn) => /giao duc tieu hoc/.test(rn) },
+  { matchesQuery: (n) => /giao duc mam non|su pham mam non/.test(n), matchesRecord: (rn) => /giao duc mam non|su pham mam non/.test(rn) },
+  { matchesQuery: (n) => /thanh nhac|bieu dien am nhac/.test(n), matchesRecord: (rn) => /thanh nhac|am nhac|nhac cu|piano/.test(rn) && !/su pham/.test(rn) },
+  { matchesQuery: (n) => /dien vien|san khau|dien anh|dao dien|bien dao mua/.test(n), matchesRecord: (rn) => /dien vien|san khau|dien anh|dao dien|mua|quay phim/.test(rn) },
+];
+
 const seedMajors = ((seedData as any).majorCatalogLevelIV || []) as SeedMajor[];
 const institutionsByCode = new Map<string, Institution>(
   AUDITED_INSTITUTIONS_300.map((institution) => [institution.institution_code, institution])
 );
 const admissionsByMajor = new Map<string, MajorMethodScoringRecord[]>();
+const admissionsByBaseMajor = new Map<string, MajorMethodScoringRecord[]>();
+const indexedDbRecords: Array<{ rec: MajorMethodScoringRecord; norm: string; baseNorm: string }> = [];
 
 for (const record of AUDITED_MAJOR_METHOD_SCORING_DB) {
   const nameKey = normalizeName(record.audited_major_name);
+  const baseKey = baseNormalizeName(record.audited_major_name);
   const records = admissionsByMajor.get(nameKey) || [];
   records.push(record);
   admissionsByMajor.set(nameKey, records);
+
+  if (baseKey) {
+    const baseRecords = admissionsByBaseMajor.get(baseKey) || [];
+    baseRecords.push(record);
+    admissionsByBaseMajor.set(baseKey, baseRecords);
+  }
+  indexedDbRecords.push({ rec: record, norm: nameKey, baseNorm: baseKey });
+}
+
+function getMatchedDbRecords(majorName: string): MajorMethodScoringRecord[] {
+  const n = normalizeName(majorName);
+  const bn = baseNormalizeName(majorName);
+  if (!n && !bn) return [];
+
+  const matched = new Map<string, MajorMethodScoringRecord>();
+  for (const r of admissionsByMajor.get(n) || []) {
+    matched.set(r.record_id, r);
+  }
+  for (const r of admissionsByBaseMajor.get(bn) || []) {
+    matched.set(r.record_id, r);
+  }
+  const familyRule = MAJOR_FAMILY_MATCHERS.find((f) => f.matchesQuery(n) || (bn && f.matchesQuery(bn)));
+  if (familyRule) {
+    for (const item of indexedDbRecords) {
+      if (familyRule.matchesRecord(item.norm)) {
+        matched.set(item.rec.record_id, item.rec);
+      }
+    }
+  }
+  return [...matched.values()];
 }
 
 const catalogByName = new Map<string, CareerCatalogEntry>();
@@ -152,6 +216,16 @@ const programIdsByName = new Map<string, Set<string>>();
 
 for (const major of seedMajors) {
   const nameKey = normalizeName(major.name);
+  const matchedRecords = getMatchedDbRecords(major.name);
+  const comboSet = new Set(major.admissionsCombos || []);
+  const institutionSet = new Set<string>();
+  const programIds = new Set<string>();
+  for (const r of matchedRecords) {
+    r.subject_combinations?.forEach((c) => comboSet.add(c));
+    institutionSet.add(r.institution_code);
+    programIds.add(r.program_id);
+  }
+  programIdsByName.set(nameKey, programIds);
   catalogByName.set(nameKey, {
     id: major.codeTT09,
     codeTT09: major.codeTT09,
@@ -159,11 +233,11 @@ for (const major of seedMajors) {
     isOfficialCode: true,
     name: major.name,
     sector: major.sector || 'NGANH_KHAC',
-    admissionsCombos: [...new Set(major.admissionsCombos || [])],
+    admissionsCombos: [...comboSet].sort(),
     targetJobs: [...new Set(major.targetJobs || [])],
-    institutionCodes: [],
-    programCount: 0,
-    admissionRecordCount: 0
+    institutionCodes: [...institutionSet].sort(),
+    programCount: programIds.size,
+    admissionRecordCount: matchedRecords.length
   });
 }
 
@@ -382,7 +456,7 @@ export function getMajorAdmissionRecords(
   majorName: string,
   comboCode?: string | null
 ): MajorMethodScoringRecord[] {
-  const records = admissionsByMajor.get(normalizeName(majorName)) || [];
+  const records = getMatchedDbRecords(majorName);
   if (!comboCode) return records;
   const normalizedCombo = comboCode.trim().toUpperCase();
   return records.filter((record) =>

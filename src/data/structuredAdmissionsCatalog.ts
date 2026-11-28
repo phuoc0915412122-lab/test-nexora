@@ -8,6 +8,10 @@
  * 4. Bộ khung Hướng dẫn Chuyên gia (System Instruction) gửi kèm Bảng Hồ sơ Học sinh cho DeepSeek API để phân loại Ngành – Tổ hợp – Trường (4 tầng: An toàn, Vừa sức, Thử sức, Cảnh báo tránh) & Lộ trình Tương lai.
  */
 
+import { AUDITED_INSTITUTIONS_300 } from './auditedInstitutionsData';
+import { getMajorAdmissionRecords, getSectorTuitionBenchmark } from '../services/careerCatalog';
+import { getRegionFromProvinceCity } from '../services/unifiedSearchEngine';
+
 export type SemesterKey = 'hk1_10' | 'hk2_10' | 'hk1_11' | 'hk2_11' | 'hk1_12' | 'hk2_12';
 
 export const SEMESTER_LABELS: Array<{ key: SemesterKey; shortLabel: string; fullLabel: string }> = [
@@ -1563,19 +1567,72 @@ export function buildStructuredFuturePanorama(params: {
       ? params.selectedRegions
       : ['NAM', 'DBSCL'];
 
+  // Build real audited DB programs for the chosen major so NV1-NV4 always match the selected major
+  const auditedDbPrograms: CuratedUniversityProgram[] = (() => {
+    if (!params.chosenMajorName) return [];
+    const recs = getMajorAdmissionRecords(params.chosenMajorName)
+      .filter((r) => r.verification_status === 'VERIFIED_OFFICIAL');
+    if (recs.length === 0) return [];
+    const instByCode = new Map(AUDITED_INSTITUTIONS_300.map((i) => [i.institution_code, i]));
+    const byInst = new Map<string, { inst: any; recs: any[]; cutoffs: number[] }>();
+    for (const r of recs) {
+      const inst = instByCode.get(r.institution_code);
+      if (!inst || inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
+      const val = r.audited_official_scale === 'THANG_100'
+        ? Number(r.analytical_normalized_100) * 0.3
+        : Number(r.audited_official_cutoff);
+      if (!Number.isFinite(val) || val <= 0) continue;
+      const entry = byInst.get(inst.institution_code) || { inst, recs: [], cutoffs: [] };
+      entry.recs.push(r);
+      entry.cutoffs.push(val);
+      byInst.set(inst.institution_code, entry);
+    }
+    const isPedagogyMajor = /sư phạm|giáo dục|mầm non|tiểu học/i.test(params.chosenMajorName);
+    return [...byInst.values()].map(({ inst, recs: instRecs, cutoffs }) => {
+      const sorted = [...cutoffs].sort((a, b) => a - b);
+      const mid = sorted[Math.floor(sorted.length / 2)];
+      const reg = getRegionFromProvinceCity(inst.verified_province_city) as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+      const isFree = isPedagogyMajor || inst.primary_sector === 'SU_PHAM_GIAO_DUC' || inst.primary_sector === 'CONG_AN_QUAN_DOI';
+      const tuitionAvg = isFree ? 0 : Math.round(getSectorTuitionBenchmark(inst.primary_sector)?.avg2026_2027 ?? 25);
+      const combos = [...new Set(instRecs.flatMap((x) => x.subject_combinations || []))].slice(0, 4).join(', ');
+      return {
+        id: `db-${inst.institution_code}`,
+        schoolCode: inst.institution_code,
+        schoolName: inst.official_name,
+        city: inst.verified_province_city,
+        region: reg,
+        domain: detectedDomain,
+        programName: instRecs[0]?.audited_major_name || params.chosenMajorName!,
+        programType: 'CHUAN',
+        benchmarkScale30Equiv: Number(mid.toFixed(2)),
+        benchmarkDisplay: `${mid.toFixed(2)}đ`,
+        tuitionPerYearMln: tuitionAvg,
+        tuitionDisplay: isFree ? 'Miễn học phí (NĐ 116 / Ngành)' : `~${tuitionAvg} tr/năm`,
+        admissionMethodNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
+        strategicNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
+        isExtremeCutoffWarning: mid >= 28.9
+      };
+    });
+  })();
+
+  const regionMatchedDbPrograms = auditedDbPrograms.filter((p) => activeRegions.includes(p.region));
   const regionAndDomainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(
     p => activeRegions.includes(p.region) && p.domain === detectedDomain
   );
   const regionPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => activeRegions.includes(p.region));
   const domainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => p.domain === detectedDomain);
-  // Respect activeRegions strictly first: fill from regionPrograms before ever widening beyond selected region
-  const pool = regionAndDomainPrograms.length >= 3
-    ? regionAndDomainPrograms
-    : regionPrograms.length > 0
-      ? [...regionAndDomainPrograms, ...regionPrograms.filter(r => !regionAndDomainPrograms.some(x => x.id === r.id))]
-      : domainPrograms.length > 0
-        ? domainPrograms
-        : CURATED_UNIVERSITY_PROGRAMS_2026;
+  // Prefer audited DB records for the chosen major in selected regions first
+  const pool = regionMatchedDbPrograms.length > 0
+    ? regionMatchedDbPrograms
+    : auditedDbPrograms.length > 0
+      ? auditedDbPrograms
+      : regionAndDomainPrograms.length >= 3
+        ? regionAndDomainPrograms
+        : regionPrograms.length > 0
+          ? [...regionAndDomainPrograms, ...regionPrograms.filter(r => !regionAndDomainPrograms.some(x => x.id === r.id))]
+          : domainPrograms.length > 0
+            ? domainPrograms
+            : CURATED_UNIVERSITY_PROGRAMS_2026;
 
   const estMid = params.gradebookSummary.estimatedExamMidpoint > 0
     ? params.gradebookSummary.estimatedExamMidpoint

@@ -160,7 +160,7 @@ function getSchoolCatalog(profile = {}, year = new Date().getFullYear()) {
 
   const regionCode = normalizeRegionCode(profile.preferredStudyRegion || profile.priorityRegion);
   const requestedLocations = locationKeys(profile.preferredProvince);
-  return [...byCode.values()].filter(school => {
+  const regionFiltered = [...byCode.values()].filter(school => {
     const schoolLocations = locationKeys(school.city);
     const schoolRegion = text(school.region, 40).toUpperCase();
     const inferredRegions = schoolLocations.map(regionForLocation).filter(Boolean);
@@ -172,6 +172,17 @@ function getSchoolCatalog(profile = {}, year = new Date().getFullYear()) {
     );
     return regionMatches && provinceMatches;
   });
+
+  if (requestedMajorName) {
+    return regionFiltered.filter(school => {
+      if (school.matchedProgram) return true;
+      return school.topMajors.some(m => {
+        const mn = normalizeName(m);
+        return mn === requestedMajorName || mn.includes(requestedMajorName) || requestedMajorName.includes(mn);
+      });
+    });
+  }
+  return regionFiltered;
 }
 
 function deepSeekPrompt(type, profile, year) {

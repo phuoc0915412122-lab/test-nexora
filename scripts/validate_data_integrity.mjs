@@ -216,6 +216,66 @@ if (srcFiles.some((f) => fs.readFileSync(f, 'utf8').includes('01/027'))) {
   ok('Zero "01/027" year typos in src/');
 }
 
+// 8. Validate 65+ distinct (Major, Combination) pairs resolve to real verified schools (zero BKA/NTH/KHA bleed into Sư phạm Toán học)
+if (scoringMatch) {
+  const db = eval('(' + scoringMatch[1] + ')');
+  const seed = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/seed_data.json'), 'utf8'));
+  const normN = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const baseN = (v) => normN(String(v || '').replace(/\s*\([^)]*\)/g, ' ').replace(/\s*—.*$/, ' '));
+  const FAMILY = [
+    { q: (n) => /vi mach|ban dan/.test(n), r: (rn) => /vi mach|ban dan/.test(rn) },
+    { q: (n) => /su pham.*the chat|^giao duc the chat$/.test(n), r: (rn) => /^(su pham )?giao duc the chat$/.test(rn) },
+    { q: (n) => /quan ly the duc the thao|huan luyen the thao/.test(n), r: (rn) => /quan ly the duc the thao|huan luyen the thao/.test(rn) },
+    { q: (n) => /chi huy tham muu|luc quan/.test(n), r: (rn) => /chi huy.*tham muu|hau can quan su/.test(rn) },
+    { q: (n) => /nghiep vu an ninh|nghiep vu canh sat|dieu tra hinh su/.test(n), r: (rn) => /nghiep vu an ninh|nghiep vu canh sat|an ninh mang va phong|hau can cand|phong chay chua chay/.test(rn) },
+    { q: (n) => /ky su quan su|ky thuat vu khi/.test(n), r: (rn) => /quan ly ky thuat he quan su|ten lua|ra da|ky thuat hoa hoc|ky thuat cong binh|trinh sat ky thuat/.test(rn) },
+    { q: (n) => /su pham toan/.test(n), r: (rn) => /^su pham toan/.test(rn) },
+    { q: (n) => /su pham am nhac/.test(n), r: (rn) => /su pham am nhac/.test(rn) },
+    { q: (n) => /giao duc tieu hoc/.test(n), r: (rn) => /giao duc tieu hoc/.test(rn) },
+    { q: (n) => /giao duc mam non/.test(n), r: (rn) => /giao duc mam non|su pham mam non/.test(rn) },
+  ];
+  const findRecs = (majorName, combo) => {
+    const n = normN(majorName);
+    const bn = baseN(majorName);
+    const rule = FAMILY.find((f) => f.q(n) || (bn && f.q(bn)));
+    return db.filter((rec) => {
+      if (rec.verification_status !== 'VERIFIED_OFFICIAL') return false;
+      const rn = normN(rec.audited_major_name);
+      const rbn = baseN(rec.audited_major_name);
+      const majorHit = rn === n || (bn && rbn === bn) || (rule && rule.r(rn));
+      if (!majorHit) return false;
+      return !combo || (rec.subject_combinations || []).includes(combo);
+    });
+  };
+
+  // Regression guard for Sư phạm Toán học + D07
+  const spToanD07Insts = new Set(findRecs('Sư phạm Toán học', 'D07').map((r) => r.institution_code));
+  if (spToanD07Insts.size === 0 || ['BKA', 'NTH', 'KHA'].some((bad) => spToanD07Insts.has(bad))) {
+    fail(`Sư phạm Toán học + D07 invalid institution set: ${[...spToanD07Insts].join(',')}`);
+  } else {
+    ok(`Sư phạm Toán học + D07 resolves strictly to ${spToanD07Insts.size} Pedagogy/regional universities (zero BKA/NTH/KHA)`);
+  }
+
+  const testCases = [
+    ...seed.majorCatalogLevelIV.flatMap((m) => (m.admissionsCombos || []).map((c) => [m.name, c])),
+    ['Sư phạm Vật lý', 'A00'], ['Sư phạm Hóa học', 'B00'], ['Sư phạm Sinh học', 'B00'],
+    ['Sư phạm Lịch sử', 'C00'], ['Sư phạm Địa lý', 'C00'], ['Sư phạm Tin học', 'A01'],
+    ['Ngôn ngữ Trung Quốc', 'D01'], ['Ngôn ngữ Nhật', 'D01'], ['Ngôn ngữ Hàn Quốc', 'D01'],
+    ['Tâm lý học', 'C00'], ['Xã hội học', 'C00'], ['Quan hệ quốc tế', 'D01'],
+    ['Kỹ thuật điện', 'A00'], ['Kỹ thuật hóa học', 'A00'], ['Công nghệ thực phẩm', 'A00'],
+    ['Thú y', 'B00'], ['Nông học', 'B00'], ['Nuôi trồng thủy sản', 'B00']
+  ];
+  const failedPairs = [];
+  for (const [mName, combo] of testCases) {
+    if (findRecs(mName, combo).length === 0) failedPairs.push(`${mName} (${combo})`);
+  }
+  if (failedPairs.length > 0) {
+    fail(`Zero verified school records for major+combo pairs: ${failedPairs.join(', ')}`);
+  } else {
+    ok(`All ${testCases.length} major-combination pairs across 10 sectors resolve to verified schools`);
+  }
+}
+
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

@@ -762,8 +762,7 @@
       "admissionsCombos": [
         "H00",
         "V00",
-        "D01",
-        "C00"
+        "D01"
       ],
       "targetJobs": [
         "Chuyên viên Thiết kế Đồ họa (Graphic Designer)",
@@ -859,8 +858,9 @@
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
         "T00",
-        "T01",
+        "A00",
         "A01",
+        "C00",
         "D01"
       ],
       "targetJobs": [
@@ -955,7 +955,7 @@
       "admissionsCombos": [
         "A00",
         "A01",
-        "C00"
+        "C01"
       ],
       "targetJobs": [
         "Sĩ quan chỉ huy tham mưu Lục quân",
@@ -1003,8 +1003,7 @@
       "sector": "CONG_AN_QUAN_DOI",
       "admissionsCombos": [
         "A00",
-        "A01",
-        "X06"
+        "A01"
       ],
       "targetJobs": [
         "Kỹ sư chế tạo vũ khí & khí tài quân sự",
