@@ -1863,7 +1863,7 @@ export interface MbtiDichotomyAxis {
 export const MBTI_DICHOTOMY_AXES: MbtiDichotomyAxis[] = [
   {
     axisId: 'EI',
-    axisTitle: 'Trục 1: Xu hướng Năng lượng (E ⟷ I)',
+    axisTitle: 'Trục 1: Xu hướng Năng lượng (E · I)',
     questionFocus: 'Em nạp năng lượng và tương tác với thế giới xung quanh như thế nào?',
     poleA: {
       code: 'E',
@@ -1878,7 +1878,7 @@ export const MBTI_DICHOTOMY_AXES: MbtiDichotomyAxis[] = [
   },
   {
     axisId: 'SN',
-    axisTitle: 'Trục 2: Cách Tiếp nhận Thông tin (S ⟷ N)',
+    axisTitle: 'Trục 2: Cách Tiếp nhận Thông tin (S · N)',
     questionFocus: 'Khi học một kiến thức mới, em chú ý vào điều gì trước tiên?',
     poleA: {
       code: 'S',
@@ -1893,7 +1893,7 @@ export const MBTI_DICHOTOMY_AXES: MbtiDichotomyAxis[] = [
   },
   {
     axisId: 'TF',
-    axisTitle: 'Trục 3: Cách Ra Quyết định (T ⟷ F)',
+    axisTitle: 'Trục 3: Cách Ra Quyết định (T · F)',
     questionFocus: 'Khi phải đưa ra lựa chọn hoặc giải quyết bất đồng trong nhóm, em ưu tiên điều gì?',
     poleA: {
       code: 'T',
@@ -1908,7 +1908,7 @@ export const MBTI_DICHOTOMY_AXES: MbtiDichotomyAxis[] = [
   },
   {
     axisId: 'JP',
-    axisTitle: 'Trục 4: Phong cách Hành động & Tổ chức (J ⟷ P)',
+    axisTitle: 'Trục 4: Phong cách Hành động & Tổ chức (J · P)',
     questionFocus: 'Em tổ chức việc học tập và đối diện với thời hạn (deadline) như thế nào?',
     poleA: {
       code: 'J',

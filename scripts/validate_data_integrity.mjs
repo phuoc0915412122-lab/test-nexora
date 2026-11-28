@@ -126,14 +126,24 @@ walk(path.join(nxRoot, 'src'));
 if (fs.existsSync(path.join(nxRoot, 'api'))) walk(path.join(nxRoot, 'api'));
 
 let leakedKey = false;
+let unsafeDomSink = false;
 for (const f of srcFiles) {
   const txt = fs.readFileSync(f, 'utf8');
-  if (/sk-[a-zA-Z0-9]{20,}/.test(txt)) {
+  if (
+    /sk-[a-zA-Z0-9]{20,}/.test(txt) ||
+    /AIza[0-9A-Za-z\-_]{35}/.test(txt) ||
+    /gsk_[0-9A-Za-z]{20,}/.test(txt)
+  ) {
     fail(`Potential hardcoded API key detected in ${path.relative(nxRoot, f)}`);
     leakedKey = true;
   }
+  if (/dangerouslySetInnerHTML/.test(txt)) {
+    fail(`Unsafe dangerouslySetInnerHTML usage detected in ${path.relative(nxRoot, f)}`);
+    unsafeDomSink = true;
+  }
 }
-if (!leakedKey) ok('No hardcoded sk- API keys found in src/ or api/');
+if (!leakedKey) ok('No hardcoded sk-/AIza/gsk_ API keys found in src/ or api/');
+if (!unsafeDomSink) ok('Zero dangerouslySetInnerHTML sinks found in src/ or api/');
 
 // 4. Regression check for BUG-01: Military/Police majors must not match Y Dược via substring 'ham'
 const careerProspectsFile = fs.readFileSync(path.join(nxRoot, 'src/services/careerProspectsService.ts'), 'utf8');
@@ -148,6 +158,62 @@ if (careerProspectsFile.includes("norm.includes('ham')")) {
   fail("careerProspectsService.ts still contains overly broad norm.includes('ham') matching 'tham muu'");
 } else {
   ok("careerProspectsService.ts avoids overly broad norm.includes('ham') matching 'tham muu'");
+}
+
+// 5. Admissions Schedule & UTC+7 ICS integrity
+const scheduleDataFile = fs.readFileSync(path.join(nxRoot, 'src/data/admissionsSchedule2026.ts'), 'utf8');
+const scheduleViewFile = fs.readFileSync(path.join(nxRoot, 'src/components/AdmissionsScheduleAndDossierView.tsx'), 'utf8');
+for (const timelineName of ['ADMISSIONS_TIMELINE_2027', 'ADMISSIONS_TIMELINE_2026']) {
+  const m = scheduleDataFile.match(new RegExp(`export const ${timelineName}[^=]*=\\s*(\\[[\\s\\S]*?\\n\\]);`));
+  if (!m) {
+    fail(`Could not parse ${timelineName}`);
+  } else {
+    const startDates = Array.from(m[1].matchAll(/startDate:\s*'(\d{4}-\d{2}-\d{2})'/g)).map((x) => x[1]);
+    let outOfOrder = false;
+    for (let i = 1; i < startDates.length; i++) {
+      if (startDates[i] < startDates[i - 1]) {
+        fail(`${timelineName} out of chronological order at index ${i}: ${startDates[i - 1]} -> ${startDates[i]}`);
+        outOfOrder = true;
+      }
+    }
+    if (!outOfOrder) ok(`${timelineName} sorted chronologically (${startDates.length} milestones)`);
+  }
+}
+if (!scheduleViewFile.includes("timeZone: 'Asia/Ho_Chi_Minh'")) {
+  fail('AdmissionsScheduleAndDossierView.tsx must lock countdown calculations to Asia/Ho_Chi_Minh');
+} else {
+  ok('AdmissionsScheduleAndDossierView.tsx locks countdown to Asia/Ho_Chi_Minh (UTC+7)');
+}
+if (scheduleViewFile.includes('diffDays <= 180')) {
+  fail('AdmissionsScheduleAndDossierView.tsx still hides milestone countdowns beyond 180 days');
+} else {
+  ok('AdmissionsScheduleAndDossierView.tsx displays full day countdown without 180-day truncation');
+}
+
+// 6. Search engine benchmark ceiling integrity (no p85 truncation)
+if (searchEngineFile.includes('p85')) {
+  fail('unifiedSearchEngine.ts still truncates combination cutoffs at 85th percentile (p85)');
+} else {
+  ok('unifiedSearchEngine.ts preserves full 30-point cutoff ceiling without p85 truncation');
+}
+
+// 7. Portal & catalog label / glyph regression checks
+const portalFile = fs.readFileSync(path.join(nxRoot, 'src/components/Scientific4TabPortal.tsx'), 'utf8');
+const catalogFile = fs.readFileSync(path.join(nxRoot, 'src/data/structuredAdmissionsCatalog.ts'), 'utf8');
+if (portalFile.includes('Bảng điểm 10 môn qua 6 học kỳ')) {
+  fail('Scientific4TabPortal.tsx still displays stale "10 môn" header');
+} else {
+  ok('Scientific4TabPortal.tsx uses dynamic subject count header');
+}
+if (catalogFile.includes('⟷')) {
+  fail('structuredAdmissionsCatalog.ts contains unsupported "⟷" glyph in MBTI axis titles');
+} else {
+  ok('structuredAdmissionsCatalog.ts uses clean ASCII/font-safe separators in MBTI axis titles');
+}
+if (srcFiles.some((f) => fs.readFileSync(f, 'utf8').includes('01/027'))) {
+  fail('Found typo "01/027" in src/');
+} else {
+  ok('Zero "01/027" year typos in src/');
 }
 
 if (process.exitCode && process.exitCode !== 0) {

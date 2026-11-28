@@ -344,9 +344,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setSelectedSchoolCode(null);
   }, [scores, aptitudeScores, expectedScoreInput]);
 
+  const prevTabRef = useRef<ScientificTabKey>(activeTab);
   useEffect(() => {
-    activeSelectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [activeTab, hasMajorChoice]);
+    if (prevTabRef.current !== activeTab) {
+      prevTabRef.current = activeTab;
+      activeSelectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [activeTab]);
 
   // Listen to visual novel guide choice events
   useEffect(() => {
@@ -650,12 +654,25 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         synced[row.key] = '';
       }
     }
-    if (hasAny) {
-      setScores((prev) => {
-        const isSame = Object.keys(synced).every((k) => prev[k] === synced[k]);
-        return isSame ? prev : synced;
-      });
-    }
+    setScores((prev) => {
+      const target: Record<string, number | ''> = hasAny
+        ? synced
+        : {
+            math: '',
+            literature: '',
+            english: '',
+            physics: '',
+            chemistry: '',
+            biology: '',
+            history: '',
+            geography: '',
+            informatics: '',
+            economicLegal: '',
+            technology: ''
+          };
+      const isSame = Object.keys(target).every((k) => prev[k] === target[k]);
+      return isSame ? prev : target;
+    });
   }, [scoreInputMode, gradebookSummary]);
 
   // Live baseline panorama report so Step 1 and Step 4 always have a complete 360° panorama
@@ -772,9 +789,12 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setHasGeneratedSchools(false);
     setIsAnalyzingSchoolsWithAI(false);
     setAiSchoolSummary(null);
+    setStep1Node('hub');
     if (typeof window !== 'undefined') {
       try {
         window.localStorage.removeItem(STUDENT_DOSSIER_STORAGE_KEY);
+        window.localStorage.removeItem('nexora_riasec_responses_v1');
+        window.localStorage.removeItem('nexora_riasec_assessment_v1');
       } catch {}
     }
   };
@@ -860,8 +880,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
   // Handle AI analysis generation (Majors + 360° Future Panorama via DeepSeek API)
   const handleRunGeminiAnalysis = async () => {
-    const enteredCultural = Object.values(scores).filter((v) => typeof v === 'number' && v > 0).length;
-    const enteredAptitude = Object.values(aptitudeScores).filter((v) => typeof v === 'number' && v > 0).length;
+    const enteredCultural = Object.values(scores).filter((v) => typeof v === 'number' && !Number.isNaN(v) && v >= 0).length;
+    const enteredAptitude = Object.values(aptitudeScores).filter((v) => typeof v === 'number' && !Number.isNaN(v) && v >= 0).length;
     const hasAnyInput =
       Boolean(dominantRiasec) ||
       Boolean(careerInterests.trim() || careerStrengths.trim() || careerWeaknesses.trim()) ||
@@ -1281,8 +1301,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     );
   }
 
-  const enteredCulturalScoresCount = Object.values(scores).filter((v) => typeof v === 'number' && v > 0).length;
-  const enteredAptitudeScoresCount = Object.values(aptitudeScores).filter((v) => typeof v === 'number' && v > 0).length;
+  const enteredCulturalScoresCount = Object.values(scores).filter((v) => typeof v === 'number' && !Number.isNaN(v) && v >= 0).length;
+  const enteredAptitudeScoresCount = Object.values(aptitudeScores).filter((v) => typeof v === 'number' && !Number.isNaN(v) && v >= 0).length;
   const totalScoresCount = enteredCulturalScoresCount + enteredAptitudeScoresCount;
   const hasHollandData = Boolean(dominantRiasec);
   const hasTraitsData = Boolean(careerInterests.trim() || careerStrengths.trim() || careerWeaknesses.trim());
@@ -1638,44 +1658,51 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       </div>
 
                       {(() => {
-                        const enteredScoresNumeric = Object.values(scores).filter((v): v is number => typeof v === 'number' && v > 0);
+                        const enteredScoresNumeric = Object.values(scores).filter((v): v is number => typeof v === 'number' && !Number.isNaN(v) && v >= 0);
                         const fallbackAcadPct = enteredScoresNumeric.length > 0
                           ? Math.round((enteredScoresNumeric.reduce((s, n) => s + n, 0) / enteredScoresNumeric.length) * 10)
                           : 0;
-                        const displayMajors = readyInputsCount === 0
-                          ? []
-                          : aiGeneratedMajors.length > 0 
-                          ? aiGeneratedMajors.slice(0, 9)
-                          : rankedMajors.slice(0, 9).map((m: any, idx: number) => {
-                              const realRiasec = typeof m.interestSimilarityIndex === 'number' && m.interestSimilarityIndex > 0
-                                ? Math.round(m.interestSimilarityIndex)
-                                : (hasHollandData ? Math.max(62, 88 - idx * 3) : 0);
-                              const realAcad = typeof m.bestComboScore === 'number' && m.bestComboScore > 0
-                                ? Math.round((m.bestComboScore / 30) * 100)
-                                : fallbackAcadPct;
-                              const composite = realRiasec > 0 && realAcad > 0
-                                ? Math.round(realRiasec * 0.55 + realAcad * 0.45)
-                                : (realRiasec || realAcad || Math.max(70, 92 - idx * 3));
-                              const normalizedScore = Math.max(55, Math.min(99, composite));
-                              const scoreTier = normalizedScore >= 80
-                                ? 'Khuyến nghị hàng đầu'
-                                : normalizedScore >= 65
-                                ? 'Tiềm năng cao'
-                                : 'Phù hợp tiềm năng';
-                              return {
-                                id: m.codeTT09,
-                                name: m.name,
-                                codeTT09: m.codeTT09,
-                                reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
-                                advantages: Array.isArray(m.advantages) && m.advantages.length > 0 ? m.advantages : ['Khớp định hướng năng lực trong hồ sơ hiện tại'],
-                                considerations: Array.isArray(m.considerations) && m.considerations.length > 0 ? m.considerations : ['Đối chiếu tổ hợp và điểm chuẩn trường mục tiêu'],
-                                suitableCombos: Array.isArray(m.popularCombos) && m.popularCombos.length > 0 ? m.popularCombos : ['A00', 'A01', 'D01'],
-                                matchScore: normalizedScore,
-                                matchTier: scoreTier,
-                                riasecMatch: realRiasec,
-                                academicMatch: realAcad
-                              } as AIGeneratedMajorRecommendation;
-                            });
+                        const rankedFallbackMajors: AIGeneratedMajorRecommendation[] = rankedMajors.slice(0, 15).map((m: any, idx: number) => {
+                          const realRiasec = typeof m.interestSimilarityIndex === 'number' && m.interestSimilarityIndex > 0
+                            ? Math.round(m.interestSimilarityIndex)
+                            : (hasHollandData ? Math.max(62, 88 - idx * 3) : 0);
+                          const realAcad = typeof m.bestComboScore === 'number' && m.bestComboScore >= 0
+                            ? Math.round((m.bestComboScore / 30) * 100)
+                            : fallbackAcadPct;
+                          const composite = realRiasec > 0 && realAcad > 0
+                            ? Math.round(realRiasec * 0.55 + realAcad * 0.45)
+                            : (realRiasec || realAcad || Math.max(70, 92 - idx * 3));
+                          const normalizedScore = Math.max(55, Math.min(99, composite));
+                          const scoreTier = normalizedScore >= 80
+                            ? 'Khuyến nghị hàng đầu'
+                            : normalizedScore >= 65
+                            ? 'Tiềm năng cao'
+                            : 'Phù hợp tiềm năng';
+                          return {
+                            id: m.codeTT09,
+                            name: m.name,
+                            codeTT09: m.codeTT09,
+                            reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
+                            advantages: Array.isArray(m.advantages) && m.advantages.length > 0 ? m.advantages : ['Khớp định hướng năng lực trong hồ sơ hiện tại'],
+                            considerations: Array.isArray(m.considerations) && m.considerations.length > 0 ? m.considerations : ['Đối chiếu tổ hợp và điểm chuẩn trường mục tiêu'],
+                            suitableCombos: Array.isArray(m.popularCombos) && m.popularCombos.length > 0 ? m.popularCombos : ['A00', 'A01', 'D01'],
+                            matchScore: normalizedScore,
+                            matchTier: scoreTier,
+                            riasecMatch: realRiasec,
+                            academicMatch: realAcad
+                          } as AIGeneratedMajorRecommendation;
+                        });
+                        const mergedMajors = (() => {
+                          if (aiGeneratedMajors.length === 0) return rankedFallbackMajors.slice(0, 9);
+                          const seen = new Set(
+                            aiGeneratedMajors.map((m) => (m.codeTT09 || m.name || '').toLowerCase().trim())
+                          );
+                          const extras = rankedFallbackMajors.filter(
+                            (m) => !seen.has((m.codeTT09 || m.name || '').toLowerCase().trim())
+                          );
+                          return [...aiGeneratedMajors, ...extras].slice(0, 9);
+                        })();
+                        const displayMajors = readyInputsCount === 0 ? [] : mergedMajors;
 
                         if (displayMajors.length === 0) {
                           return (
@@ -2533,7 +2560,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h4 className="text-base font-bold text-white flex items-center gap-2">
                             <span>📚</span>
-                            <span>Bảng điểm 10 môn qua 6 học kỳ (HK1-L10 đến HK2-L12)</span>
+                            <span>Bảng điểm {CULTURAL_SUBJECTS_META.length} môn qua 6 học kỳ (HK1-L10 đến HK2-L12)</span>
                           </h4>
                           <span className="text-xs text-slate-400">
                             Các môn không học ở THPT có thể tích chọn &ldquo;Không học&rdquo;

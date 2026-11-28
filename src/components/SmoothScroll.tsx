@@ -21,7 +21,9 @@ export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
       wheelMultiplier: 1.0,
       touchMultiplier: 1.0,
       syncTouch: false, // Để Windows Touchpad & chuột cảm ứng cuộn tự nhiên, không giật
-      autoResize: true
+      autoResize: true,
+      prevent: (node) =>
+        Boolean(node?.closest?.('textarea, input, select, [contenteditable="true"], [data-lenis-prevent]'))
     });
 
     // Đồng bộ trạng thái cuộn với GSAP ScrollTrigger

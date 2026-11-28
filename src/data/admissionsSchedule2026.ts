@@ -65,12 +65,26 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     isCritical: true
   },
   {
+    id: 'm27-04',
+    year: 2027,
+    phase: 'THI_VA_CHO_DIEM',
+    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
+    dateRange: 'Trước 17h00 ngày 20/06/2027',
+    startDate: '2027-06-01',
+    endDate: '2027-06-20',
+    deadlineNote: 'Hạn chót',
+    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển',
+    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/quốc tế hoặc diện ưu tiên tuyển thẳng; các trường hoàn thành xét tuyển thẳng trước 30/06/2027.',
+    whereToSubmit: 'Cổng tuyển sinh hoặc phòng đào tạo trường đại học xét tuyển.',
+    isCritical: true
+  },
+  {
     id: 'm27-02',
     year: 2027,
     phase: 'TRUOC_THI',
     phaseLabel: 'Trước kỳ thi THPT',
     dateRange: 'Trước 17h00 ngày 06/06/2027',
-    startDate: '2027-05-15',
+    startDate: '2027-06-06',
     endDate: '2027-06-06',
     deadlineNote: 'Bắt buộc',
     title: 'Rà soát kết quả học tập (học bạ) cấp THPT trên Hệ thống',
@@ -90,20 +104,6 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     title: 'Kỳ thi Tốt nghiệp THPT 2027 (làm thủ tục 10/06, thi 11–12/06/2027)',
     actionRequired: 'Mang CCCD + Giấy báo dự thi làm thủ tục chiều 10/06 và dự thi chính thức 2 ngày 11–12/06/2027.',
     whereToSubmit: 'Điểm thi THPT theo phân công của Sở GD&ĐT.',
-    isCritical: true
-  },
-  {
-    id: 'm27-04',
-    year: 2027,
-    phase: 'THI_VA_CHO_DIEM',
-    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
-    dateRange: 'Trước 17h00 ngày 20/06/2027',
-    startDate: '2027-06-01',
-    endDate: '2027-06-20',
-    deadlineNote: 'Hạn chót',
-    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển',
-    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/quốc tế hoặc diện ưu tiên tuyển thẳng; các trường hoàn thành xét tuyển thẳng trước 30/06/2027.',
-    whereToSubmit: 'Cổng tuyển sinh hoặc phòng đào tạo trường đại học xét tuyển.',
     isCritical: true
   },
   {
@@ -263,6 +263,20 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
     isCritical: true
   },
   {
+    id: 'm26-07',
+    year: 2026,
+    phase: 'THI_VA_CHO_DIEM',
+    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
+    dateRange: 'Trước 17h00 ngày 20/06/2026',
+    startDate: '2026-06-01',
+    endDate: '2026-06-20',
+    deadlineNote: 'Hạn chót',
+    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển & minh chứng quy đổi (IELTS/SAT)',
+    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/tỉnh, chứng chỉ ngoại ngữ quốc tế hoặc SAT/ACT theo thông báo từng trường.',
+    whereToSubmit: 'Nộp trực tuyến hoặc trực tiếp tại trường đại học xét tuyển.',
+    isCritical: true
+  },
+  {
     id: 'm26-05',
     year: 2026,
     phase: 'THI_VA_CHO_DIEM',
@@ -287,20 +301,6 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
     title: 'Thực hành đăng ký & điều chỉnh nguyện vọng (chạy thử nghiệm)',
     actionRequired: 'Đăng nhập Cổng thông tin tuyển sinh Bộ GD&ĐT để tập đặt thứ tự nguyện vọng trước khi mở cổng chính thức.',
     whereToSubmit: 'Hệ thống hỗ trợ tuyển sinh chung của Bộ GD&ĐT.'
-  },
-  {
-    id: 'm26-07',
-    year: 2026,
-    phase: 'THI_VA_CHO_DIEM',
-    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
-    dateRange: 'Trước 17h00 ngày 20/06/2026',
-    startDate: '2026-06-01',
-    endDate: '2026-06-20',
-    deadlineNote: 'Hạn chót',
-    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển & minh chứng quy đổi (IELTS/SAT)',
-    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/tỉnh, chứng chỉ ngoại ngữ quốc tế hoặc SAT/ACT theo thông báo từng trường.',
-    whereToSubmit: 'Nộp trực tuyến hoặc trực tiếp tại trường đại học xét tuyển.',
-    isCritical: true
   },
   {
     id: 'm26-08',
@@ -609,6 +609,36 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
     keyTips: 'Bắt buộc qua vòng sơ tuyển lý lịch & sức khỏe tại Công an địa phương trước ngày 15/04.'
   }
 ];
+
+/**
+ * Trả về danh sách các kỳ thi riêng tương thích với mùa tuyển sinh đang chọn (2026 hoặc 2027).
+ */
+export function getSeparateExamsByYear(year: AdmissionsSeasonYear): SeparateExam[] {
+  if (year === 2026) {
+    return SEPARATE_EXAMS_LIST.map((exam) => ({
+      ...exam,
+      rounds: exam.rounds.map((r) => ({
+        ...r,
+        roundName: r.roundName.replace(/\s*\(lịch 2026 tham chiếu cho 2027\)/g, '')
+      }))
+    }));
+  }
+
+  return SEPARATE_EXAMS_LIST.map((exam) => ({
+    ...exam,
+    rounds: exam.rounds.map((r) => ({
+      ...r,
+      roundName: r.roundName.replace(/\s*\(lịch 2026 tham chiếu cho 2027\)/g, ' (dự kiến 2027)'),
+      registerWindow: r.registerWindow
+        .replace(/\(2026:\s*([^)]+)\)/g, '(dự kiến 2027 · tham chiếu 2026: $1)'),
+      examDate: exam.id === 'exam-bca'
+        ? 'Dự kiến ~19–20/06/2027 (theo thông báo Bộ Công An)'
+        : r.examDate.replace(/\(2026:\s*([^)]+)\)/g, '(dự kiến 2027 · tham chiếu 2026: $1)'),
+      resultDate: r.resultDate
+        .replace(/\(2026:\s*([^)]+)\)/g, '(dự kiến 2027 · tham chiếu 2026: $1)')
+    }))
+  }));
+}
 
 export const DOSSIER_CHECKLIST_ITEMS: DossierItem[] = [
   {

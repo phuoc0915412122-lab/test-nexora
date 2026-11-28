@@ -17,7 +17,7 @@ import {
 import {
   ADMISSIONS_TIMELINE_2027,
   ADMISSIONS_TIMELINE_2026,
-  SEPARATE_EXAMS_LIST,
+  getSeparateExamsByYear,
   DOSSIER_CHECKLIST_ITEMS,
   type AdmissionsSeasonYear,
   type ExamRegion,
@@ -27,12 +27,31 @@ import {
 
 const STORAGE_KEY_CHECKLIST = 'nexora_dossier_checklist_2026_v1';
 
+/** Lấy ngày hiện tại theo múi giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) ở định dạng YYYY-MM-DD */
+function getVietnamTodayIso(): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+  } catch {
+    const vnNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    return vnNow.toISOString().slice(0, 10);
+  }
+}
+
+function parseIsoToUtcMs(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, (m || 1) - 1, d || 1);
+}
+
 function getMilestoneRealtimeBadge(milestone: AdmissionsMilestone): {
   label: string;
   badgeClass: string;
 } {
-  const now = new Date();
-  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const todayIso = getVietnamTodayIso();
   if (todayIso > milestone.endDate) {
     return {
       label: 'Đã qua',
@@ -45,11 +64,11 @@ function getMilestoneRealtimeBadge(milestone: AdmissionsMilestone): {
       badgeClass: 'bg-emerald-950 text-emerald-300 border-emerald-500/50'
     };
   }
-  const startMs = new Date(`${milestone.startDate}T00:00:00`).getTime();
-  const todayMs = new Date(`${todayIso}T00:00:00`).getTime();
-  const diffDays = Math.max(1, Math.ceil((startMs - todayMs) / (1000 * 60 * 60 * 24)));
+  const startMs = parseIsoToUtcMs(milestone.startDate);
+  const todayMs = parseIsoToUtcMs(todayIso);
+  const diffDays = Math.max(1, Math.round((startMs - todayMs) / 86_400_000));
   return {
-    label: diffDays <= 180 ? `Còn ${diffDays} ngày` : `Mùa ${milestone.year}`,
+    label: `Còn ${diffDays} ngày`,
     badgeClass: 'bg-cyan-950 text-cyan-300 border-cyan-500/40'
   };
 }
@@ -64,13 +83,15 @@ function downloadTimelineIcs(year: AdmissionsSeasonYear, milestones: AdmissionsM
 
   for (const m of milestones) {
     const dtStart = m.startDate.replace(/-/g, '');
-    const endObj = new Date(`${m.endDate}T00:00:00`);
-    endObj.setDate(endObj.getDate() + 1);
-    const dtEnd = `${endObj.getFullYear()}${String(endObj.getMonth() + 1).padStart(2, '0')}${String(endObj.getDate()).padStart(2, '0')}`;
+    const [endY, endM, endD] = m.endDate.split('-').map(Number);
+    const dtEnd = new Date(Date.UTC(endY, (endM || 1) - 1, (endD || 1) + 1))
+      .toISOString()
+      .slice(0, 10)
+      .replace(/-/g, '');
     const summary = `[Tuyển sinh ${year}] ${m.title}`.replace(/[,;]/g, ' ');
-    const desc = `${m.actionRequired} | Nơi thực hiện: ${m.whereToSubmit}`.replace(/[,;\n]/g, ' ');
+    const desc = `${m.actionRequired} | Nơi thực hiện: ${m.whereToSubmit}`.replace(/[,;\r\n]/g, ' ');
     lines.push('BEGIN:VEVENT');
-    lines.push(`UID:${m.id}@test-nexora.vercel.app`);
+    lines.push(`UID:${m.id}-${year}@nexora.edu.vn`);
     lines.push(`DTSTART;VALUE=DATE:${dtStart}`);
     lines.push(`DTEND;VALUE=DATE:${dtEnd}`);
     lines.push(`SUMMARY:${summary}`);
@@ -87,7 +108,7 @@ function downloadTimelineIcs(year: AdmissionsSeasonYear, milestones: AdmissionsM
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const AdmissionsScheduleAndDossierView: React.FC = () => {
@@ -126,13 +147,16 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
   const activeTimeline = activeYear === 2027 ? ADMISSIONS_TIMELINE_2027 : ADMISSIONS_TIMELINE_2026;
 
   const filteredTimeline = useMemo(() => {
-    if (timelinePhaseFilter === 'ALL') return activeTimeline;
-    return activeTimeline.filter((m) => m.phase === timelinePhaseFilter);
+    const base =
+      timelinePhaseFilter === 'ALL'
+        ? activeTimeline
+        : activeTimeline.filter((m) => m.phase === timelinePhaseFilter);
+    return [...base].sort((a, b) => a.startDate.localeCompare(b.startDate));
   }, [activeTimeline, timelinePhaseFilter]);
 
   const filteredExams = useMemo(() => {
     const q = examSearch.trim().toLowerCase();
-    return SEPARATE_EXAMS_LIST.filter((exam) => {
+    return getSeparateExamsByYear(activeYear).filter((exam) => {
       const matchRegion =
         examRegionFilter === 'ALL' ||
         exam.regions.includes(examRegionFilter) ||
@@ -146,7 +170,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
         exam.rounds.some((r) => r.locations.toLowerCase().includes(q))
       );
     });
-  }, [examRegionFilter, examSearch]);
+  }, [activeYear, examRegionFilter, examSearch]);
 
   const visibleDossierItems = useMemo(() => {
     return DOSSIER_CHECKLIST_ITEMS.filter((item) => {
@@ -247,7 +271,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
             }`}
           >
             <MapPin className="w-4 h-4" />
-            <span>2. Lịch &amp; Địa Điểm Thi ĐGNL / V-SAT ({SEPARATE_EXAMS_LIST.length} kỳ thi)</span>
+            <span>2. Lịch &amp; Địa Điểm Thi ĐGNL / V-SAT ({getSeparateExamsByYear(activeYear).length} kỳ thi)</span>
           </button>
 
           <button
@@ -300,7 +324,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               </span>
               <button
                 type="button"
-                onClick={() => downloadTimelineIcs(activeYear, activeTimeline)}
+                onClick={() => downloadTimelineIcs(activeYear, filteredTimeline)}
                 className="px-3 py-1.5 rounded-xl bg-[#121723] hover:bg-slate-800 border border-cyan-500/40 text-xs font-bold text-cyan-300 flex items-center gap-1.5 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />

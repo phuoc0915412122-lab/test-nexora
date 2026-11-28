@@ -367,8 +367,20 @@ const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(c
     rec.subject_combinations.some(c => c.toUpperCase() === upperCode)
   );
   const countByInst = new Map<string, number>();
+  const maxCutoffByInst = new Map<string, number>();
   for (const rec of matchingRecords) {
     countByInst.set(rec.institution_code, (countByInst.get(rec.institution_code) || 0) + 1);
+    if (
+      rec.scale_max === 30 &&
+      typeof rec.audited_official_cutoff === 'number' &&
+      rec.audited_official_cutoff > 10 &&
+      rec.audited_official_cutoff <= 30
+    ) {
+      const prevMax = maxCutoffByInst.get(rec.institution_code) || 0;
+      if (rec.audited_official_cutoff > prevMax) {
+        maxCutoffByInst.set(rec.institution_code, rec.audited_official_cutoff);
+      }
+    }
   }
   const preferredSectors = COMBO_PREFERRED_SECTORS[upperCode] || [];
   const instCodes = Array.from(countByInst.keys());
@@ -382,11 +394,12 @@ const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(c
         name: inst.official_name,
         city: inst.verified_province_city || 'Việt Nam',
         _sectorPriority: sectorRank >= 0 ? preferredSectors.length - sectorRank : 0,
+        _maxCutoff: maxCutoffByInst.get(code) || 0,
         _count: countByInst.get(code) || 0
       };
     })
     .filter(Boolean)
-    .sort((a: any, b: any) => b._sectorPriority - a._sectorPriority || b._count - a._count)
+    .sort((a: any, b: any) => b._sectorPriority - a._sectorPriority || b._maxCutoff - a._maxCutoff || b._count - a._count)
     .map(({ code, name, city }: any) => ({ code, name, city })) as { code: string; name: string; city: string }[];
 
   const uniqueProgramKeys = new Set(
@@ -396,17 +409,13 @@ const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(c
     .filter(rec => rec.scale_max === 30 && typeof rec.audited_official_cutoff === 'number' && rec.audited_official_cutoff > 10 && rec.audited_official_cutoff <= 30)
     .map(rec => rec.audited_official_cutoff as number)
     .sort((a, b) => a - b);
-  let computedRange = combo.benchmarkRange || 'Theo đề án trường';
-  if (thptCutoffs.length >= 12) {
-    const p20 = thptCutoffs[Math.floor((thptCutoffs.length - 1) * 0.20)];
-    const p85 = thptCutoffs[Math.floor((thptCutoffs.length - 1) * 0.85)];
-    computedRange = `${p20.toFixed(2)} – ${p85.toFixed(2)}`;
-  } else if (thptCutoffs.length > 0) {
-    computedRange = `${thptCutoffs[0].toFixed(2)} – ${thptCutoffs[thptCutoffs.length - 1].toFixed(2)}`;
-  }
+  const computedRange =
+    thptCutoffs.length > 0
+      ? `${thptCutoffs[0].toFixed(2)} – ${thptCutoffs[thptCutoffs.length - 1].toFixed(2)}`
+      : combo.benchmarkRange || 'Theo đề án trường';
 
   return {
-    combo,
+    combo: { ...combo, benchmarkRange: computedRange },
     normCode: combo.code.toLowerCase(),
     normName: removeVietnameseTones(combo.name),
     normDesc: removeVietnameseTones(combo.description),
