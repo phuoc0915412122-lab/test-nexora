@@ -39,6 +39,7 @@ import {
   AUDITED_INSTITUTIONS_300,
   getAuditedInstitution
 } from '../data/auditedInstitutionsData';
+import { getEnrichedPolicyByCode } from '../data/institutionPolicies300';
 import { AdmissionsScheduleAndDossierView } from './AdmissionsScheduleAndDossierView';
 import { 
   AUDITED_MAJOR_METHOD_SCORING_DB 
@@ -3536,6 +3537,10 @@ const UniversityProfileView: React.FC<{
     return AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === resolvedSchoolCode);
   }, [resolvedSchoolCode]);
 
+  const enrichedPolicy = useMemo(() => {
+    return getEnrichedPolicyByCode(resolvedSchoolCode);
+  }, [resolvedSchoolCode]);
+
   const filteredSchoolRecords = useMemo(() => {
     return schoolRecords.filter(r => {
       const q = majorSearchQuery.toLowerCase().trim();
@@ -3704,6 +3709,52 @@ const UniversityProfileView: React.FC<{
               Trường áp dụng nghiêm ngặt Thông tư 06/2026/TT-BGDĐT: tổng điểm cộng ưu tiên khu vực và đối tượng không quá 3.0 điểm, giảm dần tỷ lệ khi tổng điểm xét tuyển từ 22.5/30 điểm trở lên. Khóa điểm cộng nếu thí sinh đã sử dụng chứng chỉ ngoại ngữ quy đổi.
             </p>
           </div>
+
+          {enrichedPolicy && (
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-3">
+                <h3 className="font-bold text-white text-base font-sans flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-cyan-400" />
+                  <span>Phương thức xét tuyển phụ 2026</span>
+                </h3>
+                <div className="space-y-2.5 text-xs">
+                  {enrichedPolicy.supplementary_methods.map((m, idx) => (
+                    <div key={`${m.code}-${idx}`} className="p-3 bg-[#141622] border border-[#262838] rounded-lg space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-cyan-300">{m.name}</span>
+                        {m.threshold_or_note && (
+                          <span className="px-2 py-0.5 rounded bg-cyan-950/60 border border-cyan-500/30 text-[10px] font-mono text-cyan-200">
+                            {m.threshold_or_note}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-slate-200 leading-relaxed">{m.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-3">
+                <h3 className="font-bold text-white text-base font-sans flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span>Chính sách học bổng 2026</span>
+                </h3>
+                <div className="space-y-2.5 text-xs">
+                  {enrichedPolicy.scholarships.map((s, idx) => (
+                    <div key={`${s.name}-${idx}`} className="p-3 bg-[#141622] border border-[#262838] rounded-lg space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-amber-300">{s.name}</span>
+                        <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-[10px] font-mono text-amber-200">
+                          {s.value_summary}
+                        </span>
+                      </div>
+                      <p className="text-slate-200 leading-relaxed">{s.eligibility}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -3951,6 +4002,70 @@ const UniversityProfileView: React.FC<{
               ))}
             </div>
           )}
+
+          {enrichedPolicy && (
+            <div className="mt-5 p-4 sm:p-5 bg-[#141622] border border-[#283148] rounded-xl space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                  <Award className="w-4 h-4 text-emerald-400" />
+                  <span>Quy đổi &amp; Điểm cộng Chứng chỉ Ngoại ngữ (IELTS / SAT / TOEFL / HSK...)</span>
+                </h4>
+                <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                  enrichedPolicy.language_cert_policy.accepts_ielts
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-slate-800 text-slate-300 border-slate-600'
+                }`}>
+                  {enrichedPolicy.language_cert_policy.accepts_ielts
+                    ? `Chấp nhận IELTS (${enrichedPolicy.language_cert_policy.ielts_mode})`
+                    : 'Không áp dụng quy đổi IELTS'}
+                </span>
+              </div>
+
+              {enrichedPolicy.language_cert_policy.ielts_table.length > 0 && (
+                <div className="overflow-x-auto border border-[#262838] rounded-lg">
+                  <table className="w-full text-left text-xs font-mono">
+                    <thead className="bg-[#181a26] text-slate-300 border-b border-[#262838]">
+                      <tr>
+                        <th className="py-2 px-3">Mức IELTS</th>
+                        <th className="py-2 px-3">Quy đổi điểm 10</th>
+                        <th className="py-2 px-3">Điểm cộng thang 30</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#222536]">
+                      {enrichedPolicy.language_cert_policy.ielts_table.map((row, idx) => (
+                        <tr key={`${row.band}-${idx}`} className="hover:bg-[#1a1d2b]">
+                          <td className="py-2 px-3 text-white font-bold">{row.band}</td>
+                          <td className="py-2 px-3 text-[#C6F135] font-bold">
+                            {row.score10 && row.score10 > 0 ? `${row.score10} / 10` : '—'}
+                          </td>
+                          <td className="py-2 px-3 text-cyan-300 font-bold">
+                            {row.bonus30 && row.bonus30 > 0 ? `+${row.bonus30}đ` : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {enrichedPolicy.language_cert_policy.other_certs.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-slate-400 font-mono">Chứng chỉ khác:</span>
+                  {enrichedPolicy.language_cert_policy.other_certs.map((cert) => (
+                    <span key={cert} className="px-2 py-0.5 rounded bg-[#1E273B] border border-blue-500/30 text-blue-200 font-mono">
+                      {cert}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {enrichedPolicy.language_cert_policy.notes && (
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  {enrichedPolicy.language_cert_policy.notes}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -3994,6 +4109,27 @@ const UniversityProfileView: React.FC<{
               <div>• <strong className="text-white">Lộ trình tăng học phí:</strong> Tuân thủ Nghị định 81/2021/NĐ-CP và Nghị định 97/2023/NĐ-CP của Chính phủ (riêng ngành Sư phạm áp dụng Nghị định 116/2020/NĐ-CP).</div>
               <div>• <strong className="text-white">Chi phí sinh hoạt ước tính ({school.verified_province_city || 'địa phương'}):</strong> {tp.livingCostDesc}</div>
             </div>
+
+            {enrichedPolicy && enrichedPolicy.scholarships.length > 0 && (
+              <div className="p-5 bg-[#141622] border border-[#283148] rounded-xl space-y-3">
+                <h4 className="font-bold text-white text-sm font-sans flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                  <span>Chính sách Học bổng &amp; Hỗ trợ tài chính 2026</span>
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  {enrichedPolicy.scholarships.map((s, idx) => (
+                    <div key={`${s.name}-${idx}`} className="p-3.5 bg-[#12141c] border border-[#262838] rounded-lg space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-amber-300">{s.name}</span>
+                        <span className="text-[10px] font-mono text-slate-400">{s.academic_year}</span>
+                      </div>
+                      <div className="text-[#C6F135] font-mono font-bold">{s.value_summary}</div>
+                      <p className="text-slate-200 leading-relaxed">{s.eligibility}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         );
       })()}

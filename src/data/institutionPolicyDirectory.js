@@ -1,5 +1,6 @@
 import admissionsWorkbook from './importedAdmissions2025_2026.json' with { type: 'json' };
 import officialInstitutionTuitionFacts from './officialInstitutionTuitionFacts.json' with { type: 'json' };
+import enrichedPolicies300 from './audited_dist/15_institution_policies_300.json' with { type: 'json' };
 
 const supplementalTuitionBySourceId = new Map();
 for (const fact of officialInstitutionTuitionFacts.facts || []) {
@@ -2343,25 +2344,91 @@ const queryTokens = (query = '') => [...new Set(
   normalize(query).split(/\s+/).filter((token) => token.length > 1 && !STOP_WORDS.has(token))
 )];
 
-export const INSTITUTION_POLICY_DIRECTORY = admissionsWorkbook.institutions.map((institution) => {
+function findEnrichedPolicyForWorkbookInst(institution) {
+  const raw = String(institution.institutionCodeRaw || '').toUpperCase();
+  const tokens = raw.split(/[^A-Z0-9_]+/).filter(Boolean);
+  for (const tok of tokens) {
+    if (enrichedPolicies300 && enrichedPolicies300[tok]) {
+      return { code: tok, policy: enrichedPolicies300[tok] };
+    }
+  }
+  return null;
+}
+
+const matchedEnrichedCodes = new Set();
+
+const workbookPolicyDirectory = admissionsWorkbook.institutions.map((institution) => {
   const curated = curatedPoliciesBySourceId[institution.sourceId];
+  const enrichedMatch = findEnrichedPolicyForWorkbookInst(institution);
+  if (enrichedMatch) matchedEnrichedCodes.add(enrichedMatch.code);
+  const enriched = enrichedMatch?.policy;
+
+  const admissionMethods = curated?.admissionMethods?.length
+    ? curated.admissionMethods
+    : (enriched?.supplementary_methods || []).map((m) => ({
+        name: m.name,
+        description: m.threshold_or_note ? `${m.description} (${m.threshold_or_note})` : m.description,
+        sourceUrl: enriched.source_url || institution.officialHomepage || ''
+      }));
+
+  const scholarships = curated?.scholarships?.length
+    ? curated.scholarships
+    : (enriched?.scholarships || []).map((s) => ({
+        name: s.name,
+        description: [s.value_summary, s.eligibility].filter(Boolean).join(' — '),
+        academicYear: s.academic_year || '2026',
+        sourceUrl: enriched.source_url || institution.officialHomepage || ''
+      }));
+
+  const hasPolicyData = Boolean(curated || (enriched && (admissionMethods.length || scholarships.length)));
+
   return {
     sourceId: institution.sourceId,
     name: institution.name,
     institutionCode: institution.institutionCodeRaw,
-    officialCodeAliases: curated?.officialCodeAliases || [],
+    officialCodeAliases: curated?.officialCodeAliases || (enrichedMatch ? [enrichedMatch.code] : []),
     officialHomepage: institution.officialHomepage,
     academicYear: '2026',
-    admissionMethods: curated?.admissionMethods || [],
-    scholarships: curated?.scholarships || [],
+    admissionMethods,
+    scholarships,
     tuition: [
       ...(curated?.tuition || []),
       ...(supplementalTuitionBySourceId.get(institution.sourceId) || [])
     ],
     financialNotes: curated?.financialNotes || [],
-    verificationStatus: curated ? 'OFFICIAL_PARTIAL' : 'NEEDS_SOURCE'
+    verificationStatus: hasPolicyData ? 'OFFICIAL_PARTIAL' : 'NEEDS_SOURCE'
   };
 });
+
+const extraEnrichedEntries = Object.entries(enrichedPolicies300 || {})
+  .filter(([code]) => !matchedEnrichedCodes.has(code))
+  .map(([code, enriched]) => ({
+    sourceId: `NX-${code}`,
+    name: enriched.official_name || code,
+    institutionCode: code,
+    officialCodeAliases: [code],
+    officialHomepage: enriched.source_url || null,
+    academicYear: String(enriched.admissions_year || 2026),
+    admissionMethods: (enriched.supplementary_methods || []).map((m) => ({
+      name: m.name,
+      description: m.threshold_or_note ? `${m.description} (${m.threshold_or_note})` : m.description,
+      sourceUrl: enriched.source_url || ''
+    })),
+    scholarships: (enriched.scholarships || []).map((s) => ({
+      name: s.name,
+      description: [s.value_summary, s.eligibility].filter(Boolean).join(' — '),
+      academicYear: s.academic_year || '2026',
+      sourceUrl: enriched.source_url || ''
+    })),
+    tuition: [],
+    financialNotes: [],
+    verificationStatus: 'OFFICIAL_PARTIAL'
+  }));
+
+export const INSTITUTION_POLICY_DIRECTORY = [
+  ...workbookPolicyDirectory,
+  ...extraEnrichedEntries
+];
 
 export function getInstitutionPolicyByCode(code) {
   const sought = normalize(code).split(' ').filter(Boolean);

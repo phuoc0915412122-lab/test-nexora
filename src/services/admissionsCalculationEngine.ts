@@ -6,6 +6,7 @@
  */
 
 import { AUDITED_SCORE_CONVERSIONS, AUDITED_FORMULAS_LIBRARY } from '../data/admissionsAuditedEngine';
+import { getEnrichedPolicyByCode } from '../data/institutionPolicies300';
 
 export interface ComprehensiveCandidateInput {
   // Điểm các môn thi THPT (thang 10)
@@ -313,6 +314,26 @@ export function lookupIeltsConversion(
     if (ielts >= 7.0) return { convertedScore10: 10.0, bonus30: 1.5 };
     if (ielts >= 6.5) return { convertedScore10: 9.5, bonus30: 1.0 };
     if (ielts >= 6.0) return { convertedScore10: 9.0, bonus30: 0.0 }; // Ngưỡng hợp lệ
+    return { convertedScore10: 0, bonus30: 0 };
+  }
+
+  // Tra cứu bảng quy đổi chứng chỉ ngoại ngữ theo đề án từng trường (300 trường)
+  const certPolicy = getEnrichedPolicyByCode(inst)?.language_cert_policy;
+  if (certPolicy?.accepts_ielts && certPolicy.ielts_table?.length > 0) {
+    const parsedBands = certPolicy.ielts_table
+      .map((row) => ({
+        minBand: parseFloat(String(row.band).replace(/[^0-9.]/g, '')),
+        score10: Math.min(10, Math.max(0, Number(row.score10) || 0)),
+        bonus30: Math.min(3.0, Math.max(0, Number(row.bonus30) || 0)),
+      }))
+      .filter((item) => Number.isFinite(item.minBand) && item.minBand > 0)
+      .sort((a, b) => b.minBand - a.minBand);
+
+    for (const item of parsedBands) {
+      if (ielts >= item.minBand) {
+        return { convertedScore10: item.score10, bonus30: item.bonus30 };
+      }
+    }
     return { convertedScore10: 0, bonus30: 0 };
   }
 
