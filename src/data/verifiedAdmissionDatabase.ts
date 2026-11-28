@@ -3278,14 +3278,38 @@ export const VERIFIED_UNIVERSITIES: VerifiedUniversity[] = [
     .filter(inst => !CURATED_TOP_UNIVERSITIES.some(c => c.code === (inst.code || inst.institution_code)))
     .map(inst => {
       const code = inst.code || inst.institution_code;
-      const isNorthern = ['Hà Nội', 'Hải Phòng', 'Bắc Ninh', 'Thái Nguyên', 'Quảng Ninh', 'Phú Thọ', 'Nam Định', 'Vĩnh Phúc', 'Hưng Yên', 'Hải Dương', 'Hà Nam'].includes(inst.verified_province_city);
-      const isCentral = ['Đà Nẵng', 'Thừa Thiên Huế', 'Huế', 'Nghệ An', 'Khánh Hòa', 'Quảng Nam', 'Bình Định', 'Quảng Trị', 'Hà Tĩnh', 'Quảng Bình', 'Phú Yên', 'Ninh Thuận', 'Bình Thuận'].includes(inst.verified_province_city);
-      const isMekong = ['Cần Thơ', 'An Giang', 'Đồng Tháp', 'Tiền Giang', 'Vĩnh Long', 'Bến Tre', 'Trà Vinh', 'Sóc Trăng', 'Hậu Giang', 'Bạc Liêu', 'Cà Mau', 'Kiên Giang'].includes(inst.verified_province_city);
+      const prov = (inst.verified_province_city || '').normalize('NFC');
+      const isNorthern = [
+        'Hà Nội', 'Hải Phòng', 'Bắc Ninh', 'Thái Nguyên', 'Quảng Ninh', 'Phú Thọ',
+        'Nam Định', 'Vĩnh Phúc', 'Hưng Yên', 'Hải Dương', 'Hà Nam', 'Thái Bình',
+        'Bắc Giang', 'Ninh Bình', 'Sơn La', 'Lào Cai', 'Tuyên Quang', 'Hà Giang',
+        'Cao Bằng', 'Lạng Sơn', 'Bắc Kạn', 'Hòa Bình', 'Yên Bái', 'Điện Biên', 'Lai Châu'
+      ].includes(prov);
+      const isCentral = [
+        'Đà Nẵng', 'Thừa Thiên Huế', 'Huế', 'Nghệ An', 'Khánh Hòa', 'Quảng Nam',
+        'Bình Định', 'Quảng Trị', 'Hà Tĩnh', 'Quảng Bình', 'Phú Yên', 'Ninh Thuận',
+        'Bình Thuận', 'Thanh Hóa', 'Quảng Ngãi', 'Kon Tum', 'Gia Lai', 'Đắk Lắk',
+        'Đắk Nông', 'Lâm Đồng'
+      ].includes(prov);
+      const isMekong = [
+        'Cần Thơ', 'An Giang', 'Đồng Tháp', 'Tiền Giang', 'Vĩnh Long', 'Bến Tre',
+        'Trà Vinh', 'Sóc Trăng', 'Hậu Giang', 'Bạc Liêu', 'Cà Mau', 'Kiên Giang',
+        'Long An'
+      ].includes(prov);
       const region: 'Bắc' | 'Trung' | 'Nam' | 'ĐBSCL' = isNorthern ? 'Bắc' : isCentral ? 'Trung' : isMekong ? 'ĐBSCL' : 'Nam';
-      
+      const PRIVATE_OR_INTL_CODES = new Set([
+        'RMU', 'BUV', 'FPT', 'DKC', 'VLU', 'DVL', 'HSU', 'UEF', 'DDT', 'NTT',
+        'HIU', 'DDN', 'PKA', 'CMC', 'GDU', 'SIU', 'UMT', 'EIU', 'TTU', 'DNC',
+        'DDU', 'DYD', 'VTT', 'DCL', 'DPC', 'ETU', 'DAD', 'DTD', 'DDB', 'TDD',
+        'DBD', 'THU', 'DCA', 'BMU', 'RHM', 'DTL', 'DTT', 'DMS', 'DPD', 'DQK',
+        'DHK', 'DHD', 'UKB', 'DLH', 'BVU', 'DTE', 'DVH', 'DQT', 'DPT', 'DVP',
+        'DTB', 'NTU', 'CCM', 'DLA', 'DCQ', 'TBD', 'DHV', 'DVB', 'DHH', 'VJU',
+        'LCDF', 'CIV', 'DSG', 'VGU', 'MIT', 'LNH', 'DPX', 'HPU', 'VHD', 'DDM', 'DVX', 'DDA'
+      ]);
+      const isPrivateOrIntl = PRIVATE_OR_INTL_CODES.has(code) || /Quốc tế|Tư thục|Dân lập|FPT|RMIT|HUTECH|Văn Lang|Hoa Sen|Duy Tân|Nguyễn Tất Thành|Hồng Bàng|Đại Nam|Phenikaa|CMC|Gia Định|British/i.test(inst.official_name || '');
       const isPedagogy = inst.primary_sector === 'SU_PHAM_GIAO_DUC' || inst.official_name.includes('Sư phạm');
       const isMilitary = inst.primary_sector === 'CONG_AN_QUAN_DOI' || (inst.official_name.includes('Học viện') && (inst.official_name.includes('Kỹ thuật quân sự') || inst.official_name.includes('Cảnh sát') || inst.official_name.includes('An ninh') || inst.official_name.includes('Hậu cần')));
-      const tuition = isPedagogy || isMilitary ? 0 : inst.primary_sector === 'Y_DUOC_SUC_KHOE' ? 45 : inst.primary_sector === 'KY_THUAT_CONG_NGHE' ? 28 : 22;
+      const tuition = isPedagogy || isMilitary ? 0 : isPrivateOrIntl ? 45 : inst.primary_sector === 'Y_DUOC_SUC_KHOE' ? 45 : inst.primary_sector === 'KY_THUAT_CONG_NGHE' ? 28 : 22;
 
       return {
         id: `uni-${code.toLowerCase()}`,
@@ -3297,7 +3321,7 @@ export const VERIFIED_UNIVERSITIES: VerifiedUniversity[] = [
         tier: 'Nhóm 1' as const,
         tuitionStandardMlnYear: tuition,
         tuitionHighQualityMlnYear: tuition > 0 ? tuition * 1.8 : 0,
-        tuitionDescription: isPedagogy ? 'Miễn 100% học phí + trợ cấp 3.63 triệu/tháng theo Nghị định 116/2020/NĐ-CP & NĐ 238/2025/NĐ-CP.' : isMilitary ? 'Nhà nước đài thọ 100% kinh phí đào tạo, ăn ở và sinh hoạt.' : `${tuition} – ${Math.round(tuition * 1.5)} triệu/năm theo khung học phí trường công lập tự chủ (Nghị định 238/2025/NĐ-CP).`,
+        tuitionDescription: isPedagogy ? 'Miễn 100% học phí + trợ cấp 3.63 triệu/tháng theo Nghị định 116/2020/NĐ-CP & NĐ 238/2025/NĐ-CP.' : isMilitary ? 'Nhà nước đài thọ 100% kinh phí đào tạo, ăn ở và sinh hoạt.' : isPrivateOrIntl ? 'Trường tư thục / quốc tế: học phí theo đề án tuyển sinh riêng từng năm của trường (không áp dụng khung công lập NĐ 238/2025).' : `${tuition} – ${Math.round(tuition * 1.5)} triệu/năm theo khung học phí trường công lập tự chủ (Nghị định 238/2025/NĐ-CP).`,
         scholarshipPolicies: 'Học bổng khuyến khích học tập theo quy định của Bộ GD&ĐT (tối thiểu 8% nguồn thu học phí) và các gói tài trợ từ doanh nghiệp đối tác.',
         primaryScale: 'Thang 30' as const,
         officialAdmissionDoc: {
@@ -3393,7 +3417,7 @@ export const VERIFIED_PROGRAMS_DATABASE: VerifiedProgramAdmission[] = [
     majorCodeTT74: '520114',
     majorName: 'Kỹ thuật Cơ điện tử (ME1)',
     subMajorName: 'Robotics & Tự động hóa thông minh',
-    combinations: ['A00', 'A01', 'X06', 'T01'],
+    combinations: ['A00', 'A01', 'X06'],
     scale: 'Thang 30',
     benchmark2024: 27.15,
     benchmark2025: 27.35,

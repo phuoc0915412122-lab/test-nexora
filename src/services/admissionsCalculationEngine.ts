@@ -1465,19 +1465,30 @@ export function executeAdmissionsCalculation(
     // Không cộng điểm thưởng CCNN nếu đã quy đổi môn: đặt bonus_ccnn = 0
     bonusRaw = 0;
   }
-  const bonusEffective = calculateEffectiveBonus(bonusRaw, rawScore, scaleMax);
+  const bonusEffectiveRaw = calculateEffectiveBonus(bonusRaw, rawScore, scaleMax);
 
   // ---------------------------------------------------------------------------
-  // TÍNH ĐIỂM ƯU TIÊN GIẢM DẦN
+  // TÍNH ĐIỂM ƯU TIÊN GIẢM DẦN & TRẦN TỔNG ĐIỂM CỘNG <= 10% THANG ĐIỂM (TT 06/2026)
   // ---------------------------------------------------------------------------
-  const sumBeforePriority = rawScore + bonusEffective;
-  const { effectivePriority, isReduced } = calculateEffectivePriority(
+  const maxTotalAddCap = scaleMax === 30 ? 3.0 :
+                         scaleMax === 100 ? 10.0 :
+                         scaleMax === 40 ? 4.0 :
+                         scaleMax === 1200 ? 120.0 : 1.0;
+
+  const { effectivePriority: rawEffectivePriority, isReduced } = calculateEffectivePriority(
     baseP30,
-    sumBeforePriority,
+    rawScore + bonusEffectiveRaw,
     scaleMax
   );
 
-  const officialAdmissionsScore = Number((sumBeforePriority + effectivePriority).toFixed(2));
+  // Trần tổng điểm cộng (Điểm thưởng + Điểm ưu tiên) không vượt quá 10% thang điểm (3.0đ/30)
+  const effectivePriority = Math.min(rawEffectivePriority, maxTotalAddCap);
+  const bonusEffective = Math.max(0, Math.min(bonusEffectiveRaw, maxTotalAddCap - effectivePriority));
+  if (bonusEffectiveRaw + rawEffectivePriority > maxTotalAddCap + 0.001) {
+    notes.push(`Tổng điểm cộng (Ưu tiên + Điểm thưởng) được giới hạn tối đa ${maxTotalAddCap}đ (10% thang ${scaleMax}) theo Thông tư 06/2026/TT-BGDĐT.`);
+  }
+
+  const officialAdmissionsScore = Math.min(scaleMax, Number((rawScore + bonusEffective + effectivePriority).toFixed(2)));
 
   // ---------------------------------------------------------------------------
   // ĐIỂM CHUẨN HÓA 0 - 100 ĐỂ SO SÁNH THAM CHIẾU
@@ -1487,6 +1498,12 @@ export function executeAdmissionsCalculation(
   // ---------------------------------------------------------------------------
   // KIỂM TRA ĐIỀU KIỆN TIÊN QUYẾT & SÀN BỘ GD&ĐT
   // ---------------------------------------------------------------------------
+  // 0. Kiểm tra giới hạn tối đa 15 nguyện vọng theo Thông tư 06/2026/TT-BGDĐT
+  if (input.aspirationOrder > 15 || input.aspirationOrder < 1) {
+    passedAspirationLimit = false;
+    failureReasons.push('Thứ tự nguyện vọng vượt quá giới hạn tối đa 15 nguyện vọng theo Thông tư 06/2026/TT-BGDĐT');
+  }
+
   // 1. Kiểm tra điểm liệt <= 1.0
   const scoresToCheck = [math, phys, chem, bio, lit, eng, hist, geog, info];
   if (scoresToCheck.some(s => s > 0 && s <= 1.00)) {
@@ -1494,10 +1511,10 @@ export function executeAdmissionsCalculation(
     failureReasons.push('Có môn trong tổ hợp <= 1.00 điểm (bị điểm liệt theo Quy chế tuyển sinh)');
   }
 
-  // 2. Ngưỡng nguồn tuyển chung (tổng 3 môn >= 15.00/30)
-  if (scaleMax === 30 && rawScore < 15.00 && !formulaId.includes('HB')) {
+  // 2. Ngưỡng nguồn tuyển chung (tổng 3 môn >= 15.00/30, áp dụng cho cả THPT và Học bạ theo TT 06/2026)
+  if (scaleMax === 30 && rawScore < 15.00) {
     passedGeneralFloorCheck = false;
-    failureReasons.push('Tổng 3 môn THPT dưới ngưỡng nguồn tuyển chung 15.00/30 của Bộ GD&ĐT');
+    failureReasons.push('Tổng điểm 3 môn dưới ngưỡng nguồn tuyển chung 15.00/30 của Bộ GD&ĐT (TT 06/2026/TT-BGDĐT)');
   }
 
   // 3. Ngưỡng sàn sức khỏe & sư phạm

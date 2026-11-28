@@ -111,6 +111,17 @@ function resolveStandard7DigitMajorCode(majorName: string, sector?: string): str
     [['ngon ngu han'], '7220210'],
     [['thiet ke do hoa'], '7210403'],
     [['tam ly hoc'], '7310401'],
+    [['xay dung dang', 'chinh quyen'], '7310202'],
+    [['bac si quan y', 'y sy quan y'], '7720101'],
+    [['chi huy tham muu', 'luc quan'], '7860201'],
+    [['nghiep vu an ninh', 'nghiep vu canh sat'], '7860101'],
+    [['dieu tra hinh su'], '7860104'],
+    [['ky su quan su', 'ky thuat vu khi'], '7860208'],
+    [['thu y'], '7640101'],
+    [['nuoi trong thuy san'], '7620301'],
+    [['lam nghiep'], '7620201'],
+    [['nong hoc', 'khoa hoc cay trong'], '7620109'],
+    [['chan nuoi'], '7620105'],
     [['cong nghe thuc pham'], '7540101'],
     [['cong nghe sinh hoc'], '7420201'],
     [['xay dung'], '7580201'],
@@ -119,26 +130,7 @@ function resolveStandard7DigitMajorCode(majorName: string, sector?: string): str
   for (const [kws, code] of directRules) {
     if (kws.some((kw) => n.includes(kw))) return code;
   }
-  const s = (sector || '').toUpperCase();
-  const prefix = s.includes('CNTT') || s.includes('IT')
-    ? '748'
-    : s.includes('KINH_TE') || s.includes('QUAN_TRI')
-      ? '734'
-      : s.includes('Y_DUOC') || s.includes('SUC_KHOE')
-        ? '772'
-        : s.includes('LUAT')
-          ? '738'
-          : s.includes('SU_PHAM') || s.includes('GIAO_DUC')
-            ? '714'
-            : s.includes('KY_THUAT') || s.includes('CONG_NGHE')
-              ? '752'
-              : s.includes('NGON_NGU')
-                ? '722'
-                : '731';
-  let hash = 0;
-  for (let i = 0; i < n.length; i++) hash = (hash * 31 + n.charCodeAt(i)) % 9000;
-  const suffix = String(1000 + hash).slice(0, 4);
-  return `${prefix}${suffix}`;
+  return '';
 }
 
 const seedMajors = ((seedData as any).majorCatalogLevelIV || []) as SeedMajor[];
@@ -184,11 +176,11 @@ for (const [nameKey, records] of admissionsByMajor) {
       ? (institutionsByCode.get(records[0].institution_code)?.primary_sector || 'NGANH_KHAC')
       : 'NGANH_KHAC';
     const stdCode = resolveStandard7DigitMajorCode(name, inferredSector);
-    const id = stdCode + '-' + slugify(name).slice(0, 24);
+    const id = (stdCode || 'UNMAPPED') + '-' + slugify(name).slice(0, 24);
     major = {
       id,
-      codeTT09: stdCode,
-      isOfficialCode: false,
+      codeTT09: stdCode || 'Đang cập nhật',
+      isOfficialCode: Boolean(stdCode),
       name,
       sector: inferredSector,
       admissionsCombos: [],

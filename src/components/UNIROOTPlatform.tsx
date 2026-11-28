@@ -4818,6 +4818,23 @@ const AdmissionCalculatorView: React.FC<{
                   <option value="DT_05">ĐT 05 - 07 (+1.0đ quy 30 / +3.33đ quy 100)</option>
                 </select>
               </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[#888888] text-[10px] mb-1">
+                  Thứ tự Nguyện vọng (Tối đa 15 NV; Sư phạm xét NV1–NV5 theo TT 06/2026):
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="20"
+                  step="1"
+                  value={candidateInput.aspirationOrder}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    setCandidateInput(prev => ({ ...prev, aspirationOrder: Number.isFinite(parsed) ? Math.max(1, parsed) : 1 }));
+                  }}
+                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                />
+              </div>
             </div>
           </div>
         </div>
