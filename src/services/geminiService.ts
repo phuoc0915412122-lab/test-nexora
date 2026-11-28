@@ -4272,6 +4272,12 @@ export async function requestDeepSeekFullPanoramaReport(params: {
   maxTuitionMln: number;
   selectedRegions: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>;
   chosenMajorName?: string;
+  chosenMajorCode?: string;
+  chosenComboCode?: string;
+  chosenScore?: number;
+  chosenSchoolName?: string;
+  chosenSchoolCode?: string;
+  chosenTargetJob?: string;
 }): Promise<FuturePanoramaReport> {
   // 1. Khởi tạo khung báo cáo chuẩn xác từ kho dữ liệu đã tổ chức
   const baseReport = buildStructuredFuturePanorama(params);

@@ -716,9 +716,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
   useEffect(() => {
     setPanoramaReport(null);
-  }, [selectedMajorCode, selectedComboCode, expectedScoreInput, selectedSchoolCode, maxTuition, selectedRegions]);
+  }, [selectedMajorCode, selectedComboCode, expectedScoreInput, selectedSchoolCode, targetJob, maxTuition, selectedRegions]);
 
-  // Live baseline panorama report so Step 1 and Step 4 always have a complete 360° panorama synced with active combo/score/school
+  // Live baseline panorama report so Step 1 and Step 4 always have a complete 360° panorama synced with active combo/score/school/job
   const activePanoramaReport = useMemo(() => {
     if (panoramaReport) return panoramaReport;
     const typedExpected = Number(expectedScoreInput);
@@ -726,6 +726,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     const chosenSchoolObj = selectedSchoolCode
       ? AUDITED_INSTITUTIONS_300.find((i) => i.institution_code === selectedSchoolCode)
       : undefined;
+    const resolvedTargetJob = targetJob || getTargetJobsForMajor(currentMajor)[0] || undefined;
     return buildStructuredFuturePanorama({
       studentName,
       mbtiType,
@@ -740,7 +741,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       chosenMajorCode: currentMajor?.codeTT09,
       chosenComboCode: selectedComboCode || undefined,
       chosenScore: hasExpected ? typedExpected : undefined,
-      chosenSchoolName: chosenSchoolObj?.official_name
+      chosenSchoolName: chosenSchoolObj?.official_name,
+      chosenSchoolCode: chosenSchoolObj?.institution_code || selectedSchoolCode || undefined,
+      chosenTargetJob: resolvedTargetJob
     });
   }, [
     panoramaReport,
@@ -753,16 +756,21 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     gradebookSummary,
     maxTuition,
     selectedRegions,
-    currentMajor?.name,
-    currentMajor?.codeTT09,
+    currentMajor,
     selectedComboCode,
     expectedScoreInput,
-    selectedSchoolCode
+    selectedSchoolCode,
+    targetJob
   ]);
 
   const handleRefreshPanoramaWithDeepSeek = async () => {
     setIsGeneratingPanorama(true);
     try {
+      const typedExpected = Number(expectedScoreInput);
+      const hasExpected = expectedScoreInput.trim() !== '' && Number.isFinite(typedExpected) && typedExpected > 0 && typedExpected <= 30;
+      const chosenSchoolObj = selectedSchoolCode
+        ? AUDITED_INSTITUTIONS_300.find((i) => i.institution_code === selectedSchoolCode)
+        : undefined;
       const enriched = await requestDeepSeekFullPanoramaReport({
         studentName,
         mbtiType,
@@ -773,7 +781,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         gradebookSummary,
         maxTuitionMln: maxTuition ?? 400,
         selectedRegions,
-        chosenMajorName: currentMajor?.name
+        chosenMajorName: currentMajor?.name,
+        chosenMajorCode: currentMajor?.codeTT09,
+        chosenComboCode: selectedComboCode || undefined,
+        chosenScore: hasExpected ? typedExpected : undefined,
+        chosenSchoolName: chosenSchoolObj?.official_name,
+        chosenSchoolCode: chosenSchoolObj?.institution_code || selectedSchoolCode || undefined,
+        chosenTargetJob: targetJob || getTargetJobsForMajor(currentMajor)[0] || undefined
       });
       setPanoramaReport(enriched);
       sfx.playActionSuccess();

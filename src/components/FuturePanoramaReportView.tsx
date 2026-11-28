@@ -14,19 +14,6 @@ import type {
   GradebookAnalysisSummary
 } from '../data/structuredAdmissionsCatalog';
 
-const clipText = (text: string | undefined, maxLen = 85): string => {
-  if (!text) return '';
-  const cleaned = text.replace(/\s+/g, ' ').trim();
-  if (cleaned.length <= maxLen) return cleaned;
-  const firstSentenceEnd = cleaned.search(/[.!?]\s/);
-  if (firstSentenceEnd > 20 && firstSentenceEnd <= maxLen) {
-    return cleaned.slice(0, firstSentenceEnd + 1);
-  }
-  const cut = cleaned.slice(0, maxLen);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${(lastSpace > 30 ? cut.slice(0, lastSpace) : cut).trim()}…`;
-};
-
 interface FuturePanoramaReportViewProps {
   report: FuturePanoramaReport;
   gradebookSummary: GradebookAnalysisSummary;
@@ -182,24 +169,24 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
           <div className="rounded-xl bg-[#121723] border border-slate-800 p-3.5 space-y-2.5 text-xs">
             <p className="text-slate-200 leading-relaxed">
               <strong className="text-cyan-300">Định hướng: </strong>
-              {clipText(report.identitySection.synthesisInsight, 130)}
+              {report.identitySection.synthesisInsight}
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div className="p-2 rounded-lg bg-[#0A0E17] border border-slate-800">
                 <span className="text-[10px] text-slate-400 block font-mono">ĐAM MÊ</span>
-                <strong className="text-blue-300 block truncate" title={report.identitySection.selfAssessment.passion}>
+                <strong className="text-blue-300 block leading-snug break-words" title={report.identitySection.selfAssessment.passion}>
                   {report.identitySection.selfAssessment.passion}
                 </strong>
               </div>
               <div className="p-2 rounded-lg bg-[#0A0E17] border border-slate-800">
                 <span className="text-[10px] text-slate-400 block font-mono">THẾ MẠNH</span>
-                <strong className="text-emerald-300 block truncate" title={report.identitySection.selfAssessment.strength}>
+                <strong className="text-emerald-300 block leading-snug break-words" title={report.identitySection.selfAssessment.strength}>
                   {report.identitySection.selfAssessment.strength}
                 </strong>
               </div>
               <div className="p-2 rounded-lg bg-[#0A0E17] border border-slate-800">
                 <span className="text-[10px] text-slate-400 block font-mono">LƯU Ý</span>
-                <strong className="text-amber-300 block truncate" title={report.identitySection.selfAssessment.barrier}>
+                <strong className="text-amber-300 block leading-snug break-words" title={report.identitySection.selfAssessment.barrier}>
                   {report.identitySection.selfAssessment.barrier}
                 </strong>
               </div>
@@ -215,8 +202,11 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
                 </span>
               ))}
             </div>
+            <p className="text-slate-300 leading-relaxed">
+              {report.identitySection.hollandSummary}
+            </p>
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {report.majorGroups.slice(0, 2).flatMap((g) => g.majors).slice(0, 6).map((mName) => (
+              {(report.majorGroups[0]?.majors || []).slice(0, 4).map((mName) => (
                 <button
                   key={mName}
                   type="button"
@@ -234,7 +224,7 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
           {report.recommendedCareerRoles.slice(0, 3).map((role, idx) => (
             <div key={idx} className="rounded-xl bg-[#121723] border border-slate-800 p-3 space-y-1">
               <div className="text-xs font-bold text-white leading-snug">{role.roleTitle.split(' (')[0]}</div>
-              <div className="text-[11px] font-mono text-amber-300">{clipText(role.salaryProgression, 70)}</div>
+              <div className="text-[11px] font-mono text-amber-300 leading-snug">{role.salaryProgression}</div>
             </div>
           ))}
         </div>
@@ -285,7 +275,7 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
                     </span>
                   </td>
                   <td className="py-2 px-3 font-bold text-white">{nv.targetProgram}</td>
-                  <td className="py-2 px-3 text-slate-300">{clipText(nv.rationale, 80)}</td>
+                  <td className="py-2 px-3 text-slate-300 leading-relaxed">{nv.rationale}</td>
                 </tr>
               ))}
             </tbody>
@@ -395,14 +385,17 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
           <span>Lộ trình &amp; 3 Việc Làm Ngay</span>
         </h3>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {report.futureTimeline.map((stage, idx) => (
-            <div key={idx} className="rounded-xl bg-[#121723] border border-slate-800 p-3 space-y-1">
+            <div key={idx} className="rounded-xl bg-[#121723] border border-slate-800 p-3 space-y-1.5">
               <span className="text-[10px] font-mono text-blue-300 font-bold block">{stage.phase}</span>
-              <div className="text-xs font-bold text-white">{stage.title}</div>
-              <div className="text-[11px] text-emerald-300 flex items-start gap-1 pt-0.5">
+              <div className="text-xs font-bold text-white leading-snug">{stage.title}</div>
+              {stage.actions[0] && (
+                <p className="text-[11px] text-slate-300 leading-relaxed">{stage.actions[0]}</p>
+              )}
+              <div className="text-[11px] text-emerald-300 flex items-start gap-1 pt-0.5 leading-snug">
                 <Target className="w-3 h-3 shrink-0 mt-0.5" />
-                <span>{clipText(stage.expectedOutcome, 65)}</span>
+                <span>{stage.expectedOutcome}</span>
               </div>
             </div>
           ))}
@@ -413,9 +406,9 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
             <span>3 Việc làm ngay</span>
           </div>
-          <ol className="space-y-1 text-xs text-slate-200 list-decimal pl-5">
+          <ol className="space-y-1 text-xs text-slate-200 list-decimal pl-5 leading-relaxed">
             {report.immediateActions.slice(0, 3).map((act, idx) => (
-              <li key={idx}>{clipText(act, 95)}</li>
+              <li key={idx}>{act}</li>
             ))}
           </ol>
         </div>

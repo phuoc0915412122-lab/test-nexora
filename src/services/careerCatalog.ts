@@ -102,6 +102,7 @@ const CANONICAL_NAME_BY_CODE: Record<string, string> = {
   '7720401': 'Dinh dưỡng',
   '7720501': 'Răng - Hàm - Mặt',
   '7720701': 'Y tế công cộng',
+  '7140103': 'Tâm lý học giáo dục',
   '7140201': 'Giáo dục Mầm non',
   '7140202': 'Giáo dục Tiểu học',
   '7140209': 'Sư phạm Toán học',
@@ -141,8 +142,9 @@ function resolveStandard7DigitMajorCode(majorName: string, _sector?: string): st
   const n = normalizeName(majorName);
   if (!n) return '';
 
-  // 1. Pedagogy & Civic Education first so "Giáo dục pháp luật" / "Sư phạm Tiếng Anh" never hijack Luật / Ngôn ngữ Anh
+  // 1. Pedagogy & Civic Education first so "Giáo dục pháp luật" / "Tâm lý học giáo dục" / "Sư phạm Tiếng Anh" never hijack Luật / Tâm lý học / Ngôn ngữ Anh
   const pedagogyRules: Array<[string[], string]> = [
+    [['tam ly hoc giao duc', 'tam ly giao duc'], '7140103'],
     [['giao duc phap luat', 'giao duc cong dan'], '7140246'],
     [['su pham toan'], '7140209'],
     [['su pham ngu van', 'su pham van'], '7140217'],
@@ -323,7 +325,7 @@ export function normalizeRecordCutoffToScale30(rec: MajorMethodScoringRecord): {
 
 export function isPedagogyMajorOrRecord(majorCode?: string, majorName?: string): boolean {
   const code = String(majorCode || '').trim();
-  if (code.startsWith('714')) return true;
+  if (code.startsWith('71402')) return true;
   const n = normalizeName(majorName || '');
   if (!n) return false;
   return /^(su pham\b|giao duc (mam non|tieu hoc|dac biet|cong dan|the chat|quoc phong|chinh tri|phap luat)\b)/.test(n);

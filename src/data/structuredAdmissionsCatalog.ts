@@ -12,8 +12,10 @@ import { AUDITED_INSTITUTIONS_300 } from './auditedInstitutionsData';
 import {
   getMajorAdmissionRecords,
   normalizeRecordCutoffToScale30,
-  estimateSchoolProgramTuitionMln
+  estimateSchoolProgramTuitionMln,
+  CAREER_CATALOG
 } from '../services/careerCatalog';
+import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { getRegionFromProvinceCity } from '../services/unifiedSearchEngine';
 
 export type SemesterKey = 'hk1_10' | 'hk2_10' | 'hk1_11' | 'hk2_11' | 'hk1_12' | 'hk2_12';
@@ -1389,6 +1391,8 @@ export function buildStructuredFuturePanorama(params: {
   chosenComboCode?: string;
   chosenScore?: number;
   chosenSchoolName?: string;
+  chosenSchoolCode?: string;
+  chosenTargetJob?: string;
 }): FuturePanoramaReport {
   const name = (params.studentName || '').trim() || 'Học sinh NEXORA';
   const mbtiKey = (params.mbtiType || '').trim().toUpperCase();
@@ -1449,22 +1453,32 @@ export function buildStructuredFuturePanorama(params: {
     return { ...item, comment };
   });
 
+  const foldVi = (val: string): string =>
+    val.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+
   const passion = params.careerInterests.trim() || 'Đang khám phá nhóm ngành phù hợp';
   const strength = params.careerStrengths.trim() || 'Chờ cập nhật thế mạnh học tập';
   const barrier = params.careerWeaknesses.trim() || 'Chưa ghi nhận rào cản cụ thể';
+  const activeMajorName = (params.chosenMajorName || '').trim();
+  const activeMajorFold = foldVi(activeMajorName);
 
-  const contextSignal = `${passion} ${strength} ${params.chosenMajorName || ''} ${params.gradebookSummary.primaryComboCode}`.toLowerCase();
+  // Single Source of Truth: lock domain signal to chosenMajorName first when explicitly selected
+  const contextSignal = activeMajorName
+    ? `${activeMajorName} ${params.chosenComboCode || params.gradebookSummary.primaryComboCode}`.toLowerCase()
+    : `${passion} ${strength} ${params.gradebookSummary.primaryComboCode}`.toLowerCase();
 
   let detectedDomain: CuratedUniversityProgram['domain'] = 'IT_CS_AI';
-  if (/(kiểm toán|kế toán|tài chính|ngân hàng|kinh tế|kinh doanh|thương mại|marketing|logistics|fintech|e0|c14|x17)/.test(contextSignal) || (cScore >= 60 && eScore >= 55 && cScore + eScore > rScore + iScore)) {
+  if (/(kiểm toán|kế toán|tài chính|ngân hàng|kinh tế|kinh doanh|thương mại|marketing|logistics|fintech|nhân lực|bất động sản|khách sạn|du lịch|e0|c14|x17)/.test(contextSignal) || (!activeMajorName && cScore >= 60 && eScore >= 55 && cScore + eScore > rScore + iScore)) {
     detectedDomain = 'BUSINESS_ECONOMICS';
-  } else if (/(y khoa|y dược|bác sĩ|dược|điều dưỡng|răng hàm|sức khỏe|y tế|b00|b08)/.test(contextSignal)) {
+  } else if (/(y khoa|y dược|bác sĩ|dược|điều dưỡng|răng hàm|răng - hàm|sức khỏe|y tế|y học|xét nghiệm|hình ảnh|phục hồi|dinh dưỡng|b00|b08)/.test(contextSignal)) {
     detectedDomain = 'MEDICAL_PHARMA';
-  } else if (/(luật|ngoại giao|quan hệ quốc tế|báo chí|truyền thông|tâm lý|xã hội|c00|d66|x25)/.test(contextSignal)) {
+  } else if (/(luật|ngoại giao|quan hệ quốc tế|báo chí|truyền thông|tâm lý|xã hội|công tác xã hội|đông phương|nhân học|quản lý văn hóa|ngôn ngữ học|c00|d66|x25)/.test(contextSignal)) {
     detectedDomain = 'LAW_SOCIAL_MEDIA';
   } else if (/(sư phạm|giáo dục|giáo viên|ngôn ngữ|mầm non|tiểu học)/.test(contextSignal)) {
     detectedDomain = 'PEDAGOGY';
-  } else if (/(cơ khí|điện tử|tự động hóa|ô tô|vi mạch|bán dẫn|cơ điện tử|xây dựng|kiến trúc)/.test(contextSignal)) {
+  } else if (/(kiến trúc|thiết kế|mỹ thuật|hội họa|điêu khắc|quy hoạch|điện ảnh|thanh nhạc|múa|v00|h00|s00)/.test(contextSignal)) {
+    detectedDomain = 'ARTS_ARCHITECTURE';
+  } else if (/(cơ khí|điện tử|tự động hóa|ô tô|vi mạch|bán dẫn|cơ điện tử|xây dựng|hàng không|vật liệu|môi trường|hàng hải|công nghệ thực phẩm|công nghệ sinh học|nông học|thú y|thủy sản|lâm học|kỹ thuật)/.test(contextSignal)) {
     detectedDomain = 'ENGINEERING_SEMI';
   } else if (hasRiasecInput && eScore + cScore > rScore + iScore + 15) {
     detectedDomain = 'BUSINESS_ECONOMICS';
@@ -1474,24 +1488,26 @@ export function buildStructuredFuturePanorama(params: {
 
   const domainDisplayMap: Record<CuratedUniversityProgram['domain'], string> = {
     IT_CS_AI: 'Khoa học máy tính, Dữ liệu & Công nghệ thông tin',
-    ENGINEERING_SEMI: 'Kỹ thuật Công nghiệp, Vi mạch Bán dẫn & Cơ điện tử',
-    BUSINESS_ECONOMICS: 'Kinh tế, Kiểm toán, Tài chính & Quản trị Kinh doanh',
+    ENGINEERING_SEMI: 'Kỹ thuật Công nghệ, Công nghiệp & Khoa học Ứng dụng',
+    BUSINESS_ECONOMICS: 'Kinh tế, Tài chính, Kế toán & Quản trị Kinh doanh',
     MEDICAL_PHARMA: 'Y Dược & Khoa học Sức khỏe',
-    LAW_SOCIAL_MEDIA: 'Luật, Quan hệ Quốc tế & Truyền thông Đa phương tiện',
-    PEDAGOGY: 'Sư phạm & Khoa học Giáo dục / Ngôn ngữ',
+    LAW_SOCIAL_MEDIA: 'Luật, Quan hệ Quốc tế, Truyền thông & Khoa học Xã hội',
+    PEDAGOGY: 'Sư phạm, Khoa học Giáo dục & Ngôn ngữ',
     ARTS_ARCHITECTURE: 'Kiến trúc, Thiết kế & Nghệ thuật Sáng tạo'
   };
-  const domainLabel = domainDisplayMap[detectedDomain];
+  const domainLabel = activeMajorName || domainDisplayMap[detectedDomain];
 
   const effectiveComboCode = (params.chosenComboCode || params.gradebookSummary.primaryComboCode || '').trim().toUpperCase();
   const effectiveScore = typeof params.chosenScore === 'number' && Number.isFinite(params.chosenScore) && params.chosenScore > 0
     ? params.chosenScore
     : params.gradebookSummary.grade12ComboScore;
-  const synthesisInsight = `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
+  const synthesisInsight = activeMajorName
+    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbti.code} và Holland ${top2Holland} phù hợp phát triển thế mạnh "${strength}".`
+    : `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
 
   const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
     BUSINESS_ECONOMICS: [
-      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & nhu cầu cao nhất)', badgeColor: 'blue', majors: ['Kiểm toán', 'Tài chính - Ngân hàng', 'Kinh doanh quốc tế'], whyFit: `Phù hợp định hướng "${passion}" và nền tảng ${params.gradebookSummary.primaryComboCode}.` },
+      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & nhu cầu cao nhất)', badgeColor: 'blue', majors: ['Kiểm toán', 'Tài chính - Ngân hàng', 'Kinh doanh quốc tế'], whyFit: `Phù hợp định hướng "${passion}" và nền tảng ${effectiveComboCode}.` },
       { priorityLabel: 'Ưu tiên 2 (Phân tích & Kinh tế số)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu trong Kinh tế', 'Công nghệ tài chính (Fintech)', 'Thương mại điện tử'], whyFit: `Kết hợp tư duy phân tích định lượng và xu hướng chuyển đổi số tài chính.` },
       { priorityLabel: 'Ưu tiên 3 (Chuỗi cung ứng & Quản trị)', badgeColor: 'amber', majors: ['Logistics & Quản lý chuỗi cung ứng', 'Quản trị kinh doanh', 'Marketing'], whyFit: `Mở rộng cơ hội việc làm tại các tập đoàn đa quốc gia và doanh nghiệp xuất nhập khẩu.` },
       { priorityLabel: `Giao thoa tính cách ${mbti.code} × Kinh tế`, badgeColor: 'purple', majors: ['Tư vấn Tài chính & Phân tích Nghiệp vụ (Financial BA)', 'Quản trị Nhân sự & Truyền thông Doanh nghiệp'], whyFit: `Phát huy bản năng tổ chức và kết nối đội nhóm đặc trưng của ${mbti.code}.` }
@@ -1527,13 +1543,64 @@ export function buildStructuredFuturePanorama(params: {
       { priorityLabel: `Giao thoa tính cách ${mbti.code} × Sáng tạo`, badgeColor: 'purple', majors: ['Art Director / Product Designer', 'Quản lý Dự án Sáng tạo'], whyFit: `Giúp kết nối khách hàng với đội ngũ thiết kế.` }
     ],
     IT_CS_AI: [
-      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", mật mã ${top2Holland} và nền tảng ${params.gradebookSummary.primaryComboCode}.` },
+      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", mật mã ${top2Holland} và nền tảng ${effectiveComboCode}.` },
       { priorityLabel: 'Ưu tiên 2 (Mũi nhọn nghiên cứu & logic)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu', 'Trí tuệ nhân tạo (AI)', 'An toàn thông tin'], whyFit: `Phát huy tối đa chỉ số Nghiên cứu (I = ${iScore}) và thế mạnh "${strength}".` },
       { priorityLabel: 'Ưu tiên 3 (Kỹ thuật hệ thống & Phần cứng)', badgeColor: 'amber', majors: ['Hệ thống thông tin', 'Kỹ thuật máy tính', 'Thiết kế vi mạch bán dẫn'], whyFit: `Phù hợp chỉ số Kỹ thuật (R = ${rScore}) cùng nền tảng Toán - Lý/Tin.` },
       { priorityLabel: `Giao thoa tính cách ${mbti.code} × Công nghệ`, badgeColor: 'purple', majors: ['Hệ thống thông tin quản lý (MIS / Business Analyst)', 'Thương mại điện tử & Công nghệ số'], whyFit: `Cầu nối giữa nền tảng kỹ thuật máy tính với con người và doanh nghiệp theo thế mạnh ${mbti.code}.` }
     ]
   };
-  const majorGroups = domainMajorGroupsMap[detectedDomain];
+
+  // Single Source of Truth for Mục 1 specialization tags & roles when user has picked a specific major
+  const majorProspect = activeMajorName
+    ? resolveAuditedCareerProspects(activeMajorName, params.chosenSchoolCode || '', params.chosenSchoolName)
+    : null;
+  const catalogEntry = activeMajorName
+    ? CAREER_CATALOG.find(
+        (c) =>
+          (params.chosenMajorCode && c.codeTT09 === params.chosenMajorCode) ||
+          foldVi(c.name) === activeMajorFold
+      )
+    : undefined;
+
+  const majorTracksForChosen = (() => {
+    if (!activeMajorName) return [];
+    if (activeMajorFold.includes('tam ly hoc giao duc')) {
+      return ['Tâm lý học giáo dục', 'Tham vấn học đường', 'Quản lý hỗ trợ tâm lý sinh viên'];
+    }
+    if (activeMajorFold.includes('tam ly')) {
+      return ['Tâm lý học', 'Tham vấn & Trị liệu tâm lý', 'Tâm lý học Công nghiệp & Tổ chức', 'Tâm lý học Lâm sàng'];
+    }
+    if (activeMajorFold.includes('xa hoi hoc')) {
+      return ['Xã hội học', 'Nghiên cứu xã hội & Dữ liệu định lượng', 'Phân tích chính sách & Phát triển cộng đồng'];
+    }
+    if (activeMajorFold.includes('cong tac xa hoi')) {
+      return ['Công tác xã hội', 'Điều phối dự án cộng đồng / NGO', 'Tham vấn an sinh xã hội'];
+    }
+    if (activeMajorFold.includes('su pham dia')) {
+      return ['Sư phạm Địa lý', 'Giảng dạy Địa lý GDPT 2018', 'Tích hợp GIS & Giáo dục môi trường'];
+    }
+    if (activeMajorFold.includes('giao duc cong dan')) {
+      return ['Giáo dục Công dân', 'Giáo dục Kinh tế & Pháp luật', 'Bồi dưỡng kỹ năng công dân số'];
+    }
+    if (activeMajorFold.includes('ky thuat y sinh')) {
+      return ['Kỹ thuật y sinh', 'Thiết bị chẩn đoán hình ảnh & Vật lý y khoa', 'Giải pháp phần mềm y tế'];
+    }
+    if (activeMajorFold.includes('dinh duong')) {
+      return ['Dinh dưỡng', 'Dinh dưỡng lâm sàng & Tiết chế bệnh viện', 'Dinh dưỡng cộng đồng & An toàn thực phẩm'];
+    }
+    return [activeMajorName, ...(catalogEntry?.targetJobs || []).slice(0, 2)].slice(0, 3);
+  })();
+
+  const majorGroups: MajorPriorityGroup[] = activeMajorName
+    ? [
+        {
+          priorityLabel: `Ngành mục tiêu: ${activeMajorName}`,
+          badgeColor: 'blue',
+          majors: [...new Set(majorTracksForChosen)].slice(0, 4),
+          whyFit: `Khóa đúng ngành ${activeMajorName} (${effectiveComboCode || 'Theo đề án'}) cùng định hướng cá nhân của học sinh.`
+        }
+      ]
+    : domainMajorGroupsMap[detectedDomain];
 
   const domainRolesMap: Record<CuratedUniversityProgram['domain'], FuturePanoramaReport['recommendedCareerRoles']> = {
     BUSINESS_ECONOMICS: [
@@ -1572,7 +1639,92 @@ export function buildStructuredFuturePanorama(params: {
       { roleTitle: 'Kỹ sư Giải pháp / Dữ liệu & Đảm bảo Chất lượng (Data / QA Engineer)', whyMatchesPersonality: 'Đòi hỏi sự tỉ mỉ, trách nhiệm cao, tư duy hệ thống chặt chẽ và phối hợp liên phòng ban.', dailyWorkSnapshot: 'Kiểm định chất lượng phần mềm, xây dựng đường ống dữ liệu và tư vấn giải pháp tối ưu.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng → 2–5 năm: 28 – 52 triệu/tháng → Chuyên gia: 65+ triệu/tháng' }
     ]
   };
-  const recommendedCareerRoles = domainRolesMap[detectedDomain];
+  const recommendedCareerRoles: FuturePanoramaReport['recommendedCareerRoles'] = (() => {
+    if (!activeMajorName || !majorProspect) return domainRolesMap[detectedDomain];
+
+    const roleTitlesPool: string[] = [];
+    if (params.chosenTargetJob && params.chosenTargetJob.trim()) {
+      roleTitlesPool.push(params.chosenTargetJob.trim());
+    }
+    // Domain-exact specializations so Psychology never shows Policy/Museum/Lawyer roles
+    const explicitRoles = (() => {
+      if (activeMajorFold.includes('tam ly')) {
+        return [
+          'Chuyên viên Tham vấn Tâm lý & Trị liệu',
+          'Chuyên viên Tâm lý Tổ chức & Nhân sự (Industrial Psychology / HRBP)',
+          'Chuyên viên Tâm lý Học đường & Đánh giá Tâm lý'
+        ];
+      }
+      if (activeMajorFold.includes('xa hoi hoc')) {
+        return [
+          'Chuyên viên Nghiên cứu Xã hội & Phân tích Dữ liệu Thị trường',
+          'Chuyên viên Phát triển Cộng đồng & Dự án Phi chính phủ (NGO)',
+          'Chuyên viên Nhân sự & Văn hóa Tổ chức'
+        ];
+      }
+      if (activeMajorFold.includes('cong tac xa hoi')) {
+        return [
+          'Nhân viên Công tác Xã hội & Tham vấn An sinh',
+          'Điều phối viên Dự án Hỗ trợ Cộng đồng & Trẻ em',
+          'Chuyên viên Quản lý Trường hợp & Chăm sóc Sức khỏe Tinh thần'
+        ];
+      }
+      if (activeMajorFold.includes('dinh duong')) {
+        return [
+          'Chuyên viên Dinh dưỡng Lâm sàng & Tiết chế Bệnh viện',
+          'Chuyên gia Tư vấn Dinh dưỡng Cá nhân & Thể thao',
+          'Chuyên viên Nghiên cứu Phát triển Thực phẩm Dinh dưỡng & Sức khỏe Cộng đồng'
+        ];
+      }
+      if (activeMajorFold.includes('ky thuat y sinh')) {
+        return [
+          'Kỹ sư Thiết bị Y tế & Hệ thống Chẩn đoán Hình ảnh',
+          'Kỹ sư Phần mềm & Dữ liệu Y sinh (HealthTech / Medical AI)',
+          'Chuyên viên Vận hành, Hiệu chuẩn & Bảo trì Trang thiết bị Bệnh viện'
+        ];
+      }
+      if (activeMajorFold.includes('quan tri khach san')) {
+        return [
+          'Quản lý Vận hành Tiền sảnh & Dịch vụ Lưu trú Khách sạn 5 sao',
+          'Chuyên viên Quản trị Chất lượng Dịch vụ & Trải nghiệm Khách hàng (F&B / Room)',
+          'Điều phối Sự kiện, Hội nghị & Nghỉ dưỡng Cao cấp (MICE)'
+        ];
+      }
+      if (activeMajorFold.includes('su pham dia')) {
+        return [
+          'Giáo viên Địa lý THPT / THCS chuẩn Chương trình GDPT 2018',
+          'Chuyên viên Thiết kế Học liệu Số & Bản đồ Giáo dục (GIS)',
+          'Điều phối Giáo dục Môi trường & Trải nghiệm Địa lý'
+        ];
+      }
+      if (activeMajorFold.includes('giao duc cong dan')) {
+        return [
+          'Giáo viên Giáo dục Kinh tế & Pháp luật THPT / GDCD',
+          'Chuyên viên Giáo dục Kỹ năng Công dân Số & Đạo đức Học đường',
+          'Cố vấn Thanh thiếu niên & Phát triển Năng lực Công dân'
+        ];
+      }
+      return majorProspect.directlyRelatedJobs;
+    })();
+
+    for (const j of [...explicitRoles, ...(catalogEntry?.targetJobs || []), ...majorProspect.directlyRelatedJobs]) {
+      const clean = j.trim();
+      if (clean && !roleTitlesPool.some((x) => foldVi(x) === foldVi(clean))) {
+        roleTitlesPool.push(clean);
+      }
+      if (roleTitlesPool.length >= 3) break;
+    }
+
+    const salaryLine = `Khởi điểm: ${majorProspect.salaryRange.fresher} → 3–5 năm: ${majorProspect.salaryRange.midLevel}`;
+    return roleTitlesPool.slice(0, 3).map((title, idx) => ({
+      roleTitle: title,
+      whyMatchesPersonality: idx === 0
+        ? `Gắn trực tiếp với ngành ${activeMajorName}, kết hợp nền tảng ${mbti.code} và Holland ${top2Holland}.`
+        : `Mở rộng hướng phát triển thực tế của ngành ${activeMajorName} theo năng lực ${mbti.code}.`,
+      dailyWorkSnapshot: `Ứng dụng kiến thức chuyên môn ngành ${activeMajorName} vào giải quyết bài toán thực tiễn và phối hợp đội nhóm.`,
+      salaryProgression: salaryLine
+    }));
+  })();
 
   const activeRegions: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'> =
     params.selectedRegions && params.selectedRegions.length > 0
@@ -1580,59 +1732,73 @@ export function buildStructuredFuturePanorama(params: {
       : ['NAM', 'DBSCL'];
 
   // Build real audited DB programs for the chosen major (+ combo) so NV1-NV4 always match the selected major & budget
-  const auditedDbPrograms: CuratedUniversityProgram[] = (() => {
-    if (!params.chosenMajorName && !params.chosenMajorCode) return [];
+  const { exactPrograms, sameMajorPrograms } = (() => {
+    if (!params.chosenMajorName && !params.chosenMajorCode) {
+      return { exactPrograms: [] as CuratedUniversityProgram[], sameMajorPrograms: [] as CuratedUniversityProgram[] };
+    }
     const allRecs = getMajorAdmissionRecords(params.chosenMajorCode || params.chosenMajorName || '')
       .filter((r) => r.verification_status === 'VERIFIED_OFFICIAL');
-    if (allRecs.length === 0) return [];
-    const comboMatchedRecs = effectiveComboCode
+    if (allRecs.length === 0) {
+      return { exactPrograms: [] as CuratedUniversityProgram[], sameMajorPrograms: [] as CuratedUniversityProgram[] };
+    }
+    const exactRecs = effectiveComboCode
       ? allRecs.filter((r) => r.subject_combinations?.some((c) => c.trim().toUpperCase() === effectiveComboCode))
       : allRecs;
-    const recs = comboMatchedRecs.length > 0 ? comboMatchedRecs : allRecs;
+    const otherRecs = allRecs;
 
     const instByCode = new Map(AUDITED_INSTITUTIONS_300.map((i) => [i.institution_code, i]));
-    const byInst = new Map<string, { inst: any; recs: any[]; cutoffs30: number[]; scale30Cutoffs: number[] }>();
-    for (const r of recs) {
-      const inst = instByCode.get(r.institution_code);
-      if (!inst || inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
-      const { score30 } = normalizeRecordCutoffToScale30(r);
-      if (score30 === null || score30 <= 0) continue;
-      const entry = byInst.get(inst.institution_code) || { inst, recs: [], cutoffs30: [], scale30Cutoffs: [] };
-      entry.recs.push(r);
-      entry.cutoffs30.push(score30);
-      if (String(r.audited_official_scale || 'THANG_30').toUpperCase() === 'THANG_30') {
-        entry.scale30Cutoffs.push(score30);
+    const buildProgramsFromRecs = (recs: typeof allRecs, isExact: boolean): CuratedUniversityProgram[] => {
+      const byInst = new Map<string, { inst: any; recs: any[]; cutoffs30: number[]; scale30Cutoffs: number[] }>();
+      for (const r of recs) {
+        const inst = instByCode.get(r.institution_code);
+        if (!inst || inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
+        const { score30 } = normalizeRecordCutoffToScale30(r);
+        if (score30 === null || score30 <= 0) continue;
+        const entry = byInst.get(inst.institution_code) || { inst, recs: [], cutoffs30: [], scale30Cutoffs: [] };
+        entry.recs.push(r);
+        entry.cutoffs30.push(score30);
+        if (String(r.audited_official_scale || 'THANG_30').toUpperCase() === 'THANG_30') {
+          entry.scale30Cutoffs.push(score30);
+        }
+        byInst.set(inst.institution_code, entry);
       }
-      byInst.set(inst.institution_code, entry);
-    }
 
-    return [...byInst.values()].map(({ inst, recs: instRecs, cutoffs30, scale30Cutoffs }) => {
-      const sourceCutoffs = scale30Cutoffs.length > 0 ? scale30Cutoffs : cutoffs30;
-      const sorted = [...sourceCutoffs].sort((a, b) => a - b);
-      const mid = sorted[Math.floor(sorted.length / 2)];
-      const reg = getRegionFromProvinceCity(inst.verified_province_city) as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
-      const primaryRecName = instRecs[0]?.audited_major_name || params.chosenMajorName || '';
-      const tuitionAvg = estimateSchoolProgramTuitionMln(inst, params.chosenMajorCode, primaryRecName);
-      const isFree = tuitionAvg === 0;
-      const combos = [...new Set(instRecs.flatMap((x) => x.subject_combinations || []))].slice(0, 4).join(', ');
-      return {
-        id: `db-${inst.institution_code}`,
-        schoolCode: inst.institution_code,
-        schoolName: inst.official_name,
-        city: inst.verified_province_city,
-        region: reg,
-        domain: detectedDomain,
-        programName: primaryRecName,
-        programType: 'CHUAN',
-        benchmarkScale30Equiv: Number(mid.toFixed(2)),
-        benchmarkDisplay: `${mid.toFixed(2)}đ`,
-        tuitionPerYearMln: tuitionAvg,
-        tuitionDisplay: isFree ? 'Miễn học phí (NĐ 116 / Ngành)' : `~${tuitionAvg} tr/năm`,
-        admissionMethodNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
-        strategicNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
-        isExtremeCutoffWarning: mid >= 29.2
-      };
-    });
+      return [...byInst.values()].map(({ inst, recs: instRecs, cutoffs30, scale30Cutoffs }) => {
+        const sourceCutoffs = scale30Cutoffs.length > 0 ? scale30Cutoffs : cutoffs30;
+        const sorted = [...sourceCutoffs].sort((a, b) => a - b);
+        const mid = sorted[Math.floor(sorted.length / 2)];
+        const reg = getRegionFromProvinceCity(inst.verified_province_city) as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+        const primaryRecName = instRecs[0]?.audited_major_name || params.chosenMajorName || '';
+        const tuitionAvg = estimateSchoolProgramTuitionMln(inst, params.chosenMajorCode, primaryRecName);
+        const isFree = tuitionAvg === 0;
+        const combosList = [...new Set(instRecs.flatMap((x) => x.subject_combinations || []))];
+        const combos = combosList.slice(0, 5).join(', ');
+        return {
+          id: `db-${isExact ? 'exact' : 'same'}-${inst.institution_code}`,
+          schoolCode: inst.institution_code,
+          schoolName: inst.official_name,
+          city: inst.verified_province_city,
+          region: reg,
+          domain: detectedDomain,
+          programName: primaryRecName,
+          programType: 'CHUAN',
+          benchmarkScale30Equiv: Number(mid.toFixed(2)),
+          benchmarkDisplay: `${mid.toFixed(2)}đ`,
+          tuitionPerYearMln: tuitionAvg,
+          tuitionDisplay: isFree ? 'Miễn học phí (NĐ 116 / Ngành)' : `~${tuitionAvg} tr/năm`,
+          admissionMethodNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
+          strategicNote: isExact
+            ? (combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức')
+            : `Cùng ngành (tổ hợp trường: ${combos || 'theo đề án'} — dùng tham chiếu mở rộng)`,
+          isExtremeCutoffWarning: mid >= 29.4
+        };
+      });
+    };
+
+    return {
+      exactPrograms: buildProgramsFromRecs(exactRecs, true),
+      sameMajorPrograms: buildProgramsFromRecs(otherRecs, false)
+    };
   })();
 
   const estMid = typeof params.chosenScore === 'number' && Number.isFinite(params.chosenScore) && params.chosenScore > 0
@@ -1640,30 +1806,84 @@ export function buildStructuredFuturePanorama(params: {
     : (params.gradebookSummary.estimatedExamMidpoint > 0 ? params.gradebookSummary.estimatedExamMidpoint : 24.5);
   const budget = params.maxTuitionMln || 60;
 
-  const regionMatchedDbPrograms = auditedDbPrograms.filter((p) => activeRegions.includes(p.region));
+  const regionMatchedExact = exactPrograms.filter((p) => activeRegions.includes(p.region));
+  const regionMatchedSameMajor = sameMajorPrograms.filter((p) => activeRegions.includes(p.region));
+
+  // Keep same major strict: use exact-combo schools first; if < 4, supplement strictly from verified schools teaching the SAME major
+  const combinedDbPrograms = (() => {
+    const base = regionMatchedExact.length > 0 ? [...regionMatchedExact] : [...exactPrograms];
+    const seenCodes = new Set(base.map((p) => p.schoolCode));
+    if (base.length < 4) {
+      const supp = regionMatchedSameMajor.length > 0 ? regionMatchedSameMajor : sameMajorPrograms;
+      for (const s of supp) {
+        if (!seenCodes.has(s.schoolCode)) {
+          base.push(s);
+          seenCodes.add(s.schoolCode);
+        }
+        if (base.length >= 8) break;
+      }
+    }
+    // Always ensure the explicitly selected target school appears if it teaches the major (or create reference entry from 300-inst registry)
+    const targetCodeUpper = (params.chosenSchoolCode || '').trim().toUpperCase();
+    if (targetCodeUpper && !seenCodes.has(targetCodeUpper)) {
+      const fromSame = sameMajorPrograms.find((p) => p.schoolCode === targetCodeUpper);
+      if (fromSame) {
+        base.unshift(fromSame);
+      } else {
+        const inst = AUDITED_INSTITUTIONS_300.find((i) => i.institution_code === targetCodeUpper);
+        if (inst) {
+          const tuitionAvg = estimateSchoolProgramTuitionMln(inst, params.chosenMajorCode, activeMajorName);
+          base.unshift({
+            id: `target-${inst.institution_code}`,
+            schoolCode: inst.institution_code,
+            schoolName: inst.official_name,
+            city: inst.verified_province_city,
+            region: getRegionFromProvinceCity(inst.verified_province_city) as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL',
+            domain: detectedDomain,
+            programName: activeMajorName || 'Ngành đã chọn',
+            programType: 'CHUAN',
+            benchmarkScale30Equiv: Number(Math.min(28.5, Math.max(20, estMid - 0.5)).toFixed(2)),
+            benchmarkDisplay: 'Theo đề án',
+            tuitionPerYearMln: tuitionAvg,
+            tuitionDisplay: tuitionAvg === 0 ? 'Miễn học phí (NĐ 116 / Ngành)' : `~${tuitionAvg} tr/năm`,
+            admissionMethodNote: `Trường mục tiêu đã chọn — cần đối chiếu tổ hợp ${effectiveComboCode} trong đề án trường`,
+            strategicNote: `Trường mục tiêu đã chọn — kiểm tra lại tổ hợp ${effectiveComboCode} trên cổng tuyển sinh ${inst.institution_code}`,
+            isExtremeCutoffWarning: false
+          });
+        }
+      }
+    }
+    return base;
+  })();
+
   const regionAndDomainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(
     p => activeRegions.includes(p.region) && p.domain === detectedDomain
   );
   const regionPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => activeRegions.includes(p.region));
   const domainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => p.domain === detectedDomain);
-  // Prefer audited DB records for the chosen major in selected regions first, sorted with budget-feasible schools on top
-  const rawPool = regionMatchedDbPrograms.length > 0
-    ? regionMatchedDbPrograms
-    : auditedDbPrograms.length > 0
-      ? auditedDbPrograms
-      : regionAndDomainPrograms.length >= 3
-        ? regionAndDomainPrograms
-        : regionPrograms.length > 0
-          ? [...regionAndDomainPrograms, ...regionPrograms.filter(r => !regionAndDomainPrograms.some(x => x.id === r.id))]
-          : domainPrograms.length > 0
-            ? domainPrograms
-            : CURATED_UNIVERSITY_PROGRAMS_2026;
-  const budgetFriendlyPool = rawPool.filter((p) => p.tuitionPerYearMln <= budget);
-  const pool = [...(budgetFriendlyPool.length >= 3 ? budgetFriendlyPool : rawPool)].sort((a, b) => {
+
+  // Only fall back to CURATED_UNIVERSITY_PROGRAMS_2026 when the chosen major has 0 verified DB records anywhere
+  const rawPool = combinedDbPrograms.length > 0
+    ? combinedDbPrograms
+    : regionAndDomainPrograms.length >= 3
+      ? regionAndDomainPrograms
+      : regionPrograms.length > 0
+        ? [...regionAndDomainPrograms, ...regionPrograms.filter(r => !regionAndDomainPrograms.some(x => x.id === r.id))]
+        : domainPrograms.length > 0
+          ? domainPrograms
+          : CURATED_UNIVERSITY_PROGRAMS_2026;
+
+  const targetCodeUpper = (params.chosenSchoolCode || '').trim().toUpperCase();
+  const budgetFriendlyPool = rawPool.filter((p) => p.tuitionPerYearMln <= budget || p.schoolCode === targetCodeUpper);
+  const poolSource = budgetFriendlyPool.length >= 4 ? budgetFriendlyPool : rawPool;
+  const pool = [...poolSource].sort((a, b) => {
+    const aTarget = targetCodeUpper && a.schoolCode === targetCodeUpper ? 1 : 0;
+    const bTarget = targetCodeUpper && b.schoolCode === targetCodeUpper ? 1 : 0;
+    if (bTarget !== aTarget) return bTarget - aTarget;
     const aOk = a.tuitionPerYearMln <= budget ? 1 : 0;
     const bOk = b.tuitionPerYearMln <= budget ? 1 : 0;
     if (bOk !== aOk) return bOk - aOk;
-    return Math.abs(estMid - a.benchmarkScale30Equiv) - Math.abs(estMid - b.benchmarkScale30Equiv);
+    return b.benchmarkScale30Equiv - a.benchmarkScale30Equiv;
   });
 
   const safeGroup: StratifiedProgramRecommendation[] = [];
@@ -1672,7 +1892,9 @@ export function buildStructuredFuturePanorama(params: {
   const avoidWarnings: Array<{ schoolAndProgram: string; benchmarkDisplay: string; reason: string }> = [];
 
   for (const prog of pool) {
-    if (prog.isExtremeCutoffWarning || prog.benchmarkScale30Equiv >= 28.6) {
+    const isUserTarget = Boolean(targetCodeUpper && prog.schoolCode === targetCodeUpper);
+    // Do NOT shove competitive schools into avoidWarnings when candidate's score is close to benchmark
+    if (!isUserTarget && (prog.benchmarkScale30Equiv - estMid >= 2.2 && prog.benchmarkScale30Equiv >= 28.6)) {
       avoidWarnings.push({
         schoolAndProgram: `${prog.schoolName} — ${prog.programName}`,
         benchmarkDisplay: prog.benchmarkDisplay,
@@ -1682,7 +1904,7 @@ export function buildStructuredFuturePanorama(params: {
     }
 
     const budgetNote = prog.tuitionPerYearMln > budget
-      ? ` (Lưu ý: học phí ~${prog.tuitionPerYearMln} tr/năm nhỉnh hơn ngân sách ${budget} tr/năm — cân nhắc hệ Chuẩn/Học bổng)`
+      ? ` (Học phí ~${prog.tuitionPerYearMln} tr/năm vượt ngân sách ${budget} tr/năm — cân nhắc hệ chuẩn/học bổng)`
       : '';
     const item: StratifiedProgramRecommendation = {
       schoolName: prog.schoolName,
@@ -1695,15 +1917,22 @@ export function buildStructuredFuturePanorama(params: {
     };
 
     const diff = prog.benchmarkScale30Equiv - estMid;
-    if (diff > 1.2) {
+    if (diff > 0.8) {
       reachGroup.push(item);
-    } else if (diff >= -0.8) {
+    } else if (diff >= -1.0) {
       targetGroup.push(item);
     } else {
       safeGroup.push(item);
     }
   }
-  if (safeGroup.length === 0 && targetGroup.length > 1) {
+
+  // Rebalance tiers so high-cutoff flagship & target schools sit in Vươn tới / Vừa sức rather than all crowding into Safe
+  if (reachGroup.length === 0 && targetGroup.length === 0 && safeGroup.length >= 3) {
+    reachGroup.push(safeGroup.shift()!);
+    targetGroup.push(safeGroup.shift()!);
+  } else if (targetGroup.length === 0 && safeGroup.length >= 2) {
+    targetGroup.push(safeGroup.shift()!);
+  } else if (safeGroup.length === 0 && targetGroup.length > 1) {
     safeGroup.push(targetGroup.pop()!);
   }
 
@@ -1726,79 +1955,300 @@ export function buildStructuredFuturePanorama(params: {
       ? `Phạm vi toàn quốc giúp đối chiếu đầy đủ các trường top đầu và điểm chuẩn an toàn.`
       : activeRegions.includes('NAM') && activeRegions.includes('DBSCL')
         ? `TP.HCM nhiều cơ hội thực tập; Cần Thơ tối ưu sinh hoạt phí (~4 tr/tháng) và điểm chuẩn.`
-        : `Khu vực ${locationNames} tập trung các trường trọng điểm khối ${domainLabel}.`;
+        : `Khu vực ${locationNames} tập trung các trường đào tạo ngành ${domainLabel}.`;
 
-  const preferenceRoadmap = [
-    ...(reachGroup.slice(0, 1).map(x => ({
-      order: 1,
-      targetProgram: `${x.schoolName}: ${x.programName}`,
-      tierLabel: 'Nguyện vọng 1 (Thử sức / Mục tiêu cao)',
-      rationale: `${x.benchmarkDisplay}. ${x.whyFit}`
-    }))),
-    ...(targetGroup.slice(0, 2).map((x, idx) => ({
-      order: reachGroup.length > 0 ? idx + 2 : idx + 1,
-      targetProgram: `${x.schoolName}: ${x.programName}`,
-      tierLabel: `Nguyện vọng ${reachGroup.length > 0 ? idx + 2 : idx + 1} (Vừa sức trọng tâm)`,
-      rationale: `${x.benchmarkDisplay}. ${x.whyFit}`
-    }))),
-    ...(safeGroup.slice(0, 2).map((x, idx) => ({
-      order: (reachGroup.length > 0 ? 1 : 0) + Math.min(2, targetGroup.length) + idx + 1,
-      targetProgram: `${x.schoolName}: ${x.programName}`,
-      tierLabel: `Nguyện vọng An toàn (Chốt chặn chắc chắn)`,
-      rationale: `${x.benchmarkDisplay}. ${x.whyFit}`
-    })))
-  ];
+  // Build NV1 -> NV4 up to 4 distinct verified schools, putting the user's chosen target school at NV1 when present
+  const preferenceRoadmap = (() => {
+    const orderedCandidates: Array<{ item: StratifiedProgramRecommendation; label: string }> = [
+      ...reachGroup.map((x, idx) => ({ item: x, label: idx === 0 ? 'Nguyện vọng 1 (Mục tiêu ưu tiên)' : 'Nguyện vọng Thử sức' })),
+      ...targetGroup.map((x, idx) => ({ item: x, label: idx === 0 ? 'Nguyện vọng Vừa sức trọng tâm' : 'Nguyện vọng Vừa sức mở rộng' })),
+      ...safeGroup.map((x, idx) => ({ item: x, label: idx === 0 ? 'Nguyện vọng An toàn' : 'Nguyện vọng An toàn chốt chặn' }))
+    ];
+    if (targetCodeUpper) {
+      const targetIdx = orderedCandidates.findIndex((c) => c.item.schoolCode === targetCodeUpper);
+      if (targetIdx > 0) {
+        const [picked] = orderedCandidates.splice(targetIdx, 1);
+        picked.label = 'Nguyện vọng 1 (Trường mục tiêu)';
+        orderedCandidates.unshift(picked);
+      }
+    }
+    const deduped: Array<{ order: number; targetProgram: string; tierLabel: string; rationale: string }> = [];
+    const seenSchools = new Set<string>();
+    for (const c of orderedCandidates) {
+      if (seenSchools.has(c.item.schoolCode)) continue;
+      seenSchools.add(c.item.schoolCode);
+      deduped.push({
+        order: deduped.length + 1,
+        targetProgram: `${c.item.schoolName}: ${c.item.programName}`,
+        tierLabel: c.label,
+        rationale: `${c.item.benchmarkDisplay} · ${c.item.tuitionDisplay}. ${c.item.whyFit}`
+      });
+      if (deduped.length >= 4) break;
+    }
+    return deduped;
+  })();
 
   const firstSafeSchool = safeGroup[0]?.schoolName || pool[pool.length - 1]?.schoolName || 'trường đại học mục tiêu';
-  const firstTargetSchool = targetGroup[0]?.schoolName || pool[0]?.schoolName || 'trường vừa sức';
+  const firstTargetSchool = params.chosenSchoolName || targetGroup[0]?.schoolName || reachGroup[0]?.schoolName || pool[0]?.schoolName || 'trường vừa sức';
+
+  // Major-specific 4-stage timeline & smart barrier-aware immediate actions (fixes BUG-07, BUG-08, BUG-09)
+  const weakEnglish = /(tieng anh|ngoai ngu|anh van|ielts|mat goc anh|dot anh|yeu anh)/i.test(foldVi(barrier));
+  const weakMath = /(toan|tinh toan|logic|khoa hoc tu nhien)/i.test(foldVi(barrier));
+  const isAptitudeCombo = /^[VHSMN]\d{2}$/i.test(effectiveComboCode);
+  const langCertForMajor = (() => {
+    if (activeMajorFold.includes('ngon ngu trung')) return 'HSK 5–6';
+    if (activeMajorFold.includes('ngon ngu nhat')) return 'JLPT N2–N1';
+    if (activeMajorFold.includes('ngon ngu han')) return 'TOPIK 5–6';
+    if (activeMajorFold.includes('ngon ngu phap')) return 'DELF B2 / DALF';
+    if (activeMajorFold.includes('ngon ngu duc')) return 'Goethe B2–C1';
+    if (activeMajorFold.includes('ngon ngu nga')) return 'TORFL B2';
+    if (activeMajorFold.includes('ngon ngu tay ban nha')) return 'DELE B2';
+    if (activeMajorFold.includes('ngon ngu y')) return 'CILS B2';
+    if (activeMajorFold.includes('ngon ngu a rap')) return 'ALPT / chứng chỉ Ả Rập';
+    if (activeMajorFold.includes('ngon ngu anh') || activeMajorFold.includes('su pham tieng anh')) return 'IELTS 6.5–7.5+';
+    return '';
+  })();
+
+  const supplementaryExamNote = (() => {
+    if (isAptitudeCombo) {
+      return `ôn tập bài thi năng khiếu tổ hợp ${effectiveComboCode} theo quy định của trường`;
+    }
+    if (langCertForMajor && (!weakEnglish || !activeMajorFold.includes('anh'))) {
+      return `xây lộ trình đạt ${langCertForMajor} song song luyện ĐGNL`;
+    }
+    if (weakEnglish) {
+      return `thi Đánh giá năng lực (HSA/V-ACT) hoặc Đánh giá tư duy (TSA) kết hợp củng cố ngoại ngữ nền tảng`;
+    }
+    return `kết hợp kỳ thi ĐGNL (HSA/V-ACT/TSA) để tăng biên độ đỗ vào ${firstTargetSchool}`;
+  })();
+
+  const curriculumProfile = (() => {
+    const mName = activeMajorName || domainLabel;
+    if (/(y khoa|rang ham mat|rang - ham - mat|y hoc co truyen)/i.test(activeMajorFold)) {
+      const yearsLabel = '6 năm Đại học + Nội trú';
+      return {
+        phase2Title: `Cơ sở y học 6 năm (${mName})`,
+        phase2Actions: [`Học chắc Giải phẫu, Sinh lý học, Hóa sinh – Miễn dịch và đạo đức y khoa cho ${mName}.`],
+        phase2Outcome: `Hoàn tất tiền lâm sàng vững vàng tại ${mName}.`,
+        phase3Phase: 'Giai đoạn 3: Năm 4–6 Y khoa',
+        phase3Title: 'Thực tập lâm sàng Bệnh viện',
+        phase3Actions: [`Đi lâm sàng tại bệnh viện đa khoa & chuyên khoa thuộc ${mName}.`],
+        phase3Outcome: `Thành thạo thăm khám, chẩn đoán ${yearsLabel}.`,
+        phase4Actions: [`Thi Bác sĩ Nội trú hoặc chứng chỉ hành nghề khám chữa bệnh ${mName}.`],
+        phase4Outcome: `Trở thành ${recommendedCareerRoles[0]?.roleTitle || mName} vững chuyên môn.`
+      };
+    }
+    if (/(thu y|kien truc|quy hoach|hoi hoa|dieu khac)/i.test(activeMajorFold)) {
+      return {
+        phase2Title: `Nền tảng 5 năm (${mName})`,
+        phase2Actions: [`Nắm chắc kiến thức cốt lõi & studio/thực nghiệm nền tảng của ${mName}.`],
+        phase2Outcome: `Đủ năng lực đồ án/thực hành chuyên đề ${mName}.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–5 Đại học',
+        phase3Title: 'Đồ án thực chiến & Thực tập 5 năm',
+        phase3Actions: [`Hoàn thiện hồ sơ dự án/lâm sàng ${mName} và thực tập tại đơn vị chuyên ngành.`],
+        phase3Outcome: `Sẵn sàng tốt nghiệp chương trình 5 năm ngành ${mName}.`,
+        phase4Actions: [`Lấy chứng chỉ hành nghề ${mName} và nâng bậc vị trí ${recommendedCareerRoles[0]?.roleTitle || mName}.`],
+        phase4Outcome: `Phát triển sự nghiệp chuyên sâu trong ${mName}.`
+      };
+    }
+    if (activeMajorFold.includes('tam ly')) {
+      return {
+        phase2Title: `Cơ sở ngành ${mName}`,
+        phase2Actions: [`Học chắc Tâm lý học đại cương, Sinh lý thần kinh, Tâm lý phát triển và Thống kê hành vi (${mName}).`],
+        phase2Outcome: `Vững lý thuyết nhân cách và phương pháp nghiên cứu tâm lý.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: 'Thực tập Tham vấn / HR & Giám sát ca',
+        phase3Actions: [`Thực tập tại phòng tham vấn học đường, trung tâm trị liệu hoặc bộ phận HR doanh nghiệp.`],
+        phase3Outcome: `Tích lũy giờ thực hành đánh giá & tham vấn tâm lý thực tế.`,
+        phase4Actions: [`Học Thạc sĩ hoặc chứng chỉ hành nghề trị liệu/HRBP hướng ${recommendedCareerRoles[0]?.roleTitle || mName}.`],
+        phase4Outcome: `Phát triển vững vai trò Chuyên gia ${mName}.`
+      };
+    }
+    if (/(xa hoi hoc|cong tac xa hoi|dong phuong|nhan hoc|quan ly van hoa|ngon ngu hoc)/i.test(activeMajorFold)) {
+      return {
+        phase2Title: `Nền tảng ${mName}`,
+        phase2Actions: [`Nắm phương pháp nghiên cứu định tính/định lượng (SPSS/R) và lý thuyết cốt lõi ${mName}.`],
+        phase2Outcome: `Biết thiết kế khảo sát xã hội và phân tích dữ liệu thực địa.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: 'Thực địa & Dự án Cộng đồng/Doanh nghiệp',
+        phase3Actions: [`Thực tập tại viện nghiên cứu, NGO hoặc bộ phận nghiên cứu thị trường/văn hóa.`],
+        phase3Outcome: `Hoàn thành báo cáo khảo sát thực tế cho ${mName}.`,
+        phase4Actions: [`Đảm nhận vị trí ${recommendedCareerRoles[0]?.roleTitle || mName} và mở rộng nghiên cứu.`],
+        phase4Outcome: `Thăng tiến chuyên viên nghiên cứu/quản lý dự án ${mName}.`
+      };
+    }
+    if (langCertForMajor) {
+      return {
+        phase2Title: `Nền tảng Ngữ âm – Ngữ pháp (${mName})`,
+        phase2Actions: [`Rèn 4 kỹ năng Nghe-Nói-Đọc-Viết chuyên sâu và văn hóa bản địa ngành ${mName}.`],
+        phase2Outcome: `Đạt chuẩn trung cấp ${langCertForMajor} sau năm 2.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: `Chứng chỉ ${langCertForMajor} & Biên phiên dịch`,
+        phase3Actions: [`Thi đạt ${langCertForMajor} và thực tập biên phiên dịch/thương mại tại doanh nghiệp FDI.`],
+        phase3Outcome: `Thành thạo ngôn ngữ chuyên ngành ${mName} và tác nghiệp thực tế.`,
+        phase4Actions: [`Làm việc ở vị trí ${recommendedCareerRoles[0]?.roleTitle || mName} hoặc học lên biên dịch cao cấp.`],
+        phase4Outcome: `Thu nhập cao nhờ lợi thế song ngữ ${mName}.`
+      };
+    }
+    if (/(su pham|giao duc tieu hoc|giao duc mam non|giao duc dac biet|giao duc cong dan|quan ly giao duc|cong nghe giao duc)/i.test(activeMajorFold)) {
+      return {
+        phase2Title: `Chuyên môn & Nghiệp vụ Sư phạm (${mName})`,
+        phase2Actions: [`Học sâu môn chuyên ngành kết hợp Tâm lý lứa tuổi, Phương pháp giảng dạy GDPT 2018 (${mName}).`],
+        phase2Outcome: `Thành thạo soạn giáo án tích hợp và chuyển đổi số dạy học.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: 'Kiến tập & Thực tập Sư phạm Phổ thông',
+        phase3Actions: [`Đứng lớp thực tập giảng dạy và chủ nhiệm lớp tại trường phổ thông/mầm non thực hành.`],
+        phase3Outcome: `Đủ điều kiện xét viên chức giáo dục hoặc trường song ngữ.`,
+        phase4Actions: [`Đảm nhận vai trò ${recommendedCareerRoles[0]?.roleTitle || mName} và nâng chuẩn thạc sĩ sư phạm.`],
+        phase4Outcome: `Ổn định sự nghiệp giảng dạy ngành ${mName} (hưởng ưu đãi NĐ 116).`
+      };
+    }
+    if (/(ke toan|kiem toan|tai chinh|fintech|kinh te|kinh doanh|marketing|thuong mai|logistics|nhan luc|bat dong san|khach san|du lich)/i.test(activeMajorFold)) {
+      const bizCert = /(ke toan|kiem toan)/i.test(activeMajorFold)
+        ? 'CPA / ACCA / ICAEW'
+        : /(tai chinh|fintech)/i.test(activeMajorFold)
+          ? 'CFA / Chứng chỉ phân tích tài chính'
+          : activeMajorFold.includes('logistics')
+            ? 'FIATA / Xuất nhập khẩu'
+            : `chứng chỉ chuyên môn ${mName}`;
+      return {
+        phase2Title: `Cơ sở Kinh tế & Định lượng (${mName})`,
+        phase2Actions: [`Học chắc Kinh tế vi/vĩ mô, Nguyên lý Tài chính-Kế toán và Phân tích số liệu cho ${mName}.`],
+        phase2Outcome: `Đọc hiểu báo cáo nghiệp vụ và sử dụng Excel/BI thành thạo.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: `Thực tập Doanh nghiệp & Chuẩn bị ${bizCert}`,
+        phase3Actions: [`Thực tập vị trí thực tế thuộc ${mName} và ôn thi chứng chỉ ${bizCert}.`],
+        phase3Outcome: `Có kinh nghiệm nghiệp vụ và lợi thế chứng chỉ ${bizCert}.`,
+        phase4Actions: [`Phát triển lên Senior / Chuyên gia tư vấn trong mảng ${mName} (${mbti.code}).`],
+        phase4Outcome: `Mở rộng thu nhập quản lý tại doanh nghiệp ${mName}.`
+      };
+    }
+    if (/(thiet ke|my thuat|dien anh|thanh nhac|mua)/i.test(activeMajorFold)) {
+      return {
+        phase2Title: `Tư duy Thị giác & Kỹ năng Nền (${mName})`,
+        phase2Actions: [`Rèn hình họa, màu sắc, bố cục và công cụ sáng tạo chuyên ngành ${mName}.`],
+        phase2Outcome: `Hoàn thành các bài tập studio đầu tiên cho Portfolio ${mName}.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: 'Xây dựng Portfolio & Dự án Studio',
+        phase3Actions: [`Thực tập tại agency/studio và đóng gói 4–6 dự án ${mName} chất lượng cao.`],
+        phase3Outcome: `Sở hữu Portfolio chuyên nghiệp thuyết phục nhà tuyển dụng.`,
+        phase4Actions: [`Tiến lên Senior Designer / Art Lead ở mảng ${mName}.`],
+        phase4Outcome: `Khẳng định phong cách sáng tạo và thu nhập ổn định.`
+      };
+    }
+    if (/(nong|thuy san|lam hoc|thuc pham|sinh hoc|moi truong|hang hai)/i.test(activeMajorFold)) {
+      return {
+        phase2Title: `Khoa học Thực nghiệm & Lab (${mName})`,
+        phase2Actions: [`Nắm chắc Hóa sinh, Vi sinh và quy trình thực hành phòng thí nghiệm của ${mName}.`],
+        phase2Outcome: `Thành thạo thao tác mẫu và phân tích chỉ tiêu kiểm nghiệm.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: 'Thực tập Nhà máy / Trại thực nghiệm & HACCP',
+        phase3Actions: [`Thực tập QA/QC hoặc R&D quy trình sản xuất đạt chuẩn HACCP/ISO/GlobalGAP cho ${mName}.`],
+        phase3Outcome: `Làm chủ quy trình kiểm soát chất lượng & tiêu chuẩn ngành.`,
+        phase4Actions: [`Phát triển thành Kỹ sư trưởng QA/R&D hoặc chuyên gia chứng nhận ${mName}.`],
+        phase4Outcome: `Đón đầu xuất khẩu công nghệ cao và nông-thực phẩm sạch.`
+      };
+    }
+    if (/(luat|quan he quoc te|bao chi|truyen thong|quan he cong chung)/i.test(activeMajorFold)) {
+      return {
+        phase2Title: `Lý luận Pháp lý / Truyền thông (${mName})`,
+        phase2Actions: [`Nắm chắc hệ thống pháp luật / kỹ năng viết biên tập và phân tích hồ sơ ${mName}.`],
+        phase2Outcome: `Thành thạo tra cứu văn bản, lập luận và sản xuất nội dung chuẩn.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: 'Thực tập Tòa án / Hãng luật / Tòa soạn',
+        phase3Actions: [`Thực tập thực tế tại văn phòng luật, phòng pháp chế hoặc cơ quan báo chí-truyền thông.`],
+        phase3Outcome: `Tích lũy hồ sơ vụ việc hoặc sản phẩm truyền thông thật.`,
+        phase4Actions: [`Học chứng chỉ hành nghề Luật sư/Phóng viên và phát triển vị trí ${recommendedCareerRoles[0]?.roleTitle || mName}.`],
+        phase4Outcome: `Thăng tiến chuyên gia tư vấn chiến lược ngành ${mName}.`
+      };
+    }
+    if (/(co khi|dien tu|tu dong hoa|o to|vi mach|ban dan|co dien tu|xay dung|hang khong|vat lieu)/i.test(activeMajorFold)) {
+      const engTool = activeMajorFold.includes('vi mach') ? 'Verilog / EDA / Cadence' : activeMajorFold.includes('xay dung') ? 'BIM / Revit / AutoCAD' : 'CAD/CAE / PLC / Nhúng';
+      return {
+        phase2Title: `Toán – Cơ – Mạch cốt lõi (${mName})`,
+        phase2Actions: [`Học vững Toán kỹ thuật, Vật lý ứng dụng và làm quen công cụ ${engTool} trong ${mName}.`],
+        phase2Outcome: `Hiểu rõ bản vẽ, sơ đồ mạch và nguyên lý hệ thống ${mName}.`,
+        phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+        phase3Title: `Đồ án Thực hành & Nhà máy (${engTool})`,
+        phase3Actions: [`Triển khai đồ án chế tạo/mô phỏng bằng ${engTool} và thực tập dây chuyền sản xuất.`],
+        phase3Outcome: `Sẵn sàng vận hành và thiết kế hệ thống kỹ thuật thật.`,
+        phase4Actions: [`Tiến lên Lead Engineer / Kỹ sư giải pháp ${mName}.`],
+        phase4Outcome: `Thu nhập kỹ sư mũi nhọn cạnh tranh cao.`
+      };
+    }
+    return {
+      phase2Title: `Nền tảng chuyên sâu (${mName})`,
+      phase2Actions: [`Học chắc Cấu trúc dữ liệu, Giải thuật, Hệ thống và thực hành lập trình cốt lõi của ${mName}.`],
+      phase2Outcome: `Xây dựng được dự án phần mềm/dữ liệu cá nhân đầu tay.`,
+      phase3Phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+      phase3Title: 'Thực tập Công nghệ & Dự án thực chiến',
+      phase3Actions: [`Tham gia dự án Agile/Scrum tại doanh nghiệp công nghệ đúng mảng ${mName}.`],
+      phase3Outcome: `Có 6–12 tháng kinh nghiệm Git/Cloud thực tế trước tốt nghiệp.`,
+      phase4Actions: [`Lộ trình ${recommendedCareerRoles[0]?.roleTitle || mName} → Senior / Tech Lead theo thế mạnh ${mbti.code}.`],
+      phase4Outcome: `Phát triển sự nghiệp công nghệ bền vững.`
+    };
+  })();
 
   const futureTimeline = [
     {
       phase: 'Giai đoạn 1: Trước kỳ thi THPT',
-      title: 'Khóa tổ hợp & thi đa phương thức',
+      title: `Khóa ${effectiveComboCode || 'tổ hợp'} & thi đa phương thức`,
       actions: [
-        `Ôn trọng tâm tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}).`,
-        `Dự thi thêm ĐGNL (HSA/V-ACT/TSA) hoặc IELTS và xếp NV: ${firstTargetSchool} → ${firstSafeSchool}.`
+        `Ôn trọng tâm tổ hợp ${effectiveComboCode || params.gradebookSummary.primaryComboCode} và ${supplementaryExamNote}.`,
+        `Sắp xếp NV hợp lý từ ${firstTargetSchool} tới điểm tựa an toàn ${firstSafeSchool}.`
       ],
-      expectedOutcome: params.gradebookSummary.grade12ComboScore > 0
-        ? `Mục tiêu THPT: ${params.gradebookSummary.estimatedExamRange[0]}–${params.gradebookSummary.estimatedExamRange[1]}/30.`
-        : 'Chốt tổ hợp & phương thức xét tuyển tối ưu.'
+      expectedOutcome: effectiveScore > 0
+        ? `Chạm mốc ${effectiveScore}/30 cho ngành ${activeMajorName || domainLabel}.`
+        : `Chốt tổ hợp ${effectiveComboCode || 'ưu thế'} & phương thức xét tuyển.`
     },
     {
       phase: 'Giai đoạn 2: Năm 1–2 Đại học',
-      title: `Nền tảng ${domainLabel}`,
-      actions: [
-        `Học chắc cơ sở ngành ${domainLabel} và tiếng Anh chuyên ngành.`,
-        `Tham gia CLB / nhóm đồ án để khắc phục "${barrier}".`
-      ],
-      expectedOutcome: 'Vững chuyên môn và kỹ năng làm việc nhóm.'
+      title: curriculumProfile.phase2Title,
+      actions: curriculumProfile.phase2Actions,
+      expectedOutcome: curriculumProfile.phase2Outcome
     },
     {
-      phase: 'Giai đoạn 3: Năm 3–4 Đại học',
-      title: 'Thực tập & Portfolio thực chiến',
-      actions: [
-        `Thực tập sớm tại doanh nghiệp khối ${domainLabel}.`,
-        'Hoàn thiện dự án/chứng chỉ gắn với vị trí mục tiêu.'
-      ],
-      expectedOutcome: 'Sẵn sàng kinh nghiệm trước khi tốt nghiệp.'
+      phase: curriculumProfile.phase3Phase,
+      title: curriculumProfile.phase3Title,
+      actions: curriculumProfile.phase3Actions,
+      expectedOutcome: curriculumProfile.phase3Outcome
     },
     {
       phase: 'Giai đoạn 4: Sau tốt nghiệp (1–5 năm)',
-      title: 'Phát triển nghề nghiệp',
-      actions: [
-        `Năm 1–2: ${recommendedCareerRoles[0]?.roleTitle.split(' (')[0] || 'Chuyên viên'}.`,
-        `Năm 3–5: Lên Senior / Quản lý dự án theo ưu thế ${mbti.code}.`
-      ],
-      expectedOutcome: 'Thu nhập và vị trí tăng trưởng bền vững.'
+      title: `Phát triển nghề ${activeMajorName || domainLabel}`,
+      actions: curriculumProfile.phase4Actions,
+      expectedOutcome: curriculumProfile.phase4Outcome
     }
   ];
 
+  const barrierActionAdvice = (() => {
+    if (!params.careerWeaknesses.trim()) {
+      return `Rà soát định kỳ tiến độ ôn tập tổ hợp ${effectiveComboCode || 'chính'} và hoàn thiện hồ sơ năng lực sớm.`;
+    }
+    if (weakEnglish) {
+      return `Xây nền tảng tiếng Anh từ gốc 20 phút/ngày qua từ vựng & đọc hiểu tài liệu cơ bản ngành ${activeMajorName || domainLabel} để khắc phục "${barrier}".`;
+    }
+    if (weakMath) {
+      return `Ôn tập lại từng chuyên đề Toán/tính toán trọng tâm theo lộ trình tăng dần độ khó để vượt qua "${barrier}".`;
+    }
+    if (/(giao tiep|nhut nhat|ngai noi|thuyet trinh|dam dong)/i.test(foldVi(barrier))) {
+      return `Luyện chia sẻ quan điểm trong nhóm học tập nhỏ 3–5 phút mỗi tuần để cải thiện "${barrier}".`;
+    }
+    if (/(so mau|benh vien|ngat)/i.test(foldVi(barrier))) {
+      return `Ưu tiên các nhánh ít tiếp xúc lâm sàng trực tiếp trong ${activeMajorName || domainLabel} để giảm áp lực "${barrier}".`;
+    }
+    if (/(tap trung|tri hoan|luoi|mat tap trung)/i.test(foldVi(barrier))) {
+      return `Áp dụng khung học tập 25 phút tập trung (Pomodoro) và đặt mốc kiểm tra hằng tuần để giải quyết "${barrier}".`;
+    }
+    return `Xây kế hoạch khắc phục từng bước nhỏ đối với "${barrier}" gắn với kỹ năng cốt lõi của ngành ${activeMajorName || domainLabel}.`;
+  })();
+
   const immediateActions = [
-    params.gradebookSummary.grade12ComboScore > 0
-      ? `Chốt tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.grade12ComboScore}/30) & đăng ký lịch ĐGNL/IELTS.`
-      : 'Nhập đủ điểm học tập & làm trắc nghiệm Holland/MBTI để tính ngưỡng đỗ.',
-    `Luyện trình bày nhóm 3 phút mỗi ngày để giảm rào cản "${barrier}".`,
-    `Kiểm tra đề án & học phí chính thức của ${firstTargetSchool} và ${firstSafeSchool} trước khi đặt NV.`
+    effectiveScore > 0
+      ? `Chốt tổ hợp ${effectiveComboCode || params.gradebookSummary.primaryComboCode} (${effectiveScore}/30) và ${supplementaryExamNote}.`
+      : `Khóa tổ hợp ${effectiveComboCode || 'ưu thế'}, nhập đủ điểm học tập và ${supplementaryExamNote}.`,
+    barrierActionAdvice,
+    `Đối chiếu đề án tuyển sinh, học phí và tổ hợp ${effectiveComboCode || ''} của ${firstTargetSchool} trước khi đặt nguyện vọng.`
   ];
 
   return {
@@ -1812,7 +2262,9 @@ export function buildStructuredFuturePanorama(params: {
       hollandCode: top2Holland,
       hollandBreakdown,
       hollandSummary: hasRiasecInput
-        ? `Mật mã nổi bật của em là ${top2Holland}. Thiên hướng này định vị rõ nhóm ngành ${domainLabel} phù hợp với năng lực tự nhiên của em.`
+        ? (activeMajorName
+            ? `Mật mã Holland ${top2Holland} kết hợp tính cách ${mbti.code} hỗ trợ phù hợp cho định hướng ngành ${activeMajorName}.`
+            : `Mật mã nổi bật của em là ${top2Holland}. Thiên hướng này định vị rõ nhóm ngành ${domainLabel} phù hợp với năng lực tự nhiên của em.`)
         : 'Chưa có điểm trắc nghiệm Holland RIASEC — hãy làm bài kiểm tra 18 câu bên dưới hoặc tự nhập 6 chỉ số R-I-A-S-E-C để nhận phân tích chính xác.',
       selfAssessment: {
         passion,

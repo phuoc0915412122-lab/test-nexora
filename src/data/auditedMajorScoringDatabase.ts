@@ -21007,6 +21007,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
+      "A00",
       "B00",
       "C00",
       "D01"
@@ -21905,6 +21906,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
+      "A00",
+      "A01",
       "B00",
       "C00",
       "D01"
@@ -30172,7 +30175,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "audited_major_name": "Tâm lý học công nghiệp và tổ chức (ED5 - Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
+      "A00",
       "A01",
+      "C01",
+      "C02",
       "D01"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
@@ -80677,10 +80683,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
-      "A00",
-      "A01",
       "C00",
-      "D01"
+      "D01",
+      "D14",
+      "X74"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",
@@ -84219,10 +84225,9 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "audited_major_name": "Tâm lý học giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
-      "A00",
-      "B00",
       "C00",
-      "D01"
+      "D01",
+      "D14"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",
