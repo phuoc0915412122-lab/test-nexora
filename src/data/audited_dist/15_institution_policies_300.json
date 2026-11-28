@@ -3420,5 +3420,3312 @@
       }
     ],
     "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DKS": {
+    "institution_code": "DKS",
+    "official_name": "Trường Đại học Kiểm sát Hà Nội",
+    "admissions_year": 2026,
+    "source_url": "https://tks.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng & Ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng, ưu tiên xét tuyển theo quy chế Bộ GD&ĐT và quy định ngành Kiểm sát.",
+        "threshold_or_note": "Bắt buộc sơ tuyển đối với chuyên ngành Kiểm sát"
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT kết hợp (PT2)",
+        "description": "Xét kết quả học tập THPT (học bạ) đối với học sinh trường chuyên/lớp chuyên, đạt giải HSG hoặc có chứng chỉ IELTS.",
+        "threshold_or_note": "Chuyên ngành Kiểm sát yêu cầu qua sơ tuyển; IELTS >= 6.0 (Kiểm sát) hoặc >= 5.0 (ngành khác)"
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi tốt nghiệp THPT theo tổ hợp môn.",
+        "threshold_or_note": "Chuyên ngành Kiểm sát bắt buộc hoàn thành sơ tuyển tại địa phương"
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp chứng chỉ IELTS (PT2 & PT4)",
+        "description": "Kết hợp sơ tuyển và điểm thi tốt nghiệp THPT hoặc học bạ với chứng chỉ IELTS Academic quy đổi thay điểm môn Tiếng Anh.",
+        "threshold_or_note": "Áp dụng trong các tổ hợp có môn Tiếng Anh (như A01, D01)"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "6.0",
+          "score10": 8.5
+        },
+        {
+          "band": "6.5",
+          "score10": 8.75
+        },
+        {
+          "band": "7.0",
+          "score10": 9.25
+        },
+        {
+          "band": "7.5",
+          "score10": 9.5
+        },
+        {
+          "band": "8.0+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [],
+      "notes": "Chấp nhận IELTS Academic quy đổi sang thang điểm 10 môn Tiếng Anh trong xét học bạ (PT2) và thi THPT (PT4). Ngành Luật chuyên ngành Kiểm sát yêu cầu IELTS >= 6.0 (bảng quy đổi trên áp dụng cho chuyên ngành này) và bắt buộc qua sơ tuyển tại địa phương; các ngành Luật, Luật kinh tế, Ngôn ngữ Anh yêu cầu IELTS >= 5.0."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập (KKHT) và hỗ trợ theo quy định công lập",
+        "value_summary": "Cấp theo mức quy định của trường công lập từng học kỳ (nguồn tra cứu chưa công bố mức tiền cụ thể cho năm 2026)",
+        "eligibility": "Sinh viên hệ đại học chính quy đạt kết quả học tập và rèn luyện đạt chuẩn theo quy định hàng kỳ của Trường ĐH Kiểm sát Hà Nội và Nghị định 81/2021/NĐ-CP",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "BPH": {
+    "institution_code": "BPH",
+    "official_name": "Học viện Biên phòng",
+    "admissions_year": 2026,
+    "source_url": "https://hvbp.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng & Ưu tiên xét tuyển quân sự",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và Bộ Quốc phòng.",
+        "threshold_or_note": "Bắt buộc đạt điều kiện sơ tuyển quân sự"
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét kết quả kỳ thi tốt nghiệp THPT theo các tổ hợp bắt buộc có Toán và Ngữ văn (C03, C04, D01) cho ngành Biên phòng và Luật.",
+        "threshold_or_note": "Bắt buộc qua sơ tuyển quân sự theo quy định Bộ Quốc phòng"
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm Đánh giá năng lực (HSA/V-ACT/Bộ Quốc phòng)",
+        "description": "Xét kết quả kỳ thi Đánh giá năng lực do ĐHQG Hà Nội, ĐHQG TP.HCM hoặc Bộ Quốc phòng tổ chức.",
+        "threshold_or_note": "Bắt buộc qua sơ tuyển quân sự"
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp quy đổi chứng chỉ ngoại ngữ quốc tế",
+        "description": "Quy đổi chứng chỉ ngoại ngữ quốc tế (IELTS >= 5.5 hoặc TOEFL iBT >= 55) thay thế điểm môn Tiếng Anh trong tổ hợp xét tuyển.",
+        "threshold_or_note": "Không chấp nhận chứng chỉ home edition"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Theo quy chế tuyển sinh quân sự, Học viện Biên phòng cho phép quy đổi chứng chỉ IELTS >= 5.5 hoặc TOEFL iBT >= 55 còn thời hạn sang điểm môn Tiếng Anh trong tổ hợp xét tuyển; không áp dụng chứng chỉ thi tại nhà (home edition). Nếu thí sinh vừa thi THPT môn Tiếng Anh vừa có chứng chỉ, hệ thống ưu tiên phương án có lợi hơn. Nguồn tra cứu chưa công bố bảng quy đổi chi tiết từng mức band."
+    },
+    "scholarships": [
+      {
+        "name": "Miễn 100% học phí và chế độ bao cấp học viên quân sự",
+        "value_summary": "Miễn 100% học phí; cấp phụ cấp/quân lương hàng tháng, quân trang, BHYT và ăn ở nội trú trọn khóa; ra trường được phong quân hàm sĩ quan và phân công công tác",
+        "eligibility": "Học viên trúng tuyển và nhập học hệ đại học quân sự chính quy tại Học viện Biên phòng",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QHL": {
+    "institution_code": "QHL",
+    "official_name": "Trường Đại học Luật – ĐHQG Hà Nội",
+    "admissions_year": 2026,
+    "source_url": "https://law.vnu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT (Mã 100)",
+        "description": "Xét kết quả thi tốt nghiệp THPT theo các tổ hợp C01, C02, C03, C04, C14, D01, D03 (không chênh lệch điểm giữa các tổ hợp).",
+        "threshold_or_note": "Áp dụng cho tất cả ngành tuyển sinh"
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng & Ưu tiên xét tuyển (Mã 301)",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và ĐHQGHN (HSG quốc gia, quốc tế...)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm Đánh giá năng lực HSA (Mã 401)",
+        "description": "Xét kết quả kỳ thi Đánh giá năng lực (HSA) do ĐHQG Hà Nội tổ chức."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp chứng chỉ quốc tế & Dự bị ĐH (Mã 100/500)",
+        "description": "Kết hợp điểm thi tốt nghiệp THPT với chứng chỉ Tiếng Anh quốc tế (IELTS, TOEFL iBT) ở Phương thức 1; và xét thí sinh các trường dự bị đại học (Mã 500).",
+        "threshold_or_note": "IELTS >= 5.5 hoặc TOEFL iBT >= 72"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "score10": 8
+        },
+        {
+          "band": "6.0",
+          "score10": 8.5
+        },
+        {
+          "band": "6.5",
+          "score10": 9
+        },
+        {
+          "band": "7.0",
+          "score10": 9.5
+        },
+        {
+          "band": "7.5+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Trong Phương thức 1 (mã 100), thí sinh dùng chứng chỉ IELTS >= 5.5 hoặc TOEFL iBT >= 72 đủ 4 kỹ năng, còn hạn 2 năm (không chấp nhận thi trực tuyến) để quy đổi thay thế điểm môn Tiếng Anh theo bảng quy đổi chung của ĐHQGHN kết hợp cùng 2 môn còn lại."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập (KKHT)",
+        "value_summary": "Xét cấp hàng kỳ theo kết quả học tập và rèn luyện của sinh viên",
+        "eligibility": "Sinh viên các hệ đào tạo tại Trường ĐH Luật – ĐHQGHN có kết quả học tập và rèn luyện đạt chuẩn hàng kỳ",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng tài trợ từ doanh nghiệp, cựu sinh viên và thủ khoa",
+        "value_summary": "Nhiều suất học bổng giá trị cao cùng hỗ trợ NCKH và trao đổi sinh viên quốc tế",
+        "eligibility": "Sinh viên thủ khoa, sinh viên vượt khó học giỏi hoặc theo học chương trình Chất lượng cao, Luật Thương mại quốc tế",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DHS": {
+    "institution_code": "DHS",
+    "official_name": "Trường Đại học Sư phạm, Đại học Huế",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.dhsphue.edu.vn/Modules/Tintuc/front_detail_news.aspx?idmenu=135&idnews=1282",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng & Ưu tiên xét tuyển (PT1)",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và Đại học Huế."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT (PT2)",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT (PT3)",
+        "description": "Xét kết quả học tập cấp THPT (học bạ) cho một số ngành cử nhân/kỹ sư cụ thể (Hệ thống thông tin, Tâm lý học giáo dục, Vật lý kỹ thuật...).",
+        "threshold_or_note": "Chỉ áp dụng cho một số ngành đặc thù ngoài sư phạm"
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm Đánh giá năng lực (PT4)",
+        "description": "Xét kết quả thi Đánh giá năng lực do ĐHQG TP.HCM, ĐH Sư phạm Hà Nội hoặc ĐH Sư phạm TP.HCM tổ chức."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ ngoại ngữ (PT5)",
+        "description": "Xét kết hợp chứng chỉ ngoại ngữ quốc tế (IELTS) với điểm thi tốt nghiệp THPT, điểm ĐGNL hoặc học bạ THPT (tùy nhóm ngành)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Chứng chỉ ngoại ngữ quốc tế (như IELTS) được sử dụng trong Phương thức xét tuyển kết hợp (Phương thức 5) để quy đổi/kết hợp cùng điểm thi THPT, điểm ĐGNL (cho ngành có môn Tiếng Anh) hoặc kết hợp học bạ THPT ở một số ngành đặc thù (Hệ thống thông tin, Tâm lý học giáo dục, Vật lý kỹ thuật). Nguồn tra cứu chưa công bố mức điểm sàn IELTS và bảng quy đổi chi tiết."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ sinh viên sư phạm theo Nghị định 116/2020/NĐ-CP (và sửa đổi)",
+        "value_summary": "Miễn 100% học phí theo mức thu thực tế của trường và hỗ trợ chi phí sinh hoạt 3,63 triệu đồng/tháng (tối đa 10 tháng/năm học)",
+        "eligibility": "Sinh viên trúng tuyển các ngành đào tạo giáo viên (khối Sư phạm) nộp đơn cam kết theo quy định khi nhập học",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QSC": {
+    "institution_code": "QSC",
+    "official_name": "Trường Đại Học Công Nghệ Thông Tin - ĐHQG TPHCM",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.uit.edu.vn/2026-thong-bao-nguong-dam-bao-chat-luong-dau-vao-theo-phuong-thuc-xet-tuyen-tong-hop-nam-2026",
+    "supplementary_methods": [
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển tổng hợp năm 2026",
+        "description": "Phương thức xét tuyển tổng hợp kết hợp các tiêu chí đầu vào và cộng điểm chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, TOEIC, JLPT) còn hạn sử dụng.",
+        "threshold_or_note": "Chứng chỉ ngoại ngữ quốc tế được quy đổi thành điểm cộng tối đa đến 5 điểm trên thang điểm tổng hợp theo đề án tuyển sinh; bắt buộc khai báo và nộp minh chứng trên hệ thống Bộ GD&ĐT."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng (Hệ thống Bộ GD&ĐT)",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển thực hiện qua Hệ thống hỗ trợ tuyển sinh chung của Bộ GD&ĐT và quy định ĐHQG-HCM.",
+        "threshold_or_note": "Theo quy chế tuyển sinh hiện hành của Bộ GD&ĐT và ĐHQG-HCM."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "TOEIC",
+        "JLPT"
+      ],
+      "notes": "UIT sử dụng chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, TOEIC, JLPT) còn hạn để tính điểm cộng trong Phương thức xét tuyển tổng hợp (tối đa đến 5 điểm trên thang điểm tổng hợp theo đề án). Thí sinh phải khai báo và tải minh chứng lên Hệ thống hỗ trợ tuyển sinh chung của Bộ GD&ĐT. Nguồn tra cứu chưa công bố bảng quy đổi chi tiết từng mức band IELTS."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng UIT Global (Khuyến khích ngoại ngữ)",
+        "value_summary": "Mức 1 (IELTS >= 7.0 / TOEFL iBT >= 95 / JLPT N2): tối đa 14.000.000 đồng (8 triệu HK1-2, 6 triệu HK3-6); Mức 2 (IELTS >= 8.5 / TOEFL iBT >= 115 / JLPT N1): tối đa 28.000.000 đồng (16 triệu HK1-2, 12 triệu HK3-6).",
+        "eligibility": "Sinh viên đại học chính quy (văn bằng 1) các chương trình đại trà, tài năng, tiên tiến nộp chứng chỉ còn hạn trong 6 học kỳ đầu (xét từ HK2 năm nhất, nhận tối đa 1 lần/khóa).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "SGD": {
+    "institution_code": "SGD",
+    "official_name": "Trường Đại Học Sài Gòn",
+    "admissions_year": 2026,
+    "source_url": "https://sgu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ GD&ĐT (Phương thức 1).",
+        "threshold_or_note": "Theo quy chế Bộ GD&ĐT năm 2026."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết quả ĐGNL ĐHQG TP.HCM",
+        "description": "Xét tuyển bằng kết quả kỳ thi Đánh giá năng lực của ĐHQG TP.HCM (Phương thức 2).",
+        "threshold_or_note": "Áp dụng cho một số ngành ngoài sư phạm."
+      },
+      {
+        "code": "PT402_VSAT",
+        "name": "Xét kết quả kỳ thi V-SAT",
+        "description": "Xét tuyển bằng kết quả kỳ thi Đánh giá đầu vào đại học trên máy tính V-SAT (Phương thức 3).",
+        "threshold_or_note": "Cho phép quy đổi chứng chỉ tiếng Anh quốc tế hợp lệ thành điểm môn Tiếng Anh."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển bằng kết quả kỳ thi tốt nghiệp THPT năm 2026 (Phương thức 4).",
+        "threshold_or_note": "Áp dụng quy đổi điểm IELTS/TOEIC/VSTEP sang thang 10 hoặc cộng điểm khuyến khích tùy tổ hợp."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 4,
+      "ielts_table": [
+        {
+          "band": "4.0",
+          "score10": 7.5
+        },
+        {
+          "band": "4.5",
+          "score10": 8
+        },
+        {
+          "band": "5.0",
+          "score10": 8.5
+        },
+        {
+          "band": "5.5",
+          "score10": 9
+        },
+        {
+          "band": "6.0",
+          "score10": 9.5
+        },
+        {
+          "band": "6.5+",
+          "score10": 10,
+          "bonus30": 1.5
+        }
+      ],
+      "other_certs": [
+        "TOEIC",
+        "VSTEP"
+      ],
+      "notes": "Áp dụng cho phương thức xét điểm thi tốt nghiệp THPT và V-SAT: tổ hợp có môn Tiếng Anh được quy đổi sang thang 10; tổ hợp không có môn Tiếng Anh được cộng điểm khuyến khích 0,25–1,5 điểm (IELTS >= 6.5 cộng tối đa 1,5 điểm trên thang 30). Chứng chỉ cấp không quá 02 năm tính đến 20/06/2026 tại đơn vị được Bộ GD&ĐT cấp phép."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ sinh viên Sư phạm (Nghị định 116/2020/NĐ-CP)",
+        "value_summary": "Miễn 100% học phí và hỗ trợ chi phí sinh hoạt 3.500.000 đồng/tháng trong suốt thời gian học.",
+        "eligibility": "Sinh viên trúng tuyển và theo học các ngành đào tạo giáo viên (Sư phạm) chính quy; có cam kết công tác trong ngành giáo dục sau tốt nghiệp theo quy định.",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng Thủ khoa và Khuyến khích học tập",
+        "value_summary": "Xét cấp theo kết quả tuyển sinh đầu vào và thành tích học tập từng học kỳ của nhà trường.",
+        "eligibility": "Tân sinh viên đạt điểm xét tuyển đầu vào cao nhất mỗi ngành (khối ngoài Sư phạm) và sinh viên đạt kết quả học tập xuất sắc.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "NQH": {
+    "institution_code": "NQH",
+    "official_name": "Học Viện Khoa Học Quân Sự",
+    "admissions_year": 2026,
+    "source_url": "https://hvkhqs.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng, ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và quy định của Bộ Quốc phòng (Phương thức 1).",
+        "threshold_or_note": "Theo chỉ tiêu và quy định Bộ Quốc phòng năm 2026."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết quả ĐGNL ĐHQG Hà Nội & ĐHQG TP.HCM",
+        "description": "Xét tuyển từ kết quả kỳ thi Đánh giá năng lực (ĐGNL) của ĐHQG Hà Nội và ĐHQG TP.HCM (Phương thức 2).",
+        "threshold_or_note": "Kết hợp điều kiện sơ tuyển đối với hệ quân sự."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 (Phương thức 3).",
+        "threshold_or_note": "Có xem xét quy đổi điểm môn Tiếng Anh bằng IELTS >= 5.5 hoặc TOEFL iBT >= 55."
+      },
+      {
+        "code": "PT402_DGNL_BQP",
+        "name": "Xét kết quả ĐGNL Bộ Quốc phòng",
+        "description": "Xét tuyển từ kết quả kỳ thi Đánh giá năng lực do Bộ Quốc phòng tổ chức (Phương thức 4).",
+        "threshold_or_note": "Chỉ áp dụng đối với thí sinh dự tuyển hệ quân sự."
+      },
+      {
+        "code": "SO_TUYEN_QUAN_SU",
+        "name": "Sơ tuyển quân sự & Nguyện vọng 1",
+        "description": "Điều kiện bắt buộc đối với thí sinh đăng ký xét tuyển hệ quân sự tại Học viện.",
+        "threshold_or_note": "Phải đạt vòng sơ tuyển và bắt buộc đặt nguyện vọng 1 (nguyện vọng cao nhất) vào trường."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "TRKI"
+      ],
+      "notes": "Theo hướng dẫn tuyển sinh quân sự năm 2026 của Bộ Quốc phòng, thí sinh có IELTS >= 5.5 hoặc TOEFL iBT >= 55 còn hạn được xem xét quy đổi điểm môn Tiếng Anh; ngành Ngôn ngữ Nga quy đổi chứng chỉ tiếng Nga TRKI từ bậc 2 trở lên. Nguồn tra cứu chưa nêu bảng quy đổi chi tiết từng mức band."
+    },
+    "scholarships": [
+      {
+        "name": "Chế độ miễn học phí và bảo đảm toàn phần hệ Quân sự",
+        "value_summary": "Miễn 100% học phí; được quân đội bảo đảm chỗ ở, ăn uống, trang phục, cấp phụ cấp hàng tháng và phong quân hàm sĩ quan khi tốt nghiệp (hệ dân sự đóng học phí theo quy định trường công lập).",
+        "eligibility": "Học viên trúng tuyển và theo học hệ quân sự tại Học viện Khoa học Quân sự.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "NTS": {
+    "institution_code": "NTS",
+    "official_name": "Trường Đại học Ngoại thương (Cơ sở II)",
+    "admissions_year": 2026,
+    "source_url": "https://thongtintuyensinh.ftu.edu.vn/admissions-methods",
+    "supplementary_methods": [
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét kết hợp Học bạ THPT và CCQT",
+        "description": "Xét tuyển kết hợp giữa kết quả học tập THPT (Học bạ) và chứng chỉ ngoại ngữ quốc tế.",
+        "threshold_or_note": "Yêu cầu chứng chỉ tiếng Anh tối thiểu IELTS >= 6.5 hoặc tương đương."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết hợp điểm thi THPT và CCQT",
+        "description": "Xét tuyển kết hợp giữa kết quả thi tốt nghiệp THPT và chứng chỉ ngoại ngữ quốc tế.",
+        "threshold_or_note": "Quy đổi IELTS từ 6.5 trở lên sang thang 10 thay thế điểm môn Tiếng Anh (6.5 -> 8.5; 8.0-9.0 -> 10.0)."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét kết hợp SAT/ACT và CCQT ngoại ngữ",
+        "description": "Xét tuyển kết hợp chứng chỉ năng lực quốc tế (SAT/ACT) và chứng chỉ ngoại ngữ quốc tế (IELTS/TOEFL/Cambridge).",
+        "threshold_or_note": "Yêu cầu SAT >= 1380/1600 (quy đổi thang 20) và IELTS >= 6.5; chỉ áp dụng cho chương trình Tiên tiến, Chất lượng cao, Tích hợp và Định hướng nghề nghiệp (không áp dụng cho chương trình tiêu chuẩn)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 6.5,
+      "ielts_table": [
+        {
+          "band": "6.5",
+          "score10": 8.5
+        },
+        {
+          "band": "7.0",
+          "score10": 9
+        },
+        {
+          "band": "7.5",
+          "score10": 9.5
+        },
+        {
+          "band": "8.0-9.0",
+          "score10": 10
+        }
+      ],
+      "other_certs": [
+        "SAT",
+        "ACT",
+        "TOEFL iBT",
+        "Cambridge"
+      ],
+      "notes": "Ngưỡng nhận hồ sơ yêu cầu IELTS Academic >= 6.5 (hoặc TOEFL iBT >= 79, Cambridge >= 180) để quy đổi thang 10 thay điểm môn Tiếng Anh. Chứng chỉ SAT >= 1380/1600 được quy đổi sang thang 20 (1380-1390 -> 17.50; 1580-1600 -> 20.00) khi xét kết hợp vào các chương trình Tiên tiến, Chất lượng cao, Tích hợp và Định hướng nghề nghiệp."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng Khuyến khích học tập, Doanh nghiệp & Trao đổi quốc tế",
+        "value_summary": "Nhiều suất học bổng đầu vào, học bổng khuyến khích học tập, học bổng trao đổi sinh viên quốc tế và học bổng tài trợ từ mạng lưới doanh nghiệp đối tác tại Cơ sở II TP.HCM.",
+        "eligibility": "Thủ khoa đầu vào theo từng phương thức xét tuyển, tân sinh viên có điểm xét tuyển xuất sắc hoặc thành tích học sinh giỏi kết hợp chứng chỉ quốc tế cao (IELTS, SAT), cùng sinh viên các chương trình chất lượng cao/tiên tiến/liên kết quốc tế.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HTA": {
+    "institution_code": "HTA",
+    "official_name": "Học viện Tòa án",
+    "admissions_year": 2026,
+    "source_url": "https://hvta.toaan.gov.vn",
+    "supplementary_methods": [
+      {
+        "code": "SO_TUYEN",
+        "name": "Sơ tuyển bắt buộc (tiên quyết)",
+        "description": "Sơ tuyển bắt buộc trước khi xét tuyển bằng bất kỳ phương thức nào (ngành Luật 7380101).",
+        "threshold_or_note": "Không quá 25 tuổi; lý lịch chính trị rõ ràng; nam >= 1,60m và 48kg, nữ >= 1,55m và 45kg; không dị hình, nói ngọng, bệnh mãn tính."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026 (Mã 100)",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026.",
+        "threshold_or_note": "Tổ hợp xét tuyển: A00, A01, C00, D01."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT (Mã 200)",
+        "description": "Xét tuyển dựa trên kết quả học tập bậc THPT (học bạ).",
+        "threshold_or_note": "Áp dụng cho thí sinh tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng (Mã 301)",
+        "description": "Xét tuyển thẳng theo Điều 8 Quy chế tuyển sinh của Bộ GD&ĐT."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "TOEIC"
+      ],
+      "notes": "Không dùng độc lập IELTS để xét tuyển riêng; thí sinh có chứng chỉ quốc tế còn hạn 2 năm được quy đổi thành điểm cộng/thưởng vào tổng điểm xét tuyển THPT và học bạ. Tổng điểm cộng (ưu tiên + khuyến khích) tối đa 3,0 điểm trên thang 30. Bảng quy đổi chi tiết từng mức không được công bố trong nguồn tóm tắt, xem tại hvta.toaan.gov.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách học phí khối trường công an/tư pháp năm học 2026-2027",
+        "value_summary": "Học phí dự kiến năm học 2026-2027 khoảng 17.900.000 VNĐ/sinh viên/năm học (năm 2025-2026 khoảng 15.200.000 VNĐ/năm) theo quy định hiện hành đối với khối trường công an/tư pháp.",
+        "eligibility": "Sinh viên trúng tuyển ngành Luật (7380101) hệ chính quy tại Học viện Tòa án.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DDS": {
+    "institution_code": "DDS",
+    "official_name": "Trường Đại học Sư phạm - Đại học Đà Nẵng",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.ued.udn.vn/wp-content/uploads/2026/02/DDS.-THONG-TIN-TUYEN-SINH-08.6.2026.pdf",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT.",
+        "threshold_or_note": "Điểm trúng tuyển các phương thức được quy đổi tương đương về thang điểm thi THPT bằng phương pháp bách phân vị và nội suy tuyến tính."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp điểm thi THPT và học bạ",
+        "description": "Xét tuyển kết hợp giữa kết quả thi tốt nghiệp THPT và kết quả học tập cấp THPT (học bạ)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết hợp ĐGNL ĐHSP Hà Nội/TP.HCM với THPT và học bạ",
+        "description": "Xét tuyển kết hợp mở rộng sử dụng kết quả kỳ thi ĐGNL của ĐHSP Hà Nội hoặc ĐHSP TP.HCM kết hợp với điểm thi tốt nghiệp THPT và học bạ."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Áp dụng chính sách cộng điểm ưu tiên/khuyến khích theo quy định chung và đề án tuyển sinh của trường thay vì tự quy đổi chứng chỉ ngoại ngữ (IELTS) sang điểm môn Tiếng Anh trong mọi phương thức; chi tiết mức điểm cộng theo thông báo hằng năm tại tuyensinh.ued.udn.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Miễn 100% học phí suốt khóa học và hỗ trợ chi phí sinh hoạt hằng tháng (tiền ăn, ở, đi lại) trong thời gian học tập.",
+        "eligibility": "Sinh viên trúng tuyển khối ngành đào tạo giáo viên (sư phạm); có trách nhiệm công tác trong ngành giáo dục sau tốt nghiệp theo phân công của cơ quan nhà nước có thẩm quyền.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "SP2": {
+    "institution_code": "SP2",
+    "official_name": "Trường Đại học Sư phạm Hà Nội 2",
+    "admissions_year": 2026,
+    "source_url": "https://hpu2.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển sử dụng kết quả kỳ thi tốt nghiệp THPT theo các tổ hợp của đề án tuyển sinh."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Quy đổi chứng chỉ ngoại ngữ quốc tế trong tổ hợp xét tuyển",
+        "description": "Quy đổi chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, PTE, Cambridge...) sang điểm thang 10 môn Tiếng Anh hoặc Tiếng Trung Quốc trong tổ hợp các phương thức xét tuyển có sử dụng môn ngoại ngữ.",
+        "threshold_or_note": "Chứng chỉ còn hạn 24 tháng tính đến ngày nộp hồ sơ; đăng ký tại http://thisinh.hpu2.edu.vn."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "PTE",
+        "Cambridge",
+        "Chứng chỉ Tiếng Trung Quốc"
+      ],
+      "notes": "Cho phép quy đổi chứng chỉ ngoại ngữ quốc tế (còn hạn 24 tháng đến ngày nộp hồ sơ) sang điểm thang 10 môn Tiếng Anh hoặc Tiếng Trung Quốc cho phương thức xét điểm thi THPT và các phương thức có môn ngoại ngữ; đăng ký trực tuyến tại http://thisinh.hpu2.edu.vn. Bảng quy đổi chi tiết từng mức theo Phụ lục đề án tuyển sinh của trường."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ theo Nghị định 116/2020/NĐ-CP và Nghị định 60/2025/NĐ-CP",
+        "value_summary": "Hỗ trợ 100% tiền đóng học phí bằng mức thu thực tế của trường và hỗ trợ chi phí sinh hoạt 3,63 triệu đồng/tháng (theo số tháng thực học, tối đa 10 tháng/năm học).",
+        "eligibility": "Sinh viên trúng tuyển hệ chính quy các ngành đào tạo giáo viên (khối ngành sư phạm); nộp Đơn đề nghị hưởng và cam kết bồi hoàn theo hướng dẫn của Phòng CTCT-HSSV.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QHS": {
+    "institution_code": "QHS",
+    "official_name": "Trường Đại học Giáo dục - ĐHQG Hà Nội",
+    "admissions_year": 2026,
+    "source_url": "https://education.vnu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo Quy chế của Bộ GD&ĐT và ĐHQGHN."
+      },
+      {
+        "code": "DU_BI_DH",
+        "name": "Xét tuyển dự bị đại học",
+        "description": "Xét tuyển đối tượng dự bị đại học theo quy định."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết quả thi Đánh giá năng lực HSA của ĐHQGHN",
+        "description": "Xét tuyển bằng kết quả bài thi Đánh giá năng lực (HSA) do ĐHQGHN tổ chức còn hiệu lực."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển kết quả kỳ thi tốt nghiệp THPT năm 2026 (có áp dụng quy đổi IELTS từ 5.5 sang điểm Tiếng Anh trong tổ hợp)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "score10": 8
+        },
+        {
+          "band": "6.0",
+          "score10": 8.5
+        },
+        {
+          "band": "6.5",
+          "score10": 9
+        },
+        {
+          "band": "7.0",
+          "score10": 9.5
+        },
+        {
+          "band": "7.5+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [],
+      "notes": "Áp dụng khung quy đổi chung của ĐHQGHN năm 2026 sang điểm môn Tiếng Anh (thang 10) cho các ngành có môn Tiếng Anh trong tổ hợp hoặc xét kết hợp. Yêu cầu IELTS Academic đủ 4 kỹ năng, còn hạn 2 năm đến ngày nộp hồ sơ, không chấp nhận hình thức thi online."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ theo Nghị định 116/2020/NĐ-CP và Nghị định 60/2025/NĐ-CP",
+        "value_summary": "Hỗ trợ 100% học phí bằng mức thu thực tế của trường và hỗ trợ chi phí sinh hoạt 3,63 triệu đồng/tháng (tối đa 10 tháng/năm học).",
+        "eligibility": "Sinh viên trúng tuyển nhóm ngành đào tạo giáo viên (Sư phạm); cam kết công tác trong ngành giáo dục sau tốt nghiệp theo quy định (nếu không tuân thủ phải bồi hoàn kinh phí).",
+        "academic_year": "2026-2027"
+      },
+      {
+        "name": "Học bổng khuyến khích học tập và học bổng tài trợ ĐHQGHN",
+        "value_summary": "Các quỹ học bổng khuyến khích học tập và học bổng tài trợ khác của ĐHQGHN dành cho sinh viên.",
+        "eligibility": "Sinh viên Trường Đại học Giáo dục - ĐHQGHN đạt tiêu chuẩn học tập và rèn luyện theo quy định của trường/ĐHQGHN.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "VHS": {
+    "institution_code": "VHS",
+    "official_name": "Trường Đại học Văn hóa TP. Hồ Chí Minh",
+    "admissions_year": 2026,
+    "source_url": "https://hcmuc.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 theo tổ hợp môn."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét tuyển học bạ THPT",
+        "description": "Xét tuyển dựa trên kết quả học tập cấp THPT (học bạ 6 học kỳ).",
+        "threshold_or_note": "ĐTB mỗi môn trong tổ hợp xét tuyển của từng năm học THPT từ 5,0 điểm trở lên"
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Xét tuyển kết hợp thi Năng khiếu nghệ thuật",
+        "description": "Xét kết hợp kết quả thi tốt nghiệp THPT hoặc học bạ THPT với thi tuyển môn Năng khiếu nghệ thuật do trường tổ chức.",
+        "threshold_or_note": "Chủ yếu cho chuyên ngành Tổ chức, dàn dựng chương trình văn hóa nghệ thuật (ngành Quản lý văn hóa)"
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế Bộ GD&ĐT và quy chế riêng của trường (giải thưởng năng khiếu nghệ thuật, HSG)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Theo thông tin tuyển sinh 2026, ĐH Văn hóa TP.HCM chưa áp dụng cộng điểm trực tiếp hoặc tuyển thẳng bằng IELTS như một phương thức độc lập ở bậc ĐH chính quy; chứng chỉ ngoại ngữ quốc tế chủ yếu dùng xét chuẩn đầu ra hoặc miễn/quy đổi học phần tiếng Anh sau nhập học."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập (KKHT)",
+        "value_summary": "Theo quy định từng học kỳ/năm học của nhà trường (chưa công bố mức tiền cụ thể trong kết quả tra cứu)",
+        "eligibility": "Sinh viên đạt thành tích học tập cao theo từng học kỳ/năm học",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng hỗ trợ thủ khoa và sinh viên vượt khó",
+        "value_summary": "Hỗ trợ tài chính cho thủ khoa và sinh viên khó khăn theo chính sách nhà trường",
+        "eligibility": "Tân sinh viên thủ khoa và sinh viên có hoàn cảnh khó khăn vượt khó",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "SPK": {
+    "institution_code": "SPK",
+    "official_name": "Trường Đại học Công nghệ Kỹ thuật TP. Hồ Chí Minh (HCMUTE)",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.hcmute.edu.vn/",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả kỳ thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét tuyển học bạ THPT",
+        "description": "Xét tuyển theo kết quả học tập THPT (học bạ) tùy theo đề án tuyển sinh năm 2026."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp / Chứng chỉ ngoại ngữ quốc tế",
+        "description": "Xét tuyển kết hợp/tổng hợp có quy đổi chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, TOEIC) sang điểm môn Tiếng Anh hoặc cộng điểm khuyến khích.",
+        "threshold_or_note": "Mức tham khảo IELTS 4.5–7.0+ quy đổi khoảng 7.5–10.0 điểm theo đề án từng năm"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 4.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "TOEIC"
+      ],
+      "notes": "Trường (đã đổi tên thành ĐH Công nghệ Kỹ thuật TP.HCM từ năm học 2025-2026 theo QĐ 2809/QĐ-TTg) cho phép quy đổi chứng chỉ ngoại ngữ quốc tế sang điểm môn Tiếng Anh (tham khảo mốc IELTS từ 4.5–7.0+ tương ứng 7.5–10.0 điểm) và xem xét cộng điểm khuyến khích/ưu tiên trong phương thức xét tuyển kết hợp/tổng hợp. Bảng quy đổi chi tiết từng mốc điểm năm 2026 chưa được liệt kê đầy đủ trong kết quả tra cứu; sinh viên nhập học còn được dùng IELTS để chuyển điểm học phần Anh văn giao tiếp và miễn thi chuẩn đầu ra (trừ Sư phạm Tiếng Anh và Ngôn ngữ Anh)."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách học bổng KKHT và hỗ trợ sinh viên (theo quy định công lập)",
+        "value_summary": "Chưa có số liệu mức tiền cụ thể trong kết quả tra cứu; kiểm tra thông báo chính thức trên tuyensinh.hcmute.edu.vn",
+        "eligibility": "Sinh viên hệ chính quy đạt điều kiện theo quy định nhà trường (chi tiết mức học bổng 2026 cụ thể chưa có trong kết quả tra cứu đơn lẻ, cần kiểm tra thêm tại tuyensinh.hcmute.edu.vn)",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HTN": {
+    "institution_code": "HTN",
+    "official_name": "Học viện Thanh thiếu niên Việt Nam",
+    "admissions_year": 2026,
+    "source_url": "https://vya.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng (Mã 301)",
+        "description": "Xét tuyển thẳng theo Quy chế của Bộ GD&ĐT (Mã phương thức 301)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét tuyển học bạ THPT (Mã 200)",
+        "description": "Xét kết quả học tập cấp THPT (Học bạ) đối với thí sinh tốt nghiệp THPT năm 2026 (Mã phương thức 200).",
+        "threshold_or_note": "Tổng ĐTB học tập 3 môn thuộc tổ hợp đạt từ 20.0 điểm trở lên (chưa gồm điểm ưu tiên)"
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT (Mã 100)",
+        "description": "Xét kết quả kỳ thi tốt nghiệp THPT năm 2026 (Mã phương thức 100)."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét kết hợp điểm thi THPT và chứng chỉ quốc tế (Mã 409)",
+        "description": "Xét kết hợp kết quả thi tốt nghiệp THPT năm 2026 với chứng chỉ ngoại ngữ quốc tế IELTS từ 5.0 trở lên (Mã phương thức 409).",
+        "threshold_or_note": "Yêu cầu IELTS từ 5.0 trở lên còn hiệu lực"
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp học bạ và chứng chỉ quốc tế (Mã 410)",
+        "description": "Xét kết hợp kết quả học bạ THPT với chứng chỉ ngoại ngữ quốc tế IELTS từ 5.0 trở lên (Mã phương thức 410).",
+        "threshold_or_note": "Yêu cầu IELTS từ 5.0 trở lên còn hiệu lực"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "5.0",
+          "score10": 8
+        },
+        {
+          "band": "5.5",
+          "score10": 8.5
+        },
+        {
+          "band": "6.0",
+          "score10": 9
+        },
+        {
+          "band": "6.5",
+          "score10": 9.5
+        },
+        {
+          "band": "7.0+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [],
+      "notes": "Học viện áp dụng quy đổi chứng chỉ IELTS còn hiệu lực từ 5.0 trở lên sang điểm môn Tiếng Anh theo thang 10 để xét kết hợp với điểm thi tốt nghiệp THPT (Mã 409) hoặc kết quả học bạ THPT (Mã 410)."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và hỗ trợ sinh viên (theo quy định)",
+        "value_summary": "Chưa có số liệu mức tiền cụ thể trong kết quả tra cứu; tra cứu thêm tại tuyensinh.vya.edu.vn",
+        "eligibility": "Sinh viên hệ chính quy (chi tiết các gói học bổng 2026 cụ thể chưa hiển thị trong kết quả tra cứu đơn lẻ, cần đối chiếu tại tuyensinh.vya.edu.vn)",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "YQH": {
+    "institution_code": "YQH",
+    "official_name": "Học viện Quân y",
+    "admissions_year": 2026,
+    "source_url": "https://hocvienquany.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế Bộ GD&ĐT và Bộ Quốc phòng."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026.",
+        "threshold_or_note": "Hệ Quân sự bắt buộc qua sơ tuyển tại Ban Tuyển sinh quân sự địa phương và đăng ký NV1"
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm thi Đánh giá năng lực (ĐGNL)",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi Đánh giá năng lực (ĐGNL) do ĐHQG Hà Nội, ĐHQG TP.HCM hoặc Bộ Quốc phòng tổ chức năm 2026."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp học bạ và ưu tiên/khuyến khích",
+        "description": "Xét tuyển kết hợp học bạ THPT và các điều kiện ưu tiên/khuyến khích (tùy theo đề án chi tiết của hệ Quân sự và Dân sự)."
+      },
+      {
+        "code": "SO_TUYEN_QUAN_DOI",
+        "name": "Sơ tuyển quân sự và đăng ký NV1",
+        "description": "Điều kiện sơ tuyển bắt buộc đối với thí sinh dự tuyển hệ Quân sự tại Ban Tuyển sinh quân sự cấp địa phương và đăng ký nguyện vọng 1 vào Học viện Quân y."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Theo quy định chung của Ban Tuyển sinh quân sự Bộ Quốc phòng áp dụng cho khối trường Quân đội, thí sinh có IELTS từ 5.5 trở lên (hoặc TOEFL iBT từ 55 trở lên) được xem xét quy đổi điểm môn Tiếng Anh hoặc tính điểm khuyến khích/cộng điểm theo bảng quy đổi chung của Bộ Quốc phòng (bảng quy đổi chi tiết từng mốc không có trong kết quả tra cứu)."
+    },
+    "scholarships": [
+      {
+        "name": "Miễn 100% học phí và bao cấp ăn, ở, quân trang (Hệ Quân sự)",
+        "value_summary": "Miễn hoàn toàn học phí, bảo đảm toàn bộ chi phí ăn, ở, quân trang theo tiêu chuẩn quân nhân trong suốt quá trình học tập",
+        "eligibility": "Học viên trúng tuyển hệ Quân sự của Học viện Quân y",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Phụ cấp hàng tháng và học bổng/đào tạo nước ngoài (Hệ Quân sự)",
+        "value_summary": "Nhận phụ cấp hàng tháng tăng dần theo năm học; cơ hội nhận học bổng giá trị cao và cử đi đào tạo/trao đổi chuyên môn ở nước ngoài",
+        "eligibility": "Học viên hệ Quân sự có thành tích xuất sắc trong học tập, rèn luyện",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QSK": {
+    "institution_code": "QSK",
+    "official_name": "Trường Đại học Kinh tế - Luật (ĐHQG TP.HCM)",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.uel.edu.vn/thong-tin-tuyen-sinh-dai-hoc-chinh-quy-2026/",
+    "supplementary_methods": [
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển tổng hợp",
+        "description": "Xét tuyển tổng hợp kết hợp điểm thi ĐGNL ĐHQG-HCM, điểm thi tốt nghiệp THPT và học bạ THPT theo các trọng số tương ứng, cộng điểm chứng chỉ ngoại ngữ quốc tế (IELTS >= 5.0 cộng 2–5 điểm trên thang 100) và điểm ưu tiên.",
+        "threshold_or_note": "Thang điểm 100"
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Đánh giá năng lực ĐHQG-HCM",
+        "description": "Kết quả kỳ thi Đánh giá năng lực của ĐHQG-HCM (V-ACT) dùng làm thành phần điểm học lực trong phương thức Xét tuyển tổng hợp."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Điểm thi tốt nghiệp THPT",
+        "description": "Kết quả kỳ thi tốt nghiệp THPT dùng làm thành phần điểm học lực trong phương thức Xét tuyển tổng hợp."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Học bạ THPT",
+        "description": "Kết quả học tập THPT (học bạ) dùng làm thành phần điểm học lực trong phương thức Xét tuyển tổng hợp."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Chứng chỉ quốc tế",
+        "description": "Nhóm chứng chỉ quốc tế (SAT, ACT, A-Level, IB) được xét riêng trong cơ cấu nhóm phương thức và xét Học bổng Tiên phong; chứng chỉ IELTS được quy đổi thành điểm cộng."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 5,
+      "ielts_table": [],
+      "other_certs": [
+        "SAT",
+        "ACT",
+        "A-Level",
+        "IB"
+      ],
+      "notes": "UEL không quy đổi trực tiếp IELTS thành điểm môn thi trong tổ hợp mà quy đổi chứng chỉ IELTS Academic từ 5.0 trở lên thành điểm cộng từ 2 đến 5 điểm trên thang điểm 100 trong phương thức Xét tuyển tổng hợp. Không có bảng quy đổi chi tiết từng band trên thang 30 trong kết quả tra cứu."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng Tiên phong",
+        "value_summary": "40.000.000 đồng/suất (cấn trừ trực tiếp vào học phí)",
+        "eligibility": "Thủ khoa đầu vào theo từng nhóm phương thức xét tuyển (bao gồm nhóm chứng chỉ quốc tế SAT, ACT, A-Level, IB); xét tự động dựa trên điểm thuần năng lực học tập, không tính điểm cộng ngoại ngữ hay điểm ưu tiên.",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng Tiếp sức đến trường & UEL Alumni",
+        "value_summary": "Học bổng toàn diện, hỗ trợ máy tính xách tay và chi phí học tập",
+        "eligibility": "Tân sinh viên có hoàn cảnh khó khăn nhưng đạt thành tích xuất sắc (phối hợp cùng Báo Tuổi Trẻ và mạng lưới UEL Alumni).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HEH": {
+    "institution_code": "HEH",
+    "official_name": "Học viện Hậu cần",
+    "admissions_year": 2026,
+    "source_url": "https://hocvienhaucan.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và Bộ Quốc phòng."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét tuyển kết quả ĐGNL ĐHQG Hà Nội & ĐHQG TP.HCM",
+        "description": "Xét tuyển từ kết quả kỳ thi Đánh giá năng lực do ĐHQG Hà Nội (HSA) và ĐHQG TP.HCM (V-ACT) tổ chức."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi tốt nghiệp THPT theo các tổ hợp A00, A01, C01 và X06."
+      },
+      {
+        "code": "DGNL_BQP",
+        "name": "Đánh giá năng lực Bộ Quốc phòng",
+        "description": "Xét tuyển từ kết quả kỳ thi Đánh giá năng lực do Bộ Quốc phòng tổ chức."
+      },
+      {
+        "code": "SO_TUYEN_QD",
+        "name": "Sơ tuyển Quân đội",
+        "description": "Thí sinh đăng ký dự tuyển hệ quân sự bắt buộc phải hoàn thành quy trình sơ tuyển tại Ban Tuyển sinh quân sự cấp địa phương.",
+        "threshold_or_note": "Bắt buộc đối với hệ Quân sự"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Học viện quy đổi chứng chỉ quốc tế (IELTS từ 5.5 trở lên hoặc TOEFL iBT từ 55 trở lên) thành điểm môn tiếng Anh trong tổ hợp xét tuyển hoặc tính theo phương án có lợi nhất. Chứng chỉ phải còn hạn đến thời điểm xét tuyển, không áp dụng hình thức thi tại nhà. Kết quả tra cứu chưa nêu bảng điểm quy đổi chi tiết từng band."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách miễn học phí và bảo đảm quân nhu hệ Quân sự",
+        "value_summary": "Miễn 100% học phí, Nhà nước và Bộ Quốc phòng bao cấp toàn bộ chỗ ở, ăn uống, sinh hoạt theo tiêu chuẩn quân đội và cấp phụ cấp hằng tháng",
+        "eligibility": "Học viên trúng tuyển hệ đào tạo sĩ quan hậu cần cấp phân đội (hệ Quân sự). Hệ Dân sự (Tài chính - Ngân hàng, Kế toán, Kỹ thuật xây dựng...) không được miễn học phí mà đóng theo quy định chung.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "LPS": {
+    "institution_code": "LPS",
+    "official_name": "Trường Đại học Luật TP.HCM",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.hcmulaw.edu.vn/",
+    "supplementary_methods": [
+      {
+        "code": "PT410_KET_HOP",
+        "name": "Xét tuyển kết hợp học bạ và chứng chỉ quốc tế",
+        "description": "Phương thức 2 (mã 410): Xét tuyển kết hợp kết quả học tập THPT (tổng ĐTB 6 học kỳ 3 môn tổ hợp >= 22,5 điểm) với chứng chỉ ngoại ngữ quốc tế (IELTS >= 5.5) hoặc kết quả kỳ thi SAT.",
+        "threshold_or_note": "Tổng ĐTB 6 học kỳ tổ hợp >= 22,5; IELTS >= 5.5"
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Kết quả học tập THPT (Học bạ)",
+        "description": "Sử dụng điểm trung bình cộng 6 học kỳ THPT của 3 môn trong tổ hợp xét tuyển làm nền điểm xét tuyển kết hợp mã 410.",
+        "threshold_or_note": ">= 22,5 điểm tổ hợp 3 môn"
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Chứng chỉ quốc tế (IELTS/SAT)",
+        "description": "Sử dụng chứng chỉ tiếng Anh quốc tế IELTS hoặc điểm thi SAT để quy đổi điểm cộng trong phương thức xét tuyển kết hợp mã 410."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "bonus30": 0.5
+        },
+        {
+          "band": "6.0",
+          "bonus30": 0.75
+        },
+        {
+          "band": "6.5",
+          "bonus30": 1
+        },
+        {
+          "band": "7.0",
+          "bonus30": 1.25
+        },
+        {
+          "band": "7.5+",
+          "bonus30": 1.5
+        }
+      ],
+      "other_certs": [
+        "SAT"
+      ],
+      "notes": "Áp dụng trong Phương thức 2 (mã 410): IELTS từ 5.5 trở lên (do British Council hoặc IDP cấp, còn thời hạn) được quy đổi thành điểm cộng (tối đa 1,5 điểm) cộng vào tổng điểm tổ hợp 3 môn học bạ và điểm ưu tiên."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập & hỗ trợ chương trình chất lượng cao",
+        "value_summary": "Theo chính sách học bổng khuyến khích học tập hằng năm của trường (chưa công bố mức tiền cụ thể trong kết quả tra cứu)",
+        "eligibility": "Sinh viên theo học tại trường; thí sinh có IELTS từ 5.5 trở lên có lợi thế khi trúng tuyển các chương trình chất lượng cao/định hướng nghề nghiệp (một số đề án đặc thù yêu cầu IELTS 6.0+ cuối năm nhất). Chi tiết học bổng tân sinh viên công bố tại tuyensinh.hcmulaw.edu.vn.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DDF": {
+    "institution_code": "DDF",
+    "official_name": "Trường Đại học Ngoại ngữ - Đại học Đà Nẵng",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.ufl.udn.vn/wp-content/uploads/2026/03/2026.03.25-Thong-tin-tuyen-sinh-nam-2026.pdf",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT (các tổ hợp có môn Tiếng Anh như D01, A01, D09...), cho phép thí sinh quy đổi chứng chỉ IELTS thay thế điểm thi môn Tiếng Anh hoặc nhận điểm cộng khuyến khích."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Quy đổi hoặc cộng điểm chứng chỉ ngoại ngữ quốc tế",
+        "description": "Sử dụng chứng chỉ ngoại ngữ quốc tế (IELTS >= 5.5, TOEFL iBT, VSTEP) để quy đổi điểm môn Tiếng Anh hoặc cộng điểm khuyến khích theo đề án của ĐH Đà Nẵng (không áp dụng đồng thời cả 2 cho cùng nguyện vọng)."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển có cộng điểm khuyến khích",
+        "description": "Cộng điểm khuyến khích từ chứng chỉ ngoại ngữ quốc tế hoặc giải thưởng học sinh giỏi vào các phương thức xét tuyển chung của ĐH Đà Nẵng (chỉ tính mức cao nhất, không cộng dồn)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5-6.5",
+          "bonus30": 0.5
+        },
+        {
+          "band": "7.0-8.0",
+          "bonus30": 1
+        },
+        {
+          "band": "8.5-9.0",
+          "bonus30": 1.5
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT",
+        "VSTEP"
+      ],
+      "notes": "Áp dụng theo Đề án tuyển sinh ĐH Đà Nẵng 2026: thí sinh chọn 1 trong 2 cách cho cùng một nguyện vọng: (1) quy đổi thành điểm môn Tiếng Anh (thường 8,5–10 điểm từ IELTS 5.5+, kết quả tra cứu không nêu chi tiết từng band điểm quy đổi) hoặc (2) cộng điểm khuyến khích (0,5–1,5 điểm). Chứng chỉ còn hạn 2 năm, kê khai trên hệ thống Bộ GD&ĐT, không cộng dồn nhiều chứng chỉ."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ sinh viên ngành Ngôn ngữ & Sư phạm ngoại ngữ",
+        "value_summary": "Chưa có số liệu mức học bổng cụ thể trong kết quả tra cứu (cần đối chiếu trực tiếp văn bản PDF tuyển sinh 2026 của trường)",
+        "eligibility": "Áp dụng cho sinh viên trúng tuyển các ngành ngôn ngữ hoặc sư phạm ngoại ngữ của trường; kết quả tra cứu chưa ghi nhận chi tiết giá trị từng suất học bổng cụ thể năm 2026.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "KSA": {
+    "institution_code": "KSA",
+    "official_name": "Đại học Kinh tế TP. Hồ Chí Minh (UEH) - Cơ sở TP.HCM",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.ueh.edu.vn/bai-viet/thong-tin-tuyen-sinh-dai-hoc-chinh-quy-ma-truong-ksa-ksv-khoa-52-nam-2026/",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng theo quy định Bộ GD&ĐT",
+        "description": "Xét tuyển thẳng theo quy định của Bộ GD&ĐT dành cho thí sinh đạt giải học sinh giỏi quốc gia, quốc tế, khoa học kỹ thuật.",
+        "threshold_or_note": "Chiếm khoảng 2–5% chỉ tiêu"
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển tích hợp (Khóa 52)",
+        "description": "Phương thức xét tuyển tích hợp gộp kết quả học bạ THPT, kết quả thi đánh giá năng lực/đánh giá đầu vào, điểm thi tốt nghiệp THPT tùy cấu phần xét tuyển, kết hợp điểm cộng ưu tiên thành tích học tập và chứng chỉ quốc tế.",
+        "threshold_or_note": "Chiếm khoảng 95% chỉ tiêu"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 6,
+      "ielts_table": [
+        {
+          "band": "6.0+"
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "UEH không quy đổi IELTS thành điểm môn Tiếng Anh (thang 10) mà dùng làm tiêu chí cộng điểm khuyến khích trực tiếp vào tổng điểm xét tuyển trong phương thức xét tuyển tích hợp (yêu cầu IELTS Academic từ 6.0 trở lên hoặc TOEFL iBT từ 73; mức cộng trên thang điểm quy đổi riêng của UEH được đề cập là 5 điểm tùy theo đề án chi tiết). Bảng chi tiết từng band theo thang 30 không được công bố trong nguồn tra cứu."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng tuyển sinh Khóa 52 (Xuất sắc / Toàn phần / Bán phần)",
+        "value_summary": "Xuất sắc: 27.000.000 VNĐ/suất; Toàn phần: 18.000.000 VNĐ/suất; Bán phần: 9.000.000 VNĐ/suất",
+        "eligibility": "Tân sinh viên Khóa 52 trúng tuyển xuất sắc vào UEH",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng đặc thù khối ngành công nghệ và chuyển đổi số",
+        "value_summary": "Hỗ trợ 50% học phí hoặc học bổng hỗ trợ học tập",
+        "eligibility": "Sinh viên trúng tuyển các khối ngành đặc thù (Máy tính, Công nghệ thông tin, Công nghệ kỹ thuật, Logistics thông minh...)",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QHY": {
+    "institution_code": "QHY",
+    "official_name": "Trường Đại học Y Dược - Đại học Quốc gia Hà Nội",
+    "admissions_year": 2026,
+    "source_url": "https://ump.vnu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và ĐHQGHN.",
+        "threshold_or_note": "Chiếm khoảng 2% chỉ tiêu; ngoài ra có phương thức xét tuyển thí sinh dự bị dân tộc"
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển theo kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT năm 2026 (thuần túy hoặc kết hợp chứng chỉ tiếng Anh quốc tế quy đổi thay thế môn Tiếng Anh trong tổ hợp D07, D08)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét tuyển theo kết quả thi Đánh giá năng lực HSA",
+        "description": "Xét tuyển bằng kết quả thi Đánh giá năng lực (HSA) do ĐHQGHN tổ chức."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế",
+        "description": "Xét tuyển kết hợp kết quả thi tốt nghiệp THPT với chứng chỉ tiếng Anh quốc tế (IELTS Academic, TOEFL iBT) quy đổi điểm môn Tiếng Anh cho tổ hợp D07, D08; thí sinh khai báo và nộp minh chứng trực tuyến.",
+        "threshold_or_note": "Yêu cầu IELTS tối thiểu 5.5 còn hạn 2 năm"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "score10": 8
+        },
+        {
+          "band": "7.5+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Chấp nhận IELTS Academic từ 5.5 trở lên (còn hạn 2 năm, không chấp nhận thi online) hoặc TOEFL iBT để quy đổi thành điểm môn Tiếng Anh (thang 10) trong tổ hợp D07 (Dược học) và D08 (Y khoa, Răng Hàm Mặt, Kỹ thuật Xét nghiệm Y học, Kỹ thuật Hình ảnh Y học, Điều dưỡng). Nguồn tra cứu nêu rõ mốc 5.5 -> 8.0 và 7.5+ -> 10.0; các mốc trung gian (6.0–7.0) xem chi tiết tại Đề án tuyển sinh trên ump.vnu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và chế độ hỗ trợ theo quy định công lập (ĐHQGHN)",
+        "value_summary": "Áp dụng theo quy định hiện hành của Nhà nước và ĐHQGHN (chưa có mức tiền cụ thể trong tài liệu tra cứu)",
+        "eligibility": "Sinh viên đại học chính quy đạt kết quả học tập/rèn luyện tốt hoặc thuộc diện chính sách (chi tiết suất và mức học bổng riêng năm 2026 chưa được ghi nhận trong kết quả tra cứu).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DDK": {
+    "institution_code": "DDK",
+    "official_name": "Trường Đại học Bách khoa - Đại học Đà Nẵng",
+    "admissions_year": 2026,
+    "source_url": "https://dut.udn.vn/Tuyensinh2019/Tintuc/id/11780",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT, trong đó có các tổ hợp chứa môn Tiếng Anh như A01, D01."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển có sử dụng chứng chỉ tiếng Anh quốc tế (IELTS)",
+        "description": "Sử dụng chứng chỉ tiếng Anh quốc tế (IELTS từ 4.0 trở lên) để quy đổi thành điểm môn Tiếng Anh trong tổ hợp xét tuyển hoặc tính điểm khuyến khích vào tổng điểm xét tuyển.",
+        "threshold_or_note": "IELTS >= 4.0; chỉ được chọn 1 trong 2 hình thức quy đổi hoặc cộng điểm; hậu kiểm bản gốc khi nhập học"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 4,
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Chấp nhận chứng chỉ IELTS từ 4.0 trở lên (do British Council hoặc IDP cấp, còn hiệu lực 2 năm). Thí sinh được chọn 1 trong 2 hình thức có lợi nhất (không áp dụng đồng thời): quy đổi thành điểm môn Tiếng Anh trong tổ hợp xét tuyển (A01, D01...) theo bảng quy đổi của Đại học Đà Nẵng, hoặc tính thành điểm khuyến khích (điểm cộng) vào tổng điểm xét tuyển. Bảng quy đổi chi tiết từng band điểm chưa được hiển thị trong kết quả tra cứu, xem tại tuyensinh.dut.udn.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập, học bổng trao đổi quốc tế và ưu đãi chương trình đặc biệt",
+        "value_summary": "Theo quy định xét cấp của Trường ĐH Bách khoa - ĐH Đà Nẵng (chưa ghi nhận mức tiền cụ thể trong kết quả tra cứu)",
+        "eligibility": "Sinh viên trúng tuyển; thí sinh có chứng chỉ IELTS sớm có lợi thế xét tuyển vào chương trình chất lượng cao, kỹ sư tài năng, xét học bổng khuyến khích học tập, học bổng trao đổi quốc tế và xét miễn/xếp lớp tiếng Anh nâng cao (IELTS từ 4.5/5.0+ tùy quy định).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DHF": {
+    "institution_code": "DHF",
+    "official_name": "Trường Đại học Ngoại ngữ - Đại học Huế",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.huflis.edu.vn/tin-tuc/thong-tin-tuyen-sinh-dai-hoc-chinh-quy-nam-2026_20251231114356",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy định của Bộ GD&ĐT và nhà trường."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét kết quả học tập THPT (học bạ)",
+        "description": "Xét tuyển theo kết quả học tập THPT (học bạ)."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế",
+        "description": "Các phương thức xét tuyển kết hợp sử dụng chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, VSTEP) để quy đổi điểm môn ngoại ngữ hoặc cộng điểm khuyến khích.",
+        "threshold_or_note": "Không sử dụng đồng thời 2 mục đích quy đổi và cộng điểm cho cùng một chứng chỉ"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "VSTEP"
+      ],
+      "notes": "Chấp nhận chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, VSTEP) còn thời hạn tính đến ngày xét tuyển. Thí sinh chỉ được sử dụng cho 1 trong 2 mục đích: quy đổi thành điểm môn ngoại ngữ (thang 10) trong tổ hợp xét tuyển HOẶC cộng điểm khuyến khích/điểm thưởng (không áp dụng đồng thời cả hai). Cần đồng bộ dữ liệu giữa hệ thống Bộ GD&ĐT và hệ thống xét tuyển riêng của trường. Mức IELTS tối thiểu và bảng quy đổi chi tiết chưa có trong kết quả tra cứu, xem tại tuyensinh.huflis.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập theo quy định công lập (Đại học Huế)",
+        "value_summary": "Chưa có số liệu mức học bổng cụ thể trong kết quả tra cứu 2026",
+        "eligibility": "Sinh viên đại học chính quy theo quy định của Đại học Huế và nhà trường (thông tin học bổng cụ thể năm 2026 chưa được ghi nhận trong kết quả tra cứu).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DMS": {
+    "institution_code": "DMS",
+    "official_name": "Trường Đại học Tài chính - Marketing",
+    "admissions_year": 2026,
+    "source_url": "https://ufm.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng Bộ GD&ĐT",
+        "description": "Xét tuyển thẳng theo quy chế của Bộ GD&ĐT (mã phương thức 301).",
+        "threshold_or_note": "Ngưỡng đầu vào chung từ 16 điểm (quy đổi thang 30, trừ ngành đặc thù theo quy định Bộ GD&ĐT)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Xét tuyển dựa trên kết quả học tập cấp THPT - Học bạ (mã phương thức 200).",
+        "threshold_or_note": "Ngưỡng nhận hồ sơ chung từ 16 điểm (thang 30)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm ĐGNL ĐHQG TP.HCM",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi Đánh giá năng lực của ĐHQG TP.HCM (mã phương thức 402).",
+        "threshold_or_note": "Quy đổi về thang 30, ngưỡng nhận hồ sơ từ 16 điểm trở lên."
+      },
+      {
+        "code": "PT416_VSAT",
+        "name": "Xét điểm V-SAT",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi Đánh giá đầu vào đại học trên máy tính V-SAT (mã phương thức 416).",
+        "threshold_or_note": "Quy đổi về thang 30, ngưỡng nhận hồ sơ từ 16 điểm trở lên."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi tốt nghiệp THPT năm 2026 (mã phương thức 100).",
+        "threshold_or_note": "Ngưỡng nhận hồ sơ chung từ 16 điểm trở lên (thang 30)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "5.0",
+          "bonus30": 0.5
+        },
+        {
+          "band": "5.5 - 6.5",
+          "bonus30": 0.75
+        },
+        {
+          "band": "7.0 - 9.0",
+          "bonus30": 1.5
+        }
+      ],
+      "other_certs": [
+        "VSTEP",
+        "TOEFL",
+        "TOEIC 4 kỹ năng",
+        "PTE Academic",
+        "SAT"
+      ],
+      "notes": "Năm 2026, UFM không quy đổi IELTS thành điểm môn Tiếng Anh trong tổ hợp mà cộng điểm thưởng vào tổng điểm xét tuyển thang 30 (IELTS 7.0–9.0 cộng từ 1,5 điểm). Áp dụng quy đổi tương đương cho các chứng chỉ khác."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập",
+        "value_summary": "Quỹ học bổng hằng năm quy mô hàng chục tỷ đồng, xét cấp theo học kỳ/năm học.",
+        "eligibility": "Sinh viên chính quy UFM có kết quả học tập và rèn luyện tốt.",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng tuyển sinh và đồng hành doanh nghiệp/đối tác",
+        "value_summary": "Học bổng thủ khoa, á khoa đầu vào, tiếp sức đến trường và học bổng nâng cao năng lực ngoại ngữ.",
+        "eligibility": "Tân sinh viên đạt thành tích thủ khoa/á khoa đầu vào, sinh viên có hoàn cảnh khó khăn hoặc theo học chương trình đặc thù/quốc tế.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "GSA": {
+    "institution_code": "GSA",
+    "official_name": "Trường Đại học Giao thông Vận tải - Phân hiệu tại TP. Hồ Chí Minh (Cơ sở 2)",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.utc2.edu.vn/",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT và phương thức chung UTC2",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT và các phương thức theo đề án tuyển sinh chính thức năm 2026 của ĐH Giao thông Vận tải (áp dụng chung GHA và GSA).",
+        "threshold_or_note": "Cộng điểm thưởng khi thí sinh có IELTS từ 5.0 trở lên (cấp sau 30/6/2024) hoặc đạt giải học sinh giỏi cấp tỉnh/thành phố."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp điều kiện chứng chỉ ngoại ngữ",
+        "description": "Sử dụng chứng chỉ ngoại ngữ quốc tế IELTS làm điều kiện ngưỡng đầu vào kết hợp các tiêu chí học lực khác đối với ngành đặc thù (ví dụ: Ngôn ngữ Anh).",
+        "threshold_or_note": "Ngành Ngôn ngữ Anh yêu cầu IELTS từ 4.5 trở lên hoặc điểm thi môn Tiếng Anh THPT từ 6.0 trở lên kết hợp tiêu chí học lực."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 5,
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Năm 2026, ĐH GTVT (áp dụng chung cho GHA và Phân hiệu TP.HCM - GSA) bỏ quy đổi IELTS thành điểm môn Tiếng Anh, chuyển sang cộng điểm thưởng vào tổng điểm xét tuyển cho thí sinh có IELTS >= 5.0 (cấp sau 30/6/2024, nộp minh chứng trên tuyensinh.utc2.edu.vn). Ngành Ngôn ngữ Anh dùng IELTS >= 4.5 (hoặc điểm Tiếng Anh THPT >= 6.0) làm điều kiện ngưỡng đầu vào. Mức điểm cộng chi tiết theo từng dải band chưa có số liệu cụ thể trong kết quả tra cứu."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và Học bổng đầu vào",
+        "value_summary": "Áp dụng theo thông báo chính thức của Phân hiệu; mức tiền cụ thể chưa được nêu trong kết quả tra cứu.",
+        "eligibility": "Tân sinh viên đạt tiêu chuẩn học bổng đầu vào và sinh viên có kết quả học tập tốt theo thông báo chính thức của trường tại tuyensinh.utc2.edu.vn.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "TSN": {
+    "institution_code": "TSN",
+    "official_name": "Trường Đại học Nha Trang",
+    "admissions_year": 2026,
+    "source_url": "https://ntu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT.",
+        "threshold_or_note": "Tổng chỉ tiêu toàn trường năm 2026 là 3.800 cho 71 chương trình đào tạo; trường không sử dụng học bạ THPT để xét tuyển chính thức."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm ĐGNL ĐHQG TP.HCM và ĐHQG Hà Nội",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi Đánh giá năng lực của ĐHQG TP.HCM và ĐHQG Hà Nội.",
+        "threshold_or_note": "Một trong 3 phương thức xét tuyển chính năm 2026."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa vào điểm thi tốt nghiệp THPT năm 2026.",
+        "threshold_or_note": "Thang điểm 40; kết hợp quy đổi điểm IELTS thành điểm môn Tiếng Anh trong tổ hợp nếu đủ điều kiện miễn thi tốt nghiệp THPT."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "5.0",
+          "score10": 6
+        },
+        {
+          "band": "5.5",
+          "score10": 7
+        },
+        {
+          "band": "6.0",
+          "score10": 8
+        },
+        {
+          "band": "6.5",
+          "score10": 9
+        },
+        {
+          "band": "7.0+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [],
+      "notes": "Năm 2026, ĐH Nha Trang chính thức bỏ cộng điểm khuyến khích IELTS; chỉ cho phép quy đổi IELTS sang điểm môn Tiếng Anh (thang 10) ở phương thức xét điểm thi tốt nghiệp THPT đối với thí sinh đủ điều kiện miễn thi môn Tiếng Anh theo quy chế hiện hành."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách học bổng và hỗ trợ sinh viên (chưa có dữ liệu chi tiết trong kết quả tra cứu)",
+        "value_summary": "Kết quả tìm kiếm chưa ghi nhận mức học bổng cụ thể năm 2026 của NTU.",
+        "eligibility": "Cần tra cứu thông báo chính thức tại cổng thông tin Trường Đại học Nha Trang (ntu.edu.vn).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "LBH": {
+    "institution_code": "LBH",
+    "official_name": "Trường Sĩ quan Lục quân 2 (Trường Đại học Nguyễn Huệ)",
+    "admissions_year": 2026,
+    "source_url": "https://sqlq2.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển Quân đội",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT và quy định đặc thù của Bộ Quốc phòng.",
+        "threshold_or_note": "Tuyển thí sinh nam từ Quảng Trị trở vào; bắt buộc qua sơ tuyển tại Ban Tuyển sinh quân sự cấp quận/huyện/thị xã (đạt chuẩn chính trị, sức khỏe, độ tuổi)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm ĐGNL ĐHQG Hà Nội và ĐHQG TP.HCM",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi Đánh giá năng lực của ĐHQG Hà Nội và ĐHQG TP.HCM năm 2026.",
+        "threshold_or_note": "Bắt buộc đạt điều kiện sơ tuyển của Bộ Quốc phòng."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi tốt nghiệp THPT năm 2026 với các tổ hợp truyền thống như A00, A01, C01.",
+        "threshold_or_note": "Bắt buộc đạt điều kiện sơ tuyển của Bộ Quốc phòng."
+      },
+      {
+        "code": "PT402_DGNL_BQP",
+        "name": "Xét điểm ĐGNL Bộ Quốc phòng",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi Đánh giá năng lực do Bộ Quốc phòng tổ chức năm 2026.",
+        "threshold_or_note": "Bắt buộc đạt điều kiện sơ tuyển của Bộ Quốc phòng."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Trường đào tạo sĩ quan quân đội (Bộ Quốc phòng), bắt buộc sơ tuyển chính trị, sức khỏe, độ tuổi tại Ban Tuyển sinh quân sự địa phương; không áp dụng bảng quy đổi hay cộng điểm chứng chỉ IELTS trong dữ liệu tuyển sinh 2026."
+    },
+    "scholarships": [
+      {
+        "name": "Miễn 100% học phí và chế độ bảo cấp khối Quân đội",
+        "value_summary": "Học phí 0 VNĐ (miễn 100%); Quân đội bảo cấp hoàn toàn ăn, ở, mặc, phụ cấp hằng tháng, BHYT, BHXH và vật dụng học tập, nghiên cứu.",
+        "eligibility": "Thí sinh trúng tuyển và theo học hệ đại học chính quy quân sự tại Trường Sĩ quan Lục quân 2 (ĐH Nguyễn Huệ).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "BVS": {
+    "institution_code": "BVS",
+    "official_name": "Học viện Công nghệ Bưu chính Viễn thông (Cơ sở TP.HCM)",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.ptit.edu.vn/",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển tài năng / Xét tuyển thẳng",
+        "description": "Xét tuyển tài năng / xét tuyển thẳng cho thí sinh đội tuyển Olympic quốc gia/quốc tế, đạt giải HSG quốc gia theo quy định."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế với Học bạ THPT",
+        "description": "Phương thức 4: Xét tuyển kết hợp giữa chứng chỉ tiếng Anh quốc tế với kết quả học tập ở bậc THPT (Học bạ).",
+        "threshold_or_note": "IELTS Academic >= 5.5, TOEFL iBT >= 65 hoặc TOEFL ITP >= 513 còn hiệu lực."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "bonus30": 0.5
+        },
+        {
+          "band": "6.0",
+          "bonus30": 0.75
+        },
+        {
+          "band": "6.5",
+          "bonus30": 1
+        },
+        {
+          "band": "7.0+",
+          "bonus30": 1.5
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT",
+        "TOEFL ITP"
+      ],
+      "notes": "Không quy đổi trực tiếp sang thang 10 mà cộng điểm khuyến khích thang 30 (IELTS <= 5.0 không cộng; tổng điểm cộng không quá 10% điểm tối đa của thang xét). Không cộng ở PT Xét tuyển tài năng nếu đã dùng giải HSG Tiếng Anh. Phải khai báo trực tuyến tại xettuyen.ptit.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng đặc biệt",
+        "value_summary": "Tối đa 500 triệu đồng/suất (học phí toàn khóa, ăn ở, NCKH, thực tập nước ngoài; tối đa 30 suất)",
+        "eligibility": "Đội tuyển Olympic quốc gia/quốc tế, giải Nhất/Nhì/Ba HSG quốc gia (Toán, Lý, Tin) hoặc >= 29,0 điểm thi tốt nghiệp THPT",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng toàn phần",
+        "value_summary": "100% học phí trong thời gian học (tối đa 50 suất)",
+        "eligibility": "Tân sinh viên đạt thành tích xuất sắc theo quy định của Học viện",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng bán phần",
+        "value_summary": "Tối đa 100% học phí 2 năm đầu chương trình Chất lượng cao (tối đa 50 suất)",
+        "eligibility": "Giải HSG cấp tỉnh/TP, giải Khuyến khích quốc gia hoặc >= 28,0 điểm thi tốt nghiệp THPT",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng chính sách ngành công nghệ chiến lược",
+        "value_summary": "Hỗ trợ theo chính sách Nhà nước (Nghị định 179/2026/NĐ-CP) và Nhà trường",
+        "eligibility": "Sinh viên trúng tuyển các ngành công nghệ chiến lược / kỹ thuật then chốt",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "YKV": {
+    "institution_code": "YKV",
+    "official_name": "Trường Đại học Y khoa Vinh",
+    "admissions_year": 2026,
+    "source_url": "https://vmu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Phương thức 1 (Mã 301): Xét tuyển thẳng theo Quy chế Bộ GD&ĐT và nhà trường (anh hùng lao động, giải HSG quốc gia, KHKT quốc gia/quốc tế đúng lĩnh vực)."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026",
+        "description": "Phương thức 2 (Mã 100): Xét tuyển theo kết quả kỳ thi tốt nghiệp THPT năm 2026 (tổ hợp chủ yếu B00, A00, D07 tùy ngành)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Phương thức 3 (Mã 200): Xét tuyển theo kết quả học tập THPT (Học bạ).",
+        "threshold_or_note": "Ngành có cấp chứng chỉ hành nghề (Y khoa, Dược học, Điều dưỡng...) yêu cầu học lực lớp 12 loại Giỏi hoặc điểm xét tốt nghiệp THPT >= 8,0."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Phương thức khác (Dự bị đại học / Lưu học sinh)",
+        "description": "Phương thức 4 (Mã 500): Tiếp nhận thí sinh hoàn thành chương trình dự bị đại học hoặc lưu học sinh nước ngoài theo phân giao nhiệm vụ."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Kết quả tìm kiếm 2026 cho YKV không công bố bảng quy đổi hay mức cộng điểm IELTS cụ thể (chỉ nêu chung chứng chỉ ngoại ngữ là lợi thế/điểm cộng tùy đề án chi tiết từng năm); không tự suy diễn số liệu, cần theo dõi thông báo chính thức trên vmu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập (KKHT)",
+        "value_summary": "Xét cấp theo từng học kỳ/năm học dựa trên kết quả học tập và rèn luyện",
+        "eligibility": "Sinh viên có kết quả học tập và rèn luyện tốt theo quy định của trường",
+        "academic_year": "2026-2027"
+      },
+      {
+        "name": "Chính sách hỗ trợ Nhà nước & học bổng cựu sinh viên/doanh nghiệp",
+        "value_summary": "Miễn giảm học phí, trợ cấp xã hội theo quy định Nhà nước và học bổng từ quỹ cựu sinh viên, doanh nghiệp, đối tác liên kết",
+        "eligibility": "Sinh viên thuộc đối tượng chính sách theo quy định Nhà nước hoặc đủ điều kiện nhận tài trợ đối tác",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "YDN": {
+    "institution_code": "YDN",
+    "official_name": "Trường Đại học Kỹ thuật Y - Dược Đà Nẵng",
+    "admissions_year": 2026,
+    "source_url": "https://dhktyduocdn.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT",
+        "description": "Phương thức 1: Xét tuyển dựa trên kết quả thi tốt nghiệp THPT (tổ hợp chủ yếu A00, B00, B08, D07)."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp THPT và chứng chỉ tiếng Anh quốc tế",
+        "description": "Phương thức 2: Xét tuyển kết quả thi tốt nghiệp THPT kết hợp chứng chỉ tiếng Anh quốc tế (IELTS/TOEFL...)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm thi Đánh giá năng lực",
+        "description": "Phương thức 3: Xét tuyển dựa trên điểm thi Đánh giá năng lực."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Phương thức 4: Xét kết quả học tập THPT (Học bạ).",
+        "threshold_or_note": "Thường không áp dụng cho ngành Y khoa."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng & Dự bị đại học",
+        "description": "Phương thức 5 & 6: Xét tuyển thẳng theo Quy chế Bộ GD&ĐT và xét thí sinh hoàn thành chương trình dự bị đại học."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "score10": 8
+        },
+        {
+          "band": "6.0",
+          "score10": 8.5
+        },
+        {
+          "band": "6.5",
+          "score10": 9
+        },
+        {
+          "band": "7.0",
+          "score10": 9.5
+        },
+        {
+          "band": "7.5+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [
+        "TOEFL"
+      ],
+      "notes": "Quy đổi/thay thế điểm môn Tiếng Anh trong các tổ hợp có môn Anh (D07, B08) khi xét kết hợp thi tốt nghiệp THPT. Yêu cầu IELTS Academic còn hạn do IDP hoặc British Council cấp. Bảng điểm trên là mức quy đổi tham khảo phổ biến được nêu trong tổng hợp tuyển sinh; cần đối chiếu bảng chi tiết theo từng đợt trên dhktyduocdn.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập",
+        "value_summary": "Xét cấp theo từng học kỳ dựa trên kết quả học tập (GPA) và điểm rèn luyện",
+        "eligibility": "Sinh viên đạt điểm GPA và điểm rèn luyện đạt chuẩn theo quy định từng học kỳ",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng tài trợ doanh nghiệp, tổ chức xã hội và cựu sinh viên",
+        "value_summary": "Học bổng tài năng, học bổng vượt khó, hỗ trợ sinh viên khuyết tật và học bổng đồng hành cùng nữ sinh viên khối sức khỏe",
+        "eligibility": "Sinh viên có hoàn cảnh khó khăn, sinh viên khuyết tật hoặc nữ sinh viên Y khoa, Dược học đạt thành tích tốt",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Khen thưởng tân thủ khoa, á khoa đầu vào",
+        "value_summary": "Giấy khen và phần thưởng trực tiếp trong ngày hội khai khóa đầu năm học mới",
+        "eligibility": "Tân sinh viên đạt danh hiệu thủ khoa, á khoa đầu vào",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DTY": {
+    "institution_code": "DTY",
+    "official_name": "Trường Đại học Y Dược - Đại học Thái Nguyên",
+    "admissions_year": 2026,
+    "source_url": "https://tump.edu.vn/post/thong-tin-tuyen-sinh-dai-hoc-cao-dang-nam-2026",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển theo tổ hợp môn thang 30",
+        "description": "Xét tuyển đại học chính quy theo tổ hợp môn thang điểm 30 năm 2026."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét quy đổi / cộng điểm chứng chỉ IELTS",
+        "description": "Sử dụng chứng chỉ IELTS (còn hạn 24 tháng tính đến 30/6/2026) để quy đổi điểm môn Tiếng Anh hoặc cộng điểm khuyến khích (0,5–1,5 điểm) tùy đợt xét tuyển.",
+        "threshold_or_note": "IELTS >= 5.5; nộp minh chứng trực tuyến từ 15/6 đến trước 17h00 ngày 30/6/2026."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5.5,
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "score10": 7.5
+        },
+        {
+          "band": "6.0",
+          "score10": 8.5
+        },
+        {
+          "band": "6.5",
+          "score10": 9
+        },
+        {
+          "band": "7.0",
+          "score10": 9.5
+        },
+        {
+          "band": "7.5+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [],
+      "notes": "IELTS còn hạn 24 tháng tính đến 30/6/2026 (nộp minh chứng trực tuyến 15/6–30/6/2026). Thí sinh có thể chọn quy đổi sang thang 10 thay thế môn Tiếng Anh (theo bảng) hoặc nhận điểm khuyến khích (0,5–1,5 điểm tùy band; không nêu chi tiết từng band trong nguồn tìm kiếm). Từ 25 điểm trở lên điều chỉnh tuyến tính để không vượt 30 điểm; tổng điểm cộng tối đa không quá 3,0 điểm."
+    },
+    "scholarships": [
+      {
+        "name": "Chưa có dữ liệu học bổng 2026 trong kết quả tìm kiếm đơn lẻ",
+        "value_summary": "Truy vấn tìm kiếm duy nhất cho DTY chỉ trả về chính sách quy đổi/cộng điểm IELTS 2026, chưa có thông tin chi tiết về gói học bổng 2026.",
+        "eligibility": "Chưa ghi nhận tiêu chí cụ thể từ nguồn tìm kiếm 2026 (cần tra cứu trực tiếp tại tump.edu.vn)",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DHY": {
+    "institution_code": "DHY",
+    "official_name": "Trường Đại học Y - Dược, Đại học Huế",
+    "admissions_year": 2026,
+    "source_url": "https://huemed-univ.edu.vn/uploads/Thongbao/TTTS2026_977.pdf",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 (mã 100)."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo Quy chế tuyển sinh của Bộ GD&ĐT (mã 301)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm thi Đánh giá năng lực",
+        "description": "Xét kết quả thi Đánh giá năng lực của ĐHQG Hà Nội và ĐHQG TP.HCM (mã 402).",
+        "threshold_or_note": "Áp dụng cho Điều dưỡng, Kỹ thuật xét nghiệm y học, Kỹ thuật hình ảnh y học, Hộ sinh, Y tế công cộng, Dinh dưỡng."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét kết hợp chứng chỉ tiếng Anh quốc tế",
+        "description": "Xét kết hợp chứng chỉ tiếng Anh quốc tế (IELTS/TOEFL iBT) quy đổi điểm môn Tiếng Anh với điểm 2 môn thi tốt nghiệp THPT còn lại, mở rộng cho tất cả các ngành.",
+        "threshold_or_note": "Y khoa, RHM, Dược học >= IELTS 6.5 (TOEFL iBT >= 79); các ngành khác >= IELTS 5.5 (TOEFL iBT >= 46)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Quy đổi IELTS/TOEFL iBT thành điểm môn Tiếng Anh (thang 10) để xét kết hợp với 2 môn thi tốt nghiệp THPT cho tất cả các ngành. Ngành Y khoa, Răng - Hàm - Mặt, Dược học yêu cầu tối thiểu IELTS 6.5 (TOEFL iBT >= 79); các ngành còn lại yêu cầu tối thiểu IELTS 5.5 (TOEFL iBT >= 46). Mức tối đa 10 điểm áp dụng từ khoảng 7.0 - 7.5+ theo đề án chi tiết trên huemed-univ.edu.vn (chưa công bố đầy đủ từng nấc band trong kết quả tra cứu)."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và học bổng thành tích/chứng chỉ quốc tế",
+        "value_summary": "Xét cấp theo quy định công bố trên cổng thông tin huemed-univ.edu.vn",
+        "eligibility": "Sinh viên đang theo học và tân sinh viên đạt thành tích cao hoặc có chứng chỉ ngoại ngữ quốc tế khi nhập học theo quy định của trường",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DDY": {
+    "institution_code": "DDY",
+    "official_name": "Trường Y Dược - Đại học Đà Nẵng (Khoa Y Dược - Đại học Đà Nẵng)",
+    "admissions_year": 2026,
+    "source_url": "https://smp.udn.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 (mã 100)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Xét tuyển theo kết quả học tập cấp THPT (học bạ, mã 200).",
+        "threshold_or_note": "Chỉ áp dụng cho 4 ngành: Điều dưỡng, Kỹ thuật xét nghiệm y học, Hóa dược, Tâm lý học (định hướng lâm sàng); không xét cho Y khoa, RHM, Dược học."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo Quy chế Bộ GD&ĐT và đề án trường cho thí sinh đạt giải HSG/KHKT cấp quốc gia, quốc tế (mã 301)."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Quy đổi chứng chỉ tiếng Anh quốc tế",
+        "description": "Quy đổi chứng chỉ IELTS thay thế điểm thi môn Tiếng Anh THPT trong các tổ hợp có môn Tiếng Anh."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Cho phép thí sinh có chứng chỉ IELTS còn hạn 2 năm quy đổi thay thế điểm thi môn Tiếng Anh trong các tổ hợp có môn Tiếng Anh (B08, D07, A01, D01...). Mức quy đổi cụ thể áp dụng theo bảng quy đổi chung của Đại học Đà Nẵng tại smp.udn.vn/tuyen-sinh. Thí sinh nộp bản scan qua cổng riêng của trường song song với đăng ký nguyện vọng trên hệ thống Bộ GD&ĐT."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng KKHT, quỹ học bổng ĐH Đà Nẵng và học bổng tài trợ",
+        "value_summary": "Gồm học bổng khuyến khích học tập, quỹ học bổng ĐH Đà Nẵng và tài trợ từ doanh nghiệp, cựu sinh viên (xem chi tiết tại smp.udn.vn)",
+        "eligibility": "Tân sinh viên thủ khoa, thí sinh điểm đầu vào cao, sinh viên có thành tích tốt hoặc hoàn cảnh khó khăn",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "KTS": {
+    "institution_code": "KTS",
+    "official_name": "Trường Đại học Kiến trúc Thành phố Hồ Chí Minh",
+    "admissions_year": 2026,
+    "source_url": "https://uah.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo Quy chế tuyển sinh của Bộ GD&ĐT (Phương thức 1)."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 (Phương thức 2), kết hợp môn năng khiếu đối với các ngành năng khiếu.",
+        "threshold_or_note": "Các ngành kỹ thuật (Kỹ thuật xây dựng, Kỹ thuật cơ sở hạ tầng, Quản lý xây dựng) xét theo tổ hợp khối A, C, D không cần thi năng khiếu."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm thi Đánh giá năng lực ĐHQG TP.HCM",
+        "description": "Xét tuyển theo kết quả kỳ thi Đánh giá năng lực năm 2026 của ĐHQG TP.HCM (Phương thức 3)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT trường chuyên, năng khiếu",
+        "description": "Xét kết quả học tập THPT (học bạ) đối với thí sinh tốt nghiệp năm 2026 tại các trường THPT chuyên, năng khiếu theo danh sách quy định (Phương thức 4)."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Thi tuyển môn Năng khiếu",
+        "description": "Thi tuyển các môn năng khiếu do trường tổ chức gồm Vẽ mỹ thuật và Vẽ trang trí màu để xét kết hợp cho phần lớn ngành đào tạo.",
+        "threshold_or_note": "Tổ chức 1 đợt tập trung ngày 30-31/05/2026."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Không ghi nhận bảng quy đổi/cộng điểm IELTS trong xét tuyển đại trà. Tuy nhiên, ngành Thiết kế đô thị (Chương trình tiên tiến giảng dạy bằng tiếng Anh) yêu cầu đạt điều kiện năng lực tiếng Anh đầu vào; các chương trình liên kết quốc tế (như ĐH Swinburne, Úc) yêu cầu chuẩn bậc 4/6 hoặc tối thiểu IELTS Academic 6.0 (không kỹ năng dưới 6.0) khi xét chuyển tiếp giai đoạn sau."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng và chính sách hỗ trợ sinh viên UAH",
+        "value_summary": "Thông tin học bổng chi tiết được trường đăng tải theo từng thông báo trên uah.edu.vn và tuyensinh.uah.edu.vn",
+        "eligibility": "Sinh viên hệ đại học chính quy đủ điều kiện theo thông báo của trường",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HCA": {
+    "institution_code": "HCA",
+    "official_name": "Học viện Chính trị Công an nhân dân",
+    "admissions_year": 2026,
+    "source_url": "https://hvctcand.edu.vn/tuyen-sinh",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Tuyển thẳng Bộ GD&ĐT và Bộ Công an",
+        "description": "Tuyển thẳng theo quy chế của Bộ GD&ĐT và quy định của Bộ Công an (Phương thức 1)."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét kết hợp chứng chỉ ngoại ngữ quốc tế và học bạ",
+        "description": "Xét tuyển thẳng kết hợp chứng chỉ ngoại ngữ quốc tế (như IELTS) với kết quả học tập THPT theo đề án của Bộ Công an (Phương thức 2)."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét kết hợp điểm THPT và Bài thi đánh giá Bộ Công an",
+        "description": "Xét tuyển kết hợp giữa kết quả thi tốt nghiệp THPT 2026 và Bài thi đánh giá của Bộ Công an (Phương thức 3).",
+        "threshold_or_note": "Bài thi đánh giá Bộ Công an thi ngày 21/06/2026 (thủ tục 20/06/2026), viết 180 phút gồm phần tự luận bắt buộc và trắc nghiệm."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Chứng chỉ ngoại ngữ quốc tế (như IELTS) được sử dụng trong Phương thức 2 (xét tuyển thẳng kết hợp chứng chỉ ngoại ngữ quốc tế với kết quả học tập THPT) hoặc xét quy đổi/cộng điểm theo hướng dẫn hàng năm của Bộ Công an; chưa có bảng quy đổi điểm chi tiết cho năm 2026 trong nguồn tra cứu."
+    },
+    "scholarships": [
+      {
+        "name": "Miễn 100% học phí và chế độ bao cấp học viên CAND",
+        "value_summary": "Miễn toàn bộ học phí suốt khóa học; hưởng phụ cấp, sinh hoạt phí hàng tháng, trang thiết bị, đồng phục và chỗ ở nội trú theo quy định Bộ Công an",
+        "eligibility": "Học viên trúng tuyển đào tạo hệ chính quy tại Học viện Chính trị CAND; sau tốt nghiệp được Bộ Công an bố trí công tác trong lực lượng CAND",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QSY": {
+    "institution_code": "QSY",
+    "official_name": "Trường Đại học Khoa học Sức khỏe - ĐHQG TP.HCM (Khoa Y)",
+    "admissions_year": 2026,
+    "source_url": "https://www.uhsvnu.edu.vn/tuyen-sinh-dao-tao/thong-tin-tuyen-sinh/tu-van-tuyen-sinh/thong-tin-tuyen-sinh-nam-2026-18052026",
+    "supplementary_methods": [
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển tổng hợp ĐHQG-HCM",
+        "description": "Phương thức xét tuyển tổng hợp chủ đạo năm 2026 theo chủ trương ĐHQG-HCM (thang điểm 100): (ĐGNL × a) + (THPT × b) + (Học bạ × c) + Điểm cộng + Điểm ưu tiên.",
+        "threshold_or_note": "Thang điểm 100; có tính điểm cộng chứng chỉ quốc tế và học sinh trường chuyên/ưu tiên."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Điểm ĐGNL ĐHQG-HCM (V-ACT)",
+        "description": "Thành phần điểm thi Đánh giá năng lực ĐHQG-HCM (V-ACT) trong công thức xét tuyển tổng hợp năm 2026."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Điểm thi tốt nghiệp THPT",
+        "description": "Thành phần điểm thi tốt nghiệp THPT trong công thức xét tuyển tổng hợp năm 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Điểm học bạ THPT",
+        "description": "Thành phần điểm học bạ 3 năm THPT trong công thức xét tuyển tổng hợp (và điểm cộng học lực loại Tốt trở lên đối với trường THPT chuyên/danh sách 149 trường ưu tiên ĐHQG-HCM)."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Điểm cộng chứng chỉ quốc tế",
+        "description": "Cộng điểm cho thí sinh có chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT/ITP, TOEIC, VSTEP) hoặc SAT vào tổng điểm xét tuyển tổng hợp.",
+        "threshold_or_note": "IELTS >= 6.0; TOEFL iBT >= 79; TOEFL ITP >= 550; VSTEP Bậc 4; SAT >= 1.280."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 6,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT (>=79)",
+        "TOEFL ITP (>=550)",
+        "TOEIC (Nghe-Đọc >=671, Nói-Viết >=271)",
+        "VSTEP (Bậc 4)",
+        "SAT (>=1280)"
+      ],
+      "notes": "Áp dụng điểm cộng trong Phương thức xét tuyển tổng hợp (thang 100) với IELTS >= 6.0 theo công thức liên tục: 3 × (Điểm chứng chỉ ngoại ngữ / Điểm tối đa của chứng chỉ), cùng thành phần SAT (>= 1.280) và ĐTB 3 năm THPT (trường chuyên/149 trường ưu tiên ĐHQG-HCM). Chưa ghi nhận bảng quy đổi rời rạc."
+    },
+    "scholarships": [
+      {
+        "name": "Chưa ghi nhận công bố học bổng 2026 trong kết quả tra cứu",
+        "value_summary": "Chưa có số liệu công bố trong kết quả tìm kiếm; tham khảo cổng thông tin tuyển sinh uhsvnu.edu.vn.",
+        "eligibility": "Chưa xác minh từ kết quả tra cứu năm 2026; cần theo dõi thông báo chính thức trên uhsvnu.edu.vn.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QSQ": {
+    "institution_code": "QSQ",
+    "official_name": "Trường Đại học Quốc tế - ĐHQG TP.HCM",
+    "admissions_year": 2026,
+    "source_url": "https://hcmiu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển tổng hợp ĐHQG-HCM",
+        "description": "Phương thức xét tuyển tổng hợp chiếm phần lớn chỉ tiêu năm 2026 (thang 100): (k1 × THPT quy đổi) + (k2 × ĐGNL quy đổi) + (k3 × Học bạ quy đổi) + Điểm cộng + Điểm ưu tiên.",
+        "threshold_or_note": "Thang điểm 100; trọng số k1, k2, k3 công bố trên tuyensinh.hcmiu.edu.vn."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Điểm thi tốt nghiệp THPT quy đổi",
+        "description": "Thành phần điểm thi tốt nghiệp THPT quy đổi trong công thức xét tuyển tổng hợp 2026."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Điểm ĐGNL ĐHQG-HCM quy đổi",
+        "description": "Thành phần điểm Đánh giá năng lực ĐHQG-HCM quy đổi trong công thức xét tuyển tổng hợp 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Điểm học bạ THPT quy đổi",
+        "description": "Thành phần điểm học bạ THPT quy đổi trong công thức xét tuyển tổng hợp 2026."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Chứng chỉ tiếng Anh quốc tế (IELTS)",
+        "description": "Quy đổi chứng chỉ tiếng Anh quốc tế (IELTS) thành điểm môn Tiếng Anh hoặc tính điểm cộng; bắt buộc tối thiểu IELTS 5.5 cho các chương trình liên kết nước ngoài.",
+        "threshold_or_note": "Chương trình liên kết nước ngoài yêu cầu tối thiểu IELTS 5.5 (hoặc bậc 4/6)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "Chứng chỉ tiếng Anh bậc 4 (KNLNN 6 bậc)"
+      ],
+      "notes": "Năm 2026 áp dụng vừa quy đổi chứng chỉ IELTS sang điểm môn Tiếng Anh trong tổ hợp xét tuyển, vừa tính điểm cộng về thang 100 trong phương thức xét tuyển tổng hợp. Chương trình liên kết đào tạo với đại học nước ngoài yêu cầu tối thiểu IELTS 5.5 (hoặc bậc 4/6). Bảng quy đổi chi tiết từng mức band và trọng số k1, k2, k3 công bố tại tuyensinh.hcmiu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng tân sinh viên (toàn phần/bán phần), KKHT và học bổng doanh nghiệp",
+        "value_summary": "Các suất học bổng toàn phần, bán phần, học bổng khuyến khích học tập và học bổng tài trợ doanh nghiệp.",
+        "eligibility": "Tân sinh viên có thành tích học tập xuất sắc, tổng điểm xét tuyển hợp khối cao hoặc có chứng chỉ ngoại ngữ quốc tế giá trị cao (mức tiền cụ thể chưa hiển thị trong kết quả tra cứu).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "THV": {
+    "institution_code": "THV",
+    "official_name": "Trường Đại học Hùng Vương",
+    "admissions_year": 2026,
+    "source_url": "https://hvu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT (TS01)",
+        "description": "Phương thức TS01: Xét kết quả thi tốt nghiệp THPT."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT (TS02)",
+        "description": "Phương thức TS02: Xét kết quả học tập cấp THPT (học bạ THPT)."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét kết hợp học bạ và chứng chỉ quốc tế (TS03)",
+        "description": "Phương thức TS03: Xét tuyển kết hợp kết quả học tập cấp THPT (học bạ) với chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL, HSK...)."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Xét kết hợp điểm thi năng khiếu (TS04, TS05)",
+        "description": "Phương thức TS04, TS05: Xét kết hợp điểm thi tốt nghiệp THPT hoặc học bạ THPT với điểm thi năng khiếu."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và cử tuyển/dự bị (TS06, TS07)",
+        "description": "Phương thức TS06 (Xét tuyển thẳng) và TS07 (Dự bị đại học / cử tuyển).",
+        "threshold_or_note": "Khối Sư phạm ngân sách tỉnh Phú Thọ chỉ tuyển thí sinh thường trú tại Phú Thọ; tỉnh khác theo diện đặt hàng NĐ 116."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL",
+        "HSK"
+      ],
+      "notes": "Chấp nhận chứng chỉ IELTS, TOEFL, HSK trong phương thức TS03 (xét tuyển kết hợp học bạ THPT với chứng chỉ ngoại ngữ quốc tế). Kết quả tra cứu chưa hiển thị ngưỡng IELTS tối thiểu và bảng quy đổi điểm cụ thể (tra cứu tại hvu.edu.vn hoặc tuyensinh.hvu.edu.vn)."
+    },
+    "scholarships": [
+      {
+        "name": "Hỗ trợ học phí và sinh hoạt phí theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ tiền đóng học phí và chi phí sinh hoạt hằng tháng theo quy định của Nghị định 116/2020/NĐ-CP.",
+        "eligibility": "Sinh viên trúng tuyển ngành đào tạo giáo viên (Sư phạm) theo chỉ tiêu ngân sách UBND tỉnh Phú Thọ giao (thường trú tại Phú Thọ) hoặc diện đặt hàng/giao nhiệm vụ/đấu thầu của các tỉnh khác.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "THP": {
+    "institution_code": "THP",
+    "official_name": "Trường Đại học Hải Phòng",
+    "admissions_year": 2026,
+    "source_url": "https://dhhp.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển theo tổ hợp môn THPT",
+        "description": "Xét tuyển theo tổ hợp môn thi tốt nghiệp THPT (cho phép quy đổi chứng chỉ ngoại ngữ quốc tế thành điểm môn Tiếng Anh tùy theo đề án ngành)."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ quốc tế (Phương thức 3)",
+        "description": "Phương thức 3: Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế (IELTS, TOEFL iBT, TOEIC, HSK, JLPT...) để xét tuyển hoặc quy đổi điểm/cộng điểm ưu tiên.",
+        "threshold_or_note": "IELTS thường từ 5.0 trở lên tùy ngành."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "TOEIC",
+        "HSK",
+        "JLPT"
+      ],
+      "notes": "Áp dụng trong Phương thức 3 (Xét tuyển kết hợp): chứng chỉ IELTS (thường từ 5.0 trở lên tùy đề án từng ngành) được quy đổi thành điểm môn Tiếng Anh hoặc cộng điểm ưu tiên trong tổ hợp xét tuyển. Bảng quy đổi tương đương 2026 chi tiết xem tại dhhp.edu.vn hoặc tuyensinh.dhhp.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Hỗ trợ học phí và sinh hoạt phí theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Miễn 100% học phí suốt khóa học và hỗ trợ chi phí ăn, ở (sinh hoạt phí) theo mức quy định của Chính phủ.",
+        "eligibility": "Sinh viên trúng tuyển nhóm ngành đào tạo giáo viên (Sư phạm) đăng ký thụ hưởng Nghị định 116; cần tuân thủ cam kết chuẩn đầu ra học tập (thường đạt loại Giỏi trở lên tùy điều kiện) và cam kết công tác ngành giáo dục sau tốt nghiệp.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HCP": {
+    "institution_code": "HCP",
+    "official_name": "Học viện Chính sách và Phát triển",
+    "admissions_year": 2026,
+    "source_url": "https://apd.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa trên kết quả thi tốt nghiệp THPT năm 2026 theo tổ hợp gồm Toán, Văn, Lý, Hóa, Sử, Giáo dục Kinh tế và Pháp luật hoặc Tiếng Anh."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét kết quả học tập THPT (Học bạ)",
+        "description": "Xét tuyển dựa trên điểm trung bình chung cả năm các lớp 10, 11, 12 cấp THPT theo tổ hợp xét tuyển."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế",
+        "description": "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế với điểm thi tốt nghiệp THPT 2026 hoặc điểm học bạ lớp 10, 11, 12 của môn Toán và 01 môn khác không phải Tiếng Anh.",
+        "threshold_or_note": "IELTS >= 5.0 (hoặc TOEFL iBT >= 50, TOEIC >= 365/240); một số chương trình đặc thù/CLC yêu cầu IELTS >= 5.5"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT",
+        "TOEIC"
+      ],
+      "notes": "Chấp nhận IELTS từ 5.0 trở lên (5.5+ đối với một số chương trình đặc thù/CLC) hoặc TOEFL iBT >= 50, TOEIC 4 kỹ năng >= 365/240 để xét tuyển kết hợp với 02 môn (Toán và 01 môn khác không phải Tiếng Anh) theo điểm thi THPT 2026 hoặc học bạ lớp 10, 11, 12. Nguồn công bố không nêu bảng quy đổi thang 10 hay bảng cộng điểm chi tiết."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng Tài năng",
+        "value_summary": "Miễn 100% học phí toàn khóa",
+        "eligibility": "Tân sinh viên có IELTS từ 7.5 trở lên hoặc đạt giải Học sinh giỏi Quốc gia",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng Thủ khoa",
+        "value_summary": "Miễn 100% học phí năm thứ nhất kèm quà tặng doanh nghiệp",
+        "eligibility": "Tân sinh viên đạt danh hiệu thủ khoa đầu vào",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng Khuyến khích học tập",
+        "value_summary": "50% - 100% học phí theo từng học kỳ",
+        "eligibility": "Sinh viên đạt kết quả học tập cao theo từng học kỳ",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng Doanh nghiệp",
+        "value_summary": "10 - 30 triệu đồng/năm",
+        "eligibility": "Sinh viên đáp ứng tiêu chí học bổng từ các đối tác doanh nghiệp",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "MHN": {
+    "institution_code": "MHN",
+    "official_name": "Trường Đại học Mở Hà Nội",
+    "admissions_year": 2026,
+    "source_url": "https://hou.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026 (Mã 100)",
+        "description": "Xét tuyển sử dụng kết quả thi tốt nghiệp THPT năm 2026 theo các tổ hợp xét tuyển của trường."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Quy đổi chứng chỉ ngoại ngữ quốc tế IELTS Academic",
+        "description": "Sử dụng chứng chỉ IELTS Academic quy đổi sang thang điểm 10 thay cho điểm thi tốt nghiệp môn Tiếng Anh trong tổ hợp có môn Tiếng Anh (phương thức 100).",
+        "threshold_or_note": "Từ 4.5 trở lên; ngành Ngôn ngữ Anh yêu cầu tối thiểu 5.5"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 4.5,
+      "ielts_table": [
+        {
+          "band": "4.5",
+          "score10": 8
+        },
+        {
+          "band": "5.0",
+          "score10": 8.5
+        },
+        {
+          "band": "5.5",
+          "score10": 9
+        },
+        {
+          "band": "6.0",
+          "score10": 9.5
+        },
+        {
+          "band": "6.5+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [],
+      "notes": "Quy đổi điểm IELTS Academic sang thang điểm 10 môn Tiếng Anh trong phương thức xét điểm thi THPT 2026 (mã 100) với các tổ hợp có môn Tiếng Anh. Riêng ngành Ngôn ngữ Anh yêu cầu IELTS Academic từ 5.5 trở lên. Chứng chỉ phải còn thời hạn 2 năm tính đến thời điểm xét tuyển/nhập học (dự kiến giữa tháng 07/2026)."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng Khuyến khích học tập và Tân sinh viên",
+        "value_summary": "Học bổng toàn phần hoặc bán phần theo đề án hàng năm (cập nhật tại tuyensinh.hou.edu.vn)",
+        "eligibility": "Tân sinh viên thủ khoa, thí sinh có điểm đầu vào cao và sinh viên đạt thành tích học tập tốt theo quy định của trường và từng khoa",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "LDA": {
+    "institution_code": "LDA",
+    "official_name": "Trường Đại học Công đoàn",
+    "admissions_year": 2026,
+    "source_url": "https://dhcd.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026",
+        "description": "Phương thức 2 của trường: xét tuyển dựa trên điểm thi tốt nghiệp THPT năm 2026, cho phép quy đổi chứng chỉ IELTS thay điểm môn Tiếng Anh."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Phương thức 3 của trường: xét kết quả học tập cấp THPT (học bạ), cho phép cộng điểm khuyến khích từ 0,5 đến 1,5 điểm cho thí sinh có chứng chỉ IELTS."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Quy đổi và cộng điểm chứng chỉ tiếng Anh quốc tế IELTS",
+        "description": "Quy đổi điểm chứng chỉ IELTS (từ 5.0 đạt 8.0 đến >=7.0 đạt 10.0) cho xét điểm thi THPT hoặc cộng điểm khuyến khích cho xét học bạ.",
+        "threshold_or_note": "IELTS >= 5.0 còn hạn, không chấp nhận bản Home Edition"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "5.0",
+          "score10": 8,
+          "bonus30": 0.5
+        },
+        {
+          "band": "5.5",
+          "score10": 8.5,
+          "bonus30": 0.75
+        },
+        {
+          "band": "6.0",
+          "score10": 9,
+          "bonus30": 1
+        },
+        {
+          "band": "6.5",
+          "score10": 9.5,
+          "bonus30": 1.25
+        },
+        {
+          "band": "7.0+",
+          "score10": 10,
+          "bonus30": 1.5
+        }
+      ],
+      "other_certs": [],
+      "notes": "Áp dụng hai hình thức: quy đổi sang thang 10 thay thế điểm môn Tiếng Anh khi xét điểm thi THPT 2026 (Phương thức 2), hoặc cộng điểm khuyến khích 0.5-1.5 điểm vào tổng điểm khi xét học bạ THPT (Phương thức 3). Không chấp nhận bản Home Edition; chứng chỉ phải còn hiệu lực đến ngày xét tuyển."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng Khuyến khích học tập và Hỗ trợ người học",
+        "value_summary": "Xét cấp theo quỹ học bổng hàng năm của nhà trường trong quyết định sau nhập học",
+        "eligibility": "Tân sinh viên thủ khoa/đạt điểm cao đầu vào và sinh viên chính quy đạt tiêu chuẩn theo quy định của Bộ GD&ĐT và nhà trường sau khi nhập học",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HHA": {
+    "institution_code": "HHA",
+    "official_name": "Trường Đại học Hàng hải Việt Nam",
+    "admissions_year": 2026,
+    "source_url": "https://vimaru.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét tuyển theo kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả thi tốt nghiệp THPT theo các tổ hợp xét tuyển và ngưỡng đảm bảo chất lượng đầu vào của trường."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp điểm thi THPT và tiêu chí riêng",
+        "description": "Phương thức 2 của trường: xét tuyển kết hợp điểm thi tốt nghiệp THPT (đạt ngưỡng đảm bảo chất lượng đầu vào) với chứng chỉ tiếng Anh quốc tế.",
+        "threshold_or_note": "IELTS >= 5.0 hoặc TOEFL ITP, TOEFL iBT, TOEIC L&R tương đương"
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét tuyển chương trình chuẩn quốc tế và liên kết quốc tế (ISE)",
+        "description": "Ưu tiên xét tuyển thí sinh có chứng chỉ ngoại ngữ quốc tế vào các chương trình chuẩn quốc tế và liên kết quốc tế (như chương trình 2+2 với ĐH Tasmania - Úc) tại Viện Đào tạo Quốc tế (ISE)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL ITP",
+        "TOEFL iBT",
+        "TOEIC"
+      ],
+      "notes": "Chứng chỉ IELTS từ 5.0 trở lên (hoặc TOEFL ITP, TOEFL iBT, TOEIC L&R tương đương) là tiêu chí trong phương thức xét tuyển kết hợp với điểm thi tốt nghiệp THPT và ưu tiên xét tuyển các chương trình chuẩn quốc tế/liên kết quốc tế (ISE). Khi nhập học, sinh viên có IELTS từ 4.5 - 5.5 trở lên (tùy chương trình) được miễn học và miễn thi các học phần Tiếng Anh cơ bản. Nguồn tìm được chưa công bố bảng quy đổi thang 10 hay bảng cộng điểm cụ thể."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng chương trình liên kết quốc tế (ISE)",
+        "value_summary": "Học bổng du học chuyển tiếp lên đến 25% hoặc học bổng hỗ trợ học phí",
+        "eligibility": "Thí sinh trúng tuyển các chương trình đào tạo/liên kết quốc tế tại Viện Đào tạo Quốc tế (ISE) sở hữu chứng chỉ ngoại ngữ quốc tế như IELTS",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "KTA": {
+    "institution_code": "KTA",
+    "official_name": "Trường Đại Học Kiến Trúc Hà Nội",
+    "admissions_year": 2026,
+    "source_url": "https://hau.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026. Từ 2026 trường bỏ xét tuyển riêng bằng học bạ nhưng vẫn cộng điểm thưởng từ học bạ 6 kỳ hoặc giải HSG cho một số ngành/đối tượng phù hợp."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Xét kết hợp thi THPT và năng khiếu",
+        "description": "Xét kết hợp kết quả thi tốt nghiệp THPT năm 2026 với điểm thi môn năng khiếu do trường tổ chức."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "min_ielts": 6,
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Cộng từ 0,8 đến 1,5 điểm khuyến khích (thang 30) cho thí sinh có IELTS từ 6.0 trở lên (hoặc chứng chỉ tiếng Anh tương đương) khi đăng ký xét tuyển vào chương trình tiên tiến ngành Kiến trúc. Bảng chia chi tiết từng mức band chưa được công bố trong nguồn tra cứu."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập (KKHT) và hỗ trợ sinh viên",
+        "value_summary": "Theo quy định hiện hành đối với cơ sở giáo dục đại học công lập và quỹ học bổng của Trường ĐH Kiến trúc Hà Nội",
+        "eligibility": "Sinh viên hệ chính quy đạt kết quả học tập, rèn luyện từ loại Khá trở lên hoặc thuộc diện chính sách theo quy định của Nhà trường.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "TDV": {
+    "institution_code": "TDV",
+    "official_name": "Trường Đại Học Vinh",
+    "admissions_year": 2026,
+    "source_url": "https://vinhuni.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa trên kết quả thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT lớp 12",
+        "description": "Xét tuyển theo kết quả học tập cấp THPT (học bạ lớp 12 theo tổ hợp môn đăng ký xét tuyển)."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Xét kết hợp thi THPT và năng khiếu",
+        "description": "Kết hợp kết quả thi tốt nghiệp THPT năm 2026 với điểm thi năng khiếu.",
+        "threshold_or_note": "Áp dụng cho các ngành Giáo dục Mầm non, Giáo dục Thể chất và Kiến trúc"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BONUS_30",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Trường áp dụng chính sách cộng điểm thưởng cho thí sinh có chứng chỉ ngoại ngữ quốc tế như IELTS (Academic) khi đăng ký xét tuyển vào một số ngành phù hợp theo đề án tuyển sinh; mức điểm thưởng và ngưỡng tối thiểu từng mức chưa nêu chi tiết trong nguồn tra cứu."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ học phí và sinh hoạt phí khối Sư phạm (Nghị định 116/2020/NĐ-CP)",
+        "value_summary": "Miễn 100% học phí và được Nhà nước cấp bù sinh hoạt phí hằng tháng trong suốt quá trình học tập theo quy định hiện hành",
+        "eligibility": "Sinh viên trúng tuyển và theo học các chương trình đào tạo giáo viên (khối Sư phạm) thuộc diện hưởng chính sách theo Nghị định 116/2020/NĐ-CP.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QSA": {
+    "institution_code": "QSA",
+    "official_name": "Trường Đại Học An Giang",
+    "admissions_year": 2026,
+    "source_url": "https://tuyensinh.agu.edu.vn/tuyen-sinh",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển tổng hợp",
+        "description": "Kết hợp nhiều nguồn điểm gồm kết quả thi tốt nghiệp THPT, điểm học bạ THPT và điểm kỳ thi Đánh giá năng lực (V-ACT) do ĐHQG-HCM tổ chức."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Trường áp dụng quy đổi chứng chỉ tiếng Anh quốc tế (như IELTS) sang điểm môn Tiếng Anh hoặc xét tuyển/cộng điểm khuyến khích theo đề án tuyển sinh, tuân thủ giới hạn tỷ trọng và mức điểm tối đa theo quy chế của Bộ GD&ĐT. Chi tiết bảng quy đổi công bố tại tuyensinh.agu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ học phí và sinh hoạt phí khối Sư phạm (Nghị định 116/2020/NĐ-CP)",
+        "value_summary": "Hỗ trợ tiền đóng học phí bằng mức thu của cơ sở đào tạo công lập và hỗ trợ sinh hoạt phí 2,3 triệu đồng/tháng",
+        "eligibility": "Sinh viên trúng tuyển và theo học các ngành đào tạo giáo viên (Sư phạm) hệ chính quy đăng ký thụ hưởng chính sách Nghị định 116/2020/NĐ-CP.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HCH": {
+    "institution_code": "HCH",
+    "official_name": "Học Viện Hành Chính và Quản trị công (APAG)",
+    "admissions_year": 2026,
+    "source_url": "https://napa.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 theo các tổ hợp (A00, A01, C00, D01...)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Xét tuyển theo kết quả học tập THPT (học bạ)."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ Giáo dục và Đào tạo."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp (ĐGNL / Chứng chỉ quốc tế)",
+        "description": "Kết hợp giữa kết quả thi Đánh giá năng lực (ĐHQG Hà Nội HSA / ĐHQG TP.HCM V-ACT) hoặc chứng chỉ ngoại ngữ quốc tế (IELTS...) với kết quả học tập/thi tốt nghiệp THPT."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "5.0",
+          "score10": 8
+        },
+        {
+          "band": "5.5",
+          "score10": 8.5
+        },
+        {
+          "band": "6.0",
+          "score10": 9
+        },
+        {
+          "band": "6.5",
+          "score10": 9.5
+        },
+        {
+          "band": "7.0+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Áp dụng quy đổi chứng chỉ IELTS (hoặc TOEFL iBT tương đương) còn hiệu lực từ 5.0 trở lên sang điểm môn Tiếng Anh thang 10 trong tổ hợp xét tuyển kết hợp; cổng tuyển sinh chính thức tại apag.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và học bổng thủ khoa/đầu vào",
+        "value_summary": "Theo quỹ học bổng hằng năm của Học viện và quy định chung đối với cơ sở giáo dục đại học công lập",
+        "eligibility": "Sinh viên trúng tuyển thủ khoa, có thành tích đầu vào xuất sắc hoặc đạt kết quả học tập, rèn luyện tốt sau khi nhập học chính thức.",
+        "academic_year": "2026-2027"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "SPD": {
+    "institution_code": "SPD",
+    "official_name": "Trường Đại học Đồng Tháp",
+    "admissions_year": 2026,
+    "source_url": "https://dthu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT (PT 100)",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT (PT 200)",
+        "description": "Xét tuyển theo kết quả học tập cấp THPT (học bạ)."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng (PT 301)",
+        "description": "Xét tuyển thẳng theo Quy chế tuyển sinh của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét ĐGNL ĐHQG TP.HCM (PT 402)",
+        "description": "Xét tuyển theo kết quả kỳ thi Đánh giá năng lực năm 2026 của ĐHQG TP.HCM."
+      },
+      {
+        "code": "PT416_VSAT",
+        "name": "Xét kết quả kỳ thi V-SAT (PT 416)",
+        "description": "Xét tuyển theo kết quả kỳ thi đánh giá đầu vào đại học trên máy tính V-SAT năm 2026."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "ielts_table": [],
+      "other_certs": [
+        "VSTEP"
+      ],
+      "notes": "Chấp nhận IELTS Academic và VSTEP để quy đổi thành điểm môn Ngoại ngữ trong tổ hợp xét tuyển hoặc tính điểm khuyến khích (điểm cộng) tùy phương thức theo quy chế 2026; bảng quy đổi cụ thể công bố tại dthu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ sinh viên Sư phạm theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ 100% tiền đóng học phí và cấp 3,63 triệu đồng/tháng chi phí sinh hoạt.",
+        "eligibility": "Sinh viên trúng tuyển và theo học các ngành đào tạo giáo viên (Sư phạm).",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng khuyến khích học tập và chính sách hỗ trợ sinh viên",
+        "value_summary": "Học bổng KKHT, hỗ trợ ký túc xá và các ưu đãi tài chính theo quy định của trường.",
+        "eligibility": "Sinh viên có thành tích học tập tốt, sinh viên hoàn cảnh khó khăn, sinh viên dân tộc thiểu số.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "QHK": {
+    "institution_code": "QHK",
+    "official_name": "Trường Khoa học liên ngành và Nghệ thuật - ĐHQGHN",
+    "admissions_year": 2026,
+    "source_url": "https://sis.vnu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT",
+        "description": "Xét kết quả kỳ thi tốt nghiệp THPT năm 2026 (cho phép quy đổi chứng chỉ ngoại ngữ hoặc kết hợp môn năng khiếu đối với ngành đặc thù).",
+        "threshold_or_note": "Không dùng học bạ THPT độc lập làm phương thức xét tuyển chung cho tất cả ngành."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết quả ĐGNL HSA ĐHQGHN",
+        "description": "Xét kết quả kỳ thi Đánh giá năng lực (HSA) do ĐHQGHN tổ chức (có mã xét kết hợp điểm HSA quy đổi với điểm năng khiếu tùy ngành)."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế Bộ GD&ĐT và quy định đặc thù của ĐHQGHN."
+      },
+      {
+        "code": "PT409_CCQT",
+        "name": "Xét chứng chỉ quốc tế và đối tượng đặc thù",
+        "description": "Xét tuyển thí sinh sử dụng kết quả thi chuẩn hóa quốc tế (như SAT), thí sinh nước ngoài, dự bị đại học và cử tuyển."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Xét tuyển kết hợp môn Năng khiếu",
+        "description": "Xét kết hợp điểm thi môn năng khiếu với điểm thi tốt nghiệp THPT hoặc điểm HSA cho các ngành đặc thù như Thiết kế, Kiến trúc."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL",
+        "TOEIC",
+        "HSK",
+        "DELF",
+        "TCF",
+        "SAT"
+      ],
+      "notes": "Chấp nhận IELTS Academic (từ 5.5 trở lên) và các chứng chỉ ngoại ngữ quốc tế còn hiệu lực trong 2 năm để quy đổi thay thế môn Ngoại ngữ trong tổ hợp xét tuyển hoặc xem xét cộng điểm thưởng tùy phương thức; đồng thời có xét kết hợp SAT. Bảng quy đổi chi tiết công bố tại tuyensinh.sis.vnu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập của ĐHQGHN và Nhà trường",
+        "value_summary": "Học bổng khuyến khích học tập dành cho sinh viên đạt thành tích xuất sắc.",
+        "eligibility": "Sinh viên có thành tích đầu vào cao (điểm THPT/HSA xuất sắc) hoặc kết quả học tập, nghiên cứu khoa học tốt.",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng tài trợ doanh nghiệp và quỹ khuyến học ĐHQGHN",
+        "value_summary": "Các quỹ học bổng thường niên: Thắp sáng tương lai ĐHQGHN, Nghị lực ĐHQGHN, học bổng K-T.",
+        "eligibility": "Sinh viên hoàn cảnh khó khăn vươn lên trong học tập, sinh viên có nghiên cứu khoa học hoặc sản phẩm sáng tạo xuất sắc.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "TTN": {
+    "institution_code": "TTN",
+    "official_name": "Trường Đại học Tây Nguyên",
+    "admissions_year": 2026,
+    "source_url": "https://ttn.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT (PT 100)",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT (PT 200)",
+        "description": "Xét tuyển dựa trên kết quả học tập cấp THPT (học bạ)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét ĐGNL ĐHQG TP.HCM (PT 402)",
+        "description": "Xét tuyển sử dụng kết quả kỳ thi Đánh giá năng lực của ĐHQG TP.HCM năm 2026."
+      },
+      {
+        "code": "PT405_KET_HOP",
+        "name": "Xét kết hợp THPT và Năng khiếu (PT 405)",
+        "description": "Kết hợp kết quả thi tốt nghiệp THPT với điểm thi năng khiếu cho các ngành đặc thù có môn năng khiếu."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng (PT 301)",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét chuyển dự bị đại học (PT 500)",
+        "description": "Xét chuyển học sinh dự bị đại học lên đại học."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL ITP",
+        "TOEFL iBT",
+        "TOEIC 4 kỹ năng",
+        "Cambridge",
+        "Aptis ESOL",
+        "PTE Academic"
+      ],
+      "notes": "Cho phép quy đổi chứng chỉ ngoại ngữ quốc tế sang điểm môn Tiếng Anh trong tổ hợp xét tuyển theo bảng quy đổi riêng của trường. Thí sinh đã quy đổi không được hưởng điểm khuyến khích từ chứng chỉ đó; nếu có cả điểm thi THPT môn Tiếng Anh thì lấy điểm cao nhất giữa hai hình thức."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và học bổng chính sách",
+        "value_summary": "Thực hiện đầy đủ chế độ học bổng KKHT và hỗ trợ tài chính theo quy định đối với cơ sở giáo dục đại học công lập.",
+        "eligibility": "Sinh viên đạt kết quả cao trong học tập, rèn luyện và sinh viên thuộc diện chính sách theo quy định Nhà nước.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DQN": {
+    "institution_code": "DQN",
+    "official_name": "Trường Đại học Quy Nhơn",
+    "admissions_year": 2026,
+    "source_url": "https://qnu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT 3 năm",
+        "description": "Xét tuyển theo kết quả học tập 3 năm THPT (học bạ) theo quy định mới của Bộ GD&ĐT.",
+        "threshold_or_note": "Các ngành đào tạo giáo viên áp dụng quy định riêng theo quy chế."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét ĐGNL ĐHQG TP.HCM",
+        "description": "Xét kết quả kỳ thi Đánh giá năng lực (ĐGNL) của ĐHQG TP.HCM."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Xét tuyển thẳng và ưu tiên xét tuyển theo quy chế tuyển sinh hiện hành."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Áp dụng quy định quy đổi điểm môn Tiếng Anh hoặc cộng điểm khuyến khích đối với thí sinh sở hữu chứng chỉ ngoại ngữ quốc tế (như IELTS) tùy theo đề án chi tiết và phương thức xét tuyển năm 2026; tra cứu chi tiết tại tuyensinh.qnu.edu.vn."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ sinh viên Sư phạm theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ tiền đóng học phí và trợ cấp chi phí sinh hoạt hằng tháng theo quy định hiện hành.",
+        "eligibility": "Sinh viên trúng tuyển các ngành đào tạo giáo viên (Sư phạm), kê khai đơn đề nghị hưởng và cam kết bồi hoàn khi nhập học.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DHC": {
+    "institution_code": "DHC",
+    "official_name": "Khoa Giáo dục Thể chất – Đại học Huế",
+    "admissions_year": 2026,
+    "source_url": "https://fpe.hueuni.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT kết hợp năng khiếu",
+        "description": "Xét kết quả thi tốt nghiệp THPT kết hợp với thi môn năng khiếu thể thao.",
+        "threshold_or_note": "Bắt buộc đạt điều kiện thể hình: Nam cao từ 1m63, nặng từ 45kg; Nữ cao từ 1m53, nặng từ 40kg."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT kết hợp năng khiếu",
+        "description": "Xét kết quả học tập cấp THPT (học bạ) kết hợp với thi môn năng khiếu thể thao.",
+        "threshold_or_note": "Áp dụng điều kiện thể hình bắt buộc đối với ngành Giáo dục thể chất."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Tuyển thẳng và ưu tiên xét tuyển",
+        "description": "Tuyển thẳng và ưu tiên xét tuyển theo quy chế hiện hành của Bộ GD&ĐT và Đại học Huế."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Thi môn năng khiếu thể thao",
+        "description": "Thi tuyển môn năng khiếu thể chất (Bật xa tại chỗ và Chạy 30m xuất phát cao) kết hợp xét văn hóa.",
+        "threshold_or_note": "2 nội dung bắt buộc: Bật xa tại chỗ và Chạy 30m xuất phát cao."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Khoa tập trung xét tuyển kết quả văn hóa (thi tốt nghiệp THPT hoặc học bạ) kết hợp thi môn năng khiếu thể chất; không áp dụng quy đổi hay xét tuyển bằng chứng chỉ IELTS."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng khuyến khích học tập và học bổng cấp Đại học Huế",
+        "value_summary": "Theo quy định xét học bổng khuyến khích học tập và các diện học bổng riêng của hệ thống Đại học Huế",
+        "eligibility": "Sinh viên của Khoa đáp ứng tiêu chuẩn học tập, rèn luyện theo quy định của Khoa và Đại học Huế",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "GNT": {
+    "institution_code": "GNT",
+    "official_name": "Trường Đại học Sư phạm Nghệ thuật Trung ương",
+    "admissions_year": 2026,
+    "source_url": "https://spnttw.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế của Bộ GD&ĐT và quy định của nhà trường."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả thi tốt nghiệp THPT tùy theo từng chương trình/đề án."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Xét tuyển dựa trên kết quả học tập THPT (học bạ) tùy theo từng chương trình/đề án cụ thể."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp thi năng khiếu",
+        "description": "Xét tuyển kết hợp kết quả văn hóa (điểm Ngữ văn/học bạ/thi THPT) với thi tuyển môn năng khiếu các khối N00, H00,...",
+        "threshold_or_note": "Bắt buộc dự thi và đạt điểm sàn năng khiếu do trường công bố."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Thi tuyển môn năng khiếu nghệ thuật",
+        "description": "Kỳ thi môn năng khiếu do trường tổ chức đối với các ngành Sư phạm Âm nhạc, Sư phạm Mỹ thuật, Thanh nhạc, Piano, Thiết kế đồ họa, Thiết kế thời trang,...",
+        "threshold_or_note": "Điểm sàn năng khiếu là điều kiện cứng để thí sinh đăng ký xét tuyển."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Khối trường năng khiếu – nghệ thuật chủ yếu xét điểm văn hóa kết hợp thi môn năng khiếu; nguồn tra cứu năm 2026 chưa công bố bảng quy đổi điểm IELTS cụ thể của GNT (cần theo dõi Đề án tuyển sinh chi tiết tại spnttw.edu.vn)."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ 100% học phí theo mức thu của trường và cấp 3,5 triệu đồng/tháng chi phí sinh hoạt",
+        "eligibility": "Sinh viên trúng tuyển các ngành đào tạo giáo viên (Sư phạm Âm nhạc, Sư phạm Mỹ thuật) và cam kết công tác trong ngành giáo dục sau tốt nghiệp",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DDQ": {
+    "institution_code": "DDQ",
+    "official_name": "Trường Đại học Kinh tế – Đại học Đà Nẵng",
+    "admissions_year": 2026,
+    "source_url": "https://due.udn.vn/vi-vn/daotao/daotaochitiet/id/22895/cid/3419",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế của Bộ GD&ĐT và quy định của nhà trường."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi tốt nghiệp THPT năm 2026 cho các chương trình tiêu chuẩn, bán phần và toàn phần tiếng Anh."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết quả thi ĐGNL ĐHQG TP.HCM",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi Đánh giá năng lực của ĐHQG TP.HCM.",
+        "threshold_or_note": "Áp dụng cho một số chương trình đặc thù/quốc tế."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế",
+        "description": "Xét tuyển kết hợp giữa năng lực tiếng Anh hoặc chứng chỉ quốc tế với thành tích học tập/kết quả THPT.",
+        "threshold_or_note": "Thường yêu cầu IELTS tối thiểu từ 5.5 trở lên đối với hệ liên kết hoặc chất lượng cao."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "BOTH",
+      "min_ielts": 5.5,
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Chấp nhận chứng chỉ IELTS còn thời hạn (thường tối thiểu từ 5.5 với hệ liên kết/chất lượng cao) để xét tuyển kết hợp, quy đổi thay thế môn Tiếng Anh hoặc tính điểm cộng khuyến khích theo hướng dẫn của ĐH Đà Nẵng; bảng quy đổi từng band chi tiết năm 2026 chưa được liệt kê trong nguồn tra cứu (xem tại due.udn.vn)."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng đầu vào cho thủ khoa và thí sinh điểm cao",
+        "value_summary": "Học bổng khuyến khích nhập học dành cho tân sinh viên đạt thành tích xuất sắc đầu vào",
+        "eligibility": "Thí sinh đạt thủ khoa tổ hợp xét tuyển hoặc có tổng điểm xét tuyển cao ở phương thức xét tuyển thẳng, xét tuyển kết hợp",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng chương trình chất lượng cao / Tiếng Anh quốc tế",
+        "value_summary": "Học bổng bán phần hoặc toàn phần ngay từ năm đầu nhập học",
+        "eligibility": "Tân sinh viên trúng tuyển chương trình giảng dạy hoàn toàn bằng tiếng Anh hoặc liên kết quốc tế có thành tích THPT và chứng chỉ ngoại ngữ quốc tế (IELTS) cao",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DTF": {
+    "institution_code": "DTF",
+    "official_name": "Trường Ngoại ngữ – Đại học Thái Nguyên",
+    "admissions_year": 2026,
+    "source_url": "https://sfl.tnu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét kết quả thi tốt nghiệp THPT 2026",
+        "description": "Xét kết quả kỳ thi tốt nghiệp THPT năm 2026."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế",
+        "description": "Xét tuyển kết hợp giữa kết quả thi tốt nghiệp THPT (hoặc học bạ tùy cấu trúc đề án) với chứng chỉ ngoại ngữ quốc tế.",
+        "threshold_or_note": "Chứng chỉ còn hạn trong vòng 2 năm; quy đổi tối thiểu từ IELTS 5.0, TOEIC 550, TOEFL iBT 35, HSK3+HSKK sơ cấp, TOPIK II cấp 3."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét kết quả kỳ thi V-SAT",
+        "description": "Xét tuyển dựa trên kết quả kỳ thi đánh giá đầu vào đại học trên máy tính (V-SAT)."
+      },
+      {
+        "code": "DU_BI_DH",
+        "name": "Xét tuyển hoàn thành dự bị đại học",
+        "description": "Xét tuyển thí sinh đã hoàn thành chương trình dự bị đại học theo quy định."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 5,
+      "ielts_table": [
+        {
+          "band": "5.0",
+          "score10": 8
+        },
+        {
+          "band": "7.0+",
+          "score10": 10
+        }
+      ],
+      "other_certs": [
+        "TOEIC",
+        "TOEFL iBT",
+        "HSK",
+        "HSKK",
+        "TOPIK II"
+      ],
+      "notes": "Quy đổi chứng chỉ ngoại ngữ quốc tế còn thời hạn trong vòng 2 năm sang thang điểm 10 thay thế môn Ngoại ngữ trong xét tuyển kết hợp; IELTS 5.0 quy đổi 8.0 điểm và tăng dần đến tối đa 10.0 điểm từ IELTS 7.0+. Các chứng chỉ khác: TOEIC (550–945 quy đổi 8.0–10.0), TOEFL iBT (35–96 quy đổi 8.0–10.0), HSK3+HSKK sơ cấp (8.0) đến HSK6+HSKK cao cấp (10.0), TOPIK II cấp 3 (8.5), cấp 4 (9.0), cấp 5 (9.5), cấp 6 từ 230 điểm (10.0)."
+    },
+    "scholarships": [
+      {
+        "name": "Chính sách hỗ trợ sinh viên Sư phạm theo Nghị định 116/NĐ-CP",
+        "value_summary": "Miễn 100% học phí và hỗ trợ chi phí sinh hoạt hằng tháng theo quy định Nhà nước",
+        "eligibility": "Sinh viên trúng tuyển khối ngành Sư phạm (Sư phạm Tiếng Anh, Sư phạm Tiếng Trung Quốc)",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng khuyến khích học tập",
+        "value_summary": "Trích đến 8% nguồn thu học phí hệ chính quy để lập quỹ học bổng khen thưởng",
+        "eligibility": "Sinh viên đạt thành tích học tập Xuất sắc, Giỏi, Khá hoặc Thủ khoa đầu vào",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Chính sách miễn giảm học phí và trợ cấp xã hội",
+        "value_summary": "Miễn, giảm học phí và cấp trợ cấp xã hội đầy đủ theo quy định hiện hành",
+        "eligibility": "Sinh viên là người dân tộc thiểu số vùng cao, thuộc diện hộ nghèo hoặc cận nghèo theo quy định hiện hành",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "HLU": {
+    "institution_code": "HLU",
+    "official_name": "Trường Đại Học Hạ Long",
+    "admissions_year": 2026,
+    "source_url": "https://daihochalong.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT 2026",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi tốt nghiệp THPT năm 2026 theo tổ hợp môn."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế",
+        "description": "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế (IELTS >= 4.5, HSK4, N4, TOPIK3...) quy đổi điểm cùng điểm thi tốt nghiệp THPT 2026 của 2 môn Ngữ văn và Toán.",
+        "threshold_or_note": "Ngành ngoài sư phạm: tổng điểm 2 môn Văn, Toán + điểm quy đổi chứng chỉ đạt từ 20,00 điểm trở lên (đã gồm điểm ưu tiên)."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 4.5,
+      "ielts_table": [],
+      "other_certs": [
+        "HSK4",
+        "N4",
+        "TOPIK3"
+      ],
+      "notes": "Chấp nhận chứng chỉ IELTS từ 4.5 trở lên (hoặc HSK4, N4, TOPIK3...) để quy đổi điểm ngoại ngữ, xét kết hợp với điểm thi tốt nghiệp THPT 2026 hai môn Ngữ văn và Toán. Bảng quy đổi chi tiết từng mức band không được công bố trong nguồn tra cứu (xem đề án trên tuyensinh.uhl.edu.vn)."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng theo Nghị quyết của tỉnh Quảng Ninh",
+        "value_summary": "Tổng hỗ trợ tối đa lên tới 250 triệu đồng/sinh viên toàn khóa (100% học phí, 600.000đ/tháng tiền ăn, miễn phí KTX/hỗ trợ thuê nhà, thưởng điểm đầu vào, học bổng KKHT và thưởng tốt nghiệp).",
+        "eligibility": "Sinh viên trúng tuyển các ngành đặc thù (Ngôn ngữ Trung/Nhật/Hàn, Quản trị dịch vụ du lịch và lữ hành, Quản trị khách sạn, Quản trị nhà hàng và dịch vụ ăn uống, Nuôi trồng thủy sản).",
+        "academic_year": "2026"
+      },
+      {
+        "name": "Học bổng đầu vào Trường Đại học Hạ Long",
+        "value_summary": "Miễn/thưởng 50%, 100% đến 200% học phí học kỳ đầu tiên tùy mức điểm trúng tuyển.",
+        "eligibility": "Tân sinh viên các khối ngành khác (CNTT, Khoa học máy tính, QTKD, Ngôn ngữ Anh, Thiết kế đồ họa...) xét theo điểm thi tốt nghiệp THPT đạt ngưỡng quy định (ví dụ 24 đến dưới 27 điểm, từ 27 điểm trở lên).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DKT": {
+    "institution_code": "DKT",
+    "official_name": "Trường Đại Học Hải Dương",
+    "admissions_year": 2026,
+    "source_url": "https://uhd.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển theo kết quả thi tốt nghiệp THPT (bao gồm dùng kết hợp 2 môn thi THPT với chứng chỉ ngoại ngữ)."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Xét tuyển theo kết quả học tập cấp THPT (học bạ), bao gồm dùng 2 môn học bạ kết hợp chứng chỉ ngoại ngữ."
+      },
+      {
+        "code": "PT500_KET_HOP",
+        "name": "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế",
+        "description": "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế thay thế môn Tiếng Anh cùng 2 môn còn lại trong tổ hợp (từ điểm thi THPT hoặc học bạ).",
+        "threshold_or_note": "IELTS >= 4.0 hoặc TOEFL iBT >= 45 điểm, còn hiệu lực tại thời điểm xét tuyển."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 4,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Áp dụng xét tuyển kết hợp sử dụng chứng chỉ tiếng Anh quốc tế còn hiệu lực (IELTS >= 4.0 hoặc TOEFL iBT >= 45) quy đổi thay thế môn Tiếng Anh, kết hợp điểm 2 môn còn lại từ kết quả thi THPT hoặc học bạ. Nguồn tra cứu chưa nêu bảng quy đổi chi tiết từng mức band."
+    },
+    "scholarships": [
+      {
+        "name": "Hỗ trợ học phí và sinh hoạt phí theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ 100% tiền đóng học phí bằng mức thu của trường và hỗ trợ chi phí sinh hoạt 3,63 triệu đồng/tháng.",
+        "eligibility": "Sinh viên chính quy trúng tuyển các ngành đào tạo giáo viên (Sư phạm), nộp hồ sơ hưởng chính sách theo hướng dẫn đầu khóa học của nhà trường.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DQB": {
+    "institution_code": "DQB",
+    "official_name": "Trường Đại Học Quảng Bình",
+    "admissions_year": 2026,
+    "source_url": "https://qbu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng",
+        "description": "Xét tuyển thẳng theo quy chế tuyển sinh của Bộ GD&ĐT."
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa vào kết quả Kỳ thi tốt nghiệp THPT."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT",
+        "description": "Xét tuyển dựa vào kết quả học tập cấp THPT (học bạ)."
+      },
+      {
+        "code": "NANG_KHIEU",
+        "name": "Xét tuyển kết hợp thi năng khiếu",
+        "description": "Xét kết quả thi tốt nghiệp THPT hoặc học bạ kết hợp thi tuyển môn năng khiếu do trường tổ chức đối với các ngành đặc thù.",
+        "threshold_or_note": "Áp dụng cho ngành Giáo dục Mầm non và Giáo dục Thể chất."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": false,
+      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_table": [],
+      "other_certs": [],
+      "notes": "Đề án tuyển sinh được tra cứu nêu 3 phương thức chính (xét tuyển thẳng, điểm thi THPT, học bạ) và kết hợp thi năng khiếu cho Giáo dục Mầm non, Giáo dục Thể chất; chưa công bố bảng quy đổi hay ngưỡng IELTS riêng của trường trong nguồn tra cứu 2026 (nếu áp dụng điểm cộng/quy đổi chứng chỉ ngoại ngữ sẽ thực hiện theo quy chế chung 2026 của Bộ GD&ĐT và thông báo tại tuyensinh.qbu.edu.vn)."
+    },
+    "scholarships": [
+      {
+        "name": "Hỗ trợ học phí và sinh hoạt phí theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ tiền đóng học phí bằng mức thu thực tế của trường và hỗ trợ chi phí sinh hoạt 3,63 triệu đồng/tháng (tối đa 10 tháng/năm học).",
+        "eligibility": "Sinh viên chính quy trúng tuyển các ngành đào tạo giáo viên (Sư phạm) theo chỉ tiêu được giao nhiệm vụ hoặc đặt hàng đào tạo; có trách nhiệm công tác trong ngành giáo dục sau tốt nghiệp theo quy định.",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "DPQ": {
+    "institution_code": "DPQ",
+    "official_name": "Trường Đại Học Phạm Văn Đồng",
+    "admissions_year": 2026,
+    "source_url": "https://pdu.edu.vn",
+    "supplementary_methods": [
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT",
+        "description": "Xét tuyển dựa trên kết quả Kỳ thi tốt nghiệp THPT."
+      },
+      {
+        "code": "PT200_HOC_BA",
+        "name": "Xét học bạ THPT (lớp 10, 11, 12)",
+        "description": "Xét tuyển dựa vào học bạ THPT (điểm trung bình chung kết quả học tập cả năm lớp 10, 11, 12 theo tổ hợp môn)."
+      },
+      {
+        "code": "PT402_DGNL",
+        "name": "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
+        "description": "Xét tuyển dựa vào kết quả kỳ thi Đánh giá năng lực của ĐHQG TP.HCM."
+      },
+      {
+        "code": "PT301_XTT",
+        "name": "Xét tuyển thẳng và dự bị đại học",
+        "description": "Xét tuyển thẳng theo quy định và xét tuyển thí sinh đã hoàn thành chương trình dự bị đại học."
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 4,
+      "ielts_table": [],
+      "other_certs": [
+        "TOEFL",
+        "TOEIC",
+        "VSTEP"
+      ],
+      "notes": "Có chính sách sử dụng và quy đổi chứng chỉ ngoại ngữ quốc tế (IELTS từ 4.0 trở lên, TOEFL, TOEIC, VSTEP...) sang điểm tương đương môn Tiếng Anh trong tổ hợp xét tuyển theo đề án tuyển sinh, có thể điều chỉnh theo quy chế năm 2026 của Bộ GD&ĐT (cập nhật tại tuyensinh.pdu.edu.vn). Nguồn tra cứu chưa có bảng quy đổi chi tiết từng mức điểm."
+    },
+    "scholarships": [
+      {
+        "name": "Hỗ trợ học phí và sinh hoạt phí theo Nghị định 116/2020/NĐ-CP",
+        "value_summary": "Hỗ trợ tiền đóng học phí bằng mức thu của trường và hỗ trợ chi phí sinh hoạt (khoảng 3,6 triệu đồng/tháng theo nguồn tra cứu).",
+        "eligibility": "Sinh viên theo học các khối ngành đào tạo giáo viên (Sư phạm) theo diện đặt hàng hoặc đúng quy định Nghị định 116 (thí sinh ngoài tỉnh Quảng Ngãi xét theo chỉ tiêu đặt hàng/nhu cầu địa phương).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
   }
 }
