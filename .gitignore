@@ -65,3 +65,10 @@ data/*.tmp
 # Repomix output
 repomix-output.*
 **/repomix-output.*
+
+# Local QA toolchains & Python venvs
+.qa-tools/
+.venv-qa/
+
+# Graphify local knowledge graph output
+graphify-out/
