@@ -2224,7 +2224,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)"
   },
@@ -2239,7 +2241,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng và ưu tiên xét tuyển",
+      "Xét điểm ĐGNL ĐHQG Hà Nội (HSA)",
+      "Quy đổi hoặc cộng điểm chứng chỉ IELTS"
     ],
     "cutoff_2026_summary": "15-25",
     "cutoff_2025_summary": "15-26,65 (thi tốt nghiệp). 16-27,32 (học bạ). 70-132,13 (đánh giá năng lực Đại học Quốc gia Hà Nội)"
@@ -2256,7 +2262,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "parent_code": "HCH",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng theo quy chế Bộ GD&ĐT",
+      "Xét tuyển kết hợp ĐGNL hoặc CCQT"
     ],
     "cutoff_2026_summary": "20.00 – 22.70 đ (THPT)"
   },
@@ -2271,7 +2280,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Phương thức xét tuyển tổng hợp",
+      "Xét chứng chỉ quốc tế / Chương trình Tinh hoa"
     ],
     "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
   },
@@ -2286,7 +2296,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026 (Mã 100)",
+      "Xét kết quả học tập bậc THPT (Mã 200)",
+      "Xét kết quả Đánh giá năng lực / Đánh giá tư duy (Mã 402)",
+      "Xét tuyển thẳng, ưu tiên xét tuyển (Mã 301)",
+      "Xét kết quả học tập Dự bị đại học dân tộc (Mã 500)"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "14-24,3"
@@ -2302,7 +2316,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT (Mã 100)",
+      "Xét kết quả học tập THPT / Học bạ (Mã 200)",
+      "Xét tuyển thẳng theo Quy chế BGD&ĐT (Mã 301)",
+      "Xét kết quả Đánh giá năng lực ĐHQG TP.HCM (Mã 402)",
+      "Kết hợp THPT/Học bạ với điểm thi Năng khiếu (Mã 405, 406)"
     ],
     "cutoff_2026_summary": "15-24,66",
     "cutoff_2025_summary": "15-26,99 (thi tốt nghiệp). 18-27,49 (học bạ). 200-348,85/450 (V-SAT). 550-874,67 (SPT)"
@@ -2318,7 +2336,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026 (Mã 100)",
+      "Xét kết quả học tập THPT / Học bạ 3 năm (Mã 200, 502)",
+      "Xét tuyển thẳng theo Quy chế BGD&ĐT (Mã 301)",
+      "Xét kết quả Đánh giá năng lực ĐHQG-HCM và ĐHSP Hà Nội (Mã 402)",
+      "Kết hợp xét tuyển văn hóa/ĐGNL và thi Năng khiếu (Mã 405, 406, 501)"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2335,7 +2357,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "parent_code": "DLX",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026 (Mã 100)",
+      "Xét kết quả học tập bậc THPT (Mã 200)",
+      "Xét kết quả Đánh giá năng lực / Đánh giá tư duy (Mã 402)",
+      "Xét tuyển thẳng, ưu tiên xét tuyển (Mã 301)",
+      "Xét kết quả học tập Dự bị đại học dân tộc (Mã 500)"
     ],
     "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
   },
@@ -2350,7 +2376,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT",
+      "Xét điểm ĐGNL ĐHQG TP.HCM",
+      "Xét tuyển thẳng và ưu tiên xét tuyển",
+      "Xét tuyển kết hợp / quy đổi chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2367,7 +2397,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "parent_code": "DDN",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng, cử tuyển và dự bị đại học",
+      "Xét điểm thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT",
+      "Xét tuyển kết hợp điểm thi/học bạ và Năng khiếu",
+      "Thi tuyển môn Năng khiếu"
     ],
     "cutoff_2026_summary": "15.00 – 24.60 đ (THPT)"
   },
@@ -2382,7 +2416,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng",
+      "Xét điểm thi THPT 2026 kết hợp Năng khiếu TDTT",
+      "Xét học bạ THPT kết hợp Năng khiếu TDTT",
+      "Thi tuyển môn Năng khiếu TDTT"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2398,7 +2435,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT",
+      "Xét tuyển kết hợp học bạ và điểm thi THPT",
+      "Xét điểm ĐGNL / V-SAT 2026"
     ],
     "cutoff_2026_summary": "15,11-23,05",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2414,7 +2454,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển kết hợp chứng chỉ quốc tế",
+      "Xét tuyển thẳng",
+      "Xét điểm ĐGNL HSA / SAT",
+      "Xét kết quả thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "19-21,25",
     "cutoff_2025_summary": "19 - 22,5 (Theo cổng ĐHQG Hà Nội)"
@@ -2430,7 +2473,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Đánh giá năng lực USTH kết hợp phỏng vấn",
+      "Xét học bạ / SAT / ACT kết hợp phỏng vấn",
+      "Xét tuyển thẳng",
+      "Xét kết quả thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "23.50 – 26.80 đ (THPT)"
   },
@@ -2445,7 +2491,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng",
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét kết hợp / Đánh giá năng lực - tư duy"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "15-28,5 (điểm thi tốt nghiệp). 18-29 (học bạ)"
@@ -2461,10 +2510,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Xét kết quả thi tốt nghiệp THPT",
       "Xét học bạ THPT",
-      "Xét điểm V-SAT do Đại học Trà Vinh tổ chức",
-      "Xét điểm V-SAT do đơn vị khác tổ chức"
+      "Xét điểm thi V-SAT",
+      "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "14-22 (điểm thi tốt nghiệp). 18-26,58 (học bạ)"
@@ -2480,10 +2529,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Xét tuyển thẳng",
-      "Học bạ THPT",
-      "ĐGNL ĐHQG-HCM",
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét kết hợp điểm thi THPT và chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "19-24,85 (thi tốt nghiệp), 18-28,39 (học bạ), 601-868 (V-ACT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2499,7 +2546,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng",
+      "Xét kết quả Đánh giá năng lực ĐHQG TP.HCM"
     ],
     "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)"
   },
@@ -2514,10 +2564,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026",
-      "Học bạ THPT",
-      "ĐGNL / ĐGTD TSA",
-      "Xét tuyển thẳng & Năng khiếu"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "16-28",
     "cutoff_2025_summary": "20,4-27"
@@ -2533,7 +2581,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng",
+      "Xét kết quả thi V-SAT, HSA và TSA"
     ],
     "cutoff_2026_summary": "16-26,5",
     "cutoff_2025_summary": "15-26,7 (điểm thi)"
@@ -2549,7 +2600,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT",
+      "Xét điểm ĐGNL ĐHQG TP.HCM",
+      "Xét tuyển chứng chỉ quốc tế",
+      "Xét tuyển kết hợp chứng chỉ ngoại ngữ"
     ],
     "cutoff_2026_summary": "15,75-25,5",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2565,7 +2619,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT (PT 100)",
+      "Xét học bạ THPT (PT 200)",
+      "Xét điểm Đánh giá năng lực HSA (PT 402)"
     ],
     "cutoff_2026_summary": "17-21,5",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2581,7 +2637,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển theo kết quả thi tốt nghiệp THPT",
+      "Xét tuyển học bạ THPT"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "16-24,5"
@@ -2597,10 +2654,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026",
-      "Học bạ THPT",
-      "ĐGNL / ĐGTD",
-      "Xét tuyển thẳng"
+      "Xét điểm thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng HSG / KHKT",
+      "Xét điểm Đánh giá tư duy / Đánh giá năng lực",
+      "Xét chứng chỉ quốc tế và hồ sơ năng lực"
     ],
     "cutoff_2026_summary": "15,5-24,75",
     "cutoff_2025_summary": "15-25,5"
@@ -2616,7 +2674,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Xét kết hợp chứng chỉ tiếng Anh quốc tế và học bạ"
     ],
     "cutoff_2026_summary": "16-24,6",
     "cutoff_2025_summary": "16,5-24,75"
@@ -2632,7 +2691,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi THPT kết hợp Năng khiếu TDTT",
+      "Xét học bạ THPT kết hợp Năng khiếu TDTT",
+      "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2648,7 +2709,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "15-20 (thi tốt nghiệp) 18-22,67 (học bạ) 40-47,7/100 (TSA) 50-73,67 (HSA)",
     "cutoff_2025_summary": "15 (điểm thi) - 18 (học bạ)"
@@ -2664,7 +2726,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Sử dụng/quy đổi chứng chỉ ngoại ngữ quốc tế trong xét tuyển"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2680,7 +2743,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT",
+      "Xét tuyển kết hợp năng khiếu Mỹ thuật"
     ],
     "cutoff_2026_summary": "16,5-18 (thi tốt nghiệp) 19-20 (học bạ)",
     "cutoff_2025_summary": "16-18 (điểm thi tốt nghiệp THPT). 19-20 (học bạ)"
@@ -2696,7 +2761,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển theo kết quả thi THPT / hồ sơ chính quy 2026",
+      "Xét quy đổi / cộng điểm chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2712,10 +2778,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Xét điểm thi tốt nghiệp THPT",
-      "Xét kết quả học bạ THPT",
-      "Xét kết quả kỳ thi V-SAT",
-      "Xét tuyển thẳng"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Ưu tiên xét tuyển & quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "16-23,76",
     "cutoff_2025_summary": "16-24,5"
@@ -2731,7 +2795,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển kết hợp thi Năng khiếu TDTT",
+      "Xét tuyển thẳng / Ưu tiên xét tuyển thành tích TDTT"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2747,7 +2812,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT (có quy đổi ngoại ngữ)",
+      "Xét kết hợp chứng chỉ ngoại ngữ và cộng điểm khuyến khích"
     ],
     "cutoff_2026_summary": "15-24,73 (thi tốt nghiệp), 19,78-30 (học bạ), 503-878 (V-ACT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2763,8 +2829,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Xét tuyển thẳng",
-      "Xét kết hợp điểm thi tốt nghiệp THPT và học bạ"
+      "Xét tuyển thẳng và ưu tiên xét tuyển",
+      "Xét kết quả học tập THPT (Học bạ)",
+      "Xét tuyển kết hợp / Đề án riêng",
+      "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
+      "Xét kết quả thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)"
   },
@@ -2780,7 +2849,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "parent_code": "NHH",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT (có quy đổi IELTS)",
+      "Xét tuyển kết hợp Học bạ và Chứng chỉ quốc tế (PTXT 2.1)",
+      "Cộng điểm khuyến khích chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
   },
@@ -2795,7 +2866,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT (có quy đổi/cộng điểm IELTS)",
+      "Xét học bạ kết hợp chứng chỉ quốc tế / Xét tuyển kết hợp"
     ],
     "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)"
   },
@@ -2810,7 +2882,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng bằng chứng chỉ IELTS",
+      "Xét tuyển kết hợp quy đổi chứng chỉ ngoại ngữ"
     ],
     "cutoff_2026_summary": "17,03-20,18/30 (thi tốt nghiệp THPT) 25,98-29,72/40 (học bạ) 30,17-43,11/80 (CMC Test)",
     "cutoff_2025_summary": "24-28,66/40 (theo điểm thi tốt nghiệp). 27,2-30,8 (học bạ). 46,1-54,1 (CMC test)"
@@ -2826,7 +2899,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển học bạ THPT",
+      "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp) 18-23 (học bạ) 550-650 (V-ACT) 70-85 (HSA)",
     "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT). 18-23 (học bạ). 550-650 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 70-85 (điểm đánh giá năng lực Đại học Quốc gia TP Hà Nội)"
@@ -2842,11 +2916,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Xét tuyển thẳng",
       "Xét kết quả thi tốt nghiệp THPT",
-      "Kết hợp điểm thi THPT với chứng chỉ ngoại ngữ",
-      "Kết hợp học bạ THPT với chứng chỉ ngoại ngữ",
-      "Xét kết quả thi đánh giá năng lực ĐHQG TP.HCM"
+      "Xét tuyển học bạ THPT",
+      "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15 - 21,5 (Theo công bố chung ĐH Huế)",
     "cutoff_2025_summary": "15-20 (điểm thi tốt nghiệp). 600-800/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
@@ -2862,7 +2934,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét tuyển kết hợp quy đổi chứng chỉ IELTS"
     ],
     "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
   },
@@ -2877,7 +2950,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển điểm thi tốt nghiệp THPT",
+      "Xét tuyển thẳng, ưu tiên xét tuyển",
+      "Xét điểm Đánh giá năng lực (ĐGNL)",
+      "Sơ tuyển quân sự và sức khỏe đặc thù"
     ],
     "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
   },
@@ -2892,10 +2968,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Xét kết quả thi tốt nghiệp THPT",
-      "Xét kết quả học tập THPT",
-      "Xét kết quả kỳ thi đánh giá năng lực V-SAT",
-      "Xét tuyển thẳng"
+      "Xét tuyển điểm thi tốt nghiệp THPT",
+      "Xét tuyển học bạ THPT",
+      "Xét điểm Đánh giá năng lực / V-SAT",
+      "Xét tuyển thẳng & Ưu tiên xét tuyển",
+      "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "18-23",
     "cutoff_2025_summary": "18-23"
@@ -2911,7 +2988,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển điểm thi tốt nghiệp THPT",
+      "Xét tuyển thẳng, ưu tiên xét tuyển",
+      "Xét điểm Đánh giá năng lực (ĐGNL)",
+      "Sơ tuyển quân sự bắt buộc"
     ],
     "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
   },
@@ -2926,7 +3006,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển điểm thi tốt nghiệp THPT",
+      "Xét tuyển thẳng, ưu tiên xét tuyển",
+      "Xét điểm Đánh giá năng lực (ĐGNL)",
+      "Sơ tuyển quân sự"
     ],
     "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
   },
@@ -2941,9 +3024,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
+      "Xét tuyển thẳng và ưu tiên xét tuyển",
       "Xét kết quả thi tốt nghiệp THPT 2026",
       "Xét học bạ THPT",
-      "Xét tuyển thẳng theo quy chế của Bộ GD&ĐT"
+      "Xét điểm ĐGNL HSA / TSA / Sư phạm"
     ],
     "cutoff_2026_summary": "16-24",
     "cutoff_2025_summary": "15-25,5 (điểm thi tốt nghiệp). 18-26,4 (học bạ). 14-24,6 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội). 53,6-91,3/150 (điểm đánh giá năng lực ĐH Quốc gia Hà Nội). 37,5-63,244 (điểm đánh giá tư ..."
@@ -2959,7 +3043,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT",
+      "Xét kết quả thi Đánh giá năng lực",
+      "Xét kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2975,7 +3062,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT 2026",
+      "Xét học bạ THPT",
+      "Xét kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -2991,7 +3080,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng và ưu tiên xét tuyển",
+      "Xét tuyển và quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp), 18-23 (học bạ), 650-718 (V-ACT)",
     "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT). 18-22,25 (học bạ). 600-700/1200 (đánh giá năng lực Đại học Quốc gia TP HCM). 200-270/450 (V-SAT)"
@@ -3007,7 +3097,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét điểm Đánh giá năng lực",
+      "Xét kết hợp / Chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15-22",
     "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT)"
@@ -3023,7 +3116,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng",
+      "Xét điểm thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét kết hợp thi Năng khiếu TDTT"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -3039,7 +3135,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét học bạ THPT",
+      "Xét điểm thi tốt nghiệp THPT",
+      "Xét điểm thi V-SAT"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp), 18-24 (học bạ), 225-270 (V-SAT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -3055,7 +3153,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét điểm thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét điểm ĐGNL / ĐGTD",
+      "Xét tuyển kết hợp",
+      "Xét tuyển / Quy đổi chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp), 18-23 (học bạ), 500-750 (V-ACT), 70-90 (HSA), 50-65 (TSA), 200-265 (V-SAT)",
     "cutoff_2025_summary": "15 - 20,5 (điểm thi tốt nghiệp THPT). 18 - 23 (học bạ). 500 - 750/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM). 200 - 270/450 (V-SAT)."
@@ -3071,7 +3173,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét điểm thi Đánh giá năng lực",
+      "Xét kết hợp chứng chỉ quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "15-21,75 (điểm thi)"
@@ -3087,7 +3192,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng",
+      "Xét điểm Đánh giá năng lực / Đánh giá tư duy"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -3103,7 +3211,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT và liên thông cùng nhóm ngành",
+      "Xét tuyển thẳng",
+      "Xét kết hợp học bạ và điểm thi năng khiếu"
     ],
     "cutoff_2026_summary": "15-22",
     "cutoff_2025_summary": "15-20,5"
@@ -3119,7 +3230,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển thẳng",
+      "Xét điểm Đánh giá năng lực / Đánh giá tư duy (HSA)",
+      "Xét kết hợp chứng chỉ quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp) 18-23 (học bạ) 60-80 (HSA)",
     "cutoff_2025_summary": "15-20,5 (theo điểm thi tốt nghiệp). 18-24 (học bạ)"
@@ -3135,7 +3250,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét học bạ THPT",
+      "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -3151,7 +3268,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Xét chứng chỉ ngoại ngữ quốc tế kết hợp thi THPT"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
@@ -3167,7 +3285,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Tuyển thẳng và ưu tiên xét tuyển",
+      "Xét kết quả thi Đánh giá năng lực (ĐHQG & Bộ Quốc phòng)",
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Sơ tuyển Tuyển sinh quân sự bắt buộc"
     ],
     "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
   },
@@ -3182,7 +3303,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Điểm thi THPT 2026"
+      "Xét tuyển thẳng và ưu tiên xét tuyển",
+      "Xét kết quả thi Đánh giá năng lực (ĐHQG & Bộ Quốc phòng)",
+      "Xét kết quả thi tốt nghiệp THPT",
+      "Sơ tuyển Tuyển sinh quân sự bắt buộc"
     ],
     "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
   },
