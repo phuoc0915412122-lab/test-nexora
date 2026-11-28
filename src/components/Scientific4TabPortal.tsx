@@ -34,7 +34,7 @@ import { FuturePanoramaReportView } from './FuturePanoramaReportView';
 import seedData from '../data/seed_data.json';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { getRegionFromProvinceCity } from '../services/unifiedSearchEngine';
-import { CAREER_CATALOG, getMajorAdmissionRecords, getSectorTuitionBenchmark } from '../services/careerCatalog';
+import { CAREER_CATALOG, getMajorAdmissionRecords, getSectorTuitionBenchmark, getTargetJobsForMajor } from '../services/careerCatalog';
 import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { RiasecAssessment } from './RiasecAssessment';
 import {
@@ -804,15 +804,33 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     resetWorkspaceDossier();
   };
 
+  const ALL_REGIONS = ['BAC', 'TRUNG', 'NAM', 'DBSCL'] as const;
+  const isAllRegionsSelected = ALL_REGIONS.every((r) => selectedRegions.includes(r));
+  const regionSummaryLabel = isAllRegionsSelected
+    ? 'Cả nước (Toàn quốc)'
+    : selectedRegions
+        .map((r) => (r === 'NAM' ? 'TP.HCM' : r === 'DBSCL' ? 'Cần Thơ' : r === 'BAC' ? 'Hà Nội' : 'Đà Nẵng / Huế'))
+        .join(' + ');
+
+  const selectAllRegions = () => {
+    sfx.playUiClick();
+    setSelectedRegions([...ALL_REGIONS]);
+    setTargetRegionFilter('ALL');
+    setSelectedSchoolCode(null);
+    setPanoramaReport(null);
+    setHasGeneratedSchools(false);
+  };
+
   const toggleRegionSelection = (reg: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL') => {
     sfx.playUiClick();
-    setSelectedRegions((prev) => {
-      if (prev.includes(reg)) {
-        const next = prev.filter((r) => r !== reg);
-        return next.length > 0 ? next : [reg];
-      }
-      return [...prev, reg];
-    });
+    const next: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'> = isAllRegionsSelected
+      ? [reg]
+      : selectedRegions.includes(reg)
+        ? (selectedRegions.length > 1 ? selectedRegions.filter((r) => r !== reg) : [reg])
+        : [...selectedRegions, reg];
+    setSelectedRegions(next);
+    setTargetRegionFilter(next.length === ALL_REGIONS.length || next.length !== 1 ? 'ALL' : next[0]);
+    setSelectedSchoolCode(null);
     setPanoramaReport(null);
     setHasGeneratedSchools(false);
   };
@@ -841,7 +859,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         majorCode: currentMajor.codeTT09,
         comboCode: chosenCombo,
         candidateScore: candScore,
-        region: targetRegionFilter,
+        region: isAllRegionsSelected ? 'ALL' : (selectedRegions.length === 1 ? selectedRegions[0] : targetRegionFilter),
         selectedRegions,
         maxTuition: maxTuition ?? 400,
         careerInterests: careerInterests,
@@ -1125,7 +1143,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     const avoidMedByWeakness = /(sợ máu|không chịu được máu|sợ bệnh viện)/.test(weaknessNorm);
     const visibleInstitutions = AUDITED_INSTITUTIONS_300.filter((institution) => {
       if (avoidMedByWeakness && institution.primary_sector === 'Y_DUOC_SUC_KHOE') return false;
-      if (targetRegionFilter !== 'ALL' && getRegionFromProvinceCity(institution.verified_province_city) !== targetRegionFilter) return false;
+      if (!isAllRegionsSelected && selectedRegions.length > 0) {
+        const instRegion = getRegionFromProvinceCity(institution.verified_province_city);
+        if (!selectedRegions.includes(instRegion as any)) return false;
+      }
       if (schoolQuery) {
         const searchableSchool = [institution.official_name, institution.institution_code, institution.verified_province_city]
           .join(' ')
@@ -1232,7 +1253,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       matchingSchoolCount: matchedByCode.size,
       tuitionBenchmark
     };
-  }, [currentMajor, selectedComboCode, topCombo, evaluatedCombos, expectedScoreInput, targetRegionFilter, schoolSearchQuery, schoolMatchFilter, maxTuition]);
+  }, [currentMajor, selectedComboCode, topCombo, evaluatedCombos, expectedScoreInput, selectedRegions, isAllRegionsSelected, schoolSearchQuery, schoolMatchFilter, maxTuition]);
 
   const suggestedSchoolCandidates = useMemo(
     () => stratifiedSchools.schools.filter((school) => school.hasMajorData).slice(0, 5),
@@ -1242,7 +1263,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   useEffect(() => {
     if (activeTab !== 'tab-university' || !selectedSchoolCode) return;
     const frame = window.requestAnimationFrame(() => {
-      selectedSchoolDetailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      selectedSchoolDetailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [activeTab, selectedSchoolCode]);
@@ -2998,30 +3019,40 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               </p>
             </div>
 
-            {/* 2. Địa chỉ / Vùng miền mong muốn (Cho phép chọn nhiều địa điểm như Cần Thơ + TP.HCM) */}
+            {/* 2. Địa chỉ / Vùng miền mong muốn (Hỗ trợ chọn "Cả nước" hoặc kết hợp nhiều khu vực) */}
             <div className="p-5 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <span className="font-bold text-sm text-white">Địa Điểm Học Dự Kiến (Chọn 1 hoặc nhiều):</span>
-                <span className="text-xs font-mono text-cyan-300">
-                  {selectedRegions.map((r) => (r === 'NAM' ? 'TP.HCM' : r === 'DBSCL' ? 'Cần Thơ' : r === 'BAC' ? 'Hà Nội' : 'Miền Trung')).join(' + ')}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                <span className="font-bold text-sm text-white">Địa Điểm Học Dự Kiến:</span>
+                <span className="text-xs font-mono text-cyan-300 font-bold">
+                  {regionSummaryLabel}
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs sm:text-sm font-mono">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs sm:text-sm font-mono">
+                <button
+                  type="button"
+                  onClick={selectAllRegions}
+                  aria-pressed={isAllRegionsSelected}
+                  className={`col-span-2 sm:col-span-1 min-h-11 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
+                    isAllRegionsSelected
+                      ? 'bg-cyan-600 border-cyan-400 text-white font-bold shadow-sm'
+                      : 'bg-[#141923] border-slate-700 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {isAllRegionsSelected ? '✓ ' : ''}🌏 Cả nước
+                </button>
                 {[
-                  { id: 'DBSCL' as const, label: 'Cần Thơ (ĐBSCL)' },
-                  { id: 'NAM' as const, label: 'TP.HCM (Miền Nam)' },
-                  { id: 'BAC' as const, label: 'Hà Nội (Miền Bắc)' },
+                  { id: 'DBSCL' as const, label: 'Cần Thơ' },
+                  { id: 'NAM' as const, label: 'TP.HCM' },
+                  { id: 'BAC' as const, label: 'Hà Nội' },
                   { id: 'TRUNG' as const, label: 'Đà Nẵng / Huế' }
                 ].map((r) => {
-                  const isActive = selectedRegions.includes(r.id);
+                  const isActive = !isAllRegionsSelected && selectedRegions.includes(r.id);
                   return (
                     <button
                       key={r.id}
                       type="button"
-                      onClick={() => {
-                        toggleRegionSelection(r.id);
-                        setSelectedSchoolCode(null);
-                      }}
+                      onClick={() => toggleRegionSelection(r.id)}
+                      aria-pressed={isActive}
                       className={`min-h-11 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-blue-600 border-blue-400 text-white font-bold'
@@ -3034,7 +3065,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                 })}
               </div>
               <p className="text-xs text-slate-400">
-                Bạn có thể chọn đồng thời nhiều địa điểm (ví dụ: <strong>Cần Thơ + TP.HCM</strong>) để AI phân tầng cả trường tại TP.HCM lẫn ĐH Cần Thơ.
+                Chọn <strong>Cả nước</strong> để lọc toàn quốc hoặc chọn riêng từng khu vực (ví dụ: <strong>Cần Thơ + TP.HCM</strong>).
               </p>
             </div>
           </div>
@@ -3047,7 +3078,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   Phân tích & Đề xuất trường đại học phù hợp (AI Generation)
                 </h3>
                 <p className="mt-1 text-sm text-slate-300 leading-relaxed">
-                  AI sẽ phân tích ngành <strong className="text-white">{currentMajor?.name}</strong>, tổ hợp môn <strong className="text-blue-300 font-mono">{selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'đang chọn')}</strong>, điểm xét tuyển và khu vực <strong className="text-white">({targetRegionFilter === 'ALL' ? 'Toàn quốc' : ({ BAC: 'Miền Bắc', TRUNG: 'Miền Trung', NAM: 'Miền Nam', DBSCL: 'ĐBSCL' }[targetRegionFilter])})</strong> để đề xuất các trường đại học đào tạo chuẩn xác nhất, không dùng luồng ghép trường ngẫu nhiên.
+                  Phân tích ngành <strong className="text-white">{currentMajor?.name}</strong>, tổ hợp <strong className="text-blue-300 font-mono">{selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'đang chọn')}</strong> và khu vực <strong className="text-white">({regionSummaryLabel})</strong> để chọn trường trước khi xuất hồ sơ.
                 </p>
               </div>
               <button
@@ -3176,6 +3207,160 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               </div>
             )}
 
+            {selectedSchoolCode && currentSchool && (
+              <div ref={selectedSchoolDetailsRef} className="rounded-2xl border border-emerald-500/50 bg-[#0D161A] p-5 space-y-4 scroll-mt-24 shadow-xl">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-3">
+                  <div>
+                    <span className="text-[11px] font-mono font-bold uppercase text-emerald-400 block">
+                      Thông tin trường đã chọn trước khi xuất hồ sơ
+                    </span>
+                    <h4 className="font-extrabold text-lg text-white mt-0.5">
+                      {currentSchool.official_name || currentSchool.name || currentSchool.schoolName}{' '}
+                      <span className="font-mono text-sm text-cyan-300">[{currentSchool.institution_code}]</span>
+                    </h4>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      {currentSchool.verified_province_city}
+                      {currentSchool.detailed_address_and_history ? ` · ${currentSchool.detailed_address_and_history}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {currentSchool.official_scheme_or_cutoff_url && (
+                      <a
+                        href={currentSchool.official_scheme_or_cutoff_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="min-h-9 rounded-lg border border-blue-500/40 bg-blue-950/40 px-3 py-2 text-xs font-bold text-blue-300 hover:text-white"
+                      >
+                        Đề án chính thức ↗
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      disabled={liveSchoolResearchLoading}
+                      onClick={() => {
+                        const institutionCode = currentSchool.institution_code;
+                        if (!institutionCode) return;
+                        const comboCode = selectedComboCode || '';
+                        const cacheKey = `${institutionCode}:${(currentMajor?.name || '').toLocaleLowerCase('vi')}:${comboCode}`;
+                        liveSchoolResearchCache.current.delete(cacheKey);
+                        forceNextSchoolResearchRef.current = true;
+                        setLiveSchoolResearchRefresh((value) => value + 1);
+                      }}
+                      className="min-h-9 rounded-lg border border-emerald-500/50 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                    >
+                      {liveSchoolResearchLoading ? 'Đang tra cứu…' : 'Tra cứu DeepSeek'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Thông tin kiểm toán có sẵn từ CSDL 300 trường */}
+                {(() => {
+                  const chosenCombo = selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : null);
+                  const localMajorRecords = getMajorAdmissionRecords(currentMajor?.name || '', chosenCombo)
+                    .filter((r) => r.institution_code === currentSchool.institution_code)
+                    .slice(0, 4);
+                  return (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                      <div className="rounded-xl border border-slate-800 bg-[#141923] p-3 space-y-1">
+                        <span className="font-mono text-slate-400 uppercase font-bold block">Điểm chuẩn &amp; Ngành tại trường</span>
+                        {localMajorRecords.length > 0 ? (
+                          <ul className="space-y-1 text-slate-200">
+                            {localMajorRecords.map((rec, i) => (
+                              <li key={i}>
+                                <strong className="text-white">{rec.audited_major_name}</strong>: <span className="text-cyan-300 font-mono font-bold">{rec.audited_official_cutoff}</span>
+                                <span className="text-slate-400"> ({rec.audited_official_scale === 'THANG_30' ? 'thang 30' : rec.audited_official_scale})</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-slate-300">
+                            Biên độ chung 2026: <strong className="text-cyan-300 font-mono">{currentSchool.cutoff_2026_summary || 'Theo đề án trường'}</strong>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl border border-slate-800 bg-[#141923] p-3 space-y-1">
+                        <span className="font-mono text-slate-400 uppercase font-bold block">Phương thức tuyển sinh</span>
+                        {Array.isArray(currentSchool.latest_admission_methods) && currentSchool.latest_admission_methods.length > 0 ? (
+                          <ul className="list-disc pl-4 space-y-0.5 text-slate-200">
+                            {currentSchool.latest_admission_methods.slice(0, 3).map((m: string, i: number) => (
+                              <li key={i}>{m}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-slate-300">Xét tuyển THPT, Học bạ &amp; ĐGNL theo đề án 2026.</p>
+                        )}
+                      </div>
+
+                      <div className="rounded-xl border border-slate-800 bg-[#141923] p-3 space-y-1">
+                        <span className="font-mono text-slate-400 uppercase font-bold block">Mức học phí nhóm ngành tham khảo</span>
+                        <p className="text-slate-200">
+                          Bình quân nhóm ngành: <strong className="text-emerald-300 font-mono">~{stratifiedSchools.tuitionBenchmark?.avg2026_2027 ?? '35'} triệu/năm</strong>
+                        </p>
+                        <p className="text-slate-400">
+                          Ngân sách hồ sơ: <strong className="text-white font-mono">{maxTuition != null ? `${maxTuition} tr/năm` : 'Linh hoạt'}</strong>
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {liveSchoolResearchLoading && (
+                  <p role="status" className="text-xs text-slate-300">Đang bổ sung thông tin điểm chuẩn, học phí, học bổng trực tiếp từ nguồn chính thức…</p>
+                )}
+                {!liveSchoolResearchLoading && liveSchoolResearchError && (
+                  <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-2.5 text-xs text-amber-100">{liveSchoolResearchError}</p>
+                )}
+                {!liveSchoolResearchLoading && liveSchoolResearch && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-200">
+                    <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
+                      <p className="font-bold text-blue-200">Điểm chuẩn công bố gần nhất</p>
+                      {liveSchoolResearch.cutoffFacts.length ? (
+                        <ul className="mt-1.5 space-y-1">
+                          {liveSchoolResearch.cutoffFacts.slice(0, 3).map((fact, index) => (
+                            <li key={`selection-cutoff-${index}`}>
+                              <strong>{fact.programName}</strong>{fact.admissionsYear ? ` (${fact.admissionsYear})` : ''}{`: ${fact.score}${fact.scale ? `/${fact.scale}` : ''}`}
+                              {fact.sourceUrl && <a href={fact.sourceUrl} target="_blank" rel="noreferrer" className="ml-1.5 text-blue-300 hover:underline">Nguồn</a>}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p className="mt-1 text-slate-400">Chưa có thêm bản ghi từ nguồn trực tuyến.</p>}
+                    </div>
+                    <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
+                      <p className="font-bold text-blue-200">Học phí &amp; Học bổng chính thức</p>
+                      {liveSchoolResearch.tuitionFacts.length ? (
+                        <ul className="mt-1.5 space-y-1">
+                          {liveSchoolResearch.tuitionFacts.slice(0, 2).map((fact, index) => (
+                            <li key={`selection-tuition-${index}`}>
+                              <strong>{fact.programName}</strong>: {fact.amount}{fact.unit ? ` (${fact.unit})` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {liveSchoolResearch.scholarships.length ? (
+                        <p className="mt-1 text-emerald-300">
+                          Học bổng: {liveSchoolResearch.scholarships[0].name}
+                        </p>
+                      ) : (!liveSchoolResearch.tuitionFacts.length && <p className="mt-1 text-slate-400">Xem trực tiếp tại đề án chính thức của trường.</p>)}
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs text-slate-400">
+                    Đã chốt thông tin trường <strong>{currentSchool.official_name || currentSchool.name}</strong> — sẵn sàng xuất hồ sơ.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('tab-domino')}
+                    className="min-h-11 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 shadow-lg shadow-blue-600/30 cursor-pointer"
+                  >
+                    Xuất Hồ Sơ Tuyển Sinh Tinh Gọn →
+                  </button>
+                </div>
+              </div>
+            )}
+
             <button
               type="button"
               aria-expanded={showAllSchools}
@@ -3233,7 +3418,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
             />
 
             <p className="text-sm text-slate-300">
-              {currentMajor?.name} · {selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'Chưa chọn tổ hợp')} · {targetRegionFilter === 'ALL' ? 'Toàn quốc' : ({ BAC: 'Miền Bắc', TRUNG: 'Miền Trung', NAM: 'Miền Nam', DBSCL: 'ĐBSCL' }[targetRegionFilter])}
+              {currentMajor?.name} · {selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'Chưa chọn tổ hợp')} · {regionSummaryLabel}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -3268,143 +3453,102 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   )}
                   <span className="mt-2 block text-xs font-semibold text-emerald-300">
                     {selectedSchoolCode !== school.code
-                      ? 'Chọn trường để xem thông tin tuyển sinh & học bổng'
-                      : liveSchoolResearchLoading
-                        ? 'Đang tra cứu học phí, điểm chuẩn, tuyển sinh và học bổng…'
-                        : liveSchoolResearchError
-                          ? 'Không tra cứu được lúc này · xem thông báo bên dưới'
-                          : liveSchoolResearch
-                            ? 'Đã tải thông tin có dẫn nguồn · xem bên dưới'
-                            : 'Đang chuẩn bị tra cứu…'}
+                      ? 'Chọn trường để xem thông tin chi tiết →'
+                      : '✓ Đang xem thông tin trường ở khung trên'}
                   </span>
                 </button>
               ))}
             </div>
           </div>
           )}
-
-            {selectedSchoolCode && currentSchool && (
-              <div ref={selectedSchoolDetailsRef} className="rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4 space-y-3 scroll-mt-24">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h4 className="font-bold text-white">Thông tin trường đang chọn: {currentSchool.name || currentSchool.schoolName}</h4>
-                    <p className="mt-1 text-xs text-slate-300">DeepSeek tra cứu theo ngành và tổ hợp, ưu tiên nguồn chính thức của trường. Mỗi thông tin có liên kết nguồn để bạn kiểm tra.</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={liveSchoolResearchLoading}
-                    onClick={() => {
-                      const institutionCode = currentSchool.institution_code;
-                      if (!institutionCode) return;
-                      const comboCode = selectedComboCode || '';
-                      const cacheKey = `${institutionCode}:${(currentMajor?.name || '').toLocaleLowerCase('vi')}:${comboCode}`;
-                      liveSchoolResearchCache.current.delete(cacheKey);
-                      forceNextSchoolResearchRef.current = true;
-                      setLiveSchoolResearchRefresh((value) => value + 1);
-                    }}
-                    className="min-h-9 rounded-lg border border-emerald-500/50 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {liveSchoolResearchLoading ? 'Đang tra cứu…' : 'Tra cứu lại'}
-                  </button>
-                </div>
-
-                {liveSchoolResearchLoading && (
-                  <p role="status" className="text-sm text-slate-300">Đang tìm điểm chuẩn, học phí, phương thức xét tuyển và học bổng trên nguồn chính thức…</p>
-                )}
-                {!liveSchoolResearchLoading && liveSchoolResearchError && (
-                  <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-sm text-amber-100">{liveSchoolResearchError}</p>
-                )}
-                {!liveSchoolResearchLoading && liveSchoolResearch && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-200">
-                    <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                      <p className="font-bold text-blue-200">Điểm chuẩn gần nhất theo ngành/tổ hợp</p>
-                      {liveSchoolResearch.cutoffFacts.length ? (
-                        <ul className="mt-2 space-y-2">
-                          {liveSchoolResearch.cutoffFacts.slice(0, 3).map((fact, index) => (
-                            <li key={`selection-cutoff-${index}`}>
-                              <strong>{fact.programName}</strong>{fact.admissionsYear ? ` · ${fact.admissionsYear}` : ''}{fact.combination ? ` · ${fact.combination}` : ''}{`: ${fact.score}${fact.scale ? `/${fact.scale}` : ''}`}
-                              {fact.sourceUrl && <a href={fact.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className="mt-1 text-slate-300">Chưa tìm thấy điểm chuẩn chính thức phù hợp.</p>}
-                    </div>
-                    <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                      <p className="font-bold text-blue-200">Học phí công bố gần nhất</p>
-                      {liveSchoolResearch.tuitionFacts.length ? (
-                        <ul className="mt-2 space-y-2">
-                          {liveSchoolResearch.tuitionFacts.slice(0, 3).map((fact, index) => (
-                            <li key={`selection-tuition-${index}`}>
-                              <strong>{fact.programName}</strong>{fact.academicYear ? ` · ${fact.academicYear}` : ''}{`: ${fact.amount}${fact.unit ? ` (${fact.unit})` : ''}`}
-                              {fact.sourceUrl && <a href={fact.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className="mt-1 text-slate-300">Chưa tìm thấy học phí chính thức phù hợp.</p>}
-                    </div>
-                    <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                      <p className="font-bold text-blue-200">Phương thức xét tuyển</p>
-                      {liveSchoolResearch.admissionMethods.length ? (
-                        <ul className="mt-2 list-disc space-y-1 pl-5">
-                          {liveSchoolResearch.admissionMethods.slice(0, 4).map((method, index) => (
-                            <li key={`selection-method-${index}`}>
-                              <strong>{method.name}:</strong> {method.detail}
-                              {method.sourceUrl && <a href={method.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className="mt-1 text-slate-300">Chưa tìm thấy phương thức chính thức phù hợp.</p>}
-                    </div>
-                    <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                      <p className="font-bold text-blue-200">Học bổng và hỗ trợ người học</p>
-                      {liveSchoolResearch.scholarships.length ? (
-                        <ul className="mt-2 space-y-2">
-                          {liveSchoolResearch.scholarships.slice(0, 3).map((scholarship, index) => (
-                            <li key={`selection-scholarship-${index}`}>
-                              <strong>{scholarship.name}</strong>{scholarship.academicYear ? ` · ${scholarship.academicYear}` : ''}: {scholarship.detail}
-                              {scholarship.sourceUrl && <a href={scholarship.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className="mt-1 text-slate-300">Chưa tìm thấy học bổng riêng có nguồn chính thức.</p>}
-                    </div>
-                  </div>
-                )}
-                {liveSchoolResearch && (
-                  <p className="text-xs text-emerald-300">Đã tra cứu bằng {liveSchoolResearch.provider} · {liveSchoolResearch.model} · {liveSchoolResearch.admissionsYear}. {liveSchoolResearch.admissionsSummary}</p>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('tab-domino')}
-                  className="min-h-11 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-500"
-                >
-                  Tiếp tục xem hồ sơ đối chiếu →
-                </button>
-              </div>
-            )}
         </section>
       )}
 
       {/* =========================================================================
-          BƯỚC 4: ĐỊNH HƯỚNG VIỆC LÀM & CHUỖI ẢNH HƯỞNG (DOMINO EFFECT)
+          BƯỚC 4: HỒ SƠ TUYỂN SINH & HƯỚNG NGHIỆP TINH GỌN (CHỌN NGHỀ + BẢN XUẤT 1 TRANG)
           ========================================================================= */}
       {activeTab === 'tab-domino' && (
-        <section ref={activeSelectionRef} className="space-y-5 scroll-mt-28">
-          {/* Header Summary */}
-          <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 flex items-center justify-between">
+        <section ref={activeSelectionRef} className="space-y-4 scroll-mt-28">
+          {/* Header Summary + Back to School Info */}
+          <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="text-sm font-mono text-blue-300 font-bold block">ĐỐI CHIẾU HỒ SƠ TỔNG HỢP &amp; BỨC TRANH TOÀN CẢNH TƯƠNG LAI:</span>
+              <span className="text-xs font-mono text-cyan-300 font-bold block uppercase">
+                HỒ SƠ TUYỂN SINH TINH GỌN
+              </span>
               <h3 className="font-bold text-base text-white">
-                {currentMajor?.name} · {selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'chưa chọn')} · {currentSchool ? (currentSchool.name || currentSchool.schoolName) : 'Trường chưa chọn'}
+                {currentMajor?.name} · {selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'Tổ hợp mở')} · {currentSchool ? (currentSchool.official_name || currentSchool.name || currentSchool.schoolName) : 'Chưa chốt trường'}
               </h3>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('tab-university')}
+                className="px-3 py-1.5 rounded-lg bg-[#141923] hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                ← Xem lại thông tin trường
+              </button>
+              <button
+                type="button"
+                onClick={handleResetAll}
+                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+              >
+                Khởi tạo lại
+              </button>
             </div>
           </div>
 
-          {/* BÁO CÁO BỨC TRANH TOÀN CẢNH TƯƠNG LAI 360° (EM LÀ AI + BẢNG ĐIỂM 6 KỲ + NGÂN SÁCH & ĐỊA ĐIỂM + PHÂN TẦNG TRƯỜNG + TIMELINE 5 NĂM) */}
+          {/* Chọn nhanh vị trí việc làm mục tiêu (tự động đầy đủ cho mọi ngành kể cả ngành ghép ngoặc đơn) */}
+          {(() => {
+            const jobOptions = getTargetJobsForMajor(currentMajor);
+            const activeJob = targetJob || jobOptions[0] || '';
+            return (
+              <div className="p-4 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="font-bold text-sm text-white">
+                    Nghề nghiệp mục tiêu ({currentMajor?.name}):
+                  </h4>
+                  {activeJob && (
+                    <span className="text-xs font-mono text-emerald-300 font-bold">
+                      Đang chọn: {activeJob}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {jobOptions.map((job) => {
+                    const isPicked = activeJob === job;
+                    return (
+                      <button
+                        key={job}
+                        type="button"
+                        onClick={() => {
+                          sfx.playActionSuccess();
+                          setTargetJob(job);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                          isPicked
+                            ? 'bg-blue-600/30 border-blue-400 text-white'
+                            : 'bg-[#141923] border-slate-700 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {isPicked ? '✓ ' : ''}{job}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* HỒ SƠ TUYỂN SINH & HƯỚNG NGHIỆP TINH GỌN 1 TRANG */}
           <FuturePanoramaReportView
             report={activePanoramaReport}
             gradebookSummary={gradebookSummary}
             isRefreshingAI={isGeneratingPanorama}
+            selectedSchoolName={currentSchool ? (currentSchool.official_name || currentSchool.name || currentSchool.schoolName) : undefined}
+            selectedSchoolCode={currentSchool?.institution_code}
+            selectedMajorName={currentMajor?.name}
+            selectedComboCode={selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : null)}
+            selectedTargetJob={targetJob || getTargetJobsForMajor(currentMajor)[0] || undefined}
             onRefreshWithDeepSeek={handleRefreshPanoramaWithDeepSeek}
             onSelectMajorByName={(mName) => {
               const matched = catalog.find(
@@ -3417,262 +3561,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
             }}
             onSelectSchoolByCode={(sCode) => {
               setSelectedSchoolCode(sCode);
+              setActiveTab('tab-university');
             }}
           />
-
-
-          {/* Suggested Career Roles Grid */}
-          <div className="p-5 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-3">
-            <h4 className="font-bold text-sm text-white">
-              Vị Trí Việc Làm Thực Tế Khớp Với Ngành {currentMajor?.name}:
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {(currentMajor?.targetJobs || []).map((job: string) => (
-                <div
-                  key={job}
-                  onClick={() => {
-                    sfx.playActionSuccess();
-                    setTargetJob(job);
-                  }}
-                  className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                    targetJob === job
-                      ? 'bg-blue-600/30 border-blue-400 ring-1 ring-blue-400 shadow-md'
-                      : 'bg-[#141923] border-slate-800 hover:border-slate-700'
-                  }`}
-                >
-                  <div className="font-bold text-sm text-white">{job}</div>
-                  <div className="text-sm text-blue-300 font-bold mt-2">
-                    {targetJob === job ? '✓ Đã chọn việc làm này' : 'Bấm chọn làm mục tiêu'}
-                  </div>
-                </div>
-              ))}
-              {!currentMajor?.targetJobs?.length && <p className="text-sm text-slate-400">Danh mục hiện chưa có dữ liệu nghề cụ thể cho ngành này. Vui lòng chọn nghề mục tiêu để lưu vào hồ sơ.</p>}
-            </div>
-          </div>
-
-          {/* Báo cáo liên kết lựa chọn */}
-          <div className="p-6 rounded-2xl bg-[#0E1117] border border-blue-500/50 shadow-2xl space-y-4">
-            <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-              <span className="text-lg"></span>
-              <h4 className="font-bold text-base sm:text-lg text-white font-mono uppercase tracking-wider">
-                BÁO CÁO ĐỐI CHIẾU &amp; PHÂN TÍCH CHUỖI ẢNH HƯỞNG (DOMINO EFFECT)
-              </h4>
-            </div>
-
-            {/* 1. Kiểm tra độ khớp */}
-            <div className="p-4 rounded-xl bg-black/40 border border-slate-800 space-y-2">
-              <div className="font-bold text-sm text-blue-300 font-mono uppercase">
-                1. KIỂM TRA ĐỘ KHỚP (NGÀNH ⟷ TỔ HỢP ⟷ TRƯỜNG ⟷ VIỆC LÀM):
-              </div>
-              <ul className="text-sm text-slate-200 space-y-1.5 leading-relaxed font-sans">
-                <li className="flex items-start gap-2">
-                  <span>
-                    <strong>Hồ sơ Mật mã Holland</strong>: <strong>{dominantRiasec ? `Mã Holland ${dominantRiasec}` : 'Chưa làm test / Tự do'}</strong> {effectiveRiasecProfile ? '• Đã đối chiếu ma trận tương quan Pearson' : ''}
-                  </span>
-                </li>
-                {careerWeaknesses && (
-                  <li className="flex items-start gap-2">
-                    <span>
-                      <strong>Điểm yếu / Hạn chế đã ghi nhận</strong>: <strong className="text-amber-300">{careerWeaknesses}</strong>
-                    </span>
-                  </li>
-                )}
-                <li className="flex items-start gap-2">
-                  <span>
-                    <strong>Ngành &amp; Tổ hợp</strong>: <strong>{selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'Chưa chọn')}</strong> được liên kết với ngành <strong>{currentMajor?.name}</strong> trong hồ sơ tư vấn.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span>
-                    <strong>Ngành &amp; Việc làm</strong>: Mục tiêu <strong>{targetJob || currentMajor?.targetJobs?.[0] || 'Chưa chọn'}</strong> được đối chiếu với danh sách nghề liên kết của ngành.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span>
-                    <strong>Kinh phí &amp; Trường học</strong>: {maxTuition == null ? 'Ngân sách chưa biết' : `Giới hạn ${maxTuition} triệu/năm`} · bình quân nhóm ngành {stratifiedSchools.tuitionBenchmark?.avg2026_2027 ?? 'chưa có dữ liệu'} triệu/năm; đây không phải học phí riêng của trường.
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4 space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h5 className="font-bold text-emerald-200">Thông tin chính thức của trường đã chọn</h5>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    DeepSeek tìm và phân tích nguồn chính thức theo trường, ngành và tổ hợp; không gửi điểm số, sở thích hoặc thông tin cá nhân.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={!currentSchool || liveSchoolResearchLoading}
-                  onClick={() => {
-                    if (!currentSchool?.institution_code) return;
-                    const comboCode = selectedComboCode || '';
-                    const cacheKey = `${currentSchool.institution_code}:${(currentMajor?.name || '').toLocaleLowerCase('vi')}:${comboCode}`;
-                    liveSchoolResearchCache.current.delete(cacheKey);
-                    forceNextSchoolResearchRef.current = true;
-                    setLiveSchoolResearchRefresh((value) => value + 1);
-                  }}
-                  className="min-h-9 rounded-lg border border-emerald-500/50 px-3 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {liveSchoolResearchLoading ? 'Đang tra cứu…' : 'Tra cứu lại'}
-                </button>
-              </div>
-
-              {liveSchoolResearchLoading && (
-                <p role="status" className="text-sm text-slate-300">Đang tìm điểm chuẩn, học phí, phương thức xét tuyển và học bổng trên nguồn chính thức…</p>
-              )}
-              {!liveSchoolResearchLoading && liveSchoolResearchError && (
-                <p role="alert" className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-sm text-amber-100">
-                  {liveSchoolResearchError}
-                </p>
-              )}
-              {!liveSchoolResearchLoading && liveSchoolResearch && (
-                <div className="space-y-3 text-sm text-slate-200">
-                  <p className="text-xs font-semibold text-emerald-300">
-                    Đã phân tích bằng {liveSchoolResearch.provider} · {liveSchoolResearch.model}
-                  </p>
-                  <p className="font-semibold text-white">
-                    Đề án tuyển sinh gần nhất: {liveSchoolResearch.admissionsYear}. {liveSchoolResearch.admissionsSummary}
-                  </p>
-
-                  <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                    <p className="font-bold text-blue-200">Điểm chuẩn gần nhất theo ngành/tổ hợp</p>
-                    {liveSchoolResearch.cutoffFacts.length ? (
-                      <ul className="mt-1 space-y-2">
-                        {liveSchoolResearch.cutoffFacts.map((fact, index) => (
-                          <li key={`${fact.admissionsYear}-${fact.method}-${index}`}>
-                            <strong>{fact.programName}</strong>{fact.admissionsYear ? ` · ${fact.admissionsYear}` : ''}
-                            {fact.method ? ` · ${fact.method}` : ''}
-                            {fact.combination ? ` · ${fact.combination}` : ''}
-                            {`: ${fact.score}${fact.scale ? `/${fact.scale}` : ''}`}
-                            {fact.note && <span className="text-slate-300"> — {fact.note}</span>}
-                            {fact.sourceUrl && <a href={fact.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="mt-1 text-slate-300">Chưa tìm thấy điểm trúng tuyển cuối cùng có nguồn chính thức cho ngành/tổ hợp này. Không dùng điểm sàn thay cho điểm chuẩn.</p>
-                    )}
-                  </div>
-
-                  <div className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                    <p className="font-bold text-blue-200">Học phí được công bố gần nhất</p>
-                    {liveSchoolResearch.tuitionFacts.length ? (
-                      <ul className="mt-1 space-y-2">
-                        {liveSchoolResearch.tuitionFacts.map((fact, index) => (
-                          <li key={`${fact.academicYear}-${fact.programName}-${index}`}>
-                            <strong>{fact.programName}</strong>{fact.academicYear ? ` · ${fact.academicYear}` : ''}
-                            {`: ${fact.amount}${fact.unit ? ` (${fact.unit})` : ''}`}
-                            {fact.note && <span className="text-slate-300"> — {fact.note}</span>}
-                            {fact.sourceUrl && <a href={fact.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="mt-1 text-slate-300">Chưa tìm thấy học phí có nguồn chính thức phù hợp. Mức theo tín chỉ không được tự quy đổi thành học phí năm.</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <p className="font-bold text-blue-200">Phương thức xét tuyển</p>
-                    {liveSchoolResearch.admissionMethods.length ? (
-                      <ul className="mt-1 list-disc space-y-1 pl-5">
-                        {liveSchoolResearch.admissionMethods.map((method, index) => (
-                          <li key={`${method.name}-${index}`}>
-                            <strong>{method.name}:</strong> {method.detail}
-                            {method.sourceUrl && <a href={method.sourceUrl} target="_blank" rel="noreferrer" className="ml-2 text-blue-300 hover:underline">Nguồn</a>}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : <p className="mt-1 text-slate-300">Chưa tìm thấy phương thức có nguồn chính thức trong lượt tra cứu này.</p>}
-                  </div>
-
-                  <div>
-                    <p className="font-bold text-blue-200">Học bổng và hỗ trợ người học</p>
-                    {liveSchoolResearch.scholarships.length ? (
-                      <div className="mt-1 space-y-2">
-                        {liveSchoolResearch.scholarships.map((scholarship, index) => (
-                          <div key={`${scholarship.name}-${index}`} className="rounded-lg border border-slate-700 bg-[#141923] p-3">
-                            <p className="font-semibold text-white">
-                              {scholarship.name}
-                              {scholarship.academicYear ? ` · ${scholarship.academicYear}` : ''}
-                              {scholarship.status ? ` · ${scholarship.status}` : ''}
-                            </p>
-                            <p className="mt-1 text-slate-300">{scholarship.detail}</p>
-                            {scholarship.sourceUrl && <a href={scholarship.sourceUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-blue-300 hover:underline">Nguồn chính thức</a>}
-                          </div>
-                        ))}
-                      </div>
-                    ) : <p className="mt-1 text-slate-300">Chưa tìm thấy học bổng riêng có nguồn chính thức trong lượt tra cứu này.</p>}
-                  </div>
-
-                  {liveSchoolResearch.verificationNotes.length > 0 && (
-                    <div>
-                      <p className="font-bold text-amber-200">Điểm cần kiểm tra</p>
-                      <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-300">
-                        {liveSchoolResearch.verificationNotes.map((note, index) => <li key={`${index}-${note}`}>{note}</li>)}
-                      </ul>
-                    </div>
-                  )}
-                  <div>
-                    <p className="font-bold text-blue-200">Nguồn tra cứu</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-5">
-                      {liveSchoolResearch.sources.map((source) => (
-                        <li key={source.url}>
-                          <a href={source.url} target="_blank" rel="noreferrer" className="text-blue-300 hover:underline">{source.title}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    Tra cứu lúc {new Date(liveSchoolResearch.checkedAt).toLocaleString('vi-VN')}. Dữ liệu có thể thay đổi; hãy mở thông báo gốc trước khi đăng ký.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* 2. Phân tích What-If */}
-            <div className="p-4 rounded-xl bg-black/40 border border-slate-800 space-y-2">
-              <div className="font-bold text-sm text-blue-300 font-mono uppercase">
-                2. PHÂN TÍCH CHUỖI ẢNH HƯỞNG (WHAT-IF ANALYSIS):
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-slate-200">
-                <div className="p-3 rounded-lg bg-[#141923] border border-slate-800 space-y-1">
-                  <span className="font-bold text-white block">[Ngành → Điểm chuẩn]</span>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    {topCombo?.hasData ? 'Điểm hồ sơ ' + topCombo.officialScore + 'đ được đối chiếu với mốc tuyển sinh tham chiếu của ' + stratifiedSchools.totalSchools + ' trường có dữ liệu cho lựa chọn này.' : 'Chưa có điểm số để so sánh với mốc tuyển sinh. Hãy nhập điểm dự kiến hoặc điểm từng môn ở Bước 2.'}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-[#141923] border border-slate-800 space-y-1">
-                  <span className="font-bold text-white block">[Tổ hợp → Cạnh tranh]</span>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    Có thông tin tuyển sinh tại {stratifiedSchools.matchingSchoolCount} trường cho tổ hợp {selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : 'chưa chọn')}.
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-lg bg-[#141923] border border-slate-800 space-y-1">
-                  <span className="font-bold text-white block">[Ngành → Việc làm]</span>
-                  <p className="text-sm text-slate-300 leading-relaxed">
-                    {targetJob || currentMajor?.targetJobs?.[0] ? 'Vị trí ' + (targetJob || currentMajor?.targetJobs?.[0]) + ' được liên kết với ngành ' + currentMajor?.name + ' trong danh mục; kho hiện chưa có dữ liệu đầu ra riêng theo trường.' : 'Hãy chọn một vị trí từ danh sách để hoàn tất liên kết nghề nghiệp.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Action buttons */}
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={handleResetAll}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold transition-colors cursor-pointer"
-              >
-                Khởi tạo lại chu trình
-              </button>
-            </div>
-          </div>
         </section>
       )}
     </div>

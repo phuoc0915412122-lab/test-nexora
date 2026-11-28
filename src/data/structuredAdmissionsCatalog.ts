@@ -1471,7 +1471,7 @@ export function buildStructuredFuturePanorama(params: {
   };
   const domainLabel = domainDisplayMap[detectedDomain];
 
-  const synthesisInsight = `Kết hợp giữa tính cách ${mbti.code} (${mbti.title}), ${hasRiasecInput ? `mật mã Holland ${top2Holland}` : 'hồ sơ năng lực hiện tại'}, sở thích "${passion}" và tổ hợp học lực ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.grade12ComboScore > 0 ? `${params.gradebookSummary.grade12ComboScore}/30` : 'chờ nhập điểm'}), hướng phát triển tối ưu nhất cho em là nhóm ngành ${domainLabel}. Trong đó, năng lực học tập và sở thích xác định LĨNH VỰC chuyên môn, còn tính cách ${mbti.code} định hình VAI TRÒ công việc giúp em phát huy thế mạnh "${strength}". Về rào cản "${barrier}", ${mbti.communicationAdvice}`;
+  const synthesisInsight = `Khớp nhóm ngành ${domainLabel} (${params.gradebookSummary.primaryComboCode}${params.gradebookSummary.grade12ComboScore > 0 ? ` · ${params.gradebookSummary.grade12ComboScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
 
   const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
     BUSINESS_ECONOMICS: [
@@ -1623,21 +1623,26 @@ export function buildStructuredFuturePanorama(params: {
     safeGroup.push(targetGroup.pop()!);
   }
 
-  const locationNames = activeRegions
-    .map(r => (r === 'NAM' ? 'TP.HCM (Miền Nam)' : r === 'DBSCL' ? 'Cần Thơ (ĐBSCL)' : r === 'BAC' ? 'Hà Nội (Miền Bắc)' : 'Đà Nẵng / Huế (Miền Trung)'))
-    .join(' hoặc ');
+  const locationNames =
+    activeRegions.length === 4
+      ? 'Cả nước (Toàn quốc)'
+      : activeRegions
+          .map(r => (r === 'NAM' ? 'TP.HCM' : r === 'DBSCL' ? 'Cần Thơ' : r === 'BAC' ? 'Hà Nội' : 'Đà Nẵng / Huế'))
+          .join(' + ');
 
   const budgetEvaluation =
     budget >= 100
-      ? `Ngân sách ${budget} triệu đồng/năm là rất dồi dào: đáp ứng trọn vẹn cả hệ Chuẩn công lập (22 – 40 triệu/năm) lẫn chương trình Chất lượng cao / Tiên tiến (45 – 85 triệu/năm), giữ lại quỹ đầu tư ngoại ngữ IELTS, thiết bị học tập và kỹ năng mềm.`
+      ? `Ngân sách ${budget} tr/năm đáp ứng tốt hệ Chuẩn (22–40 tr) lẫn CLC/Quốc tế (45–85 tr).`
       : budget >= 40
-        ? `Ngân sách ${budget} triệu đồng/năm phù hợp tốt với phần lớn các chương trình Chuẩn đại học công lập trọng điểm (22 – 40 triệu/năm) và một số chương trình Chất lượng cao tầm trung.`
-        : `Với ngân sách ${budget} triệu đồng/năm, chiến lược tối ưu nhất là ưu tiên hệ Chuẩn trường công lập (như ĐH Cần Thơ, ĐH Đà Nẵng, Sư phạm miễn học phí Nghị định 116 hoặc chương trình chuẩn ĐHQG).`;
+        ? `Ngân sách ${budget} tr/năm phù hợp hệ Chuẩn công lập (22–40 tr/năm) và một số hệ CLC.`
+        : `Ngân sách ${budget} tr/năm nên ưu tiên hệ Chuẩn công lập hoặc Sư phạm miễn học phí.`;
 
   const locationComparison =
-    activeRegions.includes('NAM') && activeRegions.includes('DBSCL')
-      ? `So sánh TP.HCM và Cần Thơ: TP.HCM có mật độ doanh nghiệp, văn phòng đại diện và cơ hội thực tập sớm từ năm 2–3 vượt trội; trong khi Cần Thơ giúp tối ưu chi phí sinh hoạt (~3,5 – 4,5 tr/tháng) và giữ điểm chuẩn an toàn cao.`
-      : `Khu vực ${locationNames} có hệ sinh thái đại học trọng điểm, kết nối trực tiếp các nhà tuyển dụng lớn trong khối ngành ${domainLabel}.`;
+    activeRegions.length === 4
+      ? `Phạm vi toàn quốc giúp đối chiếu đầy đủ các trường top đầu và điểm chuẩn an toàn.`
+      : activeRegions.includes('NAM') && activeRegions.includes('DBSCL')
+        ? `TP.HCM nhiều cơ hội thực tập; Cần Thơ tối ưu sinh hoạt phí (~4 tr/tháng) và điểm chuẩn.`
+        : `Khu vực ${locationNames} tập trung các trường trọng điểm khối ${domainLabel}.`;
 
   const preferenceRoadmap = [
     ...(reachGroup.slice(0, 1).map(x => ({
@@ -1665,52 +1670,51 @@ export function buildStructuredFuturePanorama(params: {
 
   const futureTimeline = [
     {
-      phase: 'Giai đoạn 1: Từ nay đến kỳ thi THPT',
-      title: 'Tối ưu điểm xét tuyển đa phương thức',
+      phase: 'Giai đoạn 1: Trước kỳ thi THPT',
+      title: 'Khóa tổ hợp & thi đa phương thức',
       actions: [
-        `Tập trung giữ vững 3 môn tổ hợp mũi nhọn ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}).`,
-        'Kết hợp thi Đánh giá năng lực (HSA / V-ACT / TSA hoặc V-SAT) và chứng chỉ tiếng Anh (IELTS 6.0+) để mở rộng cơ hội cộng điểm ưu tiên tại các trường top.',
-        `Xây dựng danh sách nguyện vọng theo đúng 3 tầng: Thử sức → Vừa sức (${firstTargetSchool}) → An toàn (${firstSafeSchool}).`
+        `Ôn trọng tâm tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}).`,
+        `Dự thi thêm ĐGNL (HSA/V-ACT/TSA) hoặc IELTS và xếp NV: ${firstTargetSchool} → ${firstSafeSchool}.`
       ],
       expectedOutcome: params.gradebookSummary.grade12ComboScore > 0
-        ? `Đạt điểm thi THPT ước tính ${params.gradebookSummary.estimatedExamRange[0]} – ${params.gradebookSummary.estimatedExamRange[1]}/30.`
-        : 'Hoàn thiện bảng điểm mục tiêu và khóa tổ hợp xét tuyển tối ưu.'
+        ? `Mục tiêu THPT: ${params.gradebookSummary.estimatedExamRange[0]}–${params.gradebookSummary.estimatedExamRange[1]}/30.`
+        : 'Chốt tổ hợp & phương thức xét tuyển tối ưu.'
     },
     {
-      phase: 'Giai đoạn 2: Năm 1 – Năm 2 Đại học',
-      title: `Xây nền tảng ${domainLabel} & Rèn kỹ năng ${mbti.code}`,
+      phase: 'Giai đoạn 2: Năm 1–2 Đại học',
+      title: `Nền tảng ${domainLabel}`,
       actions: [
-        `Làm chủ các học phần cơ sở ngành của khối ${domainLabel} và tiếng Anh chuyên ngành.`,
-        `Cải thiện rào cản "${barrier}": Tham gia Câu lạc bộ học thuật/chuyên ngành và chủ động nhận vai trò trình bày, điều phối nhóm trong đồ án môn học.`
+        `Học chắc cơ sở ngành ${domainLabel} và tiếng Anh chuyên ngành.`,
+        `Tham gia CLB / nhóm đồ án để khắc phục "${barrier}".`
       ],
-      expectedOutcome: 'Vừa vững nền tảng chuyên môn, hình thành mạng lưới bạn học và tự tin thuyết trình.'
+      expectedOutcome: 'Vững chuyên môn và kỹ năng làm việc nhóm.'
     },
     {
-      phase: 'Giai đoạn 3: Năm 3 – Năm 4 Đại học',
-      title: 'Thực tập doanh nghiệp & Định hình vị trí chuyên môn',
+      phase: 'Giai đoạn 3: Năm 3–4 Đại học',
+      title: 'Thực tập & Portfolio thực chiến',
       actions: [
-        `Đi thực tập sớm (Internship / Kiến tập) tại các doanh nghiệp/tổ chức uy tín thuộc khối ${domainLabel} tại ${locationNames}.`,
-        'Hoàn thiện hồ sơ năng lực (Portfolio/Chứng chỉ nghề nghiệp) gắn với vai trò công việc phù hợp tính cách.'
+        `Thực tập sớm tại doanh nghiệp khối ${domainLabel}.`,
+        'Hoàn thiện dự án/chứng chỉ gắn với vị trí mục tiêu.'
       ],
-      expectedOutcome: 'Có kinh nghiệm thực chiến trước khi tốt nghiệp và xác định rõ vị trí sự nghiệp đầu tiên.'
+      expectedOutcome: 'Sẵn sàng kinh nghiệm trước khi tốt nghiệp.'
     },
     {
-      phase: 'Giai đoạn 4: Sau tốt nghiệp (1 – 5 năm)',
-      title: `Tăng tốc sự nghiệp trong nhóm ngành ${domainLabel}`,
+      phase: 'Giai đoạn 4: Sau tốt nghiệp (1–5 năm)',
+      title: 'Phát triển nghề nghiệp',
       actions: [
-        `Năm 1–2: Đảm nhận vị trí chuyên môn khởi đầu như ${recommendedCareerRoles[0]?.roleTitle || 'Chuyên viên chuyên ngành'}.`,
-        `Năm 3–5: Phát huy ưu thế kép giữa chuyên môn vững và khả năng tổ chức con người (${mbti.code}) để vươn lên cấp Chuyên viên cao cấp / Quản lý dự án.`
+        `Năm 1–2: ${recommendedCareerRoles[0]?.roleTitle.split(' (')[0] || 'Chuyên viên'}.`,
+        `Năm 3–5: Lên Senior / Quản lý dự án theo ưu thế ${mbti.code}.`
       ],
-      expectedOutcome: 'Lộ trình thu nhập tăng trưởng bền vững theo thâm niên và năng lực thực chiến.'
+      expectedOutcome: 'Thu nhập và vị trí tăng trưởng bền vững.'
     }
   ];
 
   const immediateActions = [
     params.gradebookSummary.grade12ComboScore > 0
-      ? `Kiểm tra lại điểm tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.grade12ComboScore}/30 học bạ) và đăng ký luyện thi ĐGNL / IELTS để cộng hưởng đa phương thức.`
-      : 'Nhập đầy đủ điểm các môn học và hoàn thành bài trắc nghiệm Holland RIASEC / MBTI để hệ thống tính toán ngưỡng trúng tuyển chính xác từng trường.',
-    `Với rào cản "${barrier}", hãy bắt đầu tập trình bày ý tưởng theo cấu trúc 3 phút và chủ động nhận việc phối hợp nhóm ở lớp.`,
-    `Đối chiếu mã ngành và đề án tuyển sinh chính thức của ${firstTargetSchool} và ${firstSafeSchool} trước khi chốt thứ tự nguyện vọng trên cổng Bộ GD&ĐT.`
+      ? `Chốt tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.grade12ComboScore}/30) & đăng ký lịch ĐGNL/IELTS.`
+      : 'Nhập đủ điểm học tập & làm trắc nghiệm Holland/MBTI để tính ngưỡng đỗ.',
+    `Luyện trình bày nhóm 3 phút mỗi ngày để giảm rào cản "${barrier}".`,
+    `Kiểm tra đề án & học phí chính thức của ${firstTargetSchool} và ${firstSafeSchool} trước khi đặt NV.`
   ];
 
   return {

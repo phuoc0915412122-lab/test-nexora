@@ -4,6 +4,7 @@ import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
 import type { Institution, MajorMethodScoringRecord } from '../data/admissionsAuditedEngine';
 import { MAJORS_DATA } from '../data/mockData';
+import { resolveAuditedCareerProspects } from './careerProspectsService';
 
 export interface CareerCatalogEntry {
   id: string;
@@ -223,17 +224,30 @@ for (const [nameKey, records] of admissionsByMajor) {
 
 for (const major of catalogByName.values()) {
   const nameKey = normalizeName(major.name);
+  const baseNameKey = normalizeName(major.name.replace(/\s*\([^)]*\)/g, ' '));
+  const seedMatches = seedMajors.filter((candidate) =>
+    candidate.codeTT09 === major.codeTT09 ||
+    Boolean(major.codeTT74 && candidate.codeTT74 === major.codeTT74) ||
+    normalizeName(candidate.name) === nameKey ||
+    (baseNameKey.length >= 6 && normalizeName(candidate.name) === baseNameKey)
+  );
   const pathways = MAJORS_DATA.filter((pathway) => {
     if (pathway.code === major.codeTT09 || pathway.code === major.codeTT74) return true;
     const pathwayName = normalizeName(pathway.name.replace(/\s*\([^)]*\)/g, ' '));
-    return pathwayName.length >= 10 && (pathwayName === nameKey || pathwayName.startsWith(nameKey) || nameKey.startsWith(pathwayName));
+    return pathwayName.length >= 6 && (
+      pathwayName === nameKey ||
+      pathwayName === baseNameKey ||
+      pathwayName.startsWith(baseNameKey) ||
+      baseNameKey.startsWith(pathwayName)
+    );
   });
-  if (pathways.length > 0) {
-    major.targetJobs = [...new Set([
-      ...major.targetJobs,
-      ...pathways.flatMap((pathway) => pathway.directlyRelatedJobs || [])
-    ])].slice(0, 5);
-  }
+  const prospectFallback = resolveAuditedCareerProspects(major.name, major.institutionCodes[0] || '');
+  major.targetJobs = [...new Set([
+    ...major.targetJobs,
+    ...seedMatches.flatMap((s) => s.targetJobs || []),
+    ...pathways.flatMap((pathway) => pathway.directlyRelatedJobs || []),
+    ...(prospectFallback.directlyRelatedJobs || [])
+  ])].filter(Boolean).slice(0, 6);
 }
 
 export const CAREER_CATALOG: CareerCatalogEntry[] = [...catalogByName.values()]
@@ -241,35 +255,42 @@ export const CAREER_CATALOG: CareerCatalogEntry[] = [...catalogByName.values()]
 
 /**
  * Resolve occupation options from the selected major, including direct seed
- * links by either admission-code version or normalized major name. Keeping
- * this lookup here avoids silently showing an empty career step when a catalog
- * entry was created from a differently formatted admissions record.
+ * links, parent major names (ignoring bracketed specializations), and audited
+ * sector career prospects so no catalog entry renders an empty job list.
  */
 export function getTargetJobsForMajor(major: CareerCatalogEntry | null | undefined): string[] {
   if (!major) return [];
 
   const majorCodes = new Set([major.id, major.codeTT09, major.codeTT74].filter(Boolean));
   const majorName = normalizeName(major.name);
-  const directlyLinkedMajors = seedMajors.filter((candidate) =>
-    majorCodes.has(candidate.codeTT09) ||
-    Boolean(candidate.codeTT74 && majorCodes.has(candidate.codeTT74)) ||
-    normalizeName(candidate.name) === majorName
-  );
+  const baseMajorName = normalizeName(major.name.replace(/\s*\([^)]*\)/g, ' '));
+  const directlyLinkedMajors = seedMajors.filter((candidate) => {
+    const candidateName = normalizeName(candidate.name);
+    return (
+      majorCodes.has(candidate.codeTT09) ||
+      Boolean(candidate.codeTT74 && majorCodes.has(candidate.codeTT74)) ||
+      candidateName === majorName ||
+      (baseMajorName.length >= 6 && candidateName === baseMajorName)
+    );
+  });
   const relatedPathways = MAJORS_DATA.filter((pathway) => {
     if (majorCodes.has(pathway.code)) return true;
     const pathwayName = normalizeName(pathway.name.replace(/\s*\([^)]*\)/g, ' '));
-    return pathwayName.length >= 10 && (
+    return pathwayName.length >= 6 && (
       pathwayName === majorName ||
-      pathwayName.startsWith(majorName) ||
-      majorName.startsWith(pathwayName)
+      pathwayName === baseMajorName ||
+      pathwayName.startsWith(baseMajorName) ||
+      baseMajorName.startsWith(pathwayName)
     );
   });
+  const prospectFallback = resolveAuditedCareerProspects(major.name, major.institutionCodes?.[0] || '');
 
   return [...new Set([
-    ...major.targetJobs,
+    ...(major.targetJobs || []),
     ...directlyLinkedMajors.flatMap((candidate) => candidate.targetJobs || []),
-    ...relatedPathways.flatMap((pathway) => pathway.directlyRelatedJobs || [])
-  ])].filter(Boolean).slice(0, 8);
+    ...relatedPathways.flatMap((pathway) => pathway.directlyRelatedJobs || []),
+    ...(prospectFallback.directlyRelatedJobs || [])
+  ])].filter(Boolean).slice(0, 6);
 }
 
 const majorCatalogByName = new Map(CAREER_CATALOG.map((major) => [normalizeName(major.name), major]));
