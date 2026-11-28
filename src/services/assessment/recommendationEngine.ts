@@ -299,21 +299,42 @@ export function rankMajorsByEvidence(
     });
   }
 
-  return recommendations
-    .filter((recommendation) => recommendation.evidence.length > 0)
-    .sort((a, b) => {
-      if (aiSuggestedNames.length > 0) {
-        const aAi = (a.aiMatchIndex !== undefined && a.aiMatchIndex >= 0) ? a.aiMatchIndex : 999;
-        const bAi = (b.aiMatchIndex !== undefined && b.aiMatchIndex >= 0) ? b.aiMatchIndex : 999;
-        if (aAi !== bAi) return aAi - bAi;
-      }
-      if (b.evidence.length !== a.evidence.length) {
-        return b.evidence.length - a.evidence.length;
-      }
-      const aIsOfficial = !String(a.codeTT09).startsWith('DATA-') ? 1 : 0;
-      const bIsOfficial = !String(b.codeTT09).startsWith('DATA-') ? 1 : 0;
-      if (aIsOfficial !== bIsOfficial) return bIsOfficial - aIsOfficial;
+  const sortStandard = (a: MajorRecommendation, b: MajorRecommendation) => {
+    if (aiSuggestedNames.length > 0) {
+      const aAi = (a.aiMatchIndex !== undefined && a.aiMatchIndex >= 0) ? a.aiMatchIndex : 999;
+      const bAi = (b.aiMatchIndex !== undefined && b.aiMatchIndex >= 0) ? b.aiMatchIndex : 999;
+      if (aAi !== bAi) return aAi - bAi;
+    }
+    if (b.evidence.length !== a.evidence.length) {
+      return b.evidence.length - a.evidence.length;
+    }
+    const simDiff = (b.interestSimilarityIndex ?? -1) - (a.interestSimilarityIndex ?? -1);
+    if (simDiff !== 0) return simDiff;
+    const aIsOfficial = !String(a.codeTT09).startsWith('DATA-') ? 1 : 0;
+    const bIsOfficial = !String(b.codeTT09).startsWith('DATA-') ? 1 : 0;
+    if (aIsOfficial !== bIsOfficial) return bIsOfficial - aIsOfficial;
 
+    return a.name.localeCompare(b.name, 'vi');
+  };
+
+  const evidenced = recommendations
+    .filter((recommendation) => recommendation.evidence.length > 0)
+    .sort(sortStandard);
+
+  if (evidenced.length >= 9) return evidenced;
+
+  const seenCodes = new Set(evidenced.map((r) => r.codeTT09));
+  const padded = recommendations
+    .filter((recommendation) => !seenCodes.has(recommendation.codeTT09))
+    .sort((a, b) => {
+      const simDiff = (b.interestSimilarityIndex ?? -1) - (a.interestSimilarityIndex ?? -1);
+      if (simDiff !== 0) return simDiff;
+      const aOff = !String(a.codeTT09).startsWith('DATA-') && /^\d{7}$/.test(String(a.codeTT09)) ? 1 : 0;
+      const bOff = !String(b.codeTT09).startsWith('DATA-') && /^\d{7}$/.test(String(b.codeTT09)) ? 1 : 0;
+      if (aOff !== bOff) return bOff - aOff;
       return a.name.localeCompare(b.name, 'vi');
-    });
+    })
+    .slice(0, Math.max(0, 9 - evidenced.length));
+
+  return [...evidenced, ...padded];
 }

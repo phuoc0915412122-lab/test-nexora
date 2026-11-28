@@ -9,7 +9,11 @@
  */
 
 import { AUDITED_INSTITUTIONS_300 } from './auditedInstitutionsData';
-import { getMajorAdmissionRecords, getSectorTuitionBenchmark } from '../services/careerCatalog';
+import {
+  getMajorAdmissionRecords,
+  normalizeRecordCutoffToScale30,
+  estimateSchoolProgramTuitionMln
+} from '../services/careerCatalog';
 import { getRegionFromProvinceCity } from '../services/unifiedSearchEngine';
 
 export type SemesterKey = 'hk1_10' | 'hk2_10' | 'hk1_11' | 'hk2_11' | 'hk1_12' | 'hk2_12';
@@ -1381,6 +1385,10 @@ export function buildStructuredFuturePanorama(params: {
   maxTuitionMln: number;
   selectedRegions: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>;
   chosenMajorName?: string;
+  chosenMajorCode?: string;
+  chosenComboCode?: string;
+  chosenScore?: number;
+  chosenSchoolName?: string;
 }): FuturePanoramaReport {
   const name = (params.studentName || '').trim() || 'Học sinh NEXORA';
   const mbtiKey = (params.mbtiType || '').trim().toUpperCase();
@@ -1475,7 +1483,11 @@ export function buildStructuredFuturePanorama(params: {
   };
   const domainLabel = domainDisplayMap[detectedDomain];
 
-  const synthesisInsight = `Khớp nhóm ngành ${domainLabel} (${params.gradebookSummary.primaryComboCode}${params.gradebookSummary.grade12ComboScore > 0 ? ` · ${params.gradebookSummary.grade12ComboScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
+  const effectiveComboCode = (params.chosenComboCode || params.gradebookSummary.primaryComboCode || '').trim().toUpperCase();
+  const effectiveScore = typeof params.chosenScore === 'number' && Number.isFinite(params.chosenScore) && params.chosenScore > 0
+    ? params.chosenScore
+    : params.gradebookSummary.grade12ComboScore;
+  const synthesisInsight = `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
 
   const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
     BUSINESS_ECONOMICS: [
@@ -1567,33 +1579,41 @@ export function buildStructuredFuturePanorama(params: {
       ? params.selectedRegions
       : ['NAM', 'DBSCL'];
 
-  // Build real audited DB programs for the chosen major so NV1-NV4 always match the selected major
+  // Build real audited DB programs for the chosen major (+ combo) so NV1-NV4 always match the selected major & budget
   const auditedDbPrograms: CuratedUniversityProgram[] = (() => {
-    if (!params.chosenMajorName) return [];
-    const recs = getMajorAdmissionRecords(params.chosenMajorName)
+    if (!params.chosenMajorName && !params.chosenMajorCode) return [];
+    const allRecs = getMajorAdmissionRecords(params.chosenMajorCode || params.chosenMajorName || '')
       .filter((r) => r.verification_status === 'VERIFIED_OFFICIAL');
-    if (recs.length === 0) return [];
+    if (allRecs.length === 0) return [];
+    const comboMatchedRecs = effectiveComboCode
+      ? allRecs.filter((r) => r.subject_combinations?.some((c) => c.trim().toUpperCase() === effectiveComboCode))
+      : allRecs;
+    const recs = comboMatchedRecs.length > 0 ? comboMatchedRecs : allRecs;
+
     const instByCode = new Map(AUDITED_INSTITUTIONS_300.map((i) => [i.institution_code, i]));
-    const byInst = new Map<string, { inst: any; recs: any[]; cutoffs: number[] }>();
+    const byInst = new Map<string, { inst: any; recs: any[]; cutoffs30: number[]; scale30Cutoffs: number[] }>();
     for (const r of recs) {
       const inst = instByCode.get(r.institution_code);
       if (!inst || inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
-      const val = r.audited_official_scale === 'THANG_100'
-        ? Number(r.analytical_normalized_100) * 0.3
-        : Number(r.audited_official_cutoff);
-      if (!Number.isFinite(val) || val <= 0) continue;
-      const entry = byInst.get(inst.institution_code) || { inst, recs: [], cutoffs: [] };
+      const { score30 } = normalizeRecordCutoffToScale30(r);
+      if (score30 === null || score30 <= 0) continue;
+      const entry = byInst.get(inst.institution_code) || { inst, recs: [], cutoffs30: [], scale30Cutoffs: [] };
       entry.recs.push(r);
-      entry.cutoffs.push(val);
+      entry.cutoffs30.push(score30);
+      if (String(r.audited_official_scale || 'THANG_30').toUpperCase() === 'THANG_30') {
+        entry.scale30Cutoffs.push(score30);
+      }
       byInst.set(inst.institution_code, entry);
     }
-    const isPedagogyMajor = /sư phạm|giáo dục|mầm non|tiểu học/i.test(params.chosenMajorName);
-    return [...byInst.values()].map(({ inst, recs: instRecs, cutoffs }) => {
-      const sorted = [...cutoffs].sort((a, b) => a - b);
+
+    return [...byInst.values()].map(({ inst, recs: instRecs, cutoffs30, scale30Cutoffs }) => {
+      const sourceCutoffs = scale30Cutoffs.length > 0 ? scale30Cutoffs : cutoffs30;
+      const sorted = [...sourceCutoffs].sort((a, b) => a - b);
       const mid = sorted[Math.floor(sorted.length / 2)];
       const reg = getRegionFromProvinceCity(inst.verified_province_city) as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
-      const isFree = isPedagogyMajor || inst.primary_sector === 'SU_PHAM_GIAO_DUC' || inst.primary_sector === 'CONG_AN_QUAN_DOI';
-      const tuitionAvg = isFree ? 0 : Math.round(getSectorTuitionBenchmark(inst.primary_sector)?.avg2026_2027 ?? 25);
+      const primaryRecName = instRecs[0]?.audited_major_name || params.chosenMajorName || '';
+      const tuitionAvg = estimateSchoolProgramTuitionMln(inst, params.chosenMajorCode, primaryRecName);
+      const isFree = tuitionAvg === 0;
       const combos = [...new Set(instRecs.flatMap((x) => x.subject_combinations || []))].slice(0, 4).join(', ');
       return {
         id: `db-${inst.institution_code}`,
@@ -1602,7 +1622,7 @@ export function buildStructuredFuturePanorama(params: {
         city: inst.verified_province_city,
         region: reg,
         domain: detectedDomain,
-        programName: instRecs[0]?.audited_major_name || params.chosenMajorName!,
+        programName: primaryRecName,
         programType: 'CHUAN',
         benchmarkScale30Equiv: Number(mid.toFixed(2)),
         benchmarkDisplay: `${mid.toFixed(2)}đ`,
@@ -1610,10 +1630,15 @@ export function buildStructuredFuturePanorama(params: {
         tuitionDisplay: isFree ? 'Miễn học phí (NĐ 116 / Ngành)' : `~${tuitionAvg} tr/năm`,
         admissionMethodNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
         strategicNote: combos ? `Xét tổ hợp: ${combos}` : 'Theo đề án tuyển sinh chính thức',
-        isExtremeCutoffWarning: mid >= 28.9
+        isExtremeCutoffWarning: mid >= 29.2
       };
     });
   })();
+
+  const estMid = typeof params.chosenScore === 'number' && Number.isFinite(params.chosenScore) && params.chosenScore > 0
+    ? params.chosenScore
+    : (params.gradebookSummary.estimatedExamMidpoint > 0 ? params.gradebookSummary.estimatedExamMidpoint : 24.5);
+  const budget = params.maxTuitionMln || 60;
 
   const regionMatchedDbPrograms = auditedDbPrograms.filter((p) => activeRegions.includes(p.region));
   const regionAndDomainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(
@@ -1621,8 +1646,8 @@ export function buildStructuredFuturePanorama(params: {
   );
   const regionPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => activeRegions.includes(p.region));
   const domainPrograms = CURATED_UNIVERSITY_PROGRAMS_2026.filter(p => p.domain === detectedDomain);
-  // Prefer audited DB records for the chosen major in selected regions first
-  const pool = regionMatchedDbPrograms.length > 0
+  // Prefer audited DB records for the chosen major in selected regions first, sorted with budget-feasible schools on top
+  const rawPool = regionMatchedDbPrograms.length > 0
     ? regionMatchedDbPrograms
     : auditedDbPrograms.length > 0
       ? auditedDbPrograms
@@ -1633,11 +1658,13 @@ export function buildStructuredFuturePanorama(params: {
           : domainPrograms.length > 0
             ? domainPrograms
             : CURATED_UNIVERSITY_PROGRAMS_2026;
-
-  const estMid = params.gradebookSummary.estimatedExamMidpoint > 0
-    ? params.gradebookSummary.estimatedExamMidpoint
-    : 24.5;
-  const budget = params.maxTuitionMln || 60;
+  const budgetFriendlyPool = rawPool.filter((p) => p.tuitionPerYearMln <= budget);
+  const pool = [...(budgetFriendlyPool.length >= 3 ? budgetFriendlyPool : rawPool)].sort((a, b) => {
+    const aOk = a.tuitionPerYearMln <= budget ? 1 : 0;
+    const bOk = b.tuitionPerYearMln <= budget ? 1 : 0;
+    if (bOk !== aOk) return bOk - aOk;
+    return Math.abs(estMid - a.benchmarkScale30Equiv) - Math.abs(estMid - b.benchmarkScale30Equiv);
+  });
 
   const safeGroup: StratifiedProgramRecommendation[] = [];
   const targetGroup: StratifiedProgramRecommendation[] = [];
@@ -1797,18 +1824,20 @@ export function buildStructuredFuturePanorama(params: {
     majorGroups,
     recommendedCareerRoles,
     academicSection: {
-      comboCode: params.gradebookSummary.primaryComboCode,
-      comboName: params.gradebookSummary.primaryComboName,
-      grade12ComboScore: params.gradebookSummary.grade12ComboScore,
-      estimatedExamRange: params.gradebookSummary.estimatedExamRange,
+      comboCode: effectiveComboCode || params.gradebookSummary.primaryComboCode,
+      comboName: effectiveComboCode ? `Tổ hợp ${effectiveComboCode}` : params.gradebookSummary.primaryComboName,
+      grade12ComboScore: effectiveScore,
+      estimatedExamRange: typeof params.chosenScore === 'number' && params.chosenScore > 0
+        ? [Number(Math.max(0, params.chosenScore - 0.5).toFixed(1)), Number(Math.min(30, params.chosenScore + 0.5).toFixed(1))]
+        : params.gradebookSummary.estimatedExamRange,
       strongestSubjectsNote: params.gradebookSummary.strongestSubjects.length > 0
         ? `Môn nổi bật trong hồ sơ hiện tại: ${params.gradebookSummary.strongestSubjects.join(', ')}.`
         : 'Chưa có dữ liệu điểm các môn học để xếp hạng môn thế mạnh.',
       growthTrendNote: params.gradebookSummary.seniorGrowthNote,
       mandatorySubjectNote: params.gradebookSummary.weakestMandatoryNote,
-      examMethodAdvice: params.gradebookSummary.grade12ComboScore > 0
-        ? `Hai môn tự chọn kết hợp môn bắt buộc tạo thành tổ hợp ${params.gradebookSummary.primaryComboCode} (${params.gradebookSummary.primaryComboName}) đạt ${params.gradebookSummary.grade12ComboScore}/30. Điểm thi THPT ước tính quy đổi thực tế vào khoảng ${params.gradebookSummary.estimatedExamRange[0]} – ${params.gradebookSummary.estimatedExamRange[1]}/30.`
-        : 'Hãy nhập điểm các môn Toán, Ngữ văn và 2 môn tự chọn ở Tab 2 (Điểm số & Năng lực) để ước tính ngưỡng điểm thi THPT.'
+      examMethodAdvice: effectiveScore > 0
+        ? `Tổ hợp xét tuyển ${effectiveComboCode || params.gradebookSummary.primaryComboCode} đạt ${effectiveScore}/30${params.chosenSchoolName ? ` · Trường ưu tiên: ${params.chosenSchoolName}` : ''}.`
+        : 'Hãy nhập điểm các môn Toán, Ngữ văn và 2 môn tự chọn hoặc chọn tổ hợp & điểm dự kiến ở Tab 2.'
     },
     budgetLocationSection: {
       annualBudgetMln: budget,

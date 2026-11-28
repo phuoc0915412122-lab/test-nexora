@@ -65,20 +65,6 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     isCritical: true
   },
   {
-    id: 'm27-04',
-    year: 2027,
-    phase: 'THI_VA_CHO_DIEM',
-    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
-    dateRange: 'Trước 17h00 ngày 20/06/2027',
-    startDate: '2027-06-01',
-    endDate: '2027-06-20',
-    deadlineNote: 'Hạn chót',
-    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển',
-    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/quốc tế hoặc diện ưu tiên tuyển thẳng; các trường hoàn thành xét tuyển thẳng trước 30/06/2027.',
-    whereToSubmit: 'Cổng tuyển sinh hoặc phòng đào tạo trường đại học xét tuyển.',
-    isCritical: true
-  },
-  {
     id: 'm27-02',
     year: 2027,
     phase: 'TRUOC_THI',
@@ -107,6 +93,20 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     isCritical: true
   },
   {
+    id: 'm27-04',
+    year: 2027,
+    phase: 'THI_VA_CHO_DIEM',
+    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
+    dateRange: 'Trước 17h00 ngày 20/06/2027',
+    startDate: '2027-06-20',
+    endDate: '2027-06-20',
+    deadlineNote: 'Hạn chót',
+    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển',
+    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/quốc tế hoặc diện ưu tiên tuyển thẳng; các trường hoàn thành xét tuyển thẳng trước 30/06/2027.',
+    whereToSubmit: 'Cổng tuyển sinh hoặc phòng đào tạo trường đại học xét tuyển.',
+    isCritical: true
+  },
+  {
     id: 'm27-05',
     year: 2027,
     phase: 'SAU_CO_DIEM',
@@ -121,18 +121,6 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     isCritical: true
   },
   {
-    id: 'm27-06',
-    year: 2027,
-    phase: 'SAU_CO_DIEM',
-    phaseLabel: 'Sau có điểm thi',
-    dateRange: 'Trước ngày 09/07/2027',
-    startDate: '2027-07-06',
-    endDate: '2027-07-09',
-    title: 'Bộ GD&ĐT công bố điểm sàn khối Sư phạm, Sức khỏe & Pháp luật',
-    actionRequired: 'Đối chiếu ngưỡng đảm bảo chất lượng đầu vào trước khi khóa nguyện vọng ngày 13/07; các trường công bố điểm sàn trường trước 17h00 ngày 10/07/2027.',
-    whereToSubmit: 'Cổng thông tin Bộ GD&ĐT & website từng trường.'
-  },
-  {
     id: 'm27-07',
     year: 2027,
     phase: 'SAU_CO_DIEM',
@@ -143,6 +131,18 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     title: 'Tải & cập nhật minh chứng chứng chỉ ngoại ngữ / quốc tế (IELTS, SAT…)',
     actionRequired: 'Kiểm tra và cập nhật minh chứng quy đổi điểm ngoại ngữ hoặc chứng chỉ quốc tế lên hệ thống theo hướng dẫn của trường.',
     whereToSubmit: 'Hệ thống Bộ GD&ĐT & cổng trường xét tuyển.'
+  },
+  {
+    id: 'm27-06',
+    year: 2027,
+    phase: 'SAU_CO_DIEM',
+    phaseLabel: 'Sau có điểm thi',
+    dateRange: 'Trước ngày 09/07/2027',
+    startDate: '2027-07-09',
+    endDate: '2027-07-09',
+    title: 'Bộ GD&ĐT công bố điểm sàn khối Sư phạm, Sức khỏe & Pháp luật',
+    actionRequired: 'Đối chiếu ngưỡng đảm bảo chất lượng đầu vào trước khi khóa nguyện vọng ngày 13/07; các trường công bố điểm sàn trường trước 17h00 ngày 10/07/2027.',
+    whereToSubmit: 'Cổng thông tin Bộ GD&ĐT & website từng trường.'
   },
   {
     id: 'm27-08',
@@ -188,11 +188,11 @@ export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
     phase: 'NHAP_HOC',
     phaseLabel: 'Lọc ảo & Nhập học',
     dateRange: 'Trước 16h30 ngày 19/08/2027',
-    startDate: '2027-08-12',
+    startDate: '2027-08-19',
     endDate: '2027-08-19',
     deadlineNote: 'Bắt buộc',
     title: 'Xác nhận nhập học trực tuyến đợt 1',
-    actionRequired: 'Bắt buộc bấm xác nhận nhập học trực tuyến trên Hệ thống Bộ GD&ĐT trước 16h30 ngày 19/08/2027; quá hạn coi như từ chối trúng tuyển.',
+    actionRequired: 'Bấm xác nhận nhập học trực tuyến trên Hệ thống Bộ GD&ĐT trước 16h30 ngày 19/08/2027; quá hạn coi như từ chối trúng tuyển.',
     whereToSubmit: 'Hệ thống hỗ trợ tuyển sinh chung của Bộ GD&ĐT.',
     isCritical: true
   },
@@ -254,26 +254,12 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
     phase: 'TRUOC_THI',
     phaseLabel: 'Trước kỳ thi THPT',
     dateRange: 'Trước 17h00 ngày 06/06/2026',
-    startDate: '2026-05-20',
+    startDate: '2026-06-06',
     endDate: '2026-06-06',
     deadlineNote: 'Bắt buộc',
     title: 'Rà soát kết quả học tập (học bạ) cấp THPT trên Hệ thống',
     actionRequired: 'Kiểm tra điểm học bạ 3 năm trên Hệ thống tuyển sinh chung để kịp thời điều chỉnh sai sót.',
     whereToSubmit: 'Hệ thống hỗ trợ tuyển sinh chung của Bộ GD&ĐT.',
-    isCritical: true
-  },
-  {
-    id: 'm26-07',
-    year: 2026,
-    phase: 'THI_VA_CHO_DIEM',
-    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
-    dateRange: 'Trước 17h00 ngày 20/06/2026',
-    startDate: '2026-06-01',
-    endDate: '2026-06-20',
-    deadlineNote: 'Hạn chót',
-    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển & minh chứng quy đổi (IELTS/SAT)',
-    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/tỉnh, chứng chỉ ngoại ngữ quốc tế hoặc SAT/ACT theo thông báo từng trường.',
-    whereToSubmit: 'Nộp trực tuyến hoặc trực tiếp tại trường đại học xét tuyển.',
     isCritical: true
   },
   {
@@ -301,6 +287,20 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
     title: 'Thực hành đăng ký & điều chỉnh nguyện vọng (chạy thử nghiệm)',
     actionRequired: 'Đăng nhập Cổng thông tin tuyển sinh Bộ GD&ĐT để tập đặt thứ tự nguyện vọng trước khi mở cổng chính thức.',
     whereToSubmit: 'Hệ thống hỗ trợ tuyển sinh chung của Bộ GD&ĐT.'
+  },
+  {
+    id: 'm26-07',
+    year: 2026,
+    phase: 'THI_VA_CHO_DIEM',
+    phaseLabel: 'Kỳ thi THPT & Chờ điểm',
+    dateRange: 'Trước 17h00 ngày 20/06/2026',
+    startDate: '2026-06-20',
+    endDate: '2026-06-20',
+    deadlineNote: 'Hạn chót',
+    title: 'Nộp hồ sơ Xét tuyển thẳng, Ưu tiên xét tuyển & minh chứng quy đổi (IELTS/SAT)',
+    actionRequired: 'Nộp hồ sơ minh chứng giải HSG quốc gia/tỉnh, chứng chỉ ngoại ngữ quốc tế hoặc SAT/ACT theo thông báo từng trường.',
+    whereToSubmit: 'Nộp trực tuyến hoặc trực tiếp tại trường đại học xét tuyển.',
+    isCritical: true
   },
   {
     id: 'm26-08',
@@ -396,7 +396,7 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
     phase: 'NHAP_HOC',
     phaseLabel: 'Lọc ảo & Nhập học',
     dateRange: 'Trước 17h00 ngày 21/08/2026',
-    startDate: '2026-08-13',
+    startDate: '2026-08-21',
     endDate: '2026-08-21',
     deadlineNote: 'Bắt buộc',
     title: 'Xác nhận nhập học trực tuyến đợt 1',

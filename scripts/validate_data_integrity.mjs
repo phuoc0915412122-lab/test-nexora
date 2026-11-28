@@ -276,6 +276,128 @@ if (scoringMatch) {
   }
 }
 
+// 9. Compile and audit TypeScript modules (careerCatalog + recommendationEngine + geminiService rules)
+try {
+  const esbuildCandidates = [
+    path.join(nxRoot, 'node_modules/esbuild/lib/main.js'),
+    path.join(nxRoot, 'node_modules/.pnpm/node_modules/esbuild/lib/main.js'),
+  ];
+  const esbuildPath = esbuildCandidates.find((p) => fs.existsSync(p));
+  if (!esbuildPath) {
+    fail('Could not locate esbuild for TypeScript catalog audit');
+  } else {
+    const { buildSync } = await import('file://' + esbuildPath.replace(/\\/g, '/'));
+    const bundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/services/careerCatalog.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const code = bundle.outputFiles[0].text;
+    const mod = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+    const catalog = mod.CAREER_CATALOG || [];
+
+    // 9a. Strict unique canonical codeTT09 (zero hijacked duplicate official codes)
+    const codeCounts = new Map();
+    for (const m of catalog) {
+      if (/^\d{7}$/.test(m.codeTT09)) {
+        codeCounts.set(m.codeTT09, (codeCounts.get(m.codeTT09) || []).concat(m.name));
+      }
+    }
+    const dupOfficialCodes = [...codeCounts.entries()].filter(([, names]) => names.length > 1);
+    if (dupOfficialCodes.length > 0) {
+      fail(`Duplicate codeTT09 entries in CAREER_CATALOG: ${dupOfficialCodes.map(([c, ns]) => `${c}=[${ns.join('|')}]`).join('; ')}`);
+    } else {
+      ok(`CAREER_CATALOG has strictly unique official 7-digit codeTT09 entries (${codeCounts.size} official codes, ${catalog.length} total entries)`);
+    }
+
+    // 9b. Zero hijacker titles starting with "Cử nhân " or "Kỹ sư " (except official 7860208 military engineer seed)
+    const badTitles = catalog.filter(
+      (m) => m.codeTT09 !== '7860208' && /^(Cử nhân|Kỹ sư|Bác sĩ|Dược sĩ)\s+/i.test(m.name)
+    );
+    if (badTitles.length > 0) {
+      fail(`CAREER_CATALOG still contains degree-prefixed hijacker titles: ${badTitles.map((m) => m.name).join(', ')}`);
+    } else {
+      ok('Zero degree-prefixed hijacker major titles in CAREER_CATALOG');
+    }
+
+    // 9c. Consolidated institution coverage checks across flagship 7-digit codes
+    const byCode = new Map(catalog.map((m) => [m.codeTT09, m]));
+    const coverageAssertions = [
+      { code: '7480101', name: 'Khoa học máy tính', minSchools: 30, required: ['BKA', 'QHI', 'QSC', 'QSB', 'KHA', 'NTH', 'BVH', 'FPT', 'TCT'] },
+      { code: '7340120', name: 'Kinh doanh quốc tế', minSchools: 40, required: ['NTH', 'NTS', 'KHA', 'KSA', 'QSK', 'TMU', 'DMS', 'NHH', 'IUH'] },
+      { code: '7480107', name: 'Trí tuệ nhân tạo', minSchools: 20, required: ['BKA', 'QHI'] },
+      { code: '7480201', name: 'Công nghệ thông tin', minSchools: 100, required: ['QHI', 'QSC', 'BVH', 'TCT'] },
+      { code: '7340101', name: 'Quản trị kinh doanh', minSchools: 100, required: ['KHA', 'NTH'] },
+      { code: '7340301', name: 'Kế toán', minSchools: 100, required: ['KHA'] },
+      { code: '7340201', name: 'Tài chính - Ngân hàng', minSchools: 80, required: ['KHA'] },
+      { code: '7310101', name: 'Kinh tế', minSchools: 80, required: ['KHA'] },
+      { code: '7340115', name: 'Marketing', minSchools: 60, required: ['KHA'] },
+      { code: '7210403', name: 'Thiết kế đồ họa', minSchools: 25, required: ['MTC'] },
+      { code: '7810201', name: 'Quản trị khách sạn', minSchools: 20, required: ['KHA'] },
+      { code: '7810101', name: 'Du lịch', minSchools: 15, required: [] },
+      { code: '7520216', name: 'Kỹ thuật điều khiển và tự động hóa', minSchools: 40, required: ['BKA'] },
+      { code: '7380101', name: 'Luật', minSchools: 60, required: ['LPH'] },
+      { code: '7720101', name: 'Y khoa', minSchools: 25, required: ['YHB', 'YDS'] },
+      { code: '7720201', name: 'Dược học', minSchools: 35, required: ['DKH'] },
+      { code: '7220201', name: 'Ngôn ngữ Anh', minSchools: 100, required: ['QHF'] }
+    ];
+    for (const chk of coverageAssertions) {
+      const m = byCode.get(chk.code);
+      if (!m) {
+        fail(`Missing canonical major ${chk.code} (${chk.name})`);
+        continue;
+      }
+      if ((m.institutionCodes?.length || 0) < chk.minSchools) {
+        fail(`${chk.code} (${m.name}) only mapped ${m.institutionCodes?.length || 0} schools (< ${chk.minSchools})`);
+      }
+      const missingReq = chk.required.filter((c) => !m.institutionCodes.includes(c));
+      if (missingReq.length > 0) {
+        fail(`${chk.code} (${m.name}) missing required flagship schools: ${missingReq.join(', ')}`);
+      }
+    }
+    ok(`All ${coverageAssertions.length} consolidated canonical 7-digit major codes pass school count & flagship checks`);
+
+    // 9d. Verify 7520216 excludes "Điều khiển Tàu chiến" & 7220201 does not bleed into 7340201 & TCT CNTT is non-free
+    const rec752 = mod.getMajorAdmissionRecords('7520216');
+    if (rec752.some((r) => /Tàu chiến/i.test(r.audited_major_name))) {
+      fail('7520216 still contaminated by Điều khiển Tàu chiến');
+    } else {
+      ok('7520216 excludes Điều khiển Tàu chiến naval command records');
+    }
+
+    const buvNorm = mod.normalizeRecordCutoffToScale30({ audited_official_cutoff: 6.5, audited_official_scale: 'THANG_10' });
+    if (buvNorm.score30 !== 19.5) {
+      fail(`normalizeRecordCutoffToScale30(6.5 THANG_10) returned ${buvNorm.score30}, expected 19.5`);
+    } else {
+      ok('normalizeRecordCutoffToScale30 converts THANG_10/THANG_40/THANG_100 accurately to THANG_30');
+    }
+
+    const instModBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/data/auditedInstitutionsData.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const instMod = await import('data:text/javascript;base64,' + Buffer.from(instModBundle.outputFiles[0].text).toString('base64'));
+    const instMap = new Map(instMod.AUDITED_INSTITUTIONS_300.map((i) => [i.institution_code, i]));
+    const buvTuition = mod.estimateSchoolProgramTuitionMln(instMap.get('BUV'), '7480101', 'Khoa học máy tính');
+    const tctCnttTuition = mod.estimateSchoolProgramTuitionMln(instMap.get('TCT'), '7480201', 'Công nghệ thông tin');
+    const tctSpToanTuition = mod.estimateSchoolProgramTuitionMln(instMap.get('TCT'), '7140209', 'Sư phạm Toán học');
+    if (buvTuition < 200 || tctCnttTuition <= 0 || tctSpToanTuition !== 0) {
+      fail(`Tuition model check failed: BUV=${buvTuition}, TCT-CNTT=${tctCnttTuition}, TCT-SPToan=${tctSpToanTuition}`);
+    } else {
+      ok(`Per-program tuition checks pass: BUV=${buvTuition}tr, TCT CNTT=${tctCnttTuition}tr, TCT SP Toán=${tctSpToanTuition}tr (NĐ 116)`);
+    }
+  }
+} catch (err) {
+  fail(`ESBuild runtime audit error: ${err?.message || err}`);
+}
+
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

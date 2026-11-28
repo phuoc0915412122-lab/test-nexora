@@ -11,17 +11,17 @@ interface SmoothScrollProps {
 
 export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
   useEffect(() => {
-    // Khởi tạo Lenis với quán tính vật lý (Momentum Scrolling) êm dịu, phản hồi tức thì
+    // Khởi tạo Lenis với quán tính vật lý (Momentum Scrolling) êm dịu, không autoResize để tránh nhảy cuộn về 0 khi mở dropdown/gõ tìm kiếm
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Exponential decay curve
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1.0,
       touchMultiplier: 1.0,
-      syncTouch: false, // Để Windows Touchpad & chuột cảm ứng cuộn tự nhiên, không giật
-      autoResize: true,
+      syncTouch: false,
+      autoResize: false,
       prevent: (node) =>
         Boolean(node?.closest?.('textarea, input, select, [contenteditable="true"], [data-lenis-prevent]'))
     });

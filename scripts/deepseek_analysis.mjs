@@ -211,7 +211,7 @@ function deepSeekPrompt(type, profile, year) {
   }
   return [
     ...common,
-    'Đảm nhiệm toàn bộ phần tư vấn ngành: kết luận ngắn, đánh giá điểm mạnh, rủi ro/điều cần cân nhắc, sau đó gợi ý 3-6 ngành hoặc hướng học cụ thể. Giải thích vì sao hợp, chỉ ra bằng chứng trong hồ sơ và kỹ năng/ngưỡng cần bổ sung.',
+    'Đảm nhiệm toàn bộ phần tư vấn ngành: kết luận ngắn, đánh giá điểm mạnh, rủi ro/điều cần cân nhắc, sau đó gợi ý 5-9 ngành hoặc hướng học cụ thể. Giải thích vì sao hợp, chỉ ra bằng chứng trong hồ sơ và kỹ năng/ngưỡng cần bổ sung.',
     'Ưu tiên ngành trong danh mục ngành được cung cấp nếu thật sự phù hợp. Khi dùng ngành trong danh mục, hãy ghi đúng majorIndex và giữ nguyên tên ngành. Có thể nêu thêm hướng nghề/ngành ngoài danh mục để tham khảo nhưng majorIndex phải là -1; không được tự gắn mã ngành hay tổ hợp cho chúng.',
     'Không liệt kê mã tổ hợp tuyển sinh như sự thật nếu không có trong danh mục. Mã trong danh mục cũng chỉ là dữ liệu tham khảo của NEXORA, cần đối chiếu đề án trường từng năm.',
     'Trả về JSON hợp lệ gồm headline, directAnswer, strengthsEvaluation, risksAndBottlenecks, recommendations. Mỗi recommendations item gồm majorIndex (integer), name, category, whyFit, evidence, nextStep. majorIndex phải là chỉ số trong danh mục ngành hoặc -1.',
@@ -321,7 +321,7 @@ function parseDeepSeekResult(raw, type, profile = {}, year = new Date().getFullY
     directAnswer: text(parsed.directAnswer, 1500),
     strengthsEvaluation: text(parsed.strengthsEvaluation, 1500),
     risksAndBottlenecks: text(parsed.risksAndBottlenecks, 1500),
-    recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations.slice(0, 6).map(item => ({
+    recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations.slice(0, 9).map(item => ({
       majorIndex: item?.majorIndex != null && Number.isInteger(Number(item.majorIndex)) ? Number(item.majorIndex) : -1,
       name: text(item?.name, 180),
       category: text(item?.category, 120),

@@ -2,7 +2,12 @@ import seedData from '../data/seed_data.json';
 import { LearnerProfile, AIAnalysisRecommendation } from '../types';
 import { VERIFIED_PROGRAMS_DATABASE } from '../data/verifiedAdmissionDatabase';
 import { retrieveRelevantWebData } from './knowledgeRetriever';
-import { CAREER_CATALOG, getMajorAdmissionRecords, getSectorTuitionBenchmark } from './careerCatalog';
+import {
+  CAREER_CATALOG,
+  getMajorAdmissionRecords,
+  normalizeRecordCutoffToScale30,
+  estimateSchoolProgramTuitionMln
+} from './careerCatalog';
 import { SECTOR_RIASEC_VECTORS } from '../data/riasecSectorProfiles';
 import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessment/recommendationEngine';
 import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
@@ -2821,42 +2826,54 @@ export async function requestGeminiUniversityRecommendations(params: {
   }
 
   // Extract verified schools directly from AUDITED_MAJOR_METHOD_SCORING_DB for this exact major (+ combo)
+  const TOP_FLAGSHIP_CODES = new Set([
+    'BKA', 'QSB', 'QHI', 'QSC', 'NTH', 'KHA', 'KSA', 'QSK', 'BVH', 'YHB', 'YDS',
+    'RHM', 'TCT', 'NTS', 'TMU', 'NHH', 'FPT', 'QST', 'QSY', 'SPS', 'SPH', 'DDK'
+  ]);
   const buildSeedsFromDbRecords = (recordsList: any[], isExactCombo: boolean): CandidateSchoolSeed[] => {
-    const groups = new Map<string, { inst: any; recs: any[]; cutoffs: number[] }>();
+    const groups = new Map<string, { inst: any; recs: any[]; cutoffs30: number[]; scale30Cutoffs: number[]; scaleNotes: string[] }>();
     for (const rec of recordsList) {
       const inst = institutionMap.get(rec.institution_code);
       if (!inst || inst.verification_status !== 'VERIFIED_OFFICIAL') continue;
       if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) continue;
-      const cutoff = rec.audited_official_scale === 'THANG_100'
-        ? Number(rec.analytical_normalized_100) * 0.3
-        : Number(rec.audited_official_cutoff);
-      if (!Number.isFinite(cutoff) || cutoff <= 0) continue;
-      const g = groups.get(inst.institution_code) || { inst, recs: [], cutoffs: [] };
+      const { score30, scaleNote } = normalizeRecordCutoffToScale30(rec);
+      if (score30 === null || score30 <= 0) continue;
+      const g = groups.get(inst.institution_code) || { inst, recs: [], cutoffs30: [], scale30Cutoffs: [], scaleNotes: [] };
       g.recs.push(rec);
-      g.cutoffs.push(cutoff);
+      g.cutoffs30.push(score30);
+      if (String(rec.audited_official_scale || 'THANG_30').toUpperCase() === 'THANG_30') {
+        g.scale30Cutoffs.push(score30);
+      }
+      if (scaleNote && !g.scaleNotes.includes(scaleNote)) {
+        g.scaleNotes.push(scaleNote);
+      }
       groups.set(inst.institution_code, g);
     }
 
     const PRIORITY_ARTS = new Set(['SKD', 'DSD', 'ZNH', 'GNT', 'VHH', 'VHS', 'NVH', 'NVS', 'HVA', 'DHN', 'QHK', 'MTC', 'MTH', 'MTS']);
-    return [...groups.values()].map(({ inst, recs, cutoffs }) => {
-      const sorted = [...cutoffs].sort((a, b) => a - b);
+    return [...groups.values()].map(({ inst, recs, cutoffs30, scale30Cutoffs, scaleNotes }) => {
+      // Prefer native THANG_30 records over converted scales when both exist for this institution
+      const sourceCutoffs = scale30Cutoffs.length > 0 ? scale30Cutoffs : cutoffs30;
+      const sorted = [...sourceCutoffs].sort((a, b) => a - b);
       const mid = Math.floor(sorted.length / 2);
       const medianCutoff = Number((sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(2));
       const anchor = anchorMap.get(inst.institution_code);
-      const sectorTuition = getSectorTuitionBenchmark(inst.primary_sector)?.avg2026_2027;
-      const isFreeMajor =
-        isPedagogy ||
-        inst.primary_sector === 'SU_PHAM_GIAO_DUC' ||
-        inst.primary_sector === 'CONG_AN_QUAN_DOI' ||
-        inst.institution_code === 'ZNH';
-      const estimatedTuition = isFreeMajor
-        ? 0
-        : (typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : (typeof sectorTuition === 'number' ? Math.round(sectorTuition) : 24));
+      const primaryRecName = recs[0]?.audited_major_name || params.majorName;
+      const estimatedTuition = estimateSchoolProgramTuitionMln(
+        inst,
+        params.majorCode,
+        primaryRecName,
+        typeof anchor?.avgTuitionMln === 'number' ? anchor.avgTuitionMln : undefined
+      );
+      const isFreeMajor = estimatedTuition === 0;
       const schoolRegion = getRegionFromProvinceCity(inst.verified_province_city);
       const programNames = [...new Set(recs.map(r => r.audited_major_name))].slice(0, 2).join(' / ');
       const availCombos = [...new Set(recs.flatMap(r => r.subject_combinations || []))].slice(0, 5).join(', ');
       const isArtsSpecialized = (isStageDanceFilm || isMusicArts) && (PRIORITY_ARTS.has(inst.institution_code) || inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT');
       const freeNote = isFreeMajor ? ' · Miễn 100% học phí theo NĐ 116 / quy định ngành' : '';
+      const scaleTag = scale30Cutoffs.length === 0 && scaleNotes[0] ? ` (${scaleNotes[0]})` : '';
+      const isFlagship = TOP_FLAGSHIP_CODES.has(inst.institution_code);
+      const baseScore = isExactCombo ? (isArtsSpecialized ? 99 : isFlagship ? 97 : 95) : (isFlagship ? 92 : 90);
 
       return {
         code: inst.institution_code,
@@ -2866,15 +2883,15 @@ export async function requestGeminiUniversityRecommendations(params: {
         benchmark: medianCutoff,
         estimatedTuitionMln: estimatedTuition,
         fitReason: isExactCombo
-          ? `Đào tạo chính quy ngành ${programNames}${comboUpper ? ` · tổ hợp ${comboUpper}` : ''} (điểm chuẩn tham chiếu ${medianCutoff}đ${freeNote}).`
-          : `Đào tạo chính quy ngành ${programNames} (tổ hợp trường xét: ${availCombos || 'theo đề án'} · điểm chuẩn ${medianCutoff}đ${freeNote}).`,
+          ? `Đào tạo chính quy ngành ${programNames}${comboUpper ? ` · tổ hợp ${comboUpper}` : ''} (điểm chuẩn tham chiếu ${medianCutoff}đ/30${scaleTag}${freeNote}).`
+          : `Đào tạo chính quy ngành ${programNames} (tổ hợp trường xét: ${availCombos || 'theo đề án'} · điểm chuẩn ${medianCutoff}đ/30${scaleTag}${freeNote}).`,
         programHighlights: `${inst.verified_province_city} · Tổ hợp: ${availCombos || comboUpper || 'Theo đề án trường'}`,
-        matchScore: isExactCombo ? (isArtsSpecialized ? 99 : 95) : 90
+        matchScore: baseScore
       };
     });
   };
 
-  const allMajorDbRecords = getMajorAdmissionRecords(params.majorName)
+  const allMajorDbRecords = getMajorAdmissionRecords(params.majorCode || params.majorName)
     .filter((rec) => rec.verification_status === 'VERIFIED_OFFICIAL');
   const exactComboDbRecords = comboUpper
     ? allMajorDbRecords.filter((rec) =>
@@ -2882,8 +2899,20 @@ export async function requestGeminiUniversityRecommendations(params: {
       )
     : allMajorDbRecords;
 
-  const exactSeeds = buildSeedsFromDbRecords(exactComboDbRecords, true);
-  const anyComboSeeds = buildSeedsFromDbRecords(allMajorDbRecords, false);
+  const sortSeedsByRelevance = (list: CandidateSchoolSeed[]): CandidateSchoolSeed[] =>
+    [...list].sort((a, b) => {
+      const aBudgetOk = a.estimatedTuitionMln <= maxT ? 1 : 0;
+      const bBudgetOk = b.estimatedTuitionMln <= maxT ? 1 : 0;
+      if (bBudgetOk !== aBudgetOk) return bBudgetOk - aBudgetOk;
+      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+      const distA = Math.abs(candScore - a.benchmark);
+      const distB = Math.abs(candScore - b.benchmark);
+      if (Math.abs(distA - distB) > 0.25) return distA - distB;
+      return b.benchmark - a.benchmark;
+    });
+
+  const exactSeeds = sortSeedsByRelevance(buildSeedsFromDbRecords(exactComboDbRecords, true));
+  const anyComboSeeds = sortSeedsByRelevance(buildSeedsFromDbRecords(allMajorDbRecords, false));
   const matchesSelectedRegions = (r: string) =>
     multiRegions.length > 0 ? multiRegions.includes(r as any) : (reg === 'ALL' || r === reg);
 
@@ -3063,9 +3092,17 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC:
       const seen = new Set(mapped.map((x) => x.code));
       const extras = verifiedList
         .filter((s) => !seen.has(s.code))
-        .map(toRecommendationFromSeed)
-        .sort((a, b) => Number(b.isBudgetFeasible) - Number(a.isBudgetFeasible) || Math.abs(a.margin ?? 0) - Math.abs(b.margin ?? 0));
-      return [...mapped, ...extras].slice(0, 9);
+        .map(toRecommendationFromSeed);
+      const combined = [...mapped, ...extras];
+      combined.sort((a, b) => {
+        if (a.isBudgetFeasible !== b.isBudgetFeasible) return a.isBudgetFeasible ? -1 : 1;
+        if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
+        const distA = Math.abs(a.margin ?? 0);
+        const distB = Math.abs(b.margin ?? 0);
+        if (Math.abs(distA - distB) > 0.25) return distA - distB;
+        return b.benchmark - a.benchmark;
+      });
+      return combined;
     }
     return mapped;
   };
@@ -3242,24 +3279,25 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     // Graceful fallback to audited database + domain-verified seeds below
   }
 
-  // 2. If audited DB records already match the requested major, return those verified schools directly without mixing generic domainSeeds!
+  // 2. If audited DB records already match the requested major, return all verified schools sorted by budget & relevance
   if (verifiedList.length > 0) {
     const dbOnlyPool = verifiedList.map(toRecommendationFromSeed);
     dbOnlyPool.sort((a, b) => {
       if (a.isBudgetFeasible !== b.isBudgetFeasible) {
         return a.isBudgetFeasible ? -1 : 1;
       }
+      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
       const distA = Math.abs(a.margin ?? 0);
       const distB = Math.abs(b.margin ?? 0);
-      if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
-      return distA - distB;
+      if (Math.abs(distA - distB) > 0.25) return distA - distB;
+      return b.benchmark - a.benchmark;
     });
     return {
       success: true,
       modelUsed: 'Hệ thống Đối chiếu CSDL 300 Trường (Kiểm chứng Bộ GD&ĐT)',
       headline: `Đề xuất trường đào tạo đúng ngành ${params.majorName} (${regionLabel})`,
-      summary: `Đã lọc ${dbOnlyPool.length} trường có đào tạo ngành ${params.majorName}${comboUpper ? ` (ưu tiên tổ hợp ${comboUpper})` : ''}.`,
-      schools: dbOnlyPool.slice(0, 9)
+      summary: `Đã tìm thấy ${dbOnlyPool.length} trường đào tạo ngành ${params.majorName}${comboUpper ? ` (ưu tiên tổ hợp ${comboUpper})` : ''}.`,
+      schools: dbOnlyPool
     };
   }
 
