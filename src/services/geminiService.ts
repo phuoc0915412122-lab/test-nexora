@@ -2540,7 +2540,7 @@ USER_REQUEST:
   const nonConflicted = scoredMajors.filter((item) => !item.hasHardConflict);
   const top9 = (nonConflicted.length >= 9 ? nonConflicted : scoredMajors).slice(0, 9);
   const topSectors = [...new Set(top9.map((item) => item.sectorKey))].slice(0, 3);
-  const dominantLabel = (params.dominantRiasec || '').toUpperCase() || (hasValidRiasec ? Object.entries(riasecNums).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]).join('') : '');
+  const dominantLabel = (params.dominantRiasec || '').toUpperCase() || (hasValidRiasec ? (['R', 'I', 'A', 'S', 'E', 'C'] as const).map((k) => [k, riasecNums[k] ?? 0] as const).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]).join('') : '');
 
   const fallbackSummary = [
     hasAnyTraitInput ? 'Hồ sơ sở thích/thế mạnh đã được đối chiếu' : null,

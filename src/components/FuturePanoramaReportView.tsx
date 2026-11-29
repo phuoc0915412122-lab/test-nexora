@@ -13,6 +13,12 @@ import type {
   FuturePanoramaReport,
   GradebookAnalysisSummary
 } from '../data/structuredAdmissionsCatalog';
+import type { RiasecCode } from '../services/assessment/recommendationEngine';
+import {
+  HollandHexagonRadar,
+  RIASEC_HEXAGON_ORDER,
+  formatCanonicalHollandCode
+} from './HollandHexagonRadar';
 
 interface FuturePanoramaReportViewProps {
   report: FuturePanoramaReport;
@@ -74,10 +80,31 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
     return tierFilter === 'all' ? all : all.filter((r) => r.tier === tierFilter);
   }, [report.universityTiers, tierFilter]);
 
-  const topHolland = useMemo(
-    () => [...report.identitySection.hollandBreakdown].sort((a, b) => b.score - a.score).slice(0, 3),
-    [report.identitySection.hollandBreakdown]
-  );
+  const riasecScoreMap = useMemo<Record<RiasecCode, number>>(() => {
+    const map: Record<RiasecCode, number> = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    for (const item of report.identitySection.hollandBreakdown) {
+      const code = item.code.toUpperCase() as RiasecCode;
+      if (code in map) {
+        map[code] = Math.max(0, Math.min(100, Math.round(Number(item.score) || 0)));
+      }
+    }
+    return map;
+  }, [report.identitySection.hollandBreakdown]);
+
+  const canonicalHollandCode = useMemo(() => {
+    const code = formatCanonicalHollandCode(riasecScoreMap, 3);
+    return code || report.identitySection.hollandCode;
+  }, [riasecScoreMap, report.identitySection.hollandCode]);
+
+  const topHolland = useMemo(() => {
+    const orderIdx = (code: string) => {
+      const idx = RIASEC_HEXAGON_ORDER.indexOf(code as RiasecCode);
+      return idx === -1 ? 99 : idx;
+    };
+    return [...report.identitySection.hollandBreakdown]
+      .sort((a, b) => (b.score !== a.score ? b.score - a.score : orderIdx(a.code) - orderIdx(b.code)))
+      .slice(0, 3);
+  }, [report.identitySection.hollandBreakdown]);
 
   const activeComboLabel = selectedComboCode || report.academicSection.comboCode;
   const activeMajorLabel = selectedMajorName || report.majorGroups[0]?.majors[0] || 'Chưa chọn';
@@ -133,7 +160,7 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
         <div className="rounded-xl bg-[#121723] border border-slate-800 p-3">
           <span className="font-mono text-slate-400 block">MBTI × Holland</span>
           <strong className="text-sm font-mono text-amber-300">
-            {report.identitySection.mbtiCode} · {report.identitySection.hollandCode}
+            {report.identitySection.mbtiCode} · {canonicalHollandCode}
           </strong>
         </div>
         <div className="rounded-xl bg-[#121723] border border-slate-800 p-3">
@@ -193,29 +220,45 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#121723] border border-slate-800 p-3.5 space-y-2 text-xs">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-slate-400 uppercase mr-1">Top Holland:</span>
-              {topHolland.map((h) => (
-                <span key={h.code} className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 font-mono font-bold">
-                  {h.code}: {h.score}
-                </span>
-              ))}
-            </div>
-            <p className="text-slate-300 leading-relaxed">
-              {report.identitySection.hollandSummary}
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {(report.majorGroups[0]?.majors || []).slice(0, 4).map((mName) => (
-                <button
-                  key={mName}
-                  type="button"
-                  onClick={() => onSelectMajorByName && onSelectMajorByName(mName)}
-                  className="px-2 py-1 rounded-md bg-blue-950/70 hover:bg-blue-600 border border-blue-500/40 text-xs font-semibold text-white cursor-pointer"
-                >
-                  {mName}
-                </button>
-              ))}
+          <div className="rounded-xl bg-[#121723] border border-slate-800 p-3.5 text-xs break-inside-avoid">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div className="sm:col-span-5">
+                <HollandHexagonRadar
+                  scores={riasecScoreMap}
+                  interactive={false}
+                  compact
+                />
+              </div>
+              <div className="sm:col-span-7 space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-slate-400 uppercase mr-1">Mật mã Holland:</span>
+                  <span className="px-2 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-200 font-mono font-extrabold tracking-widest">
+                    {canonicalHollandCode}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {topHolland.map((h, idx) => (
+                    <span key={h.code} className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/30 text-emerald-300 font-mono font-bold">
+                      #{idx + 1} {h.code}: {h.score}đ
+                    </span>
+                  ))}
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  {report.identitySection.hollandSummary}
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {(report.majorGroups[0]?.majors || []).slice(0, 4).map((mName) => (
+                    <button
+                      key={mName}
+                      type="button"
+                      onClick={() => onSelectMajorByName && onSelectMajorByName(mName)}
+                      className="px-2 py-1 rounded-md bg-blue-950/70 hover:bg-blue-600 border border-blue-500/40 text-xs font-semibold text-white cursor-pointer"
+                    >
+                      {mName}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

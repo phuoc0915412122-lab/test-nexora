@@ -59,6 +59,7 @@ import {
   EngineScoringBreakdown
 } from '../services/admissionsCalculationEngine';
 import { formatFormulaDisplay } from '../utils/formulaFormatter';
+import { summarizeSchoolPrograms, type SchoolProgramSummary } from '../utils/schoolProgramStats';
 import { 
   VERIFIED_COMBINATIONS_219,
   VerifiedCombination,
@@ -3104,18 +3105,22 @@ const UniversitiesListView: React.FC<{
   const [methodFilter, setMethodFilter] = useState('All');
   const [visibleCount, setVisibleCount] = useState<number>(36);
 
-  const majorStatsBySchool = useMemo(() => {
-    const map = new Map<string, Set<string>>();
+  const programSummaryBySchool = useMemo(() => {
+    const grouped = new Map<string, MajorMethodScoringRecord[]>();
     for (const rec of AUDITED_MAJOR_METHOD_SCORING_DB) {
       if (!rec.institution_code || !rec.audited_major_name) continue;
-      let set = map.get(rec.institution_code);
-      if (!set) {
-        set = new Set<string>();
-        map.set(rec.institution_code, set);
+      let list = grouped.get(rec.institution_code);
+      if (!list) {
+        list = [];
+        grouped.set(rec.institution_code, list);
       }
-      set.add(rec.audited_major_name);
+      list.push(rec);
     }
-    return map;
+    const summaryMap = new Map<string, SchoolProgramSummary>();
+    for (const [code, recs] of grouped.entries()) {
+      summaryMap.set(code, summarizeSchoolPrograms(recs));
+    }
+    return summaryMap;
   }, []);
 
   useEffect(() => {
@@ -3282,7 +3287,8 @@ const UniversitiesListView: React.FC<{
           const tuitionInfo = getSchoolTuitionEstimate(uni);
           const region = getRegionFromProvinceCity(uni.verified_province_city);
           const regionText = region === 'BAC' ? 'Miền Bắc' : region === 'NAM' ? 'Miền Nam' : region === 'DBSCL' ? 'ĐBSCL' : 'Miền Trung';
-          const majorCount = majorStatsBySchool.get(uni.code)?.size ?? 0;
+          const schoolSummary = programSummaryBySchool.get(uni.code);
+          const programCount = schoolSummary?.programCount ?? 0;
           const methods2026 = Array.isArray(uni.latest_admission_methods) ? uni.latest_admission_methods.slice(0, 3) : [];
           const cutoff2026 = uni.cutoff_2026_summary || '';
           const schemeLabel = uni.url_type === 'SCHEME_DIRECT' ? 'Đề án TS 2026 ↗' : 'Cổng TS chính thức ↗';
@@ -3299,9 +3305,9 @@ const UniversitiesListView: React.FC<{
                     <span className="font-mono font-bold text-base text-[#60A5FA] bg-[#2563EB]/20 border border-[#3B82F6]/40 px-2.5 py-0.5 rounded">
                       {uni.code}
                     </span>
-                    {majorCount > 0 && (
+                    {programCount > 0 && schoolSummary && (
                       <span className="text-[10px] font-mono font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
-                        {majorCount} ngành
+                        {schoolSummary.cardBadgeLabel}
                       </span>
                     )}
                   </div>
@@ -3537,6 +3543,10 @@ const UniversityProfileView: React.FC<{
     return AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === resolvedSchoolCode);
   }, [resolvedSchoolCode]);
 
+  const schoolProgramSummary = useMemo(() => {
+    return summarizeSchoolPrograms(schoolRecords);
+  }, [schoolRecords]);
+
   const enrichedPolicy = useMemo(() => {
     return getEnrichedPolicyByCode(resolvedSchoolCode);
   }, [resolvedSchoolCode]);
@@ -3663,7 +3673,7 @@ const UniversityProfileView: React.FC<{
         <div className="border-t border-[#222536] pt-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {[
             { id: 'overview', label: '1. Tổng quan' },
-            { id: 'majors', label: `2. Ngành tuyển sinh (${schoolRecords.length})` },
+            { id: 'majors', label: schoolProgramSummary.tabProgramsLabel },
             { id: 'scoring', label: '3. Cách tính điểm' },
             { id: 'cutoffs', label: '4. Điểm chuẩn' },
             { id: 'tuition', label: '5. Học phí' },
@@ -3696,7 +3706,7 @@ const UniversityProfileView: React.FC<{
               <div>• <strong className="text-white">Cơ chế quản lý:</strong> {formatInstitutionStatus(school.institution_status)}</div>
               <div>• <strong className="text-white">Lĩnh vực thế mạnh:</strong> {formatSectorName(school.primary_sector)}</div>
               <div>• <strong className="text-white">Website chính thức:</strong> <a href={school.official_scheme_or_cutoff_url} target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 font-semibold underline">{school.official_scheme_or_cutoff_url}</a></div>
-              <div>• <strong className="text-white">Quy mô mở tuyển 2026:</strong> {schoolRecords.length} ngành / chương trình xét tuyển</div>
+              <div>• <strong className="text-white">Quy mô dữ liệu 2026:</strong> {schoolProgramSummary.overviewScaleText}</div>
             </div>
           </div>
 
@@ -3786,7 +3796,7 @@ const UniversityProfileView: React.FC<{
                 onClick={() => setMajorSearchQuery('')}
                 className="text-[11px] underline hover:text-white font-mono cursor-pointer shrink-0 text-left font-semibold"
               >
-                Xem toàn bộ {schoolRecords.length} ngành →
+                Xem toàn bộ {schoolProgramSummary.programCount} {schoolProgramSummary.usesProgramCodes || schoolProgramSummary.hasProgramVariants ? 'chương trình' : 'ngành'} ({schoolRecords.length} bản ghi) →
               </button>
             </div>
           )}
@@ -3814,7 +3824,12 @@ const UniversityProfileView: React.FC<{
                 )}
               </div>
               <span className="text-slate-200 whitespace-nowrap text-xs">
-                Tìm thấy <strong className="text-[#C6F135] font-bold">{filteredSchoolRecords.length}</strong> / {schoolRecords.length} ngành
+                Tìm thấy <strong className="text-[#C6F135] font-bold">{filteredSchoolRecords.length}</strong> / {schoolRecords.length} bản ghi
+                {schoolProgramSummary.programCount > 0 && (
+                  <span className="text-slate-400">
+                    {' '}({schoolProgramSummary.baseMajorCount} ngành{schoolProgramSummary.hasProgramVariants || schoolProgramSummary.usesProgramCodes ? ` · ${schoolProgramSummary.programCount} CT` : ''})
+                  </span>
+                )}
               </span>
             </div>
 

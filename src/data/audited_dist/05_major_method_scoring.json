@@ -2417,32 +2417,6 @@
     "verification_status": "VERIFIED_OFFICIAL"
   },
   {
-    "record_id": "BKA_EME17_2026",
-    "institution_code": "BKA",
-    "program_id": "BKA_EME17",
-    "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "Hà Nội",
-    "audited_major_name": "Kế toán (Chương trình tiên tiến mới EM-E17)",
-    "admissions_year": 2026,
-    "subject_combinations": [
-      "A00",
-      "A01",
-      "D01",
-      "D07"
-    ],
-    "formula_expression": "M1 + M2 + M3 + ĐƯT",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 20.06,
-    "analytical_normalized_100": 66.87,
-    "moet_quality_floor_30": 15,
-    "bonus_and_priority_rule": "Ngành mới mở năm 2026 tại ĐHBK Hà Nội",
-    "eligibility_and_tie_breaker": "Tổng 9.880 chỉ tiêu toàn trường",
-    "source_url": "https://ts.hust.edu.vn/index.php/tin-tuc/thong-tin-tuyen-sinh-dai-hoc-chinh-quy-nam-2026",
-    "verification_status": "VERIFIED_OFFICIAL"
-  },
-  {
     "record_id": "DDP_CT296_PT100",
     "institution_code": "DDP",
     "program_id": "DDP_7140201",
@@ -21000,6 +20974,7 @@
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
+      "A00",
       "B00",
       "C00",
       "D01"
@@ -21898,6 +21873,8 @@
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
+      "A00",
+      "A01",
       "B00",
       "C00",
       "D01"
@@ -30137,12 +30114,13 @@
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
     "campus_location": "Hà Nội",
-    "audited_major_name": "Kế toán (EM-E17 - Mới 2026)",
+    "audited_major_name": "Kế toán (Chương trình tiên tiến EM-E17)",
     "admissions_year": 2026,
     "subject_combinations": [
       "A00",
       "A01",
-      "D01"
+      "D01",
+      "D07"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",
@@ -30165,7 +30143,10 @@
     "audited_major_name": "Tâm lý học công nghiệp và tổ chức (ED5 - Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
+      "A00",
       "A01",
+      "C01",
+      "C02",
       "D01"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
@@ -30227,30 +30208,6 @@
     "verification_status": "VERIFIED_OFFICIAL"
   },
   {
-    "record_id": "BKA_ET1_PT100",
-    "institution_code": "BKA",
-    "program_id": "BKA_ET1",
-    "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "Hà Nội",
-    "audited_major_name": "Kỹ thuật Điện tử - Viễn thông (ET1)",
-    "admissions_year": 2026,
-    "subject_combinations": [
-      "A00",
-      "A01"
-    ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26.8,
-    "analytical_normalized_100": 89.33,
-    "moet_quality_floor_30": 15,
-    "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
-    "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
-    "source_url": "https://ts.hust.edu.vn/",
-    "verification_status": "VERIFIED_OFFICIAL"
-  },
-  {
     "record_id": "BKA_EE1_PT100",
     "institution_code": "BKA",
     "program_id": "BKA_EE1",
@@ -30268,30 +30225,6 @@
     "scale_max": 30,
     "audited_official_cutoff": 25.8,
     "analytical_normalized_100": 86,
-    "moet_quality_floor_30": 15,
-    "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
-    "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
-    "source_url": "https://ts.hust.edu.vn/",
-    "verification_status": "VERIFIED_OFFICIAL"
-  },
-  {
-    "record_id": "BKA_EE2_PT100",
-    "institution_code": "BKA",
-    "program_id": "BKA_EE2",
-    "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "Hà Nội",
-    "audited_major_name": "Kỹ thuật Điều khiển - Tự động hóa (EE2)",
-    "admissions_year": 2026,
-    "subject_combinations": [
-      "A00",
-      "A01"
-    ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 27.6,
-    "analytical_normalized_100": 92,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -80670,10 +80603,10 @@
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
-      "A00",
-      "A01",
       "C00",
-      "D01"
+      "D01",
+      "D14",
+      "X74"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",
@@ -84212,10 +84145,9 @@
     "audited_major_name": "Tâm lý học giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
-      "A00",
-      "B00",
       "C00",
-      "D01"
+      "D01",
+      "D14"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",

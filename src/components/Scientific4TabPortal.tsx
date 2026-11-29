@@ -44,6 +44,7 @@ import {
 } from '../services/careerCatalog';
 import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { RiasecAssessment } from './RiasecAssessment';
+import { HollandHexagonRadar, formatCanonicalHollandCode } from './HollandHexagonRadar';
 import {
   RIASEC_CODES,
   RIASEC_PROFILE_NOTICE,
@@ -541,17 +542,38 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     }
   };
 
-  // Compute dominant Holland code (e.g. IRC, SAE)
+  const normalizedRiasecScores = useMemo<Record<RiasecCode, number>>(
+    () => ({
+      R: typeof riasecScores.R === 'number' && Number.isFinite(riasecScores.R) ? Math.max(0, Math.min(100, Math.round(riasecScores.R))) : 0,
+      I: typeof riasecScores.I === 'number' && Number.isFinite(riasecScores.I) ? Math.max(0, Math.min(100, Math.round(riasecScores.I))) : 0,
+      A: typeof riasecScores.A === 'number' && Number.isFinite(riasecScores.A) ? Math.max(0, Math.min(100, Math.round(riasecScores.A))) : 0,
+      S: typeof riasecScores.S === 'number' && Number.isFinite(riasecScores.S) ? Math.max(0, Math.min(100, Math.round(riasecScores.S))) : 0,
+      E: typeof riasecScores.E === 'number' && Number.isFinite(riasecScores.E) ? Math.max(0, Math.min(100, Math.round(riasecScores.E))) : 0,
+      C: typeof riasecScores.C === 'number' && Number.isFinite(riasecScores.C) ? Math.max(0, Math.min(100, Math.round(riasecScores.C))) : 0,
+    }),
+    [riasecScores]
+  );
+
+  // Compute canonical 3-letter Holland code (descending score, R -> I -> A -> S -> E -> C tie-break)
   const dominantRiasec = useMemo(() => {
-    if (riasecProfile && hasRiasecProfileVariation(riasecProfile)) {
-      return riasecProfile.dominantDimensions.join('');
-    }
-    const valid = (Object.entries(riasecScores) as [RiasecCode, number | ''][])
-      .filter((e): e is [RiasecCode, number] => typeof e[1] === 'number' && Number.isFinite(e[1]) && e[1] > 0);
-    if (valid.length < 2) return null;
-    valid.sort((a, b) => b[1] - a[1]);
-    return valid.slice(0, 3).map(([k]) => k).join('');
-  }, [riasecProfile, riasecScores]);
+    const scoresSource: Record<RiasecCode, number> =
+      riasecProfile && hasRiasecProfileVariation(riasecProfile)
+        ? {
+            R: riasecProfile.scores.R,
+            I: riasecProfile.scores.I,
+            A: riasecProfile.scores.A,
+            S: riasecProfile.scores.S,
+            E: riasecProfile.scores.E,
+            C: riasecProfile.scores.C,
+          }
+        : normalizedRiasecScores;
+
+    const positiveCount = Object.values(scoresSource).filter((v) => v > 0).length;
+    if (!riasecProfile && positiveCount < 2) return null;
+    if (riasecProfile && !hasRiasecProfileVariation(riasecProfile) && positiveCount < 2) return null;
+    const code = formatCanonicalHollandCode(scoresSource, 3);
+    return code || null;
+  }, [riasecProfile, normalizedRiasecScores]);
 
   // Tự do chuyển đổi giữa 3 vệ tinh tham số và trung tâm phân tích
   useEffect(() => {
@@ -2370,7 +2392,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           : 'bg-[#141923] text-slate-300 hover:text-white border border-slate-700'
                       }`}
                     >
-                      ⚡ Tự điều chỉnh điểm 6 miền nhanh (0 - 100đ)
+                      ⬡ Lục giác Holland kéo chọn nhanh (0 - 100đ)
                     </button>
                   </div>
 
@@ -2381,16 +2403,16 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     </div>
                   )}
 
-                  {/* Chế độ 2: Tự chỉnh điểm 6 miền */}
+                  {/* Chế độ 2: Lục giác Holland kéo các góc chọn điểm */}
                   {riasecMode === 'sliders' && (
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs text-slate-400 font-mono">Nạp nhanh theo nhóm:</span>
                         {[
-                          { id: 'STEM' as const, label: 'Kỹ thuật / STEM (IR)' },
-                          { id: 'BUSINESS' as const, label: 'Kinh doanh / Quản lý (EC)' },
-                          { id: 'CREATIVE' as const, label: 'Nghệ thuật / Thiết kế (AS)' },
-                          { id: 'SOCIAL' as const, label: 'Xã hội / Sư phạm (SE)' }
+                          { id: 'STEM' as const, label: 'Kỹ thuật / STEM (IRC)' },
+                          { id: 'BUSINESS' as const, label: 'Kinh doanh / Quản lý (ECS)' },
+                          { id: 'CREATIVE' as const, label: 'Nghệ thuật / Thiết kế (ASI)' },
+                          { id: 'SOCIAL' as const, label: 'Xã hội / Sư phạm (SAE)' }
                         ].map((preset) => (
                           <button
                             key={preset.id}
@@ -2403,62 +2425,28 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         ))}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {RIASEC_DIMENSIONS_META.map((dim) => {
-                          const val = riasecScores[dim.key];
-                          const numVal = typeof val === 'number' ? val : 0;
-                          return (
-                            <div
-                              key={dim.key}
-                              className={`p-3.5 rounded-xl bg-[#141923] border ${
-                                dominantRiasec?.includes(dim.key)
-                                  ? `${dim.borderColor} ring-1 ring-emerald-500/30`
-                                  : 'border-slate-800'
-                              } space-y-2`}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className={`text-sm font-bold ${dim.color}`}>{dim.label}</span>
-                                <span className="font-mono text-white text-sm font-bold px-2 py-0.5 rounded bg-black/40">
-                                  {val !== '' ? `${val}đ` : '--'}
-                                </span>
-                              </div>
-                              <p className="text-xs text-slate-400 leading-tight line-clamp-2">{dim.desc}</p>
-                              <div className="space-y-1 pt-1">
-                                <input
-                                  type="range"
-                                  min="0"
-                                  max="100"
-                                  step="1"
-                                  value={numVal}
-                                  onChange={(e) => {
-                                    const newVal = parseInt(e.target.value, 10);
-                                    setRiasecScores((prev: Record<RiasecCode, number | ''>) => {
-                                      const next: Record<RiasecCode, number | ''> = { ...prev, [dim.key]: newVal };
-                                      const normalized: Record<RiasecCode, number> = {
-                                        R: typeof next.R === 'number' ? next.R : 0,
-                                        I: typeof next.I === 'number' ? next.I : 0,
-                                        A: typeof next.A === 'number' ? next.A : 0,
-                                        S: typeof next.S === 'number' ? next.S : 0,
-                                        E: typeof next.E === 'number' ? next.E : 0,
-                                        C: typeof next.C === 'number' ? next.C : 0,
-                                      };
-                                      setRiasecProfile(createRiasecProfileFromNormalizedScores(normalized));
-                                      return next;
-                                    });
-                                    setHasAnalyzedMajor(false);
-                                  }}
-                                  className="w-full accent-blue-500 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
-                                />
-                                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                                  <span>0</span>
-                                  <span>50</span>
-                                  <span>100</span>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                      <HollandHexagonRadar
+                        interactive
+                        scores={normalizedRiasecScores}
+                        title="Lục giác Mật mã Holland (RIASEC)"
+                        subtitle="Kéo trực tiếp 6 đỉnh lục giác hoặc bấm dọc trục để chấm điểm 0–100 cho từng nhóm sở thích."
+                        onChangeScore={(dimKey, newVal) => {
+                          setRiasecScores((prev: Record<RiasecCode, number | ''>) => {
+                            const next: Record<RiasecCode, number | ''> = { ...prev, [dimKey]: newVal };
+                            const normalized: Record<RiasecCode, number> = {
+                              R: typeof next.R === 'number' ? next.R : 0,
+                              I: typeof next.I === 'number' ? next.I : 0,
+                              A: typeof next.A === 'number' ? next.A : 0,
+                              S: typeof next.S === 'number' ? next.S : 0,
+                              E: typeof next.E === 'number' ? next.E : 0,
+                              C: typeof next.C === 'number' ? next.C : 0,
+                            };
+                            setRiasecProfile(createRiasecProfileFromNormalizedScores(normalized));
+                            return next;
+                          });
+                          setHasAnalyzedMajor(false);
+                        }}
+                      />
                     </div>
                   )}
 

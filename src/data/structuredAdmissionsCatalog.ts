@@ -1421,16 +1421,19 @@ export function buildStructuredFuturePanorama(params: {
   const cScore = typeof params.riasecScores.C === 'number' ? params.riasecScores.C : 0;
   const hasRiasecInput = rScore + iScore + aScore + sScore + eScore + cScore > 0;
 
+  // Thứ tự chuẩn John Holland RIASEC Calculus: R -> I -> A -> S -> E -> C
   const hollandItems = [
     { code: 'R', name: 'Kỹ thuật (Realistic)', score: rScore },
     { code: 'I', name: 'Nghiên cứu (Investigative)', score: iScore },
-    { code: 'E', name: 'Quản lý (Enterprising)', score: eScore },
+    { code: 'A', name: 'Nghệ thuật (Artistic)', score: aScore },
     { code: 'S', name: 'Xã hội (Social)', score: sScore },
-    { code: 'C', name: 'Nghiệp vụ (Conventional)', score: cScore },
-    { code: 'A', name: 'Nghệ thuật (Artistic)', score: aScore }
+    { code: 'E', name: 'Quản lý (Enterprising)', score: eScore },
+    { code: 'C', name: 'Nghiệp vụ (Conventional)', score: cScore }
   ].sort((a, b) => b.score - a.score);
 
-  const top2Holland = hasRiasecInput ? hollandItems.slice(0, 2).map(x => x.code).join('–') : 'Chưa đo';
+  const canonicalHollandCode = hasRiasecInput
+    ? (hollandItems.filter(x => x.score > 0).slice(0, 3).map(x => x.code).join('') || 'Chưa đo')
+    : 'Chưa đo';
   const hollandBreakdown = hollandItems.map(item => {
     let comment = !hasRiasecInput
       ? 'Chưa có dữ liệu — hãy làm bài trắc nghiệm Holland hoặc nhập điểm (0–100)'
@@ -1502,7 +1505,7 @@ export function buildStructuredFuturePanorama(params: {
     ? params.chosenScore
     : params.gradebookSummary.grade12ComboScore;
   const synthesisInsight = activeMajorName
-    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbti.code} và Holland ${top2Holland} phù hợp phát triển thế mạnh "${strength}".`
+    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbti.code} và Holland ${canonicalHollandCode} phù hợp phát triển thế mạnh "${strength}".`
     : `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
 
   const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
@@ -1543,7 +1546,7 @@ export function buildStructuredFuturePanorama(params: {
       { priorityLabel: `Giao thoa tính cách ${mbti.code} × Sáng tạo`, badgeColor: 'purple', majors: ['Art Director / Product Designer', 'Quản lý Dự án Sáng tạo'], whyFit: `Giúp kết nối khách hàng với đội ngũ thiết kế.` }
     ],
     IT_CS_AI: [
-      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", mật mã ${top2Holland} và nền tảng ${effectiveComboCode}.` },
+      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", mật mã ${canonicalHollandCode} và nền tảng ${effectiveComboCode}.` },
       { priorityLabel: 'Ưu tiên 2 (Mũi nhọn nghiên cứu & logic)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu', 'Trí tuệ nhân tạo (AI)', 'An toàn thông tin'], whyFit: `Phát huy tối đa chỉ số Nghiên cứu (I = ${iScore}) và thế mạnh "${strength}".` },
       { priorityLabel: 'Ưu tiên 3 (Kỹ thuật hệ thống & Phần cứng)', badgeColor: 'amber', majors: ['Hệ thống thông tin', 'Kỹ thuật máy tính', 'Thiết kế vi mạch bán dẫn'], whyFit: `Phù hợp chỉ số Kỹ thuật (R = ${rScore}) cùng nền tảng Toán - Lý/Tin.` },
       { priorityLabel: `Giao thoa tính cách ${mbti.code} × Công nghệ`, badgeColor: 'purple', majors: ['Hệ thống thông tin quản lý (MIS / Business Analyst)', 'Thương mại điện tử & Công nghệ số'], whyFit: `Cầu nối giữa nền tảng kỹ thuật máy tính với con người và doanh nghiệp theo thế mạnh ${mbti.code}.` }
@@ -1633,7 +1636,7 @@ export function buildStructuredFuturePanorama(params: {
       { roleTitle: 'Chuyên viên Thiết kế Trải nghiệm Số (UI/UX & Graphic Designer)', whyMatchesPersonality: `Kết hợp cảm thụ nghệ thuật với tư duy thấu hiểu hành vi người dùng.`, dailyWorkSnapshot: 'Thiết kế giao diện ứng dụng, hệ thống nhận diện thương hiệu và sản phẩm truyền thông số.', salaryProgression: 'Khởi điểm: 12 – 19 triệu/tháng → Senior Product Designer: 28 – 55 triệu/tháng → Design Lead: 60+ triệu/tháng' }
     ],
     IT_CS_AI: [
-      { roleTitle: 'Kỹ sư Phần mềm / Kỹ sư Hệ thống AI (Software & AI Engineer)', whyMatchesPersonality: `Ứng dụng trực tiếp tư duy logic, thuật toán cùng mật mã ${top2Holland}.`, dailyWorkSnapshot: 'Thiết kế kiến trúc phần mềm, phát triển tính năng sản phẩm, làm việc theo mô hình Agile/Scrum cùng đội dự án.', salaryProgression: 'Khởi điểm (Fresher): 14 – 23 triệu/tháng → 2–4 năm: 30 – 55 triệu/tháng → Senior/Lead: 65 – 110+ triệu/tháng' },
+      { roleTitle: 'Kỹ sư Phần mềm / Kỹ sư Hệ thống AI (Software & AI Engineer)', whyMatchesPersonality: `Ứng dụng trực tiếp tư duy logic, thuật toán cùng mật mã ${canonicalHollandCode}.`, dailyWorkSnapshot: 'Thiết kế kiến trúc phần mềm, phát triển tính năng sản phẩm, làm việc theo mô hình Agile/Scrum cùng đội dự án.', salaryProgression: 'Khởi điểm (Fresher): 14 – 23 triệu/tháng → 2–4 năm: 30 – 55 triệu/tháng → Senior/Lead: 65 – 110+ triệu/tháng' },
       { roleTitle: 'Chuyên viên Phân tích Nghiệp vụ Phần mềm (IT Business Analyst - BA)', whyMatchesPersonality: `Vai trò kết nối lý tưởng giữa tư duy logic công nghệ và sự phối hợp con người của ${mbti.code}.`, dailyWorkSnapshot: 'Khảo sát bài toán doanh nghiệp, thiết kế luồng dữ liệu/tính năng, viết tài liệu đặc tả và điều phối team dev - test.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng → 2–4 năm: 28 – 50 triệu/tháng → Lead BA / Product Owner: 60 – 90+ triệu/tháng' },
       { roleTitle: 'Quản lý Dự án CNTT / Scrum Master (IT Project Manager)', whyMatchesPersonality: `Kết hợp chỉ số Quản lý (E = ${eScore}), nền tảng kỹ thuật vững và bản năng tổ chức tập thể của ${mbti.code}.`, dailyWorkSnapshot: 'Lập kế hoạch sprint, phân bổ nguồn lực kỹ thuật, tháo gỡ điểm nghẽn và đảm bảo dự án về đích đúng hạn.', salaryProgression: 'Giai đoạn Coordinator: 14 – 22 triệu/tháng → PM/Scrum Master (3–5 năm): 35 – 65 triệu/tháng → Director: 80+ triệu/tháng' },
       { roleTitle: 'Kỹ sư Giải pháp / Dữ liệu & Đảm bảo Chất lượng (Data / QA Engineer)', whyMatchesPersonality: 'Đòi hỏi sự tỉ mỉ, trách nhiệm cao, tư duy hệ thống chặt chẽ và phối hợp liên phòng ban.', dailyWorkSnapshot: 'Kiểm định chất lượng phần mềm, xây dựng đường ống dữ liệu và tư vấn giải pháp tối ưu.', salaryProgression: 'Khởi điểm: 13 – 20 triệu/tháng → 2–5 năm: 28 – 52 triệu/tháng → Chuyên gia: 65+ triệu/tháng' }
@@ -1719,7 +1722,7 @@ export function buildStructuredFuturePanorama(params: {
     return roleTitlesPool.slice(0, 3).map((title, idx) => ({
       roleTitle: title,
       whyMatchesPersonality: idx === 0
-        ? `Gắn trực tiếp với ngành ${activeMajorName}, kết hợp nền tảng ${mbti.code} và Holland ${top2Holland}.`
+        ? `Gắn trực tiếp với ngành ${activeMajorName}, kết hợp nền tảng ${mbti.code} và Holland ${canonicalHollandCode}.`
         : `Mở rộng hướng phát triển thực tế của ngành ${activeMajorName} theo năng lực ${mbti.code}.`,
       dailyWorkSnapshot: `Ứng dụng kiến thức chuyên môn ngành ${activeMajorName} vào giải quyết bài toán thực tiễn và phối hợp đội nhóm.`,
       salaryProgression: salaryLine
@@ -2259,12 +2262,12 @@ export function buildStructuredFuturePanorama(params: {
       mbtiCode: mbti.code,
       mbtiTitle: mbti.title,
       mbtiExplanation: mbti.summary,
-      hollandCode: top2Holland,
+      hollandCode: canonicalHollandCode,
       hollandBreakdown,
       hollandSummary: hasRiasecInput
         ? (activeMajorName
-            ? `Mật mã Holland ${top2Holland} kết hợp tính cách ${mbti.code} hỗ trợ phù hợp cho định hướng ngành ${activeMajorName}.`
-            : `Mật mã nổi bật của em là ${top2Holland}. Thiên hướng này định vị rõ nhóm ngành ${domainLabel} phù hợp với năng lực tự nhiên của em.`)
+            ? `Mật mã Holland ${canonicalHollandCode} kết hợp tính cách ${mbti.code} hỗ trợ phù hợp cho định hướng ngành ${activeMajorName}.`
+            : `Mật mã nổi bật của em là ${canonicalHollandCode}. Thiên hướng này định vị rõ nhóm ngành ${domainLabel} phù hợp với năng lực tự nhiên của em.`)
         : 'Chưa có điểm trắc nghiệm Holland RIASEC — hãy làm bài kiểm tra 18 câu bên dưới hoặc tự nhập 6 chỉ số R-I-A-S-E-C để nhận phân tích chính xác.',
       selfAssessment: {
         passion,

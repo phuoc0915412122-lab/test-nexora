@@ -11,6 +11,7 @@ import {
 import type { RiasecAnswers, RiasecProfile } from '../services/assessment/recommendationEngine';
 import { CheckCircle2, ChevronRight, ChevronLeft, RotateCcw, Sparkles, Award } from 'lucide-react';
 import { sfx } from '../services/soundEffects';
+import { formatCanonicalHollandCode } from './HollandHexagonRadar';
 
 const STORAGE_KEY = 'nexora_riasec_responses_v1';
 const QUESTIONS_PER_PAGE = 6;
@@ -156,9 +157,16 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
       {/* Completed Results Card */}
       {profile.isComplete && (
         <div className="mt-5 p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/20 shadow-inner">
-          <div className="flex items-center gap-2.5 text-emerald-400 font-bold text-sm sm:text-base">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span>Mật mã RIASEC của bạn đã xác lập thành công!</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-emerald-400 font-bold text-sm sm:text-base">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              <span>Mật mã RIASEC của bạn đã xác lập thành công!</span>
+            </div>
+            {profileHasVariation && (
+              <span className="px-2.5 py-0.5 rounded-md bg-emerald-950 border border-emerald-400/50 font-mono text-sm font-extrabold text-emerald-200 tracking-widest">
+                Mật mã chuẩn: {formatCanonicalHollandCode(profile.scores, 3)}
+              </span>
+            )}
           </div>
           <p className="text-xs text-slate-300 mt-1">
             {profileHasVariation
