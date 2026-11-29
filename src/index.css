@@ -111,13 +111,13 @@ html {
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    background-color: var(--bg-primary);
+    background-color: #07080B;
     background-image:
       radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.09) 0%, transparent 45%),
       radial-gradient(circle at 15% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 35%),
       radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 24px 24px, 96px 96px, 96px 96px;
     will-change: transform;
     transform: translateZ(0);

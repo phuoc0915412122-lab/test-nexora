@@ -60,6 +60,11 @@ import {
 } from '../services/admissionsCalculationEngine';
 import { formatFormulaDisplay } from '../utils/formulaFormatter';
 import { summarizeSchoolPrograms, type SchoolProgramSummary } from '../utils/schoolProgramStats';
+import {
+  POLICE_INSTITUTION_CODES,
+  getPoliceScreeningGuidesFor,
+  buildSchoolApplicationGuide
+} from '../data/admissionsApplicationGuides';
 import { 
   VERIFIED_COMBINATIONS_219,
   VerifiedCombination,
@@ -3764,6 +3769,116 @@ const UniversityProfileView: React.FC<{
                 </div>
               </div>
             </div>
+          )}
+
+          {/* Sơ tuyển Công an theo ngành hoặc Hướng dẫn nộp hồ sơ riêng của trường */}
+          {POLICE_INSTITUTION_CODES.has(school.code) ? (
+            <div className="md:col-span-2 p-5 sm:p-6 bg-[#12141c] border border-rose-500/35 rounded-xl shadow-lg space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-white text-base font-sans flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-rose-400" />
+                  <span>Các Vòng Sơ Tuyển Công An Nhân Dân Theo Từng Ngành ({school.code})</span>
+                </h3>
+                <span className="text-[11px] font-mono text-rose-300 bg-rose-950/60 border border-rose-500/30 px-2.5 py-0.5 rounded-full">
+                  Thông tư 62/2023/TT-BCA · Bài thi Bộ Công an
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {getPoliceScreeningGuidesFor(school.code).map((guide) => (
+                  <div key={guide.id} className="p-4 bg-[#141622] border border-[#262838] rounded-xl space-y-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-sm text-white">{guide.majorGroupTitle}</span>
+                      <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                        <span className="px-2 py-0.5 rounded bg-blue-950/60 border border-blue-500/30 text-blue-300">
+                          Tổ hợp: {guide.examCombinations.join(', ')}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
+                          Bài thi Bộ CA: {guide.bcaExamCodes}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                      {guide.rounds.map((r) => (
+                        <div key={r.stepNumber} className="p-2.5 rounded-lg bg-[#0d1018] border border-slate-800 space-y-1">
+                          <div className="font-bold text-cyan-300 leading-snug">{r.title}</div>
+                          <div className="text-[10px] font-mono text-amber-300">{r.timing}</div>
+                          <div className="text-[10px] text-slate-400 leading-snug">{r.location}</div>
+                          <ul className="space-y-1 pt-1 text-[11px] text-slate-200 list-disc pl-3.5 leading-snug">
+                            {r.requirements.map((req, idx) => (
+                              <li key={idx}>{req}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="text-[11px] text-slate-200 bg-rose-950/20 border border-rose-500/25 rounded-lg px-3 py-2">
+                      <strong className="text-rose-300">Lưu ý riêng của ngành: </strong>
+                      {guide.majorSpecificNote}
+                    </p>
+                    {guide.civilTrackNote && (
+                      <p className="text-[11px] text-amber-200 bg-amber-950/20 border border-amber-500/30 rounded-lg px-3 py-2">
+                        {guide.civilTrackNote}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            (() => {
+              const appGuide = buildSchoolApplicationGuide(school, schoolRecords, enrichedPolicy);
+              return (
+                <div className="md:col-span-2 p-5 sm:p-6 bg-[#12141c] border border-cyan-500/30 rounded-xl shadow-lg space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-white text-base font-sans flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-cyan-400" />
+                      <span>Hướng Dẫn Nộp Hồ Sơ Tuyển Sinh 2026 — {school.official_name}</span>
+                    </h3>
+                    <a
+                      href={appGuide.officialPortalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-3 py-1 rounded-lg bg-[#181a26] hover:bg-[#222536] border border-cyan-500/40 text-xs font-mono font-bold text-cyan-300 inline-flex items-center gap-1.5"
+                    >
+                      <span>{appGuide.portalTypeLabel}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    {appGuide.steps.map((st) => (
+                      <div key={st.order} className="p-3 rounded-xl bg-[#141622] border border-[#262838] space-y-1.5">
+                        <div className="font-bold text-cyan-300 leading-snug">{st.title}</div>
+                        <div className="text-[10px] font-mono text-emerald-300 break-all">{st.channel}</div>
+                        <p className="text-slate-200 leading-relaxed">{st.details}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-[#141622] border border-[#262838] space-y-1.5">
+                      <span className="font-mono font-bold text-amber-300 block">Hồ sơ &amp; giấy tờ cần chuẩn bị</span>
+                      <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                        {appGuide.requiredDocuments.map((doc, idx) => (
+                          <li key={idx}>{doc}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="p-3 rounded-xl bg-[#141622] border border-[#262838] space-y-1.5">
+                      <span className="font-mono font-bold text-emerald-300 block">Lưu ý nộp hồ sơ tại {school.code}</span>
+                      <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                        {appGuide.importantNotes.map((note, idx) => (
+                          <li key={idx}>{note}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()
           )}
         </div>
       )}

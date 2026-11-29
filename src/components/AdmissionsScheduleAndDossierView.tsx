@@ -12,7 +12,11 @@ import {
   Sparkles,
   RotateCcw,
   Download,
-  Printer
+  Printer,
+  ShieldCheck,
+  Building2,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import {
   ADMISSIONS_TIMELINE_2027,
@@ -24,6 +28,14 @@ import {
   type MilestonePhase,
   type AdmissionsMilestone
 } from '../data/admissionsSchedule2026';
+import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
+import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
+import { getEnrichedPolicyByCode } from '../data/institutionPolicies300';
+import {
+  POLICE_INSTITUTION_CODES,
+  POLICE_MAJOR_SCREENING_GUIDES,
+  buildSchoolApplicationGuide
+} from '../data/admissionsApplicationGuides';
 
 const STORAGE_KEY_CHECKLIST = 'nexora_dossier_checklist_2026_v1';
 
@@ -113,7 +125,13 @@ function downloadTimelineIcs(year: AdmissionsSeasonYear, milestones: AdmissionsM
 
 export const AdmissionsScheduleAndDossierView: React.FC = () => {
   const [activeYear, setActiveYear] = useState<AdmissionsSeasonYear>(2027);
-  const [activeSection, setActiveSection] = useState<'timeline' | 'exams' | 'dossier'>('timeline');
+  const [activeSection, setActiveSection] = useState<'timeline' | 'exams' | 'dossier' | 'guides'>('timeline');
+  const [guideMode, setGuideMode] = useState<'police' | 'schools'>('police');
+  const [selectedPoliceMajorId, setSelectedPoliceMajorId] = useState<string>('ALL');
+  const [schoolGuideSearch, setSchoolGuideSearch] = useState('');
+  const [schoolGuideSector, setSchoolGuideSector] = useState('ALL');
+  const [visibleSchoolGuidesCount, setVisibleSchoolGuidesCount] = useState(18);
+  const [expandedSchoolCode, setExpandedSchoolCode] = useState<string | null>(null);
   const [timelinePhaseFilter, setTimelinePhaseFilter] = useState<'ALL' | MilestonePhase>('ALL');
   const [examRegionFilter, setExamRegionFilter] = useState<'ALL' | ExamRegion>('ALL');
   const [examSearch, setExamSearch] = useState('');
@@ -197,6 +215,46 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
     visibleDossierItems.length > 0
       ? Math.round((checkedVisibleCount / visibleDossierItems.length) * 100)
       : 0;
+
+  const nonPoliceSchools = useMemo(
+    () => AUDITED_INSTITUTIONS_300.filter((u) => !POLICE_INSTITUTION_CODES.has(u.code)),
+    []
+  );
+
+  const filteredGuideSchools = useMemo(() => {
+    const q = schoolGuideSearch.trim().toLowerCase();
+    return nonPoliceSchools.filter((u) => {
+      const matchSector = schoolGuideSector === 'ALL' || u.primary_sector === schoolGuideSector;
+      if (!matchSector) return false;
+      if (!q) return true;
+      return (
+        u.code.toLowerCase().includes(q) ||
+        u.official_name.toLowerCase().includes(q) ||
+        u.verified_province_city.toLowerCase().includes(q)
+      );
+    });
+  }, [nonPoliceSchools, schoolGuideSearch, schoolGuideSector]);
+
+  const filteredPoliceGuides = useMemo(
+    () =>
+      selectedPoliceMajorId === 'ALL'
+        ? POLICE_MAJOR_SCREENING_GUIDES
+        : POLICE_MAJOR_SCREENING_GUIDES.filter((g) => g.id === selectedPoliceMajorId),
+    [selectedPoliceMajorId]
+  );
+
+  const recordsBySchoolMap = useMemo(() => {
+    const map = new Map<string, typeof AUDITED_MAJOR_METHOD_SCORING_DB>();
+    for (const r of AUDITED_MAJOR_METHOD_SCORING_DB) {
+      let arr = map.get(r.institution_code);
+      if (!arr) {
+        arr = [];
+        map.set(r.institution_code, arr);
+      }
+      arr.push(r);
+    }
+    return map;
+  }, []);
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-6 space-y-6 text-slate-100">
@@ -285,6 +343,19 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
           >
             <FileCheck2 className="w-4 h-4" />
             <span>3. Checklist Hồ Sơ ({checkedVisibleCount}/{visibleDossierItems.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSection('guides')}
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
+              activeSection === 'guides'
+                ? 'bg-rose-600 text-white border-rose-400 shadow-lg shadow-rose-900/30'
+                : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>4. Sơ tuyển Công an &amp; Nộp hồ sơ từng trường</span>
           </button>
         </div>
       </div>
@@ -612,6 +683,283 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               </div>
             </div>
           ))}
+        </section>
+      )}
+
+      {/* SECTION 4: SƠ TUYỂN CÔNG AN THEO NGÀNH & HƯỚNG DẪN NỘP HỒ SƠ TỪNG TRƯỜNG */}
+      {activeSection === 'guides' && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGuideMode('police')}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
+                guideMode === 'police'
+                  ? 'bg-rose-600 text-white border-rose-400 shadow-md shadow-rose-900/30'
+                  : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
+              }`}
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Các vòng Sơ tuyển Công an theo từng ngành ({POLICE_MAJOR_SCREENING_GUIDES.length} nhóm ngành · 9 trường)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setGuideMode('schools')}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
+                guideMode === 'schools'
+                  ? 'bg-cyan-600 text-white border-cyan-400 shadow-md shadow-cyan-900/30'
+                  : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
+              }`}
+            >
+              <Building2 className="w-4 h-4" />
+              <span>Hướng dẫn Nộp hồ sơ từng trường ({nonPoliceSchools.length} trường)</span>
+            </button>
+          </div>
+
+          {guideMode === 'police' && (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-[#121723] border border-rose-500/35 p-4 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-sm text-white">
+                    Quy định Sơ tuyển Công an Nhân dân (Thông tư 62/2023/TT-BCA &amp; Bài thi Đánh giá Bộ Công an)
+                  </strong>
+                  <span className="px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-500/40 font-mono text-[11px] font-bold">
+                    Bắt buộc qua sơ tuyển tại Công an xã/phường trước khi xét NV1
+                  </span>
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  Mọi thí sinh dự tuyển vào các Học viện, Trường ĐH CAND (trừ hệ dân sự ĐH PCCC) đều phải hoàn tất đủ 5 vòng: (1) Thẩm tra lý lịch chính trị 3 đời, (2) Kiểm tra học lực &amp; hạnh kiểm THPT, (3) Khám sức khỏe Loại 1–2 theo TT 62/2023, (4) Kiểm tra thể lực (Nam chọn 2/4 môn: chạy 100m, bật xa, xà đơn/chống đẩy, chạy 1.500m; Nữ chọn 2/3 môn: chạy 100m, bật xa, chạy 800m), và (5) Dự thi Bài thi Đánh giá Bộ Công an (CA1–CA4, 180 phút, 100đ).
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPoliceMajorId('ALL')}
+                    className={`px-3 py-1 rounded-full font-mono font-bold border text-[11px] cursor-pointer ${
+                      selectedPoliceMajorId === 'ALL'
+                        ? 'bg-rose-600 text-white border-rose-400'
+                        : 'bg-[#0A0E17] text-slate-300 border-slate-700 hover:text-white'
+                    }`}
+                  >
+                    Tất cả 8 nhóm ngành
+                  </button>
+                  {POLICE_MAJOR_SCREENING_GUIDES.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setSelectedPoliceMajorId(g.id)}
+                      className={`px-3 py-1 rounded-full font-mono font-bold border text-[11px] cursor-pointer ${
+                        selectedPoliceMajorId === g.id
+                          ? 'bg-rose-600 text-white border-rose-400'
+                          : 'bg-[#0A0E17] text-slate-300 border-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {g.majorGroupTitle.replace(/^Nhóm ngành /, '')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filteredPoliceGuides.map((guide) => (
+                <div
+                  key={guide.id}
+                  className="rounded-2xl border border-rose-500/30 bg-[#121723] p-4 sm:p-5 space-y-3 text-xs"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-extrabold text-white">{guide.majorGroupTitle}</h3>
+                        {guide.schoolCodes.map((sc) => (
+                          <span
+                            key={sc}
+                            className="px-2 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 font-mono text-[11px] font-bold text-rose-200"
+                          >
+                            {sc}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="text-slate-300">
+                        <strong className="text-slate-400">Trường đào tạo:</strong> {guide.schoolNames.join(' · ')}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                      <span className="px-2.5 py-1 rounded-lg bg-blue-950/60 border border-blue-500/30 text-blue-300">
+                        Tổ hợp: {guide.examCombinations.join(', ')}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
+                        Mã bài Bộ CA: {guide.bcaExamCodes}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    {guide.rounds.map((r) => (
+                      <div key={r.stepNumber} className="rounded-xl bg-[#0A0E17] border border-slate-800 p-3 space-y-1.5">
+                        <div className="font-bold text-cyan-300 leading-snug">{r.title}</div>
+                        <div className="text-[11px] font-mono text-amber-300">{r.timing}</div>
+                        <div className="text-[11px] text-slate-400 leading-snug">{r.location}</div>
+                        <ul className="space-y-1 pt-1 text-[11px] text-slate-200 list-disc pl-4 leading-snug">
+                          {r.requirements.map((req, idx) => (
+                            <li key={idx}>{req}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="text-xs text-slate-200 bg-rose-950/20 border border-rose-500/25 rounded-xl px-3.5 py-2.5">
+                    <strong className="text-rose-300">Đặc thù ngành: </strong>
+                    {guide.majorSpecificNote}
+                  </p>
+                  {guide.civilTrackNote && (
+                    <p className="text-xs text-amber-200 bg-amber-950/20 border border-amber-500/30 rounded-xl px-3.5 py-2.5">
+                      {guide.civilTrackNote}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {guideMode === 'schools' && (
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-[#121723] border border-slate-800 p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div className="relative flex-1 w-full">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    value={schoolGuideSearch}
+                    onChange={(e) => {
+                      setSchoolGuideSearch(e.target.value);
+                      setVisibleSchoolGuidesCount(18);
+                    }}
+                    placeholder="Tìm hướng dẫn nộp hồ sơ theo mã trường (BKA, KHA, QSB, YHB...), tên trường, tỉnh/TP..."
+                    className="w-full rounded-xl bg-[#0A0E17] border border-slate-700 pl-9 pr-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+                <select
+                  value={schoolGuideSector}
+                  onChange={(e) => {
+                    setSchoolGuideSector(e.target.value);
+                    setVisibleSchoolGuidesCount(18);
+                  }}
+                  aria-label="Lọc theo khối trường"
+                  className="rounded-xl bg-[#0A0E17] border border-slate-700 px-3 py-2 text-xs text-white w-full sm:w-auto"
+                >
+                  <option value="ALL">Tất cả khối trường ({nonPoliceSchools.length})</option>
+                  <option value="CNTT_BAN_DAN_AI">CNTT - Bán dẫn - AI</option>
+                  <option value="KY_THUAT_CONG_NGHE">Kỹ thuật - Công nghệ</option>
+                  <option value="KINH_TE_QUAN_TRI">Kinh tế - Quản trị</option>
+                  <option value="Y_DUOC_SUC_KHOE">Y Dược - Sức khỏe</option>
+                  <option value="SU_PHAM_GIAO_DUC">Sư phạm - Giáo dục</option>
+                  <option value="LUAT_HANH_CHINH">Luật - Hành chính</option>
+                  <option value="CONG_AN_QUAN_DOI">Quân đội - Quốc phòng (Sơ tuyển)</option>
+                  <option value="KIEN_TRUC_NGHE_THUAT_TDTT">Kiến trúc - Nghệ thuật - TDTT</option>
+                </select>
+                <span className="text-xs font-mono text-slate-300 shrink-0">
+                  {filteredGuideSchools.length} trường
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {filteredGuideSchools.slice(0, visibleSchoolGuidesCount).map((inst) => {
+                  const guide = buildSchoolApplicationGuide(
+                    inst,
+                    recordsBySchoolMap.get(inst.code) || [],
+                    getEnrichedPolicyByCode(inst.code)
+                  );
+                  const isExpanded = expandedSchoolCode === inst.code;
+                  return (
+                    <div
+                      key={inst.code}
+                      className="rounded-2xl border border-slate-800 bg-[#121723] p-4 space-y-3 text-xs"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="px-2 py-0.5 rounded bg-blue-950/80 border border-blue-500/40 font-mono font-bold text-blue-300">
+                              {guide.schoolCode}
+                            </span>
+                            <h3 className="text-sm sm:text-base font-bold text-white">{guide.schoolName}</h3>
+                            <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-[11px] font-mono text-emerald-300">
+                              {guide.specialSectorTag}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-400">
+                            {guide.province}
+                            {guide.methodsSummary.length > 0 ? ` · Phương thức: ${guide.methodsSummary.join(' | ')}` : ''}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={guide.officialPortalUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-3 py-1.5 rounded-xl bg-[#0A0E17] hover:bg-slate-800 border border-cyan-500/40 text-xs font-mono font-bold text-cyan-300 inline-flex items-center gap-1.5"
+                          >
+                            <span>Cổng TS chính thức</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedSchoolCode(isExpanded ? null : inst.code)}
+                            className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                            <span>{isExpanded ? 'Thu gọn' : 'Xem chi tiết hồ sơ'}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        {guide.steps.map((st) => (
+                          <div key={st.order} className="rounded-xl bg-[#0A0E17] border border-slate-800 p-2.5 space-y-1">
+                            <div className="font-bold text-cyan-300 leading-snug">{st.title}</div>
+                            <div className="text-[10px] font-mono text-emerald-300 break-all">{st.channel}</div>
+                            <p className="text-[11px] text-slate-300 leading-snug">{st.details}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      {isExpanded && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                          <div className="rounded-xl bg-[#0A0E17] border border-slate-800 p-3 space-y-1.5">
+                            <strong className="text-amber-300 font-mono block">Hồ sơ cần chuẩn bị</strong>
+                            <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                              {guide.requiredDocuments.map((d, i) => (
+                                <li key={i}>{d}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div className="rounded-xl bg-[#0A0E17] border border-slate-800 p-3 space-y-1.5">
+                            <strong className="text-emerald-300 font-mono block">Lưu ý quan trọng khi nộp</strong>
+                            <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                              {guide.importantNotes.map((n, i) => (
+                                <li key={i}>{n}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {filteredGuideSchools.length > visibleSchoolGuidesCount && (
+                <div className="flex justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleSchoolGuidesCount((c) => c + 18)}
+                    className="px-5 py-2.5 rounded-xl bg-[#121723] hover:bg-slate-800 border border-cyan-500/40 text-xs font-mono font-bold text-cyan-300 cursor-pointer"
+                  >
+                    Xem thêm trường ({Math.min(visibleSchoolGuidesCount, filteredGuideSchools.length)} / {filteredGuideSchools.length}) →
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
     </div>
