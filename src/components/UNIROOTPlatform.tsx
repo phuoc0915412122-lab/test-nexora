@@ -1290,7 +1290,7 @@ const CombinationsCatalogView: React.FC<{
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {comboResults.slice(0, visibleCount).map(({ combo, matchingSchoolsCount, sampleSchools, matchingMajorsCount, benchmarkRange }) => (
+              {comboResults.slice(0, visibleCount).map(({ combo, sampleSchools }) => (
                 <div
                   key={combo.code}
                   onClick={() => onSelectCombo(combo.code)}
@@ -1373,28 +1373,7 @@ const CombinationsCatalogView: React.FC<{
                     )}
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#1E202B] flex items-center justify-between gap-2 text-xs font-mono">
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#8E929F] truncate">
-                      {matchingSchoolsCount > 0 ? (
-                        <>
-                          <span className="font-semibold text-white">{matchingSchoolsCount} trường</span>
-                          {matchingMajorsCount > 0 && (
-                            <>
-                              <span>·</span>
-                              <span className="text-emerald-300">{matchingMajorsCount} CT</span>
-                            </>
-                          )}
-                          <span>·</span>
-                          <span className="text-[#3B82F6] font-semibold truncate">
-                            {/\d$/.test(String(benchmarkRange).trim()) ? `${benchmarkRange}đ` : benchmarkRange}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-slate-400">
-                          {combo.isLegacy2006 ? 'CT 2006 (KHTN/KHXH) · 0 trường' : 'Chưa có bản ghi đối soát (0 trường)'}
-                        </span>
-                      )}
-                    </div>
+                  <div className="mt-4 pt-3 border-t border-[#1E202B] flex items-center justify-end gap-2 text-xs font-mono">
                     <span className="text-[#60A5FA] group-hover:translate-x-1 transition-transform font-bold text-[11px] flex items-center gap-1 shrink-0">
                       Khám phá lộ trình →
                     </span>
