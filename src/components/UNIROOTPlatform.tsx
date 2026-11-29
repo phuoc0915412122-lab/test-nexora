@@ -1297,18 +1297,31 @@ const CombinationsCatalogView: React.FC<{
                   className="p-4 bg-[#121316] hover:bg-[#161820] border border-[#22242D] hover:border-[#3B82F6] rounded-xl transition-all cursor-pointer group flex flex-col justify-between shadow-sm hover:shadow-lg"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between mb-2 gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-mono font-black text-xl text-[#60A5FA] group-hover:text-white transition-colors">
                           {combo.code}
                         </span>
                         {combo.isLegacy2006 && (
-                          <span className="text-[9px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/40 px-1.5 py-0.5 rounded" title="Tổ hợp theo Chương trình GDPT 2006 cũ (GDCD/KHTN/KHXH)">
-                            CT cũ 2006
+                          <span
+                            className="text-[9px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/40 px-1.5 py-0.5 rounded"
+                            title="CT GDPT 2006 cũ: dùng bài thi tổ hợp KHTN/KHXH (đã ngừng tổ chức từ GDPT 2018)"
+                          >
+                            CT cũ 2006 (KHTN/KHXH)
+                          </span>
+                        )}
+                        {!combo.isLegacy2006 && combo.gdpt2018Transition && (
+                          <span
+                            className="text-[9px] font-mono text-cyan-300 bg-cyan-950/60 border border-cyan-500/40 px-1.5 py-0.5 rounded"
+                            title={combo.gdpt2018Transition.note}
+                          >
+                            {combo.gdpt2018Transition.equivalentCode
+                              ? `GDKT&PL (thay GDCD · ≡ ${combo.gdpt2018Transition.equivalentCode})`
+                              : 'GDKT&PL (thay GDCD)'}
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] font-mono text-[#93C5FD] bg-[#1E293B] px-2 py-0.5 rounded border border-[#3B82F6]/30">
+                      <span className="text-[10px] font-mono text-[#93C5FD] bg-[#1E293B] px-2 py-0.5 rounded border border-[#3B82F6]/30 shrink-0">
                         {combo.category === 'KHTN_KY_THUAT' ? 'KHTN & Kỹ thuật' :
                          combo.category === 'XA_HOI_NGOAI_NGU' ? 'KHXH & Ngoại ngữ' :
                          combo.category === 'GDPT_MOI' ? 'GDPT 2018 Mới' : 'Năng khiếu'}
@@ -1360,15 +1373,29 @@ const CombinationsCatalogView: React.FC<{
                     )}
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#1E202B] flex items-center justify-between text-xs font-mono">
-                    <div className="flex items-center gap-2 text-[11px] text-[#8E929F]">
-                      <span className="font-semibold text-white">{matchingSchoolsCount}</span> trường
-                      <span>·</span>
-                      <span className="text-[#3B82F6] font-semibold">
-                        {/\d$/.test(String(benchmarkRange).trim()) ? `${benchmarkRange}đ` : benchmarkRange}
-                      </span>
+                  <div className="mt-4 pt-3 border-t border-[#1E202B] flex items-center justify-between gap-2 text-xs font-mono">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#8E929F] truncate">
+                      {matchingSchoolsCount > 0 ? (
+                        <>
+                          <span className="font-semibold text-white">{matchingSchoolsCount} trường</span>
+                          {matchingMajorsCount > 0 && (
+                            <>
+                              <span>·</span>
+                              <span className="text-emerald-300">{matchingMajorsCount} CT</span>
+                            </>
+                          )}
+                          <span>·</span>
+                          <span className="text-[#3B82F6] font-semibold truncate">
+                            {/\d$/.test(String(benchmarkRange).trim()) ? `${benchmarkRange}đ` : benchmarkRange}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-slate-400">
+                          {combo.isLegacy2006 ? 'CT 2006 (KHTN/KHXH) · 0 trường' : 'Chưa có bản ghi đối soát (0 trường)'}
+                        </span>
+                      )}
                     </div>
-                    <span className="text-[#60A5FA] group-hover:translate-x-1 transition-transform font-bold text-[11px] flex items-center gap-1">
+                    <span className="text-[#60A5FA] group-hover:translate-x-1 transition-transform font-bold text-[11px] flex items-center gap-1 shrink-0">
                       Khám phá lộ trình →
                     </span>
                   </div>
@@ -1613,15 +1640,19 @@ const CombinationDetailView: React.FC<{
   const cleanCode = useMemo(() => (comboCode || '').trim().toUpperCase(), [comboCode]);
 
   // Find combo meta
-  const comboInfo = useMemo(() => {
+  const comboInfo = useMemo<VerifiedCombination>(() => {
     const found = VERIFIED_COMBINATIONS_219.find(c => c.code.trim().toUpperCase() === cleanCode);
     return found || {
       code: cleanCode,
       name: `Tổ hợp ${cleanCode}`,
       subjects: ['Môn 1', 'Môn 2', 'Môn 3'],
+      category: 'GDPT_MOI',
+      categoryLabel: 'Tổ hợp xét tuyển 2026',
       description: 'Tổ hợp xét tuyển theo quy định chính thức của Bộ GD&ĐT năm 2026.',
-      majorCount: 45,
-      benchmarkRange: '20.0 - 28.5'
+      majorCount: 0,
+      benchmarkRange: 'Theo đề án trường',
+      isLegacy2006: false,
+      gdpt2018Transition: undefined
     };
   }, [cleanCode]);
 
@@ -1831,17 +1862,37 @@ const CombinationDetailView: React.FC<{
       <div className="p-6 bg-[#121316] border border-[#262630] rounded-xl space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl sm:text-4xl font-bold font-mono text-[#C6F135]">
                 {comboInfo.code}
               </h1>
               <span className="text-sm font-sans text-white font-medium">
                 {comboInfo.subjects.join(' – ')}
               </span>
+              {comboInfo.isLegacy2006 && (
+                <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-amber-950/60 border border-amber-500/40 text-amber-300 font-bold">
+                  CT cũ 2006 (KHTN/KHXH)
+                </span>
+              )}
+              {!comboInfo.isLegacy2006 && comboInfo.gdpt2018Transition && (
+                <span className="px-2 py-0.5 rounded text-[11px] font-mono bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 font-bold">
+                  GDKT&amp;PL (thay GDCD){comboInfo.gdpt2018Transition.equivalentCode ? ` · ≡ ${comboInfo.gdpt2018Transition.equivalentCode}` : ''}
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-200 mt-1 font-mono">
               {comboInfo.description}
             </p>
+            {comboInfo.gdpt2018Transition && (
+              <p className="text-xs text-cyan-200 bg-cyan-950/30 border border-cyan-500/30 rounded-lg px-3 py-1.5 mt-2">
+                {comboInfo.gdpt2018Transition.note}
+              </p>
+            )}
+            {comboInfo.isLegacy2006 && (
+              <p className="text-xs text-amber-200 bg-amber-950/30 border border-amber-500/30 rounded-lg px-3 py-1.5 mt-2">
+                Tổ hợp thuộc Chương trình GDPT 2006 cũ (sử dụng bài thi tổ hợp KHTN/KHXH đã ngừng thi từ kỳ thi GDPT 2018). Hãy kiểm tra tổ hợp 3 môn đơn tương ứng của trường.
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -1858,8 +1909,8 @@ const CombinationDetailView: React.FC<{
         {/* Quick Numbers Banner */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-[#1e1f26] text-xs font-mono">
           <div>
-            <span className="text-slate-200 font-semibold">Số ngành trong CSDL:</span>
-            <div className="text-white font-bold">{matchingRecords.length} ngành</div>
+            <span className="text-slate-200 font-semibold">Số chương trình / ngành:</span>
+            <div className="text-white font-bold">{matchingRecords.length} bản ghi đối soát</div>
           </div>
           <div>
             <span className="text-slate-200 font-semibold">Trường sử dụng:</span>
@@ -1867,7 +1918,17 @@ const CombinationDetailView: React.FC<{
           </div>
           <div>
             <span className="text-slate-200 font-semibold">Phạm vi điểm chuẩn:</span>
-            <div className="text-white font-bold">{comboInfo.benchmarkRange ?? '18.0 - 28.5'} điểm</div>
+            <div className="text-white font-bold">
+              {(() => {
+                const cutoffs30 = matchingRecords
+                  .filter(r => r.scale_max === 30 && typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 10 && r.audited_official_cutoff <= 30)
+                  .map(r => r.audited_official_cutoff as number)
+                  .sort((a, b) => a - b);
+                if (usingUnis.length === 0) return comboInfo.isLegacy2006 ? 'Ngừng thi (CT 2006)' : 'Chưa có bản ghi';
+                if (cutoffs30.length > 0) return `${cutoffs30[0].toFixed(2)} – ${cutoffs30[cutoffs30.length - 1].toFixed(2)} điểm`;
+                return 'Thang điểm riêng / Đề án';
+              })()}
+            </div>
           </div>
           <div>
             <span className="text-slate-200 font-semibold">Trạng thái dữ liệu:</span>

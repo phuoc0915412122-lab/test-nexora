@@ -9,7 +9,6 @@ import { ThemeProvider } from './context/ThemeContext';
 import { SmoothScroll } from './components/SmoothScroll';
 import { ContourTerrainCanvas } from './components/ContourTerrainCanvas';
 import { RealtimeBrowserTestRunner } from './components/RealtimeBrowserTestRunner';
-import { NexoraGuideWelcome } from './components/NexoraGuideWelcome';
 
 export default function App() {
   const [isAICopilotOpen, setIsAICopilotOpen] = useState(false);
@@ -77,11 +76,6 @@ export default function App() {
             <RealtimeBrowserTestRunner 
               isOpen={isTestRunnerOpen}
               onOpenChange={setIsTestRunnerOpen}
-            />
-
-            {/* Interactive Anime Guide Welcome & Voice Assistant */}
-            <NexoraGuideWelcome
-              onOpenAIChat={handleOpenAIConsult}
             />
           </div>
         </SmoothScroll>

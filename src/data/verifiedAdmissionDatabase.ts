@@ -20,6 +20,12 @@ export interface SubjectComboItem {
   majorCount?: number;
   benchmarkRange?: string;
   isLegacy2006?: boolean;
+  gdpt2018Transition?: {
+    replacedSubject: 'GDCD';
+    newSubject: 'GDKT&PL';
+    equivalentCode?: string;
+    note: string;
+  };
 }
 
 export type VerifiedCombination = SubjectComboItem;
@@ -196,14 +202,19 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Toán",
       "Lịch sử",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 35,
     "benchmarkRange": "18.0 - 26.0",
-    "isLegacy2006": true,
-    "description": "Luật học, Hành chính công và Quản lý."
+    "isLegacy2006": false,
+    "description": "Luật học, Hành chính công và Quản lý.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã A08 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "A09",
@@ -211,14 +222,19 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Toán",
       "Địa lý",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 30,
     "benchmarkRange": "17.5 - 25.5",
-    "isLegacy2006": true,
-    "description": "Quản lý tài nguyên, Chính sách công."
+    "isLegacy2006": false,
+    "description": "Quản lý tài nguyên, Chính sách công.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã A09 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "A10",
@@ -226,14 +242,20 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Toán",
       "Vật lý",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 40,
     "benchmarkRange": "18.0 - 26.2",
-    "isLegacy2006": true,
-    "description": "Quản lý trật tự, An ninh mạng, Quản trị an toàn lao động."
+    "isLegacy2006": false,
+    "description": "Quản lý trật tự, An ninh mạng, Quản trị an toàn lao động.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X12",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã A10 với điểm GDKT&PL hoặc chuyển sang mã mới X12."
+    }
   },
   {
     "code": "A11",
@@ -241,14 +263,20 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Toán",
       "Hóa học",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 30,
     "benchmarkRange": "17.0 - 25.0",
-    "isLegacy2006": true,
-    "description": "Thanh tra an toàn thực phẩm, Môi trường và Pháp lý."
+    "isLegacy2006": false,
+    "description": "Thanh tra an toàn thực phẩm, Môi trường và Pháp lý.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X14",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã A11 với điểm GDKT&PL hoặc chuyển sang mã mới X14."
+    }
   },
   {
     "code": "A16",
@@ -263,7 +291,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "majorCount": 50,
     "benchmarkRange": "19.0 - 26.5",
     "isLegacy2006": true,
-    "description": "Báo chí khoa học, Xuất bản và Quản lý công nghệ."
+    "description": "Báo chí khoa học, Xuất bản và Quản lý công nghệ. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "B00",
@@ -328,14 +356,20 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Toán",
       "Sinh học",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "Khoa học tự nhiên mở rộng",
     "majorCount": 25,
     "benchmarkRange": "17.0 - 24.0",
-    "isLegacy2006": true,
-    "description": "Đạo đức sinh học, Quản lý y tế công cộng."
+    "isLegacy2006": false,
+    "description": "Đạo đức sinh học, Quản lý y tế công cộng.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "B09",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã B04 với điểm GDKT&PL hoặc chuyển sang mã mới B09."
+    }
   },
   {
     "code": "B08",
@@ -432,14 +466,20 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Ngữ văn",
       "Toán",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 95,
     "benchmarkRange": "19.5 - 27.5",
-    "isLegacy2006": true,
-    "description": "Luật kinh tế, Quản lý nhà nước, Công tác xã hội."
+    "isLegacy2006": false,
+    "description": "Luật kinh tế, Quản lý nhà nước, Công tác xã hội.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X01",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã C14 với điểm GDKT&PL hoặc chuyển sang mã mới X01."
+    }
   },
   {
     "code": "C19",
@@ -447,14 +487,20 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Ngữ văn",
       "Lịch sử",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 115,
     "benchmarkRange": "20.0 - 28.5",
-    "isLegacy2006": true,
-    "description": "Sư phạm Lịch sử, Luật tư pháp, Xây dựng Đảng và chính quyền."
+    "isLegacy2006": false,
+    "description": "Sư phạm Lịch sử, Luật tư pháp, Xây dựng Đảng và chính quyền.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X19",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã C19 với điểm GDKT&PL hoặc chuyển sang mã mới X19."
+    }
   },
   {
     "code": "C20",
@@ -462,14 +508,20 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "subjects": [
       "Ngữ văn",
       "Địa lý",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 90,
     "benchmarkRange": "19.0 - 27.0",
-    "isLegacy2006": true,
-    "description": "Sư phạm Địa lý, Xã hội học, Quản lý hành chính công."
+    "isLegacy2006": false,
+    "description": "Sư phạm Địa lý, Xã hội học, Quản lý hành chính công.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X20",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã C20 với điểm GDKT&PL hoặc chuyển sang mã mới X20."
+    }
   },
   {
     "code": "D01",
@@ -643,22 +695,28 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "majorCount": 180,
     "benchmarkRange": "20.5 - 28.5",
     "isLegacy2006": true,
-    "description": "Khoa học xã hội hiện đại, Truyền thông số."
+    "description": "Khoa học xã hội hiện đại, Truyền thông số. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D84",
-    "name": "Toán, GDCD, Tiếng Anh",
+    "name": "Toán, GDKT&PL (GDCD), Tiếng Anh",
     "subjects": [
       "Toán",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Anh"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Khoa học xã hội, Kinh tế & Ngôn ngữ",
     "majorCount": 160,
     "benchmarkRange": "21.0 - 28.2",
-    "isLegacy2006": true,
-    "description": "Luật thương mại quốc tế, Trọng tài kinh tế."
+    "isLegacy2006": false,
+    "description": "Luật thương mại quốc tế, Trọng tài kinh tế.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X17",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã D84 với điểm GDKT&PL hoặc chuyển sang mã mới X17."
+    }
   },
   {
     "code": "D90",
@@ -673,7 +731,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "majorCount": 130,
     "benchmarkRange": "19.0 - 27.0",
     "isLegacy2006": true,
-    "description": "Công nghệ sinh học, Môi trường và Khoa học ứng dụng."
+    "description": "Công nghệ sinh học, Môi trường và Khoa học ứng dụng. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D96",
@@ -688,7 +746,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "majorCount": 140,
     "benchmarkRange": "20.0 - 28.0",
     "isLegacy2006": true,
-    "description": "Quản trị công, Kinh tế phát triển."
+    "description": "Quản trị công, Kinh tế phát triển. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "X01",
@@ -1022,34 +1080,67 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "CA1",
-    "name": "Toán, Ngữ văn, Bài thi ĐGNL Bộ Công An (CA1)",
+    "name": "Ngữ văn, Toán, Sử, Anh + Tự chọn Vật lý (Bài thi Bộ Công an CA1)",
     "subjects": [
-      "Toán",
-      "Ngữ văn",
-      "ĐGNL Bộ Công An"
+      "Toán + Văn + Sử + Anh",
+      "Vật lý (Tự chọn CA1)",
+      "Bài thi Bộ CA"
     ],
-    "category": "KHTN_KY_THUAT",
-    "categoryLabel": "Tổ hợp Bộ Công An & Quân đội",
+    "category": "GDPT_MOI",
+    "categoryLabel": "Tổ hợp Bộ Công An & GDPT 2018",
     "popularRank": 18,
     "majorCount": 40,
     "benchmarkRange": "19.5 - 26.5",
-    "description": "Tổ hợp tuyển sinh đặc thù khối các học viện, trường đại học Công an nhân dân (T01 - T05)."
+    "description": "Mã bài thi CA1 của Bộ Công an (180 phút, thang 100đ): Tự luận Ngữ văn (25đ) + Trắc nghiệm Toán (35đ), Sử (10đ), Tiếng Anh (15đ) + Tự chọn Vật lý (15đ).",
+    "isLegacy2006": false
   },
   {
     "code": "CA2",
-    "name": "Toán, Khoa học tự nhiên, Bài thi ĐGNL Bộ Công An (CA2)",
+    "name": "Ngữ văn, Toán, Sử, Anh + Tự chọn Hóa học (Bài thi Bộ Công an CA2)",
     "subjects": [
-      "Toán",
-      "Khoa học tự nhiên",
-      "ĐGNL Bộ Công An"
+      "Toán + Văn + Sử + Anh",
+      "Hóa học (Tự chọn CA2)",
+      "Bài thi Bộ CA"
     ],
-    "category": "KHTN_KY_THUAT",
-    "categoryLabel": "Tổ hợp Bộ Công An & Quân đội",
+    "category": "GDPT_MOI",
+    "categoryLabel": "Tổ hợp Bộ Công An & GDPT 2018",
     "popularRank": 19,
     "majorCount": 35,
     "benchmarkRange": "20.0 - 26.8",
-    "isLegacy2006": true,
-    "description": "Tổ hợp kỹ thuật hình sự, an ninh mạng và điều tra tội phạm công nghệ cao."
+    "isLegacy2006": false,
+    "description": "Mã bài thi CA2 của Bộ Công an (180 phút, thang 100đ): Tự luận Ngữ văn (25đ) + Trắc nghiệm Toán (35đ), Sử (10đ), Tiếng Anh (15đ) + Tự chọn Hóa học (15đ)."
+  },
+  {
+    "code": "CA3",
+    "name": "Ngữ văn, Toán, Sử, Anh + Tự chọn Sinh học (Bài thi Bộ Công an CA3)",
+    "subjects": [
+      "Toán + Văn + Sử + Anh",
+      "Sinh học (Tự chọn CA3)",
+      "Bài thi Bộ CA"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "Tổ hợp Bộ Công An & GDPT 2018",
+    "popularRank": 20,
+    "majorCount": 25,
+    "benchmarkRange": "20.0 - 26.5",
+    "isLegacy2006": false,
+    "description": "Mã bài thi CA3 của Bộ Công an (180 phút, thang 100đ): Tự luận Ngữ văn (25đ) + Trắc nghiệm Toán (35đ), Sử (10đ), Tiếng Anh (15đ) + Tự chọn Sinh học (15đ). Phù hợp Nghiệp vụ & Y khoa CAND."
+  },
+  {
+    "code": "CA4",
+    "name": "Ngữ văn, Toán, Sử, Anh + Tự chọn Địa lý (Bài thi Bộ Công an CA4)",
+    "subjects": [
+      "Toán + Văn + Sử + Anh",
+      "Địa lý (Tự chọn CA4)",
+      "Bài thi Bộ CA"
+    ],
+    "category": "GDPT_MOI",
+    "categoryLabel": "Tổ hợp Bộ Công An & GDPT 2018",
+    "popularRank": 21,
+    "majorCount": 30,
+    "benchmarkRange": "20.0 - 26.8",
+    "isLegacy2006": false,
+    "description": "Mã bài thi CA4 của Bộ Công an (180 phút, thang 100đ): Tự luận Ngữ văn (25đ) + Trắc nghiệm Toán (35đ), Sử (10đ), Tiếng Anh (15đ) + Tự chọn Địa lý (15đ). Phù hợp khối C00/C03/D01 & Chính trị CAND."
   },
   {
     "code": "D43",
@@ -1273,7 +1364,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "KHTN & Kỹ thuật",
     "isLegacy2006": true,
-    "description": "Kết hợp tư duy định lượng với nền tảng tự nhiên và xã hội."
+    "description": "Kết hợp tư duy định lượng với nền tảng tự nhiên và xã hội. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "A14",
@@ -1286,7 +1377,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "KHTN & Kỹ thuật",
     "isLegacy2006": true,
-    "description": "Phù hợp nhóm ngành Địa kỹ thuật, Tài nguyên và Quy hoạch."
+    "description": "Phù hợp nhóm ngành Địa kỹ thuật, Tài nguyên và Quy hoạch. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "A15",
@@ -1299,7 +1390,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "KHTN & Kỹ thuật",
     "isLegacy2006": true,
-    "description": "Kết hợp Toán - KHTN và tư duy pháp luật kinh tế."
+    "description": "Kết hợp Toán - KHTN và tư duy pháp luật kinh tế. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "A17",
@@ -1312,7 +1403,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "KHTN & Kỹ thuật",
     "isLegacy2006": true,
-    "description": "Ứng dụng khoa học vật lý vào quản lý và phát triển xã hội."
+    "description": "Ứng dụng khoa học vật lý vào quản lý và phát triển xã hội. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "A18",
@@ -1325,7 +1416,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "KHTN & Kỹ thuật",
     "isLegacy2006": true,
-    "description": "Phù hợp hóa học ứng dụng và quản lý chất lượng."
+    "description": "Phù hợp hóa học ứng dụng và quản lý chất lượng. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "A19",
@@ -1362,7 +1453,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "KHTN_KY_THUAT",
     "categoryLabel": "KHTN & Kỹ thuật",
     "isLegacy2006": true,
-    "description": "Phù hợp chăm sóc sức khỏe cộng đồng và tâm lý."
+    "description": "Phù hợp chăm sóc sức khỏe cộng đồng và tâm lý. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "B06",
@@ -1495,46 +1586,61 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp cân bằng giữa Toán, Văn và KHXH."
+    "description": "Tổ hợp cân bằng giữa Toán, Văn và KHXH. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "C16",
-    "name": "Ngữ văn, Vật lý, GDCD/GDKT&PL",
+    "name": "Ngữ văn, Vật lý, GDKT&PL (GDCD)/GDKT&PL",
     "subjects": [
       "Ngữ văn",
       "Vật lý",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Phù hợp khối hành chính, công an và giáo dục."
+    "isLegacy2006": false,
+    "description": "Phù hợp khối hành chính, công an và giáo dục.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã C16 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "C17",
-    "name": "Ngữ văn, Hóa học, GDCD/GDKT&PL",
+    "name": "Ngữ văn, Hóa học, GDKT&PL (GDCD)/GDKT&PL",
     "subjects": [
       "Ngữ văn",
       "Hóa học",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Kết hợp pháp luật với khoa học thực nghiệm."
+    "isLegacy2006": false,
+    "description": "Kết hợp pháp luật với khoa học thực nghiệm.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã C17 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "C18",
-    "name": "Ngữ văn, Sinh học, GDCD/GDKT&PL",
+    "name": "Ngữ văn, Sinh học, GDKT&PL (GDCD)/GDKT&PL",
     "subjects": [
       "Ngữ văn",
       "Sinh học",
-      "GDCD"
+      "GDKT&PL (GDCD)"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Phù hợp công tác xã hội và tư vấn học đường."
+    "isLegacy2006": false,
+    "description": "Phù hợp công tác xã hội và tư vấn học đường.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã C18 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D11",
@@ -1946,55 +2052,76 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "D66",
-    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Anh",
+    "name": "Ngữ văn, GDKT&PL (GDCD)/GDKT&PL, Tiếng Anh",
     "subjects": [
       "Ngữ văn",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Anh"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Tổ hợp chủ lực cho Luật, Báo chí và Hành chính công."
+    "isLegacy2006": false,
+    "description": "Tổ hợp chủ lực cho Luật, Báo chí và Hành chính công.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "equivalentCode": "X25",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Nhiều trường vẫn xét mã D66 với điểm GDKT&PL hoặc chuyển sang mã mới X25."
+    }
   },
   {
     "code": "D68",
-    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Nga",
+    "name": "Ngữ văn, GDKT&PL (GDCD)/GDKT&PL, Tiếng Nga",
     "subjects": [
       "Ngữ văn",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Nga"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nga."
+    "isLegacy2006": false,
+    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nga.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã D68 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D69",
-    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Nhật",
+    "name": "Ngữ văn, GDKT&PL (GDCD)/GDKT&PL, Tiếng Nhật",
     "subjects": [
       "Ngữ văn",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Nhật"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nhật."
+    "isLegacy2006": false,
+    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Nhật.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã D69 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D70",
-    "name": "Ngữ văn, GDCD/GDKT&PL, Tiếng Pháp",
+    "name": "Ngữ văn, GDKT&PL (GDCD)/GDKT&PL, Tiếng Pháp",
     "subjects": [
       "Ngữ văn",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Pháp"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Pháp."
+    "isLegacy2006": false,
+    "description": "Tổ hợp xã hội pháp luật kết hợp Tiếng Pháp.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã D70 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D72",
@@ -2007,7 +2134,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Kết hợp ngoại ngữ với kiến thức khoa học tự nhiên."
+    "description": "Kết hợp ngoại ngữ với kiến thức khoa học tự nhiên. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D79",
@@ -2020,7 +2147,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp KHXH kết hợp Tiếng Đức."
+    "description": "Tổ hợp KHXH kết hợp Tiếng Đức. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D80",
@@ -2033,7 +2160,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp KHXH kết hợp Tiếng Nga."
+    "description": "Tổ hợp KHXH kết hợp Tiếng Nga. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D81",
@@ -2046,7 +2173,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp KHXH kết hợp Tiếng Nhật."
+    "description": "Tổ hợp KHXH kết hợp Tiếng Nhật. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D82",
@@ -2059,46 +2186,61 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp KHXH kết hợp Tiếng Pháp."
+    "description": "Tổ hợp KHXH kết hợp Tiếng Pháp. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D85",
-    "name": "Toán, GDCD/GDKT&PL, Tiếng Đức",
+    "name": "Toán, GDKT&PL (GDCD)/GDKT&PL, Tiếng Đức",
     "subjects": [
       "Toán",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Đức"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Kết hợp Toán, Pháp luật và Tiếng Đức."
+    "isLegacy2006": false,
+    "description": "Kết hợp Toán, Pháp luật và Tiếng Đức.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã D85 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D87",
-    "name": "Toán, GDCD/GDKT&PL, Tiếng Pháp",
+    "name": "Toán, GDKT&PL (GDCD)/GDKT&PL, Tiếng Pháp",
     "subjects": [
       "Toán",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Pháp"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Kết hợp Toán, Pháp luật và Tiếng Pháp."
+    "isLegacy2006": false,
+    "description": "Kết hợp Toán, Pháp luật và Tiếng Pháp.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã D87 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D88",
-    "name": "Toán, GDCD/GDKT&PL, Tiếng Nhật",
+    "name": "Toán, GDKT&PL (GDCD)/GDKT&PL, Tiếng Nhật",
     "subjects": [
       "Toán",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Tiếng Nhật"
     ],
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
-    "isLegacy2006": true,
-    "description": "Kết hợp Toán, Pháp luật và Tiếng Nhật."
+    "isLegacy2006": false,
+    "description": "Kết hợp Toán, Pháp luật và Tiếng Nhật.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã D88 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "D91",
@@ -2111,7 +2253,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Pháp."
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Pháp. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D92",
@@ -2124,7 +2266,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Đức."
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Đức. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D93",
@@ -2137,7 +2279,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nga."
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nga. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D94",
@@ -2150,7 +2292,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nhật."
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Nhật. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D95",
@@ -2163,7 +2305,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Trung."
+    "description": "Tổ hợp Toán-KHTN kết hợp Tiếng Trung. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D97",
@@ -2176,7 +2318,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Pháp."
+    "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Pháp. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "D98",
@@ -2189,7 +2331,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "XA_HOI_NGOAI_NGU",
     "categoryLabel": "Xã hội & Ngoại ngữ",
     "isLegacy2006": true,
-    "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Đức."
+    "description": "Tổ hợp Toán-KHXH kết hợp Tiếng Đức. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "K00",
@@ -2385,16 +2527,21 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "T05",
-    "name": "Ngữ văn, GDCD, Năng khiếu TDTT",
+    "name": "Ngữ văn, GDKT&PL (GDCD), Năng khiếu TDTT",
     "subjects": [
       "Ngữ văn",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Năng khiếu TDTT"
     ],
     "category": "NANG_KHIEU_KHAC",
     "categoryLabel": "Năng khiếu & Nghệ thuật",
-    "isLegacy2006": true,
-    "description": "Tổ hợp xét tuyển Sư phạm GDTC và GDQPAN."
+    "isLegacy2006": false,
+    "description": "Tổ hợp xét tuyển Sư phạm GDTC và GDQPAN.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã T05 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "T06",
@@ -2410,16 +2557,21 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "T08",
-    "name": "Toán, GDCD, Năng khiếu TDTT",
+    "name": "Toán, GDKT&PL (GDCD), Năng khiếu TDTT",
     "subjects": [
       "Toán",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Năng khiếu TDTT"
     ],
     "category": "NANG_KHIEU_KHAC",
     "categoryLabel": "Năng khiếu & Nghệ thuật",
-    "isLegacy2006": true,
-    "description": "Tổ hợp năng khiếu TDTT kết hợp Toán - GDCD."
+    "isLegacy2006": false,
+    "description": "Tổ hợp năng khiếu TDTT kết hợp Toán - GDCD.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã T08 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "H03",
@@ -2432,7 +2584,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "NANG_KHIEU_KHAC",
     "categoryLabel": "Năng khiếu & Nghệ thuật",
     "isLegacy2006": true,
-    "description": "Tổ hợp mỹ thuật ứng dụng kết hợp KHTN."
+    "description": "Tổ hợp mỹ thuật ứng dụng kết hợp KHTN. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "H04",
@@ -2457,7 +2609,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "category": "NANG_KHIEU_KHAC",
     "categoryLabel": "Năng khiếu & Nghệ thuật",
     "isLegacy2006": true,
-    "description": "Kết hợp cảm thụ xã hội và mỹ thuật."
+    "description": "Kết hợp cảm thụ xã hội và mỹ thuật. (Lưu ý: Bài thi tổ hợp KHTN/KHXH chỉ thuộc CT GDPT 2006, đã ngừng tổ chức từ GDPT 2018)."
   },
   {
     "code": "H06",
@@ -2581,16 +2733,21 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
   },
   {
     "code": "M07",
-    "name": "Ngữ văn, GDCD, Năng khiếu Mầm non",
+    "name": "Ngữ văn, GDKT&PL (GDCD), Năng khiếu Mầm non",
     "subjects": [
       "Ngữ văn",
-      "GDCD",
+      "GDKT&PL (GDCD)",
       "Năng khiếu Mầm non"
     ],
     "category": "NANG_KHIEU_KHAC",
     "categoryLabel": "Năng khiếu & Nghệ thuật",
-    "isLegacy2006": true,
-    "description": "Tổ hợp sư phạm mầm non và công tác thanh thiếu nhi."
+    "isLegacy2006": false,
+    "description": "Tổ hợp sư phạm mầm non và công tác thanh thiếu nhi.",
+    "gdpt2018Transition": {
+      "replacedSubject": "GDCD",
+      "newSubject": "GDKT&PL",
+      "note": "Theo GDPT 2018, môn GDCD cũ được thay bằng Giáo dục Kinh tế & Pháp luật (GDKT&PL). Các trường giữ mã M07 xét tuyển trực tiếp bằng điểm môn GDKT&PL."
+    }
   },
   {
     "code": "M09",

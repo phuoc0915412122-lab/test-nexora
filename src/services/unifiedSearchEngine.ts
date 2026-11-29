@@ -7,6 +7,7 @@
 import { VERIFIED_COMBINATIONS_219, VerifiedCombination } from '../data/verifiedAdmissionDatabase';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
+import { normalizeProgramKey } from '../utils/schoolProgramStats';
 
 // =========================================================================
 // 1. VIETNAMESE ACCENT NORMALIZATION HELPER
@@ -403,16 +404,18 @@ const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(c
     .map(({ code, name, city }: any) => ({ code, name, city })) as { code: string; name: string; city: string }[];
 
   const uniqueProgramKeys = new Set(
-    matchingRecords.map(rec => rec.program_id || `${rec.institution_code}_${rec.audited_major_name}`)
+    matchingRecords.map(rec => `${rec.institution_code}_${normalizeProgramKey(rec.audited_major_name) || rec.program_id}`)
   );
   const thptCutoffs = matchingRecords
     .filter(rec => rec.scale_max === 30 && typeof rec.audited_official_cutoff === 'number' && rec.audited_official_cutoff > 10 && rec.audited_official_cutoff <= 30)
     .map(rec => rec.audited_official_cutoff as number)
     .sort((a, b) => a - b);
   const computedRange =
-    thptCutoffs.length > 0
+    matchingSchools.length === 0
+      ? (combo.isLegacy2006 ? 'Ngừng thi KHTN/KHXH (CT 2006)' : 'Chưa có bản ghi đối soát')
+      : thptCutoffs.length > 0
       ? `${thptCutoffs[0].toFixed(2)} – ${thptCutoffs[thptCutoffs.length - 1].toFixed(2)}`
-      : combo.benchmarkRange || 'Theo đề án trường';
+      : 'Theo thang điểm riêng / đề án trường';
 
   return {
     combo: { ...combo, benchmarkRange: computedRange },
@@ -452,6 +455,21 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
   type ScoredCombo = {
     item: PreindexedComboItem;
     score: number;
+    scopedSchools: { code: string; name: string; city: string }[];
+  };
+
+  const matchesSelectedLocation = (instCode: string): boolean => {
+    const loc = institutionLocationMap.get(instCode);
+    if (!loc) return false;
+    const cityNorm = removeVietnameseTones(loc.city);
+    return (
+      cityNorm.includes(normLocation) ||
+      normLocation.includes(cityNorm) ||
+      loc.region === location ||
+      (location === 'BAC' && loc.region === 'BAC') ||
+      (location === 'NAM' && (loc.region === 'NAM' || loc.region === 'DBSCL')) ||
+      (location === 'TRUNG' && loc.region === 'TRUNG')
+    );
   };
 
   const filtered: ScoredCombo[] = [];
@@ -481,30 +499,11 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
       }
     }
 
-    // --- C. Lọc theo Địa điểm ---
+    // --- C. Lọc theo Địa điểm (tính đúng số trường thuộc khu vực / tỉnh đã chọn) ---
+    let scopedSchools = item.matchingSchools;
     if (!isAllLocation) {
-      const offeredInstitutions = comboInstitutionsMap.get(combo.code.toUpperCase());
-      if (offeredInstitutions && offeredInstitutions.size > 0) {
-        let hasLocationMatch = false;
-        for (const instCode of offeredInstitutions) {
-          const loc = institutionLocationMap.get(instCode);
-          if (loc) {
-            const cityNorm = removeVietnameseTones(loc.city);
-            if (
-              cityNorm.includes(normLocation) ||
-              normLocation.includes(cityNorm) ||
-              loc.region === location ||
-              (location === 'BAC' && loc.region === 'BAC') ||
-              (location === 'NAM' && (loc.region === 'NAM' || loc.region === 'DBSCL')) ||
-              (location === 'TRUNG' && loc.region === 'TRUNG')
-            ) {
-              hasLocationMatch = true;
-              break;
-            }
-          }
-        }
-        if (!hasLocationMatch) continue;
-      }
+      scopedSchools = item.matchingSchools.filter(s => matchesSelectedLocation(s.code));
+      if (scopedSchools.length === 0) continue;
     }
 
     // --- D. Lọc theo Tên / Mã / Cụm Môn Tự Nhiên & Tính điểm độ khớp ---
@@ -543,7 +542,7 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
       const descMatch = normDesc.includes(normQuery);
       if (descMatch) matchScore += 50;
 
-      const schoolMatch = item.matchingSchools.some(s => removeVietnameseTones(s.name).includes(normQuery));
+      const schoolMatch = scopedSchools.some(s => removeVietnameseTones(s.name).includes(normQuery));
       if (schoolMatch) matchScore += 30;
 
       if (!codeMatch && !multiTokenMatch && !nameMatch && !descMatch && !schoolMatch) {
@@ -551,7 +550,7 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
       }
     }
 
-    filtered.push({ item, score: matchScore });
+    filtered.push({ item, score: matchScore, scopedSchools });
   }
 
   // --- E. Sắp xếp kết quả ---
@@ -564,7 +563,7 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
   } else if (sortBy === 'popular') {
     filtered.sort((a, b) => (a.item.combo.popularRank || 999) - (b.item.combo.popularRank || 999));
   } else if (sortBy === 'schools_desc') {
-    filtered.sort((a, b) => b.item.matchingSchoolsCount - a.item.matchingSchoolsCount);
+    filtered.sort((a, b) => b.scopedSchools.length - a.scopedSchools.length);
   } else if (sortBy === 'majors_desc') {
     filtered.sort((a, b) => b.item.matchingMajorsCount - a.item.matchingMajorsCount);
   } else if (sortBy === 'code_asc') {
@@ -574,10 +573,10 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
   }
 
   // Chuyển đổi sang định dạng ComboSearchResult
-  return filtered.map(({ item }) => ({
+  return filtered.map(({ item, scopedSchools }) => ({
     combo: item.combo,
-    matchingSchoolsCount: item.matchingSchoolsCount,
-    sampleSchools: item.matchingSchools.slice(0, 3),
+    matchingSchoolsCount: scopedSchools.length,
+    sampleSchools: scopedSchools.slice(0, 3),
     matchingMajorsCount: item.matchingMajorsCount,
     benchmarkRange: item.benchmarkRange,
   }));

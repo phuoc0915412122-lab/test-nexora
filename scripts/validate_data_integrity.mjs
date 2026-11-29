@@ -50,11 +50,24 @@ if (!combosMatch) {
   ok(`Zero duplicate subject combinations (${sigMap.size} unique subject tuples)`);
 
   const legacyCount = combos.filter(c => c.isLegacy2006 === true).length;
-  const unflaggedLegacy = combos.filter(
-    c => !c.isLegacy2006 && (c.subjects || []).some(s => /^(GDCD|KHTN|KHXH|Khoa học tự nhiên|Khoa học xã hội)$/i.test(s.trim()))
+  const unflaggedKhtnKhxh = combos.filter(
+    c => !c.isLegacy2006 && (c.subjects || []).some(s => /^(KHTN|KHXH|Khoa học tự nhiên|Khoa học xã hội)$/i.test(s.trim()))
   );
-  if (unflaggedLegacy.length > 0) fail(`Unflagged legacy 2006 combos: ${unflaggedLegacy.map(c => c.code).join(',')}`);
-  else ok(`All ${legacyCount} GDCD/KHTN/KHXH combinations explicitly flagged isLegacy2006=true`);
+  if (unflaggedKhtnKhxh.length > 0) fail(`Unflagged legacy 2006 KHTN/KHXH combos: ${unflaggedKhtnKhxh.map(c => c.code).join(',')}`);
+  else ok(`All ${legacyCount} KHTN/KHXH legacy 2006 combinations explicitly flagged isLegacy2006=true`);
+
+  const gdcdStillLegacy = combos.filter(
+    c => c.isLegacy2006 === true && !(c.subjects || []).some(s => /^(KHTN|KHXH|Khoa học tự nhiên|Khoa học xã hội)$/i.test(s.trim()))
+  );
+  if (gdcdStillLegacy.length > 0) fail(`GDCD->GDKT&PL transition combos wrongly flagged isLegacy2006=true: ${gdcdStillLegacy.map(c => c.code).join(',')}`);
+  else ok('All GDCD -> GDKT&PL transition combinations accurately classified under GDPT 2018');
+
+  const missingCa = ['CA1', 'CA2', 'CA3', 'CA4'].filter(code => {
+    const item = combos.find(c => c.code === code);
+    return !item || item.isLegacy2006 === true;
+  });
+  if (missingCa.length > 0) fail(`CA1-CA4 invalid or marked legacy 2006: ${missingCa.join(',')}`);
+  else ok('All 4 Bộ Công an exam combinations (CA1-CA4) active for 2026');
 }
 
 // 2. Validate auditedMajorScoringDatabase.ts

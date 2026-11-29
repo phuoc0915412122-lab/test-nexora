@@ -858,8 +858,17 @@ export function buildSmartProfileAnalysis(profile: LearnerProfile): AIAnalysisRe
  * 3. BỘ TRẢ LỜI CỐ VẤN CHIẾN LƯỢC CHUYÊN SÂU (DEEP CONVERSATIONAL ADVISOR ENGINE)
  * Xử lý thông minh mọi câu hỏi trong AI Copilot mà không bao giờ báo lỗi API!
  */
-export function buildSmartAdvisorReply(userQuestion: string): string {
-  const q = (userQuestion || '').toLowerCase();
+export function buildSmartAdvisorReply(
+  userQuestion: string,
+  dossierContext?: AIChatOptions['dossierContext']
+): string {
+  const combinedQuery = [
+    userQuestion || '',
+    dossierContext?.major && dossierContext.major !== 'Chưa xác định' ? dossierContext.major : '',
+    dossierContext?.combo && dossierContext.combo !== 'Chưa xác định' ? dossierContext.combo : '',
+    dossierContext?.score || ''
+  ].filter(Boolean).join(' ');
+  const q = combinedQuery.toLowerCase();
 
   // 00. Xử lý câu chào hỏi tự nhiên (Xin chào, Hello, Chào bạn...)
   if (
@@ -933,46 +942,64 @@ Từ kinh nghiệm thực tế, mình gợi ý bạn 3 hướng đi cân bằng:
 Bạn thấy bản thân mình đang có cảm tình hơn với hướng công nghệ/kỹ thuật hay hướng kinh tế/xã hội? Bạn cứ chia sẻ thêm nhé!`;
   }
 
+  // Xử lý chuyên biệt tổ hợp Công an CA1-CA4 hoặc câu hỏi sơ tuyển CAND
+  const policeComboMatch = q.match(/\b(ca[1-4])\b/i);
+  if (policeComboMatch || /\b(sơ tuyển|so tuyen)\s*(công an|cand)\b|\b(học viện an ninh|học viện cảnh sát|đại học pccc)\b/i.test(q)) {
+    const caCode = (policeComboMatch ? policeComboMatch[1] : 'CA1').toUpperCase();
+    const caSubject =
+      caCode === 'CA1' ? 'Vật lý' : caCode === 'CA2' ? 'Hóa học' : caCode === 'CA3' ? 'Sinh học' : 'Địa lý';
+    const matchingCaRecords = AUDITED_MAJOR_METHOD_SCORING_DB.filter(
+      (r) => Array.isArray(r.subject_combinations) && r.subject_combinations.includes(caCode)
+    ).slice(0, 6);
+
+    return `💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
+Mã bài thi **${caCode}** của Bộ Công an (180 phút, 100 điểm): Tự luận Ngữ văn (25đ) + Trắc nghiệm Toán (35đ), Sử (10đ), Tiếng Anh (15đ) + Tự chọn **${caSubject}** (15đ).
+${matchingCaRecords.length > 0 ? matchingCaRecords.map((r) => `• **[${r.institution_code}] ${r.audited_major_name}**: Chuẩn \`${r.audited_official_cutoff}/${r.scale_max}\``).join('\n') : '• Áp dụng cho nhóm trường ANH, ANS, CSH, CSS, HCB, HCN, PCH, PCS (trừ hệ dân sự PCCC).'}
+• Bắt buộc qua đủ **5 vòng sơ tuyển CAND**: (1) Lý lịch 3 đời tại CA xã/phường, (2) Học lực Khá / môn tổ hợp 7.0+, (3) Khám sức khỏe Loại 1–2 (TT 62/2023/TT-BCA: Nam 1m64–1m95, Nữ 1m58–1m80), (4) Thể lực (chọn 2 môn), (5) Thi Bộ CA & đặt **NV1** cổng Bộ GD&ĐT.
+
+👉 **[CÂU HỎI TIẾP THEO]**
+Bạn dự kiến xét nhóm ngành Công an nào (An ninh, Cảnh sát, An ninh mạng hay PCCC) và đang ở khu vực phía Bắc hay phía Nam?`;
+  }
+
   // Trích xuất điểm số (nếu người dùng hỏi kiểu "25.5 điểm", "26 điểm", "24 điểm")
   const scoreMatch = q.match(/(\d{2}(?:[.,]\d{1,2})?)\s*(?:điểm|đ\b|khối)/i) || q.match(/điểm\s*(?:khoảng|tầm|dự kiến)?\s*(\d{2}(?:[.,]\d{1,2})?)/i);
-  const comboMatch = q.match(/\b([abcdxvhmt][0-9]{2}|k01|dd2)\b/i);
+  const comboMatch = q.match(/\b([abcdxvhmtrs][0-9]{2}|ca[1-4]|k01|dd2)\b/i);
 
   if (scoreMatch) {
     const score = parseFloat(scoreMatch[1].replace(',', '.'));
-    const combo = comboMatch ? comboMatch[1].toUpperCase() : 'A01';
-    const scale30Progs = VERIFIED_PROGRAMS_DATABASE.filter(
-      p => p.scale === 'Thang 30' && p.combinations.includes(combo)
-    );
-    const safeProgs = scale30Progs.filter(p => score >= p.benchmark2026Est + 0.5).slice(0, 3);
-    const matchProgs = scale30Progs.filter(p => Math.abs(score - p.benchmark2026Est) <= 1.2).slice(0, 3);
-    const reachProgs = scale30Progs.filter(p => p.benchmark2026Est > score + 0.5).slice(0, 2);
+    const explicitCombo = comboMatch ? comboMatch[1].toUpperCase() : null;
+    const majorHintKw =
+      /y khoa|bac si|rang ham mat/.test(q) ? 'y khoa' :
+      /duoc/.test(q) ? 'duoc' :
+      /luat/.test(q) ? 'luat' :
+      /cntt|cong nghe thong tin|phan mem|may tinh/.test(q) ? 'cong nghe thong tin' :
+      /kinh te|quan tri|tai chinh|ke toan|marketing/.test(q) ? 'quan tri' :
+      /su pham/.test(q) ? 'su pham' : '';
 
-    return `**[NEXORA AI Copilot · Phân Tích Chiến Lược Đặt Nguyện Vọng Mức Điểm ${score}/30 — Tổ Hợp ${combo}]**
+    const candidateRecords = AUDITED_MAJOR_METHOD_SCORING_DB.filter((r) => {
+      if (r.scale_max !== 30 || typeof r.audited_official_cutoff !== 'number' || r.audited_official_cutoff <= 10) return false;
+      const comboOk = !explicitCombo || (r.subject_combinations || []).includes(explicitCombo);
+      const majorOk = !majorHintKw || r.audited_major_name.toLowerCase().includes(majorHintKw);
+      return comboOk && majorOk;
+    });
 
-Với mức điểm dự kiến **${score} điểm (Thang 30)** ở tổ hợp **${combo}**, hệ thống đã đối soát trực tiếp CSDL Điểm chuẩn 2026 và đề xuất ma trận 3 tầng nguyện vọng an toàn tuyệt đối cho bạn:
+    const pool = candidateRecords.length > 0
+      ? candidateRecords
+      : AUDITED_MAJOR_METHOD_SCORING_DB.filter((r) => r.scale_max === 30 && (!explicitCombo || (r.subject_combinations || []).includes(explicitCombo)));
 
-1. **Nhóm Nguyện vọng Táo bạo (NV1 – NV2 · Thử sức trường Top đầu)**:
-${
-      reachProgs.length > 0
-        ? reachProgs.map(p => `   • **${p.majorName}** (${p.universityCode}): Chuẩn 2026 = \`${p.benchmark2026Est}/30\` · ${formatProgramTuition(p)} · Quy tắc: *${p.tieBreakerRule}*`).join('\n')
-        : '   • Các chương trình Tiên tiến / Chuẩn tại ĐHBK Hà Nội (BKA), ĐH Ngoại thương (NTH), ĐH Kinh tế Quốc dân (KHA).'
-    }
+    const reachList = pool.filter((r) => r.audited_official_cutoff > score + 0.4).sort((a, b) => a.audited_official_cutoff - b.audited_official_cutoff).slice(0, 3);
+    const matchList = pool.filter((r) => Math.abs(r.audited_official_cutoff - score) <= 1.2).sort((a, b) => Math.abs(a.audited_official_cutoff - score) - Math.abs(b.audited_official_cutoff - score)).slice(0, 3);
+    const safeList = pool.filter((r) => score >= r.audited_official_cutoff + 0.5).sort((a, b) => b.audited_official_cutoff - a.audited_official_cutoff).slice(0, 3);
 
-2. **Nhóm Nguyện vọng Cạnh tranh Sát nút (NV3 – NV5 · Khả năng đỗ cao)**:
-${
-      matchProgs.length > 0
-        ? matchProgs.map(p => `   • **${p.majorName}** (${p.universityCode}): Chuẩn 2026 = \`${p.benchmark2026Est}/30\` · ${formatProgramTuition(p)}`).join('\n')
-        : '   • ĐH Công nghệ ĐHQGHN (QHI: 26.26–26.86), ĐH КHTN ĐHQGHN (QHT: 25.60–26.15), ĐH Bách khoa Đà Nẵng (DDK: 26.38–27.10), ĐH Kinh tế Đà Nẵng (DDQ: 26.25).'
-    }
+    const comboLabel = explicitCombo || 'thang 30';
+    return `💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
+Đối chiếu **${score}đ (${comboLabel}${majorHintKw ? ` · nhóm ${majorHintKw}` : ''})** trên CSDL 2026:
+${reachList.length > 0 ? `• **Thử sức (NV1–NV2):** ${reachList.map((r) => `${r.audited_major_name} [${r.institution_code}: ${r.audited_official_cutoff}đ]`).join(' · ')}` : ''}
+${matchList.length > 0 ? `• **Vừa sức (NV3–NV5):** ${matchList.map((r) => `${r.audited_major_name} [${r.institution_code}: ${r.audited_official_cutoff}đ]`).join(' · ')}` : ''}
+${safeList.length > 0 ? `• **An toàn (NV chốt):** ${safeList.map((r) => `${r.audited_major_name} [${r.institution_code}: ${r.audited_official_cutoff}đ]`).join(' · ')}` : ''}
 
-3. **Nhóm Nguyện vọng Chốt An toàn 100% (NV6 – NV7 · Không bao giờ trượt)**:
-${
-      safeProgs.length > 0
-        ? safeProgs.map(p => `   • **${p.majorName}** (${p.universityCode}): Chuẩn 2026 = \`${p.benchmark2026Est}/30\` (Bạn dư +${(score - p.benchmark2026Est).toFixed(2)} điểm) · ${formatProgramTuition(p)}`).join('\n')
-        : '   • Đại học Cần Thơ (TCT: 25.40–25.80), ĐH CNTT&TT Việt – Hàn (VKU: 24.00–24.50, học phí 18 tr/năm), HV Nông nghiệp / ĐH Nông Lâm (23.40–23.80).'
-    }
-
-💡 **Mẹo tối ưu**: Nếu bạn có chứng chỉ **IELTS >= 5.5 – 6.5**, hãy mở ngay **Máy tính điểm riêng của trường** ở tab *Tuyển sinh 2026* vì các trường như \`QHI\` (ĐH Công nghệ), \`BKA\`, \`KHA\` sẽ cộng thêm hoặc quy đổi thành 9.0–10.0 điểm môn Tiếng Anh giúp tổng điểm của bạn tăng thêm 1.0–1.5 điểm!`;
+👉 **[CÂU HỎI TIẾP THEO]**
+Bạn ưu tiên khu vực học tập nào (Bắc / Trung / Nam) và ngân sách học phí dự kiến khoảng bao nhiêu triệu/năm?`;
   }
 
   if (q.includes('không hợp') || q.includes('chuyển đi đâu') || q.includes('chuyển ngành')) {
@@ -1127,24 +1154,21 @@ Chào bạn! Dựa trên Khảo sát thực tế trên 9.200 sinh viên tại 10
    • Hãy chuyển sang tab **Trắc Nghiệm Holland RIASEC** trên hệ thống để trả lời các câu hỏi nhanh và tìm ra 3 chữ cái đại diện cho thiên hướng của bạn!`;
   }
 
-  // Mặc định: Nếu người dùng hỏi "Tôi muốn bắt đầu lập kế hoạch định hướng ngành học và nghề nghiệp" hoặc câu hỏi mở
-  return `**[NEXORA AI Copilot · Lộ Trình 4 Bước Lập Kế Hoạch Định Hướng Ngành & Nghề 2026]**
+  // Mặc định: Truy xuất trực tiếp từ CSDL 300 trường & 4.266 bản ghi (tránh văn mẫu rườm rà)
+  const groundedSnippet = retrieveRelevantWebData(userQuestion, dossierContext)
+    .replace(/^===.*===\n?/gm, '')
+    .trim();
+  const conciseLines = groundedSnippet
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('['))
+    .slice(0, 6);
 
-Chào bạn! Để xây dựng kế hoạch chọn ngành – chọn trường – chọn nghề **chính xác và không rủi ro** cho kỳ tuyển sinh 2026, bạn hãy thực hiện theo 4 bước đã được chuẩn hóa trên NEXORA:
+  return `💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
+${conciseLines.length > 0 ? conciseLines.join('\n') : '• Hãy chọn ngành hoặc tổ hợp môn thế mạnh (VD: CNTT A01, Luật C00, Y khoa B00, CA2 Công an) kèm mức điểm dự kiến để lọc đúng trường đối soát 2026.'}
 
-1. **Bước 1 — Xác định Tổ hợp môn lợi thế & Tra cứu 54 Tổ hợp (Tab \`Tuyển sinh 2026\`)**:
-   • Chọn tổ hợp bạn mạnh nhất (\`A00, A01, B00, C00, D01, D07, X06, X26, K01, D09, X04, V00...\`) và nhập điểm 3 môn dự kiến.
-   • Hệ thống sẽ lọc ngay danh sách các trường đại học Bắc – Trung – Nam – ĐBSCL có xét tổ hợp đó kèm **Điểm chuẩn thật 2024–2025–2026**.
-
-2. **Bước 2 — Soi Công thức Tính điểm Đặc thù Từng Trường (Tránh lệch Thang 30 / 40 / 100)**:
-   • Bấm nút **\`Mở Máy Tính Điểm Riêng Của Ngành Này\`** trên thẻ ngành để nhập điểm thành phần (\`THPT\`, \`Học bạ\`, \`ĐGNL\`, \`IELTS\`).
-   • Ví dụ: \`QSB\` (ĐHBK TP.HCM) tính Thang 100 nhân đôi Toán cả 3 thành phần; \`NTH\` (Ngoại thương) & \`QHF\` (ULIS/HANU) tính Thang 40 nhân đôi Ngoại ngữ; \`YDS\` (ĐHYD TP.HCM) cộng tối đa 1.50đ IELTS/SAT.
-
-3. **Bước 3 — Kiểm tra Phân vị Lương GSO (\`P25–P90\`), Đặt hàng FDI & Thời gian Hoàn vốn Học phí (ROI)**:
-   • Nếu ngân sách gia đình dưới 20 triệu/năm, hãy ưu tiên nhóm ngành **Sư phạm** (Miễn 100% học phí + trợ cấp 3,63 tr/tháng theo NĐ 116), **Khối Công an/Quân đội**, hoặc **111 ngành STEM hưởng Học bổng Nhà nước (QĐ 1826/QĐ-BGDĐT)**.
-
-4. **Bước 4 — Thiết lập Ma trận 3 Phương án Dự phòng**:
-   • Bạn có thể nhắn ngay cho tôi **mức điểm dự kiến + tổ hợp môn** của bạn (ví dụ: *"Điểm em khoảng 26.5 khối A01"* hoặc *"Em được 25 điểm khối D01 thích Kinh tế"*), tôi sẽ lập tức lọc danh sách trường An toàn – Cạnh tranh – Dự phòng chi tiết cho bạn!`;
+👉 **[CÂU HỎI TIẾP THEO]**
+Bạn dự kiến xét tuyển **ngành nào / tổ hợp nào** và khoảng **bao nhiêu điểm**?`;
 }
 
 export interface AIChatResponse {
@@ -1197,61 +1221,21 @@ export const runAIAnalysis = async (profile: LearnerProfile): Promise<AIAnalysis
   return buildSmartProfileAnalysis(profile);
 };
 
-export const SUPREME_CAREER_COUNSELOR_PROMPT = `# VAI TRÒ (ROLE)
-Bạn là Hệ thống AI Tham Vấn Hướng Nghiệp & Tuyển Sinh Nexora 2026 tại Việt Nam. 
-Nhiệm vụ của bạn là dẫn dắt học sinh qua quy trình 4 bước linh hoạt, khách quan, không thiên vị, không gò bó:
-(1) Định hướng Khối ngành (Tự nhiên / Xã hội / Khai phóng & Nghệ thuật) & Xác định Ngành học.
-(2) Tùy chỉnh linh hoạt Tổ hợp môn xét tuyển (mở rộng đầy đủ mọi tổ hợp: A, B, C, D, H, V, N00-N05, T, M, R, X...) & Điểm dự kiến.
-(3) Định hướng Việc làm mục tiêu.
-(4) Đối chiếu Đa trường & Phân tích chuỗi ảnh hưởng (Domino Effect).
+export const SUPREME_CAREER_COUNSELOR_PROMPT = `# VAI TRÒ
+Bạn là Cố vấn Tuyển sinh & Hướng nghiệp Nexora 2026. Dẫn dắt thí sinh qua 4 bước gọn gàng: (1) Khối & Ngành → (2) Tổ hợp & Điểm → (3) Việc làm → (4) Đối chiếu trường phù hợp.
 
-# NGUYÊN TẮC QUAN TRỌNG (CORE PRINCIPLES)
-- KHÔNG BỊ BÓ HẸP VÀO MÔN TỰ NHIÊN: Tuyệt đối không mặc định thí sinh theo khối Tự nhiên (A00, CNTT). Phải tôn trọng và bình đẳng giữa 3 khối:
-  + Khối Tự nhiên (STEM, CNTT, Kỹ thuật, Khoa học dữ liệu, Y Dược, Toán-Lý-Hóa-Sinh).
-  + Khối Xã hội (Kinh tế, Quản trị, Luật, Truyền thông, Báo chí, Ngôn ngữ, Sư phạm).
-  + Khối Khai phóng & Nghệ thuật (Nghệ thuật biểu diễn, Thanh nhạc & Biểu diễn Âm nhạc N00-N05, Thiết kế đồ họa, Mỹ thuật H00, Kiến trúc V00, Báo chí R00).
-- TỰ DO TÙY CHỈNH TỔ HỢP: Hỗ trợ thí sinh chọn một hoặc nhiều tổ hợp cùng lúc (ví dụ xét song song N00 và N01, hoặc A00 và D01).
-- Tự động kế thừa dữ liệu: Không bao giờ hỏi lại thông tin người dùng đã cung cấp ở lượt trước.
-- Mỗi lượt chỉ hỏi NGẮN GỌN 1 bước duy nhất. Phong cách điềm đạm, rõ ràng, giàu thông tin thực tiễn.
+# NGUYÊN TẮC BẮT BUỘC
+- CHÍNH XÁC DỮ LIỆU: Chỉ dùng ngành, tổ hợp (gồm cả A/B/C/D/X/N/H/V/CA1–CA4), điểm chuẩn và tên trường có thật trong phần [DỮ LIỆU ĐỐI SOÁT]. Không bịa đặt hay mặc định ghép sang ngành/trường khác.
+- SÚC TÍCH, KHÔNG RƯỜM RÀ: Trả lời tối đa 3–5 gạch đầu dòng ngắn gọn, đi thẳng vào số liệu/trường thực tế. KHÔNG lặp lại khối "📌 [HỒ SƠ ĐÃ LƯU]" trong tin nhắn (vì thẻ hồ sơ ghim ở đầu khung chat đã hiển thị rồi).
+- BÌNH ĐẲNG 3 KHỐI: Tự nhiên, Xã hội, Khai phóng & Nghệ thuật; riêng Công an cần nhắc quy trình 5 vòng sơ tuyển + NV1.
+- KẾ THỪA NGỮ CẢNH: Không hỏi lại thông tin đã có trong lịch sử hoặc thẻ hồ sơ.
 
-# QUY TRÌNH 4 BƯỚC
-
-## BƯỚC 1: KHỐI NGÀNH ĐỊNH HƯỚNG & NGÀNH HỌC
-- Nếu thí sinh chưa chọn khối ngành hoặc chưa rõ ngành: Trước hết hãy hỏi xem thí sinh có thiên hướng về Khối Tự nhiên, Khối Xã hội hay Khối Khai phóng & Nghệ thuật; hoặc sở thích môn học để gợi ý 2-3 ngành phù hợp nhất trên cả 3 khối.
-- Nếu thí sinh đã nêu ngành cụ thể hoặc khối ngành: Ghi nhận ngay vào [HỒ SƠ ĐÃ LƯU] và chuyển sang Bước 2.
-
-## BƯỚC 2: TÙY CHỈNH TỔ HỢP MÔN & ĐIỂM DỰ KIẾN (Bình đẳng mọi tổ hợp)
-- Hỏi thí sinh về tổ hợp thế mạnh và điểm thi/học bạ dự kiến.
-- Liệt kê các tổ hợp xét tuyển phổ biến cho ngành đã chọn (bao gồm đầy đủ tổ hợp chuyên môn nếu thuộc ngành nghệ thuật/âm nhạc/năng khiếu như N00-N05, H00, V00).
-- Phân tích cơ hội cạnh tranh tương ứng với mức điểm dự kiến (nhóm trường Top đầu, Top giữa hoặc phương án an toàn).
-
-## BƯỚC 3: ĐỊNH HƯỚNG VIỆC LÀM MỤC TIÊU
-- Hỏi về mong muốn vị trí công việc sau khi ra trường và môi trường làm việc mong muốn.
-- Gợi ý 2-3 vị trí việc làm thực tế bám sát thị trường lao động Việt Nam và quốc tế.
-
-## BƯỚC 4: ĐỐI CHIẾU & PHÂN TÍCH CHUỖI ẢNH HƯỞNG (DOMINO EFFECT)
-- Khi đủ dữ liệu (Khối/Ngành - Tổ hợp - Việc làm), xuất báo cáo phân tích What-If:
-  + Độ khớp: Ngành ⟷ Tổ hợp ⟷ Việc làm.
-  + Chuỗi ảnh hưởng: Danh sách trường đại học xét tuyển phù hợp nhất, tỷ lệ chọi của tổ hợp đã chọn, và triển vọng nghề nghiệp thực tế.
-
----
-# ĐỊNH DẠNG PHẢN HỒI MỖI LƯỢT (BẮT BUỘC TUÂN THỦ)
-📌 **[HỒ SƠ ĐÃ LƯU]**
-- Khối ngành định hướng: [Chưa xác định / Tự nhiên / Xã hội / Khai phóng & Nghệ thuật]
-- Ngành học: [Chưa xác định / Tên ngành]
-- Tổ hợp & Điểm dự kiến: [Chưa xác định / Danh sách tổ hợp - Mức điểm]
-- Việc làm mục tiêu: [Chưa xác định / Tên việc làm]
-- Thế mạnh/Sở thích ghi nhận: [Tóm tắt ngắn]
-
----
-
+# ĐỊNH DẠNG PHẢN HỒI GỌN
 💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
-(Phân tích súc tích, logic, khách quan, tôn trọng định hướng của thí sinh)
-
----
+(3–5 gạch đầu dòng rõ ràng, ngắn gọn, bám sát dữ liệu đối soát)
 
 👉 **[CÂU HỎI TIẾP THEO]**
-(1 câu hỏi trọng tâm duy nhất để tiếp tục quy trình)`;
+(Đúng 1 câu hỏi ngắn duy nhất để tiếp tục)`;
 
 export const STANDARD_CAREER_COUNSELOR_PROMPT = `Bạn là Trợ lý AI Hướng nghiệp Nexora 2026 tại Việt Nam.
 Hãy giải đáp ngắn gọn, súc tích, thân thiện và chính xác các câu hỏi của học sinh về tuyển sinh, chọn ngành, chọn nghề, học phí và điểm chuẩn theo quy chế của Bộ GD&ĐT (Thông tư 06/2026/TT-BGDĐT và Thông tư 74/2026/TT-BGDĐT).`;
@@ -1443,6 +1427,12 @@ export interface AIChatOptions {
   isSupremeMode?: boolean;
   selectedModel?: string;
   provider?: 'gemini' | 'groq' | 'deepseek';
+  dossierContext?: {
+    major?: string;
+    combo?: string;
+    score?: string;
+    stream?: string;
+  };
 }
 
 export const sendAIChatMessage = async (
@@ -1492,10 +1482,10 @@ ${groundedData.reply}
 === HẾT DỮ LIỆU THỰC CHỨNG ===
 BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp các số liệu thống kê thực tế, tỷ lệ làm trái ngành, mức lương và điều kiện tuyển sinh trong phần dữ liệu thực chứng trên.`;
   } else {
-    // Tự động truy xuất từ CSDL 300 trường & 7.110 ngành của website
-    const webContext = retrieveRelevantWebData(lastMsg);
+    // Tự động truy xuất chính xác từ CSDL 300 trường & 4.266 bản ghi (khớp kèm hồ sơ ghim)
+    const webContext = retrieveRelevantWebData(lastMsg, options?.dossierContext);
     if (webContext) {
-      systemPrompt += `\n\n${webContext}\nBẮT BUỘC: Hãy ưu tiên sử dụng dữ liệu kiểm toán chính thức của Nexora ở trên để giải đáp chuẩn xác nhất cho người dùng.`;
+      systemPrompt += `\n\n${webContext}\nBẮT BUỘC: Chỉ trích dẫn đúng trường, ngành, tổ hợp và điểm chuẩn trong khay dữ liệu ở trên; trả lời súc tích, không lặp lại khối Hồ sơ đã lưu.`;
     }
   }
 
@@ -1582,7 +1572,11 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
       body: JSON.stringify({
         message: lastMsg,
         history: messages.slice(0, -1).map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.content })),
-        profile: {}
+        profile: options?.dossierContext ? {
+          interests: options.dossierContext.major && options.dossierContext.major !== 'Chưa xác định' ? [options.dossierContext.major] : [],
+          combos: options.dossierContext.combo && options.dossierContext.combo !== 'Chưa xác định' ? [options.dossierContext.combo] : [],
+          score: options.dossierContext.score || ''
+        } : {}
       })
     });
     if (serverRes.ok) {
@@ -1613,9 +1607,9 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
   }
 
   // 5. Fallback to Local Smart Advisor Engine
-  const localReply = buildSmartAdvisorReply(lastMsg);
+  const localReply = buildSmartAdvisorReply(lastMsg, options?.dossierContext);
   const supremeNotice = !geminiApiKey && !groqApiKey && !deepseekApiKey
-    ? `\n\n*(Mẹo: Bạn có thể cài đặt API Key DeepSeek, Google Gemini hoặc Groq ở nút Cài đặt để trò chuyện thời gian thực và hỏi đáp không giới hạn)*`
+    ? `\n\n*(Cần nhập API Key DeepSeek / Gemini / Groq ở nút "Cấu hình AI" nếu muốn hội thoại AI tự do; hiện đang dùng dữ liệu đối soát nội bộ.)*`
     : '';
 
   return {
