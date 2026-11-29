@@ -40,7 +40,15 @@ import {
   getAuditedInstitution
 } from '../data/auditedInstitutionsData';
 import { getEnrichedPolicyByCode } from '../data/institutionPolicies300';
+import {
+  buildPerMajorSemesterTuitionRows,
+  buildSchoolCampusLifeProfile
+} from '../data/schoolCampusLifeProfiles';
 import { AdmissionsScheduleAndDossierView } from './AdmissionsScheduleAndDossierView';
+import {
+  PerMajorSemesterTuitionTable,
+  SchoolCampusLifeAndTuitionTab
+} from './SchoolCampusLifeAndTuitionTab';
 import { 
   AUDITED_MAJOR_METHOD_SCORING_DB 
 } from '../data/auditedMajorScoringDatabase';
@@ -3558,9 +3566,9 @@ const UniversityProfileView: React.FC<{
   onSelectCombo: (code: string) => void;
   onCalculateScore: (recId: string) => void;
   initialMajorSearch?: string;
-  initialTab?: 'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses';
+  initialTab?: 'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses' | 'campus_life';
 }> = ({ schoolCode, isSaved, onToggleSave, onBack, onSelectCombo, onCalculateScore, initialMajorSearch, initialTab }) => {
-  const [profileTab, setProfileTab] = useState<'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses'>(
+  const [profileTab, setProfileTab] = useState<'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses' | 'campus_life'>(
     initialMajorSearch ? 'majors' : (initialTab || 'overview')
   );
   const [majorSearchQuery, setMajorSearchQuery] = useState(initialMajorSearch || '');
@@ -3714,7 +3722,7 @@ const UniversityProfileView: React.FC<{
           </div>
         )}
 
-        {/* 6 Tabs */}
+        {/* 7 Tabs */}
         <div className="border-t border-[#222536] pt-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
           {[
             { id: 'overview', label: '1. Tổng quan' },
@@ -3722,7 +3730,8 @@ const UniversityProfileView: React.FC<{
             { id: 'scoring', label: '3. Cách tính điểm' },
             { id: 'cutoffs', label: '4. Điểm chuẩn' },
             { id: 'tuition', label: '5. Học phí' },
-            { id: 'campuses', label: '6. Cơ sở đào tạo' }
+            { id: 'campuses', label: '6. Cơ sở đào tạo' },
+            { id: 'campus_life', label: '7. Đời sống, Thử thách & Video' }
           ].map(tab => (
             <button
               key={tab.id}
@@ -4280,6 +4289,13 @@ const UniversityProfileView: React.FC<{
               <div>• <strong className="text-white">Chi phí sinh hoạt ước tính ({school.verified_province_city || 'địa phương'}):</strong> {tp.livingCostDesc}</div>
             </div>
 
+            <PerMajorSemesterTuitionTable
+              schoolName={school.official_name}
+              rows={buildPerMajorSemesterTuitionRows(school, schoolRecords)}
+              semesterBillingOverview={buildSchoolCampusLifeProfile(school, enrichedPolicy).semesterBillingOverview}
+              compact
+            />
+
             {enrichedPolicy && enrichedPolicy.scholarships.length > 0 && (
               <div className="p-5 bg-[#141622] border border-[#283148] rounded-xl space-y-3">
                 <h4 className="font-bold text-white text-sm font-sans flex items-center gap-2">
@@ -4314,6 +4330,15 @@ const UniversityProfileView: React.FC<{
             <div className="text-[#C6F135] font-bold">Tỉnh/Thành phố: {school.verified_province_city}</div>
           </div>
         </div>
+      )}
+
+      {/* Tab 7: Đời sống, Thử thách, Học phí theo kỳ & Video YouTube */}
+      {profileTab === 'campus_life' && (
+        <SchoolCampusLifeAndTuitionTab
+          school={school}
+          enrichedPolicy={enrichedPolicy}
+          schoolRecords={schoolRecords}
+        />
       )}
     </div>
   );
