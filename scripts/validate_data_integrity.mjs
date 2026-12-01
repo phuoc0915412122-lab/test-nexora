@@ -782,6 +782,99 @@ try {
     } else {
       ok('ERR-13 check passes: empty strengths/weaknesses never leak technical placeholder into synthesisInsight');
     }
+
+    // #76 Regression Checks: Holland questions, no PII/LEGION path, VIN vs RHM, zero LBS/YHT/DNV, showreel asset, formula engine
+    const seedJson = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/seed_data.json'), 'utf8'));
+    const hq = seedJson.riasecQuestionnaire?.questions || [];
+    if (hq.length !== 60) {
+      fail(`#76 regression: expected 60 holland_questions, got ${hq.length}`);
+    } else {
+      const badH = hq.filter((q) => / và |dịch tễ|Kiểm toán, rà soát/i.test(q.text));
+      if (badH.length > 0) {
+        fail(`#76 regression: double-barreled or jargon Holland items remain: ${badH.map((q) => q.id).join(', ')}`);
+      } else {
+        ok('#76 check passes: all 60 Holland questions are clean single-action THPT items (zero " và " / jargon)');
+      }
+    }
+
+    const srcWalkFiles = (dir) => {
+      const out = [];
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) out.push(...srcWalkFiles(full));
+        else if (/\.(ts|tsx|json|mjs)$/.test(entry.name)) out.push(full);
+      }
+      return out;
+    };
+    const piiHits = srcWalkFiles(path.join(nxRoot, 'src')).filter((f) => fs.readFileSync(f, 'utf8').includes('Diệp Trọng Khang'));
+    const legionHits = ['vite.config.ts', 'server.ts', 'dev_server.mjs'].filter((f) => fs.readFileSync(path.join(nxRoot, f), 'utf8').includes('LEGION'));
+    if (piiHits.length > 0 || legionHits.length > 0) {
+      fail(`#76 regression: PII or LEGION path detected (pii=${piiHits.length}, legion=${legionHits.length})`);
+    } else {
+      ok('#76 check passes: zero "Diệp Trọng Khang" PII in src/ and zero LEGION paths');
+    }
+
+    if (!instMap.has('VIN') || instMap.has('RHM') || instMap.size !== 300) {
+      fail(`#76 regression: expected 300 institutions with VIN and without RHM (got size=${instMap.size}, VIN=${instMap.has('VIN')}, RHM=${instMap.has('RHM')})`);
+    } else {
+      ok('#76 check passes: 300 institutions include VIN and exclude phantom RHM');
+    }
+
+    const scoringDbJson = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/audited_dist/05_major_method_scoring.json'), 'utf8'));
+    const bannedCodes = scoringDbJson.filter((r) => ['LBS', 'YHT', 'DNV', 'RHM'].includes(r.institution_code));
+    if (bannedCodes.length > 0) {
+      fail(`#76 regression: banned/phantom institution scoring records remain: ${bannedCodes.map((r) => r.record_id).join(', ')}`);
+    } else {
+      ok(`#76 check passes: zero LBS/YHT/DNV/RHM scoring records (${scoringDbJson.length} valid records)`);
+    }
+
+    const showreelPath = path.join(nxRoot, 'public/nexora-showreel.mp4');
+    const preloaderPath = path.join(nxRoot, 'src/components/CompileIntroPreloader.tsx');
+    const showreelSize = fs.existsSync(showreelPath) ? fs.statSync(showreelPath).size : 0;
+    const preloaderSrc = fs.existsSync(preloaderPath) ? fs.readFileSync(preloaderPath, 'utf8') : '';
+    if (showreelSize <= 1_000_000 || !preloaderSrc.includes('/nexora-showreel.mp4')) {
+      fail(`#76 regression: showreel preloader asset invalid (size=${showreelSize}, ref=${preloaderSrc.includes('/nexora-showreel.mp4')})`);
+    } else {
+      ok(`#76 check passes: public/nexora-showreel.mp4 (${showreelSize} B) wired in CompileIntroPreloader.tsx`);
+    }
+
+    const calcBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/services/admissionsCalculationEngine.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const calcMod = await import('data:text/javascript;base64,' + Buffer.from(calcBundle.outputFiles[0].text).toString('base64'));
+    const baseInput = {
+      thptScores: { math: 9, physics: 8, chemistry: 8, literature: 8, english: 8.5, biology: 7.5 },
+      transcriptAvg6HK: { math: 9, physics: 8.5, chemistry: 8.5, overall12: 8.7 },
+      tsaBka100: 78.5,
+      ieltsScore: 6.5,
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2026,
+      admissionYear: 2026
+    };
+    const rF07 = calcMod.executeAdmissionsCalculation('F07_MATH_DOUBLE_30', 'KHA', baseInput, 'THANG_30', 30, 'A01');
+    const rF11 = calcMod.executeAdmissionsCalculation('F11_TSA_100', 'BKA', baseInput, 'THANG_100', 100, 'A00');
+    const rF05 = calcMod.executeAdmissionsCalculation('F05_IELTS_COMBO_30', 'FTU', baseInput, 'THANG_30', 30, 'D01');
+    const rF02 = calcMod.executeAdmissionsCalculation('F02_THANG_40', 'HAN', baseInput, 'THANG_40', 40, 'D01');
+    const expectedF07Raw = (9 * 2 + 8 + 8.5) * 0.75;
+    if (
+      Math.abs(rF07.rawScore - expectedF07Raw) > 0.01 ||
+      rF11.scaleMax !== 100 ||
+      Math.abs(rF11.rawScore - 78.5) > 0.01 ||
+      rF05.isCcnnBonusLocked !== true ||
+      rF02.scaleMax !== 40
+    ) {
+      fail(`#76 regression: formula engine dispatch mismatch (F07=${rF07.rawScore}, F11=${rF11.rawScore}/${rF11.scaleMax}, F05=${rF05.isCcnnBonusLocked}, F02=${rF02.scaleMax})`);
+    } else {
+      ok('#76 check passes: F07_MATH_DOUBLE_30, F11_TSA_100, F05_IELTS_COMBO_30, and F02_THANG_40 execute distinct formulas');
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

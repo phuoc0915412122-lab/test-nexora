@@ -44,17 +44,23 @@ function readStoredAnswers(): RiasecAnswers {
 
 export interface RiasecAssessmentProps {
   onProfileChange: (profile: RiasecProfile | null) => void;
+  onProgressChange?: (info: { answeredCount: number; totalCount: number; isComplete: boolean }) => void;
 }
 
-export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileChange }) => {
+export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileChange, onProgressChange }) => {
   const [answers, setAnswers] = useState<RiasecAnswers>(() => readStoredAnswers());
   const [pageIndex, setPageIndex] = useState(0);
   const [pageError, setPageError] = useState('');
   const callbackRef = useRef(onProfileChange);
+  const progressCallbackRef = useRef(onProgressChange);
 
   useEffect(() => {
     callbackRef.current = onProfileChange;
   }, [onProfileChange]);
+
+  useEffect(() => {
+    progressCallbackRef.current = onProgressChange;
+  }, [onProgressChange]);
 
   useEffect(() => {
     try {
@@ -62,6 +68,11 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
     } catch {}
     const profile = scoreRiasecAnswers(answers);
     callbackRef.current(profile.isComplete ? profile : null);
+    progressCallbackRef.current?.({
+      answeredCount: profile.answeredCount,
+      totalCount: RIASEC_QUESTIONS.length,
+      isComplete: profile.isComplete
+    });
   }, [answers]);
 
   const pageCount = Math.ceil(RIASEC_QUESTIONS.length / QUESTIONS_PER_PAGE);
@@ -198,6 +209,16 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
         </div>
       )}
 
+      {/* Lưu ý trước khi làm trắc nghiệm */}
+      {safePageIndex === 0 && (
+        <div className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-950/20 px-3.5 py-2.5 text-xs text-slate-300 leading-relaxed flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-bold text-cyan-300">Lưu ý trước khi làm trắc nghiệm:</span>
+          <span>Chọn theo sở thích tự nhiên chứ không phải điểm số hiện tại</span>
+          <span>· Không có đáp án đúng hay sai</span>
+          <span>· Tiến độ tự lưu trên trình duyệt</span>
+        </div>
+      )}
+
       {/* Page Question Cards */}
       <div className="mt-5 space-y-3.5">
         <div className="flex items-center justify-between text-xs font-mono text-slate-400 px-1">
@@ -240,7 +261,7 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
                       key={opt.value}
                       type="button"
                       onClick={() => setResponse(question.id, opt.value)}
-                      className={`group relative flex flex-col items-center justify-center py-2 px-1 rounded-lg border text-center transition-all cursor-pointer ${
+                      className={`group relative min-h-[44px] flex flex-col items-center justify-center py-2 px-1 rounded-lg border text-center transition-all cursor-pointer ${
                         selected
                           ? 'border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-md shadow-cyan-950/60 ring-1 ring-cyan-400'
                           : 'border-slate-800/90 bg-[#121824]/60 text-slate-300 hover:border-slate-600 hover:bg-[#151D2C]'

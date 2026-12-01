@@ -364,18 +364,18 @@ export function createEmptySemesterGradebook(): SemesterGradebook {
 }
 
 /**
- * Hồ sơ mẫu thực tế từ buổi thuyết trình: Học sinh Diệp Trọng Khang
- * (ESFJ | Holland R:86 I:82 A:19 S:31 E:50 C:25 | KHMT | Tư duy logic | Giao tiếp | 400 triệu/năm | Cần Thơ hoặc TP.HCM)
+ * Hồ sơ mẫu tham chiếu mặc định (Lớp 12):
+ * Định hướng Khoa học máy tính | Khối tự nhiên & phân tích
  */
 export const SAMPLE_DIEP_TRONG_KHANG_PROFILE = {
-  studentName: 'Diệp Trọng Khang',
-  mbtiType: 'ESFJ',
+  studentName: 'Học sinh mẫu (Lớp 12)',
+  mbtiType: '',
   riasecScores: { R: 86, I: 82, A: 19, S: 31, E: 50, C: 25 },
   careerInterests: 'Khoa học máy tính',
   careerStrengths: 'Tư duy logic',
   careerWeaknesses: 'Khả năng giao tiếp',
   electiveSubjects: ['english', 'physics'] as [string, string],
-  maxTuition: 400,
+  maxTuition: 40,
   selectedLocations: ['NAM', 'DBSCL'] as Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>,
   gradebook: {
     math: { notStudied: false, hk1_10: 8.5, hk2_10: 8.7, hk1_11: 9.0, hk2_11: 8.5, hk1_12: 9.5, hk2_12: 9.5 },

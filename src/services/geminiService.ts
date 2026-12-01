@@ -331,7 +331,8 @@ export const checkServerAIStatus = async (): Promise<{
 }> => {
   try {
     const res = await fetch('/api/ai/counselor/status');
-    if (res.ok) {
+    const ctype = res.headers.get('content-type') || '';
+    if (res.ok && ctype.includes('application/json')) {
       const data = await res.json();
       return {
         hasServerKey: Boolean(data.hasServerKey),
@@ -353,37 +354,11 @@ export const checkServerAIStatus = async (): Promise<{
   };
 };
 
-export const fetchPacingStatus = async () => {
-  try {
-    const res = await fetch('/api/ai/pacing-status');
-    if (res.ok) return await res.json();
-  } catch {}
-  return null;
-};
+export const fetchPacingStatus = async () => null;
 
-export const updateServerPacingConfig = async (config: { requestDelayMs?: number; maxRetries?: number; defaultGroqModel?: string }) => {
-  try {
-    const res = await fetch('/api/ai/pacing-config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(config)
-    });
-    if (res.ok) return await res.json();
-  } catch {}
-  return null;
-};
+export const updateServerPacingConfig = async (_config: { requestDelayMs?: number; maxRetries?: number; defaultGroqModel?: string }) => null;
 
-export const cancelPacingTask = async (taskId: string) => {
-  try {
-    const res = await fetch('/api/ai/pacing-cancel', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskId })
-    });
-    if (res.ok) return await res.json();
-  } catch {}
-  return null;
-};
+export const cancelPacingTask = async (_taskId: string) => null;
 
 /**
  * 1. BỘ PHÂN NHÁNH 6 TẦNG THÔNG MINH (SMART OMNI DECOMPOSITION ENGINE)
@@ -1179,45 +1154,10 @@ export interface AIChatResponse {
 
 export const runOmniAnalysis = async (query: string): Promise<any> => {
   const cleanQuery = (query || 'Em thích Toán & Vật lý, muốn chế tạo robot và xe điện').trim();
-  const customApiKey = getStoredApiKey();
-
-  try {
-    const res = await fetch('/api/ai/analyze-omni', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: cleanQuery, customApiKey: customApiKey || undefined })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.data?.branches?.length) {
-        return data.data;
-      }
-    }
-  } catch (err) {
-    console.warn('Network /api/ai/analyze-omni error, using smart local decomposition:', err);
-  }
-
   return buildSmartOmniDecomposition(cleanQuery);
 };
 
 export const runAIAnalysis = async (profile: LearnerProfile): Promise<AIAnalysisRecommendation> => {
-  const customApiKey = getStoredApiKey();
-  try {
-    const res = await fetch('/api/ai/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ profile, customApiKey: customApiKey || undefined })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.data?.summary) {
-        return data.data;
-      }
-    }
-  } catch (err) {
-    console.warn('Network /api/ai/analyze error, using smart local profile analysis:', err);
-  }
-
   return buildSmartProfileAnalysis(profile);
 };
 
@@ -1460,33 +1400,10 @@ export const sendAIChatMessage = async (
 - Loại hình đào tạo: ${profile.targetEducationType || 'Đại học'}`;
   }
 
-  // 0. Query Grounded Empirical Career Data & Vector KB (/api/ai/career-query)
-  let groundedData: any = null;
-  try {
-    const careerQueryRes = await fetch('/api/ai/career-query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: lastMsg })
-    });
-    if (careerQueryRes.ok) {
-      groundedData = await careerQueryRes.json();
-    }
-  } catch (err) {
-    // Backend offline or running in standalone client mode
-  }
-
-  // If grounded data exists, enrich system prompt for Gemini / Groq with verified facts
-  if (groundedData?.reply && groundedData?.success) {
-    systemPrompt += `\n\n=== DỮ LIỆU THỰC CHỨNG TỪ HYBRID SQL & VECTOR DATABASE (DUCKDB + CHROMADB) ===
-${groundedData.reply}
-=== HẾT DỮ LIỆU THỰC CHỨNG ===
-BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp các số liệu thống kê thực tế, tỷ lệ làm trái ngành, mức lương và điều kiện tuyển sinh trong phần dữ liệu thực chứng trên.`;
-  } else {
-    // Tự động truy xuất chính xác từ CSDL 300 trường & 4.266 bản ghi (khớp kèm hồ sơ ghim)
-    const webContext = retrieveRelevantWebData(lastMsg, options?.dossierContext);
-    if (webContext) {
-      systemPrompt += `\n\n${webContext}\nBẮT BUỘC: Chỉ trích dẫn đúng trường, ngành, tổ hợp và điểm chuẩn trong khay dữ liệu ở trên; trả lời súc tích, không lặp lại khối Hồ sơ đã lưu.`;
-    }
+  // 0. Retrieve grounded empirical context directly from verified local DB (avoids dead /api/ai/career-query 404/HTML calls)
+  const webContext = retrieveRelevantWebData(lastMsg, options?.dossierContext);
+  if (webContext) {
+    systemPrompt += `\n\n${webContext}\nBẮT BUỘC: Chỉ trích dẫn đúng trường, ngành, tổ hợp và điểm chuẩn trong khay dữ liệu ở trên; trả lời súc tích, không lặp lại khối Hồ sơ đã lưu.`;
   }
 
   // 1. Direct DeepSeek API (Client-side, runs whenever DeepSeek is chosen or has configured key without Gemini/Groq)
@@ -1537,34 +1454,9 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
     }
   }
 
-  // 3. Try Backend Multi-Provider AI Gateway (/api/ai/gateway/chat)
-  try {
-    const gatewayRes = await fetch('/api/ai/gateway/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messages,
-        provider,
-        model: selectedModel,
-        isSupremeMode: isSupreme,
-        customApiKey: geminiApiKey || groqApiKey || undefined
-      })
-    });
-    if (gatewayRes.ok) {
-      const data = await gatewayRes.json();
-      if (data?.data?.reply) {
-        return {
-          reply: data.data.reply,
-          sources: [],
-          modelUsed: `${data.data.modelUsed} (Gateway: ${data.data.poolUsed})`
-        };
-      }
-    }
-  } catch (gatewayErr) {
-    // Gateway not running or 404 on static Vercel hosting, proceed to counselor server proxy
-  }
-
-  // 3b. Try Vercel Serverless Counselor Chat (/api/ai/counselor/chat -> uses DEEPSEEK_API_KEY / DAMINFINITE / GEMINI_API_KEY on server)
+  // 3. Try Vercel Serverless Counselor Chat (/api/ai/counselor/chat -> uses DEEPSEEK_API_KEY / DAMINFINITE / GEMINI_API_KEY on server)
+  const chatController = new AbortController();
+  const chatTimer = setTimeout(() => chatController.abort(), 14000);
   try {
     const serverRes = await fetch('/api/ai/counselor/chat', {
       method: 'POST',
@@ -1577,9 +1469,12 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
           combos: options.dossierContext.combo && options.dossierContext.combo !== 'Chưa xác định' ? [options.dossierContext.combo] : [],
           score: options.dossierContext.score || ''
         } : {}
-      })
+      }),
+      signal: chatController.signal
     });
-    if (serverRes.ok) {
+    clearTimeout(chatTimer);
+    const ctype = serverRes.headers.get('content-type') || '';
+    if (serverRes.ok && ctype.includes('application/json')) {
       const data = await serverRes.json();
       const replyText = data?.replyText || data?.contract?.reply;
       if (data?.success && replyText) {
@@ -1591,25 +1486,14 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
       }
     }
   } catch {
+    clearTimeout(chatTimer);
     // Offline or serverless not configured, proceed to grounded/local fallback
   }
 
-  // 4. Return Direct Grounded Response from Hybrid Database (DuckDB + ChromaDB)
-  if (groundedData?.reply && groundedData?.success) {
-    return {
-      reply: groundedData.reply,
-      sources: [
-        { title: 'DuckDB Career Mismatch & Job Market Engine (1.500 CV & 1.500 Việc làm)', url: '/docs/dataset_schemas.json' },
-        { title: 'ChromaDB Admission & Labor Law Knowledge Base', url: '/data/chroma_db' }
-      ],
-      modelUsed: 'HYBRID ENGINE (DuckDB + ChromaDB RAG)'
-    };
-  }
-
-  // 5. Fallback to Local Smart Advisor Engine
+  // 4. Fallback to Local Smart Advisor Engine
   const localReply = buildSmartAdvisorReply(lastMsg, options?.dossierContext);
   const supremeNotice = !geminiApiKey && !groqApiKey && !deepseekApiKey
-    ? `\n\n*(Cần nhập API Key DeepSeek / Gemini / Groq ở nút "Cấu hình AI" nếu muốn hội thoại AI tự do; hiện đang dùng dữ liệu đối soát nội bộ.)*`
+    ? `\n\n*(Cần nhập API Key ở mục "Kết nối AI" nếu muốn hội thoại AI tự do; hiện đang dùng dữ liệu đối soát nội bộ.)*`
     : '';
 
   return {
@@ -1619,41 +1503,14 @@ BẮT BUỘC: Khi trả lời, hãy tham chiếu và trích dẫn trực tiếp 
   };
 };
 
-export const fetchGatewayMetrics = async () => {
-  try {
-    const res = await fetch('/api/ai/gateway/metrics');
-    if (res.ok) {
-      const data = await res.json();
-      return data.data;
-    }
-  } catch {}
-  return null;
-};
+export const fetchGatewayMetrics = async () => null;
 
 export const sendGroqVisionMessage = async (
   prompt: string,
-  imageInput: { imageUrl?: string; base64Data?: string }
+  _imageInput: { imageUrl?: string; base64Data?: string }
 ): Promise<string> => {
-  const apiKey = getStoredGroqKey();
-  try {
-    const res = await fetch('/api/ai/groq/vision', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt,
-        ...imageInput,
-        customApiKey: apiKey || undefined
-      })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      return data.reply || '';
-    }
-    const err = await res.json();
-    throw new Error(err.error || 'Lỗi xử lý Groq Vision');
-  } catch (err: any) {
-    throw err;
-  }
+  void prompt;
+  throw new Error('Tính năng phân tích ảnh trực tiếp cần chạy với backend thị giác hoặc dùng nhập điểm/tổ hợp trực tiếp.');
 };
 
 export interface KeyFindingItem {
@@ -2263,7 +2120,7 @@ USER_REQUEST:
   // 2. Try the serverless admissions endpoint (uses APIKDS / DEEPSEEK_API_KEY on Vercel)
   try {
     const proxyController = new AbortController();
-    const proxyTimeout = setTimeout(() => proxyController.abort(), 38000);
+    const proxyTimeout = setTimeout(() => proxyController.abort(), 14000);
     const mergedInterests = [params.careerInterests, params.personalInterests].filter(Boolean).join('. ');
     const res = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
@@ -2283,7 +2140,8 @@ USER_REQUEST:
       signal: proxyController.signal
     });
     clearTimeout(proxyTimeout);
-    if (res.ok) {
+    const ctype = res.headers.get('content-type') || '';
+    if (res.ok && ctype.includes('application/json')) {
       const data = await res.json();
       if (data.analysis) {
         const analysis = data.analysis;
@@ -3298,7 +3156,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
   // 1d. Try Serverless DeepSeek /api/ai/counselor/analyze (analysisType: 'schools')
   try {
     const proxyController = new AbortController();
-    const proxyTimer = setTimeout(() => proxyController.abort(), 38000);
+    const proxyTimer = setTimeout(() => proxyController.abort(), 14000);
     const proxyRes = await fetch('/api/ai/counselor/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -3321,7 +3179,8 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
       signal: proxyController.signal
     });
     clearTimeout(proxyTimer);
-    if (proxyRes.ok) {
+    const ctype = proxyRes.headers.get('content-type') || '';
+    if (proxyRes.ok && ctype.includes('application/json')) {
       const proxyData = await proxyRes.json();
       const recSchools = proxyData?.analysis?.recommendedSchools;
       const normalizedProxy = normalizeAISchools(recSchools, 93);
@@ -4359,12 +4218,12 @@ export async function requestDeepSeekFullPanoramaReport(params: {
         [{ role: 'user', content: userDossierPrompt }],
         systemInstruction,
         'deepseek-chat',
-        { responseJson: true, timeoutMs: 38000 }
+        { responseJson: true, timeoutMs: 14000 }
       );
       rawText = res.text || '';
     } else {
       const srvController = new AbortController();
-      const srvTimer = setTimeout(() => srvController.abort(), 38000);
+      const srvTimer = setTimeout(() => srvController.abort(), 14000);
       try {
         const srvRes = await fetch('/api/ai/counselor/chat', {
           method: 'POST',

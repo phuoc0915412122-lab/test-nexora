@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { sfx } from '../services/soundEffects';
 import { 
   Search, 
   Layers, 
@@ -90,7 +91,8 @@ import { Scientific4TabPortal } from './Scientific4TabPortal';
 import { LaborAndPathwaysHubView } from './LaborAndPathwaysHubView';
 import { AIMajorSchoolAssistant } from './AIMajorSchoolAssistant';
 import { MajorQuickDetailModal } from './MajorQuickDetailModal';
-import { normalizeRecordCutoffToScale30 } from '../services/careerCatalog';
+import { TT74_LEGAL_MAPPINGS } from '../data/legalMappingTT74';
+import { CAREER_CATALOG, normalizeRecordCutoffToScale30 } from '../services/careerCatalog';
 import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { resolveWorkConditionsAndPhysicalReqs } from '../data/scientificGuidanceEnhancements';
 import { 
@@ -227,7 +229,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
 
   // Personal Comparison & Saved list (start empty unless user saved schools locally)
   const [savedSchoolCodes, setSavedSchoolCodes] = useState<string[]>([]);
-  const [compareItems, setCompareItems] = useState<string[]>(['REC_0001', 'REC_0032', 'REC_0079']);
+  const [compareItems, setCompareItems] = useState<string[]>([]);
 
   // Load saved choices from localStorage
   useEffect(() => {
@@ -332,6 +334,8 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       }
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
+    (window as any).__lenis?.scrollTo?.(0, { immediate: true });
+    (window as any).__lenis?.resize?.();
   };
 
   const handleTransitionMidpoint = () => {
@@ -368,6 +372,8 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       }
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
+    (window as any).__lenis?.scrollTo?.(0, { immediate: true });
+    (window as any).__lenis?.resize?.();
   };
 
   const handleTransitionComplete = () => {
@@ -768,21 +774,75 @@ const HomeView: React.FC<{
   onTriggerIntro?: () => void;
 }> = ({ stats, onNavigate, onOpenAIChat }) => {
   return (
-    <div className="space-y-8 pb-16">
-      <Scientific4TabPortal
-        onSelectSchool={(schoolCode) => {
-          onNavigate('truong-detail', schoolCode);
-        }}
-        onOpenAIChat={(query) => {
-          onOpenAIChat(query);
-        }}
-        onNavigateToCombos={() => {
-          onNavigate('to-hop');
-        }}
-        onNavigateToPathways={() => {
-          onNavigate('thi-truong');
-        }}
-      />
+    <div className="space-y-6 pb-24 sm:pb-16">
+      <header className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+        <div className="rounded-xl border border-[#242C3F] bg-[#0B0F17]/90 px-4 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#60A5FA]">
+              <span>NEXORA 2026</span>
+              <span>·</span>
+              <span>{stats.totalSchools} TRƯỜNG ĐẠI HỌC</span>
+              <span>·</span>
+              <span>{stats.totalRecords.toLocaleString('vi-VN')} CHỈ TIÊU ĐÃ KIỂM TOÁN</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-snug">
+              Hệ Thống Cố Vấn Hướng Nghiệp &amp; Đối Chiếu Tuyển Sinh 300 Đại Học
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Khám phá mật mã Holland RIASEC, MBTI và học bạ 6 học kỳ để định vị ngành học chuẩn Thông tư 06/2026 &amp; tìm trường phù hợp ngân sách.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                sfx.playUiSelect();
+                document.getElementById('nexora-step1-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              Bắt đầu hồ sơ RIASEC →
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sfx.playUiSelect();
+                onNavigate('to-hop');
+              }}
+              className="min-h-[40px] px-3.5 py-2 rounded-full border border-[#2C3448] bg-[#121622] hover:border-[#60A5FA] text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Tra 204 tổ hợp &amp; 300 trường
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sfx.playUiSelect();
+                onOpenAIChat('Gợi ý hướng chọn ngành theo sở thích và học lực lớp 12');
+              }}
+              className="min-h-[40px] px-3.5 py-2 rounded-full border border-[#2C3448] bg-[#121622] hover:border-[#60A5FA] text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Hỏi Trợ lý AI
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div id="nexora-step1-workspace">
+        <Scientific4TabPortal
+          onSelectSchool={(schoolCode) => {
+            onNavigate('truong-detail', schoolCode);
+          }}
+          onOpenAIChat={(query) => {
+            onOpenAIChat(query);
+          }}
+          onNavigateToCombos={() => {
+            onNavigate('to-hop');
+          }}
+          onNavigateToPathways={() => {
+            onNavigate('thi-truong');
+          }}
+        />
+      </div>
     </div>
   );
 };
@@ -3172,9 +3232,9 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: '65 – 85 triệu đồng / năm học đối với các học kỳ chuyên ngành năm cuối hoặc học kỳ thực tập doanh nghiệp quốc tế.'
     },
     KHA: {
-      shortRange: '24 – 35 triệu/năm (CLC 45 – 65 tr)',
-      standardDesc: '24 – 35 triệu đồng / năm học (Chương trình chuẩn ĐH Kinh tế Quốc dân 2025–2026).',
-      clcDesc: '45 – 65 triệu đồng / năm học (POHE, Chất lượng cao, Phân tích kinh doanh tích hợp).'
+      shortRange: '20 – 28 triệu/năm (CLC / Tiên tiến 41 – 68 tr)',
+      standardDesc: '20 – 28 triệu đồng / năm học (Chương trình chuẩn ĐH Kinh tế Quốc dân theo NĐ 238/2025/NĐ-CP).',
+      clcDesc: '41 – 68 triệu đồng / năm học (Chương trình Tiên tiến, POHE, Chất lượng cao & Phân tích kinh doanh).'
     },
     NTH: {
       shortRange: '28 – 32 triệu/năm (CLC 50 – 88 tr)',
@@ -3182,14 +3242,14 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: '50 – 70 triệu đồng / năm (Chất lượng cao); 77 – 88 triệu/năm (Chương trình Tiên tiến).'
     },
     BKA: {
-      shortRange: '28 – 35 triệu/năm (ELITECH 45 – 65 tr)',
-      standardDesc: '28 – 35 triệu đồng / năm học (Chương trình chuẩn ĐHBK Hà Nội).',
-      clcDesc: '45 – 65 triệu đồng / năm học (Chương trình ELITECH & Giảng dạy bằng tiếng Anh).'
+      shortRange: '28 – 40 triệu/năm (ELITECH / Tiếng Anh 35 – 68 tr)',
+      standardDesc: '28 – 40 triệu đồng / năm học (Chương trình chuẩn ĐHBK Hà Nội năm học 2026–2027).',
+      clcDesc: '35 – 68 triệu đồng / năm học (Chương trình ELITECH, PFIEV, Việt-Nhật & Tài năng ~17–21 tr/kỳ).'
     },
     QSB: {
-      shortRange: '30 – 35 triệu/năm (Tiên tiến 65 – 80 tr)',
-      standardDesc: '30 – 35 triệu đồng / năm học (Hệ đại trà ĐHBK - ĐHQG TP.HCM).',
-      clcDesc: '55 – 80 triệu đồng / năm học (Chương trình Giảng dạy bằng tiếng Anh / Tăng cường tiếng Nhật).'
+      shortRange: '28 – 34 triệu/năm (Tiên tiến / Tiếng Anh 80 – 88 tr)',
+      standardDesc: '28 – 34 triệu đồng / năm học (Hệ đại trà ĐHBK - ĐHQG TP.HCM, đơn vị thành viên ĐHQG-HCM).',
+      clcDesc: '80 – 88 triệu đồng / năm học (Chương trình Giảng dạy bằng tiếng Anh / Tiên tiến quốc tế).'
     },
     QSC: {
       shortRange: '33 – 40 triệu/năm (Tiên tiến 50 – 65 tr)',
@@ -3206,10 +3266,15 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       standardDesc: '32 – 42 triệu đồng / năm học (~1,1 – 1,4 triệu/tín chỉ tại ĐH Kinh tế TP.HCM).',
       clcDesc: '52 – 72 triệu đồng / năm học (Chương trình tiếng Anh toàn phần / ISB).'
     },
+    YHB: {
+      shortRange: '19,1 – 80 triệu/năm',
+      standardDesc: '19,1 triệu/năm (Công tác xã hội, Tâm lý học); 31–42 triệu/năm (Điều dưỡng, Kỹ thuật y học); 55,2–62,2 triệu/năm (Y khoa) và 80 triệu/năm (Răng - Hàm - Mặt).',
+      clcDesc: 'Điều dưỡng chương trình tiên tiến & Phân hiệu Thanh Hóa áp dụng theo biểu mức công bố chính thức ĐH Y Hà Nội.'
+    },
     HMU: {
-      shortRange: '16,9 – 62,2 triệu/năm',
-      standardDesc: '16,9 – 33 triệu/năm (Điều dưỡng, YTCC); 55,2 – 62,2 triệu/năm (Y khoa, RHM ĐH Y Hà Nội).',
-      clcDesc: 'Phân hiệu Thanh Hóa áp dụng cùng khung học phí chuẩn theo nhóm ngành sức khỏe.'
+      shortRange: '19,1 – 80 triệu/năm',
+      standardDesc: '19,1 triệu/năm (Công tác xã hội, Tâm lý học); 31–42 triệu/năm (Điều dưỡng, Kỹ thuật y học); 55,2–62,2 triệu/năm (Y khoa) và 80 triệu/năm (Răng - Hàm - Mặt).',
+      clcDesc: 'Điều dưỡng chương trình tiên tiến & Phân hiệu Thanh Hóa áp dụng theo biểu mức công bố chính thức ĐH Y Hà Nội.'
     },
     YDS: {
       shortRange: '30 – 84,7 triệu/năm',
@@ -3730,6 +3795,12 @@ const UniversitiesListView: React.FC<{
 function formatSectorName(sector?: string): string {
   if (!sector) return 'Đa ngành';
   const s = sector.toUpperCase();
+  if (s === 'CNTT_BAN_DAN_AI') return 'Công nghệ thông tin, AI & Bán dẫn';
+  if (s === 'CONG_AN_QUAN_DOI') return 'Công an & Quân đội';
+  if (s === 'KIEN_TRUC_NGHE_THUAT_TDTT') return 'Kiến trúc, Nghệ thuật & Thể dục Thể thao';
+  if (s === 'NGON_NGU_QUOC_TE') return 'Ngôn ngữ & Quan hệ Quốc tế';
+  if (s === 'NONG_LAM_SINH_MOI_TRUONG') return 'Nông – Lâm – Sinh học & Môi trường';
+  if (s === 'BAO_CHI_TRUYEN_THONG') return 'Báo chí & Truyền thông';
   if (s.includes('KY_THUAT') || s.includes('CONG_NGHE')) return 'Kỹ thuật & Công nghệ';
   if (s.includes('KINH_TE') || s.includes('QUAN_TRI') || s.includes('TAI_CHINH')) return 'Kinh tế, Quản trị & Tài chính';
   if (s.includes('Y_DUOC') || s.includes('SUC_KHOE')) return 'Y Dược & Khoa học Sức khỏe';
@@ -3743,12 +3814,14 @@ function formatSectorName(sector?: string): string {
 function formatInstitutionStatus(status?: string): string {
   switch (status) {
     case 'ACTIVE_INDEPENDENT':
-      return 'Cơ sở Đào tạo Đại học Độc lập';
+      return 'Cơ sở Đào tạo Đại học Công lập';
+    case 'VNU_MEMBER':
+      return 'Trường Đại học Thành viên ĐHQG';
     case 'ACTIVE_BRANCH':
     case 'BRANCH_CAMPUS':
       return 'Phân hiệu Đại học Công lập';
     case 'PRIVATE':
-      return 'Đại học Tư thục';
+      return 'Đại học Tư thục / Quốc tế';
     case 'MERGED_HISTORICAL':
     case 'MERGED_RESTRUCTURED':
       return 'Cơ sở Đã sáp nhập / Tái cấu trúc';
@@ -4587,9 +4660,15 @@ const UniversityProfileView: React.FC<{
               <div>• <strong className="text-white">Chương trình chuẩn:</strong> {tp.standardDesc}</div>
               <div>• <strong className="text-white">Chương trình tiên tiến / Chất lượng cao:</strong> {tp.clcDesc}</div>
               {!tp.isPrivateOrIntl ? (
-                <div>• <strong className="text-white">Lộ trình tăng học phí:</strong> Tuân thủ Nghị định 81/2021/NĐ-CP và Nghị định 97/2023/NĐ-CP của Chính phủ (riêng ngành Sư phạm áp dụng Nghị định 116/2020/NĐ-CP).</div>
+                <div>
+                  • <strong className="text-white">Lộ trình khung học phí:</strong> Áp dụng theo Nghị định 238/2025/NĐ-CP của Chính phủ
+                  {(school.primary_sector === 'SU_PHAM_GIAO_DUC' ||
+                    schoolRecords.some(r => /sư phạm|giáo dục mầm non|giáo dục tiểu học/i.test(r.audited_major_name)))
+                    ? ' (riêng nhóm ngành Sư phạm được miễn 100% học phí & hỗ trợ 3,63 triệu/tháng theo Nghị định 116/2020/NĐ-CP).'
+                    : '.'}
+                </div>
               ) : (
-                <div>• <strong className="text-white">Cơ chế học phí ngoài công lập / quốc tế:</strong> Áp dụng theo biểu phí riêng và lộ trình học bổng do Hội đồng trường công bố chính thức từng năm học (không áp dụng khung trần Nghị định 81/97 khối công lập).</div>
+                <div>• <strong className="text-white">Cơ chế học phí ngoài công lập / quốc tế:</strong> Áp dụng theo biểu phí riêng và lộ trình học bổng do Hội đồng trường công bố chính thức từng năm học (không áp dụng khung trần công lập).</div>
               )}
               <div>• <strong className="text-white">Chi phí sinh hoạt ước tính ({school.verified_province_city || 'địa phương'}):</strong> {tp.livingCostDesc}</div>
             </div>
@@ -4848,6 +4927,25 @@ const AdmissionCalculatorView: React.FC<{
       };
     }
     const name = selectedRecord.audited_major_name.toLowerCase();
+    const matchedCatalog = CAREER_CATALOG.find(c =>
+      name.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(name.split('(')[0].trim())
+    );
+    const matchedTt74 = matchedCatalog
+      ? TT74_LEGAL_MAPPINGS.find(m => m.oldCode7 === matchedCatalog.codeTT09)
+      : TT74_LEGAL_MAPPINGS.find(m =>
+          name.includes(m.oldName.toLowerCase()) || name.includes(m.newName.toLowerCase())
+        );
+    if (matchedCatalog || matchedTt74) {
+      const code09 = matchedCatalog?.codeTT09 || matchedTt74?.oldCode7 || '7480101';
+      const code74 = matchedCatalog?.codeTT74 || matchedTt74?.newCode6 || code09.slice(1);
+      return {
+        codeTT74: code74,
+        codeTT09: code09,
+        tuitionMln: 28,
+        quota: 150,
+        tieBreaker: 'Ưu tiên theo thứ tự nguyện vọng & điểm môn chính'
+      };
+    }
     if (name.includes('máy tính') || name.includes('cntt') || name.includes('thông tin')) {
       return { codeTT74: '480101', codeTT09: '7480101', tuitionMln: 32, quota: 250, tieBreaker: 'Ưu tiên điểm Toán' };
     } else if (name.includes('dữ liệu') || name.includes('ai') || name.includes('trí tuệ')) {
@@ -4872,8 +4970,8 @@ const AdmissionCalculatorView: React.FC<{
       return { codeTT74: '140201', codeTT09: '7140201', tuitionMln: 0, quota: 150, tieBreaker: 'Ưu tiên môn chuyên ngành Sư phạm' };
     }
     return {
-      codeTT74: selectedRecord.program_id ? `44${selectedRecord.program_id.slice(-4)}` : '480101',
-      codeTT09: selectedRecord.program_id ? `7${selectedRecord.program_id.slice(-6)}` : '7480101',
+      codeTT74: '480101',
+      codeTT09: '7480101',
       tuitionMln: 26,
       quota: 120,
       tieBreaker: 'Ưu tiên theo thứ tự nguyện vọng'
@@ -5449,8 +5547,7 @@ const AdmissionCalculatorView: React.FC<{
                     const val = parseFloat(e.target.value) || 0;
                     setCandidateInput(prev => ({
                       ...prev,
-                      ieltsScore: val,
-                      rawIncentiveBonus: val <= 0 ? 0 : prev.rawIncentiveBonus
+                      ieltsScore: Math.max(0, Math.min(9.0, val))
                     }));
                   }}
                   className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
@@ -5562,7 +5659,7 @@ const AdmissionCalculatorView: React.FC<{
                       <span className="text-slate-200 font-medium">Ưu tiên thực nhận (Sau giảm dần):</span>
                       <span className="text-cyan-300 font-bold">+{priorityVal.toFixed(3)}</span>
                     </div>
-                    {rawScoreVal >= (effectiveScaleMax === 100 ? 75.0 : 22.5) && (
+                    {(rawScoreVal + bonusVal) >= (effectiveScaleMax === 100 ? 75.0 : effectiveScaleMax === 40 ? 30.0 : effectiveScaleMax === 1200 ? 900.0 : 22.5) && (
                       <div className="text-xs text-amber-300 p-2 bg-amber-500/10 border border-amber-500/20 rounded flex items-center gap-1 font-medium">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                         <span>Kích hoạt giảm trừ lũy tiến ưu tiên theo Thông tư 06</span>
@@ -5615,6 +5712,17 @@ const HistoricalCutoffsView: React.FC<{
   const [scaleFilter, setScaleFilter] = useState<'ALL' | 'THANG_30' | 'THANG_40' | 'THANG_100' | 'THANG_1200'>('ALL');
   const [searchCutoff, setSearchCutoff] = useState('');
 
+  const scaleCounts = useMemo(() => {
+    const counts = { ALL: AUDITED_MAJOR_METHOD_SCORING_DB.length, THANG_30: 0, THANG_40: 0, THANG_100: 0, THANG_1200: 0 };
+    for (const r of AUDITED_MAJOR_METHOD_SCORING_DB) {
+      if (r.audited_official_scale === 'THANG_30') counts.THANG_30++;
+      else if (r.audited_official_scale === 'THANG_40') counts.THANG_40++;
+      else if (r.audited_official_scale === 'THANG_100') counts.THANG_100++;
+      else if (r.audited_official_scale === 'THANG_1200') counts.THANG_1200++;
+    }
+    return counts;
+  }, []);
+
   const records = useMemo(() => {
     return AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => {
       const matchScale = scaleFilter === 'ALL' || r.audited_official_scale === scaleFilter;
@@ -5630,7 +5738,7 @@ const HistoricalCutoffsView: React.FC<{
         <div className="flex items-center gap-2 text-xs font-mono text-slate-200 mb-1">
           <span>ĐIỂM CHUẨN ĐÃ ĐỐI SOÁT KIỂM TOÁN</span>
           <span>·</span>
-          <span className="text-[#C6F135] font-bold">PHÂN TÁCH 5 HỆ THANG ĐIỂM</span>
+          <span className="text-[#C6F135] font-bold">PHÂN TÁCH HỆ THANG ĐIỂM CHUẨN</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
           Điểm Chuẩn Tuyển Sinh Đại Học 2026
@@ -5642,14 +5750,14 @@ const HistoricalCutoffsView: React.FC<{
 
       {/* Scale Separation Filter Tabs */}
       <div className="p-4 bg-[#121316] border border-[#262630] rounded-xl flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-slate-200 text-xs uppercase font-bold">LỌC THANG ĐIỂM:</span>
           {[
-            { id: 'ALL', label: 'Tất cả (2.158)' },
-            { id: 'THANG_30', label: 'Thang 30 (2.028)' },
-            { id: 'THANG_40', label: 'Thang 40 (29)' },
-            { id: 'THANG_100', label: 'Thang 100 (79)' },
-            { id: 'THANG_1200', label: 'Thang 1200 (21)' }
+            { id: 'ALL', label: `Tất cả (${scaleCounts.ALL.toLocaleString('vi-VN')})` },
+            { id: 'THANG_30', label: `Thang 30 (${scaleCounts.THANG_30.toLocaleString('vi-VN')})` },
+            { id: 'THANG_40', label: `Thang 40 (${scaleCounts.THANG_40.toLocaleString('vi-VN')})` },
+            { id: 'THANG_100', label: `Thang 100 (${scaleCounts.THANG_100.toLocaleString('vi-VN')})` },
+            { id: 'THANG_1200', label: `Thang 1200 (${scaleCounts.THANG_1200.toLocaleString('vi-VN')})` }
           ].map(tab => (
             <button
               key={tab.id}

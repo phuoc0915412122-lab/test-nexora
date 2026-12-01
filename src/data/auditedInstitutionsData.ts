@@ -3,7 +3,6 @@ import { Institution } from './admissionsAuditedEngine';
 /**
  * 02_Institution_Registry: TOÀN BỘ 300 TRƯỜNG ĐẠI HỌC VÀ HỌC VIỆN VIỆT NAM 2026
  * Chuẩn hóa 300 mã trường theo danh bạ kiểm toán độc lập (Thông tư 06/2026/TT-BGDĐT)
- * Tổng hợp 297 trường độc lập, 1 trường sáp nhập (DNV->HCH) và 2 mã trùng (LBS->LBH, YHT->YHB).
  */
 const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
@@ -11,7 +10,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "official_name": "Đại Học Kinh Tế Quốc Dân",
     "institution_status": "ACTIVE_INDEPENDENT",
     "verified_province_city": "Hà Nội",
-    "detailed_address_and_history": "207 Giải Phóng, Đồng Tâm, Hai Bà Trưng, Hà Nội",
+    "detailed_address_and_history": "207 Giải Phóng, Phường Bạch Mai, TP. Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
     "official_scheme_or_cutoff_url": "https://neu.edu.vn/wp-content/uploads/2026/03/Thong-tin-TS-nam-2026-hinh-thuc-dao-tao-DHCQ.pdf",
     "verification_status": "VERIFIED_OFFICIAL",
@@ -101,7 +100,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QSB",
     "official_name": "Trường Đại Học Bách Khoa HCM",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "268 Lý Thường Kiệt, Phường 14, Quận 10 / KĐT ĐHQG TP.HCM, TP. Thủ Đức, TP.HCM",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -224,7 +223,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHI",
     "official_name": "Trường Đại Học Công Nghệ – Đại Học Quốc Gia Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "144 Xuân Thủy, Cầu Giấy, Hà Nội (Năm 1 học tại KĐT ĐHQGHN Hòa Lạc)",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -412,8 +411,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Phương thức 2: Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế với bài thi Bộ Công an",
-      "Xét tuyển thẳng và ưu tiên đặc thù Bộ Công an"
+      "Phương thức 1: Tuyển thẳng theo quy chế Bộ GD&ĐT và Bộ Công an",
+      "Phương thức 2: Kết hợp chứng chỉ ngoại ngữ quốc tế với kết quả Bài thi đánh giá của Bộ Công an",
+      "Phương thức 3: Kết hợp điểm thi tốt nghiệp THPT với kết quả Bài thi đánh giá của Bộ Công an (40% THPT + 60% BTBCA)"
     ],
     "cutoff_2026_summary": "19,01-24,3",
     "cutoff_2025_summary": "18,78-26,27"
@@ -584,7 +584,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "PKA",
     "official_name": "Đại Học Phenikaa",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Yên Nghĩa, Hà Đông, Hà Nội",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -845,7 +845,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QST",
     "official_name": "Trường Đại Học Khoa Học Tự Nhiên TPHCM",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "227 Nguyễn Văn Cừ, Phường 4, Quận 5, TP.HCM",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -916,7 +916,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHX",
     "official_name": "Trường Đại Học Khoa Học Xã Hội và Nhân Văn Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "336 Nguyễn Trãi, Thanh Xuân Trung, Thanh Xuân, Hà Nội",
     "primary_sector": "LUAT_HANH_CHINH",
@@ -952,7 +952,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHF",
     "official_name": "Trường Đại Học Ngoại Ngữ - ĐHQG Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Số 2 Phạm Văn Đồng, Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
     "primary_sector": "NGON_NGU_QUOC_TE",
@@ -987,7 +987,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHT",
     "official_name": "Trường Đại Học Khoa Học Tự Nhiên Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "334 Nguyễn Trãi, Thanh Xuân Trung, Thanh Xuân, Hà Nội",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -1004,7 +1004,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHE",
     "official_name": "Trường Đại Học Kinh Tế - ĐHQG Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "144 Xuân Thủy, Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -1021,7 +1021,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QSX",
     "official_name": "Trường Đại Học Khoa Học Xã Hội và Nhân Văn TPHCM",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "10-12 Đinh Tiên Hoàng, Bến Nghé, Quận 1, TP.HCM",
     "primary_sector": "LUAT_HANH_CHINH",
@@ -1132,7 +1132,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHL",
     "official_name": "Trường Đại học Luật – ĐHQG Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Nhà E1, 144 Xuân Thủy, Cầu Giấy, Hà Nội",
     "primary_sector": "LUAT_HANH_CHINH",
@@ -1171,7 +1171,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QSC",
     "official_name": "Trường Đại Học Công Nghệ Thông Tin - ĐHQG TPHCM",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "Khu phố 6, Linh Trung, TP. Thủ Đức, TP.HCM",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -1396,7 +1396,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QSK",
     "official_name": "Trường Đại học Kinh Tế Luật TPHCM (UEL)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "669 Quốc lộ 1, Linh Xuân, TP. Thủ Đức, TP.HCM",
     "primary_sector": "LUAT_HANH_CHINH",
@@ -1489,7 +1489,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHY",
     "official_name": "Trường Đại học Y Dược - ĐHQG Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Nhà Y1, 144 Xuân Thủy, Cầu Giấy, Hà Nội",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -1757,9 +1757,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [
-      "Tuyển thẳng Bộ GD&ĐT và Bộ Công an",
-      "Xét kết hợp chứng chỉ ngoại ngữ quốc tế và học bạ",
-      "Xét kết hợp điểm THPT và Bài thi đánh giá Bộ Công an"
+      "Phương thức 1: Tuyển thẳng theo quy chế Bộ GD&ĐT và Bộ Công an",
+      "Phương thức 2: Kết hợp chứng chỉ ngoại ngữ quốc tế với kết quả Bài thi đánh giá của Bộ Công an",
+      "Phương thức 3: Kết hợp điểm thi tốt nghiệp THPT với kết quả Bài thi đánh giá của Bộ Công an"
     ],
     "cutoff_2026_summary": "20,46-24,28",
     "cutoff_2025_summary": "21,74-25,21"
@@ -1767,7 +1767,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QSY",
     "official_name": "Khoa Y - ĐHQG TPHCM (ĐH KH Sức Khỏe)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "Khu đô thị ĐHQG TP.HCM, TP. Thủ Đức, TP.HCM",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -2891,7 +2891,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "NTT",
     "official_name": "Trường Đại Học Nguyễn Tất Thành",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "300A Nguyễn Tất Thành, Phường 13, Quận 4, TP.HCM",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3035,7 +3035,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DDT",
     "official_name": "Đại Học Duy Tân",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Đà Nẵng",
     "detailed_address_and_history": "254 Nguyễn Văn Linh, Thạc Gián, Thanh Khê, Đà Nẵng",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3054,7 +3054,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DNC",
     "official_name": "Trường Đại học Nam Cần Thơ",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Cần Thơ",
     "detailed_address_and_history": "168 Nguyễn Văn Cừ nối dài, An Bình, Ninh Kiều, Cần Thơ",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3072,7 +3072,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "HIU",
     "official_name": "Trường Đại Học Quốc Tế Hồng Bàng",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "215 Điện Biên Phủ, Phường 15, Bình Thạnh, TP.HCM",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3145,7 +3145,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DVL",
     "official_name": "Trường Đại Học Văn Lang",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "69/68 Đặng Thùy Trâm, Phường 13, Bình Thạnh, TP.HCM",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3539,7 +3539,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DKC",
     "official_name": "Trường Đại học Công Nghệ TPHCM (HUTECH)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "475A Điện Biên Phủ, Phường 25, Bình Thạnh, TP.HCM",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -3776,7 +3776,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "FPT",
     "official_name": "Trường Đại Học FPT",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Khu CNC Hòa Lạc, Km 29 Đại lộ Thăng Long, Thạch Thất, Hà Nội (và TP.HCM, Đà Nẵng, Cần Thơ, Quy Nhơn)",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -3814,7 +3814,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "UEF",
     "official_name": "Trường Đại Học Kinh Tế Tài Chính TPHCM",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "141-145 Điện Biên Phủ, Phường 15, Bình Thạnh, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4014,7 +4014,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "HSU",
     "official_name": "Trường Đại Học Hoa Sen",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "Số 8 Nguyễn Văn Tráng, Bến Thành, Quận 1, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -5278,7 +5278,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "RMU",
     "official_name": "Trường Đại Học Quốc Tế RMIT Việt Nam",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "702 Nguyễn Văn Linh, Tân Hưng, Quận 7, TP.HCM (và Tòa nhà Handi Resco, Hà Nội)",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -5293,20 +5293,20 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)"
   },
   {
-    "institution_code": "RHM",
-    "official_name": "Trường Đại Học Răng – Hàm – Mặt",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_code": "VIN",
+    "official_name": "Trường Đại Học VinUni",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
-    "detailed_address_and_history": "Số 40 Tràng Thi, Hoàn Kiếm, Hà Nội",
+    "detailed_address_and_history": "Khu đô thị Vinhomes Ocean Park, Gia Lâm, Hà Nội",
     "primary_sector": "Y_DUOC_SUC_KHOE",
-    "official_scheme_or_cutoff_url": "https://rhm.edu.vn",
+    "official_scheme_or_cutoff_url": "https://vinuni.edu.vn",
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Xét kết quả thi tốt nghiệp THPT (tham chiếu khối ngành Răng - Hàm - Mặt)",
-      "Xét tuyển kết hợp chứng chỉ ngoại ngữ (tham chiếu khối ngành)"
+      "Xét tuyển toàn diện hồ sơ năng lực & phỏng vấn cá nhân (A-Level, IB, SAT, học bạ THPT)",
+      "Xét kết hợp chứng chỉ tiếng Anh quốc tế (IELTS >= 6.5 hoặc tương đương)"
     ],
-    "cutoff_2026_summary": "21.50 – 26.50 đ (THPT)"
+    "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực & Phỏng vấn (học bổng 35%–100%)"
   },
   {
     "institution_code": "SKD",
@@ -5453,7 +5453,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "BUV",
     "official_name": "Trường Đại Học Anh Quốc Việt Nam (British University Vietnam)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hưng Yên",
     "detailed_address_and_history": "Khu đô thị Ecopark, Xuân Quan, Văn Giang, Hưng Yên",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -5524,6 +5524,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "cutoff_2025_summary": "18-24"
   }
 ];
+
 
 export const AUDITED_INSTITUTIONS_300: Institution[] = RAW_INSTITUTIONS_300.map(inst => ({
   ...inst,

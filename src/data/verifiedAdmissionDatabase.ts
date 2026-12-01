@@ -3458,7 +3458,7 @@ export const VERIFIED_UNIVERSITIES: VerifiedUniversity[] = [
         'RMU', 'BUV', 'FPT', 'DKC', 'VLU', 'DVL', 'HSU', 'UEF', 'DDT', 'NTT',
         'HIU', 'DDN', 'PKA', 'CMC', 'GDU', 'SIU', 'UMT', 'EIU', 'TTU', 'DNC',
         'DDU', 'DYD', 'VTT', 'DCL', 'DPC', 'ETU', 'DAD', 'DTD', 'DDB', 'TDD',
-        'DBD', 'THU', 'DCA', 'BMU', 'RHM', 'DTL', 'DTT', 'DMS', 'DPD', 'DQK',
+        'DBD', 'THU', 'DCA', 'BMU', 'VIN', 'DTL', 'DTT', 'DMS', 'DPD', 'DQK',
         'DHK', 'DHD', 'UKB', 'DLH', 'BVU', 'DTE', 'DVH', 'DQT', 'DPT', 'DVP',
         'DTB', 'NTU', 'CCM', 'DLA', 'DCQ', 'TBD', 'DHV', 'DVB', 'DHH', 'VJU',
         'LCDF', 'CIV', 'DSG', 'VGU', 'MIT', 'LNH', 'DPX', 'HPU', 'VHD', 'DDM', 'DVX', 'DDA'

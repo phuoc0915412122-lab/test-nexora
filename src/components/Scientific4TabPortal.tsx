@@ -13,7 +13,7 @@ import {
   type GeminiDiagnosisResponse,
   type GeneratedUniversityRecommendation
 } from '../services/geminiService';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Hexagon, WifiOff, RotateCcw } from 'lucide-react';
 import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
   MBTI_PROFILES_CATALOG,
@@ -284,6 +284,14 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     return null;
   });
   const [riasecMode, setRiasecMode] = useState<'survey' | 'sliders'>('survey');
+  const [riasecPartialProgress, setRiasecPartialProgress] = useState<{ answeredCount: number; totalCount: number; isComplete: boolean }>({
+    answeredCount: 0,
+    totalCount: 60,
+    isComplete: false
+  });
+  const [isOffline, setIsOffline] = useState<boolean>(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine === false : false
+  );
   const [showHollandPurposeInfo, setShowHollandPurposeInfo] = useState(false);
 
   const [careerInterests, setCareerInterests] = useState<string>(() => savedDossier?.careerInterests || '');
@@ -294,6 +302,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [showFiveStepGuide, setShowFiveStepGuide] = useState<boolean>(false);
   const [studentName, setStudentName] = useState<string>(() => savedDossier?.studentName || '');
   const [mbtiType, setMbtiType] = useState<string>(() => savedDossier?.mbtiType || '');
+  const [mbtiAxesDraft, setMbtiAxesDraft] = useState<[string, string, string, string]>(() => {
+    const initial = String(savedDossier?.mbtiType || '').trim();
+    return initial.length === 4 ? [initial[0], initial[1], initial[2], initial[3]] : ['', '', '', ''];
+  });
   const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('quiz');
   const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>(() => savedDossier?.mbtiQuizAnswers || {});
   const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(() => {
@@ -588,10 +600,23 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     return code || null;
   }, [riasecProfile, normalizedRiasecScores]);
 
-  // Tự do chuyển đổi giữa 3 vệ tinh tham số và trung tâm phân tích
+  // Theo dõi trạng thái mạng & đồng bộ bản nháp 4 trục MBTI (không mặc định giả 'ESFJ')
   useEffect(() => {
-    // Không khóa màn hình, cho phép người dùng tùy chọn thứ tự nạp dữ liệu
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, []);
+
+  useEffect(() => {
+    if (mbtiType.length === 4) {
+      setMbtiAxesDraft([mbtiType[0], mbtiType[1], mbtiType[2], mbtiType[3]]);
+    }
+  }, [mbtiType]);
 
   // Active Effective RIASEC Profile
   const effectiveRiasecProfile = useMemo(() => {
@@ -1044,7 +1069,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       sfx.playActionStart();
     } catch {}
 
-    // Launch DeepSeek Panorama classification in parallel with major diagnosis
+    // Launch DeepSeek Panorama asynchronously so core major diagnosis never blocks on Panorama latency
     const panoramaPromise = requestDeepSeekFullPanoramaReport({
       studentName,
       mbtiType,
@@ -1056,32 +1081,36 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       maxTuitionMln: maxTuition ?? 400,
       selectedRegions,
       chosenMajorName: currentMajor?.name
-    }).catch(() => null);
+    })
+      .then((enrichedPanorama) => {
+        if (enrichedPanorama) {
+          setPanoramaReport(enrichedPanorama);
+        }
+        return enrichedPanorama;
+      })
+      .catch(() => null)
+      .finally(() => {
+        setIsGeneratingPanorama(false);
+      });
 
     try {
-      const [res, enrichedPanorama] = await Promise.all([
-        requestGeminiDossierDiagnosis({
-          scores,
-          aptitudeScores,
-          careerInterests,
-          careerStrengths,
-          careerWeaknesses,
-          dominantRiasec: dominantRiasec || undefined,
-          riasec: riasecScores,
-          studentName,
-          mbtiType,
-          electiveSubjects,
-          gradebookSummary,
-          maxTuition,
-          selectedRegions,
-          personalQuestion: careerInterests || undefined
-        }),
-        panoramaPromise
-      ]);
-
-      if (enrichedPanorama) {
-        setPanoramaReport(enrichedPanorama);
-      }
+      const res = await requestGeminiDossierDiagnosis({
+        scores,
+        aptitudeScores,
+        careerInterests,
+        careerStrengths,
+        careerWeaknesses,
+        dominantRiasec: dominantRiasec || undefined,
+        riasec: riasecScores,
+        studentName,
+        mbtiType,
+        electiveSubjects,
+        gradebookSummary,
+        maxTuition,
+        selectedRegions,
+        personalQuestion: careerInterests || undefined
+      });
+      void panoramaPromise;
 
       if (res.success && res.diagnosis) {
         const usedRealAI = Boolean(
@@ -1161,10 +1190,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       }
     } catch (err: any) {
       console.error('Lỗi khi phân tích hồ sơ qua AI:', err);
+      setAnalysisError('Chưa thể kết nối dịch vụ AI lúc này. Bạn có thể bấm thử lại hoặc xem gợi ý từ CSDL chuẩn hóa bên dưới.');
       setHasAnalyzedMajor(true);
     } finally {
       setIsAnalyzingWithGemini(false);
-      setIsGeneratingPanorama(false);
     }
   };
 
@@ -2112,8 +2141,25 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       </button>
                     </div>
 
+                    {isOffline && (
+                      <div className="mx-auto max-w-lg rounded-xl border border-amber-500/40 bg-amber-950/25 px-3.5 py-2 text-xs text-amber-200 flex items-center justify-center gap-2">
+                        <WifiOff className="w-4 h-4 text-amber-400 shrink-0" />
+                        <span>Đang ngoại tuyến — hệ thống tự động đối chiếu bằng Cơ sở dữ liệu 300 trường &amp; O*NET cục bộ.</span>
+                      </div>
+                    )}
+
                     {analysisError && (
-                      <p className="text-xs text-amber-400 font-medium max-w-md mx-auto">{analysisError}</p>
+                      <div className="mx-auto max-w-lg rounded-xl border border-amber-500/40 bg-amber-950/25 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-center gap-2.5">
+                        <span className="font-medium">{analysisError}</span>
+                        <button
+                          type="button"
+                          onClick={handleRunGeminiAnalysis}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Thử chẩn đoán lại</span>
+                        </button>
+                      </div>
                     )}
 
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -2527,14 +2573,34 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           : 'bg-[#141923] text-slate-300 hover:text-white border border-slate-700'
                       }`}
                     >
-                      ⬡ Lục giác Holland kéo chọn nhanh (0 - 100đ)
+                      <Hexagon className="w-4 h-4 inline-block mr-1 -mt-0.5" />
+                      Lục giác Holland kéo chọn nhanh (0 - 100đ)
                     </button>
                   </div>
+
+                  {/* Trạng thái làm dở (Partial State) */}
+                  {riasecMode === 'survey' && riasecPartialProgress.answeredCount > 0 && !riasecPartialProgress.isComplete && (
+                    <div className="rounded-xl border border-cyan-500/30 bg-cyan-950/20 px-3.5 py-2.5 text-xs text-cyan-200 flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        Đang hoàn thành dở <strong>{riasecPartialProgress.answeredCount}/{riasecPartialProgress.totalCount}</strong> câu hỏi O*NET — hoàn tất đủ 60 câu để xác lập mật mã 3 chữ cái chuẩn.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setRiasecMode('sliders')}
+                        className="text-cyan-300 hover:text-white underline font-semibold cursor-pointer"
+                      >
+                        Hoặc kéo Lục giác nhanh →
+                      </button>
+                    </div>
+                  )}
 
                   {/* Chế độ 1: 60 câu trắc nghiệm */}
                   {riasecMode === 'survey' && (
                     <div className="space-y-3">
-                      <RiasecAssessment onProfileChange={handleRiasecSurveyProfileChange} />
+                      <RiasecAssessment
+                        onProfileChange={handleRiasecSurveyProfileChange}
+                        onProgressChange={setRiasecPartialProgress}
+                      />
                     </div>
                   )}
 
@@ -2649,7 +2715,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
                       <div className="flex items-center gap-2 bg-[#0A0D14] px-3.5 py-2 rounded-xl border border-amber-500/40">
                         <span className="text-xs font-mono text-slate-400">Kết quả MBTI:</span>
-                        <span className="text-base font-mono font-black text-amber-300">{mbtiType}</span>
+                        <span className="text-base font-mono font-black text-amber-300">
+                          {mbtiType || `${mbtiAxesDraft.filter(Boolean).length}/4 trục`}
+                        </span>
                       </div>
                     </div>
 
@@ -2692,14 +2760,34 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
                     {/* CHẾ ĐỘ 1: PHÂN BIỆT QUA 4 TRỤC ĐỐI CỰC */}
                     {mbtiInputMode === 'axes' && (
+                      <div className="space-y-3">
+                        {mbtiAxesDraft.filter(Boolean).length < 4 && (
+                          <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 px-3.5 py-2 text-xs text-amber-200 flex items-center justify-between gap-2">
+                            <span>
+                              Đã chọn <strong>{mbtiAxesDraft.filter(Boolean).length}/4</strong> trục tính cách — hãy chọn nốt các trục còn lại để xác lập mã MBTI hoàn chỉnh.
+                            </span>
+                            <span className="font-mono font-bold text-amber-300">
+                              {mbtiAxesDraft.map((ch) => ch || '_').join('')}
+                            </span>
+                          </div>
+                        )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {MBTI_DICHOTOMY_AXES.map((axis, idx) => {
-                          const currentLetter = mbtiType[idx] || axis.poleA.code;
+                          const currentLetter = mbtiAxesDraft[idx] || (mbtiType.length === 4 ? mbtiType[idx] : '');
                           const selectLetter = (letter: string) => {
-                            const chars = (mbtiType.length === 4 ? mbtiType : 'ESFJ').split('');
-                            chars[idx] = letter;
-                            const nextCode = chars.join('');
-                            setMbtiType(nextCode);
+                            const nextDraft: [string, string, string, string] = [
+                              mbtiAxesDraft[0] || (mbtiType.length === 4 ? mbtiType[0] : ''),
+                              mbtiAxesDraft[1] || (mbtiType.length === 4 ? mbtiType[1] : ''),
+                              mbtiAxesDraft[2] || (mbtiType.length === 4 ? mbtiType[2] : ''),
+                              mbtiAxesDraft[3] || (mbtiType.length === 4 ? mbtiType[3] : '')
+                            ];
+                            nextDraft[idx] = letter;
+                            setMbtiAxesDraft(nextDraft);
+                            if (nextDraft.every(Boolean)) {
+                              setMbtiType(nextDraft.join(''));
+                            } else {
+                              setMbtiType('');
+                            }
                             setPanoramaReport(null);
                             setHasAnalyzedMajor(false);
                           };
@@ -2736,12 +2824,20 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           );
                         })}
                       </div>
+                      </div>
                     )}
 
                     {/* CHẾ ĐỘ 2: BÀI KIỂM TRA 12 CÂU HỎI TÌNH HUỐNG */}
                     {mbtiInputMode === 'quiz' && (
                       <div className="space-y-3">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto pr-1">
+                        <div className="flex items-center justify-between text-xs text-slate-300 font-mono px-1">
+                          <span>Đã trả lời: <strong className="text-amber-300">{Object.keys(mbtiQuizAnswers).length}/12 câu</strong></span>
+                          <span>Cuộn khung dưới để trả lời đủ 12 tình huống</span>
+                        </div>
+                        <div
+                          data-lenis-prevent="true"
+                          className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[540px] overflow-y-auto overscroll-contain pr-1.5"
+                        >
                           {MBTI_ASSESSMENT_QUESTIONS_12.map((q) => {
                             const picked = mbtiQuizAnswers[q.id];
                             const choose = (choice: 'A' | 'B') => {
@@ -3548,7 +3644,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   setStudentName(e.target.value);
                   setPanoramaReport(null);
                 }}
-                placeholder="Ví dụ: Diệp Trọng Khang"
+                placeholder="Ví dụ: Nguyễn Minh Anh"
                 className="w-56 h-10 rounded-xl bg-[#141923] border border-cyan-500/40 px-3 text-sm font-bold text-white focus:outline-none focus:border-cyan-400"
               />
             </label>
@@ -3871,9 +3967,29 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   )}
                   </>
                 ) : (
-                  <p className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-sm text-amber-100">
-                    Chưa tìm thấy trường phù hợp trong bộ lọc/khu vực đã chọn. Vui lòng thử chọn "Tất cả" hoặc đổi sang "Cả nước".
-                  </p>
+                  <div className="rounded-xl border border-amber-500/35 bg-amber-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-sm text-amber-100 space-y-1">
+                      <p className="font-bold text-amber-300">
+                        Chưa tìm thấy trường phù hợp trong bộ lọc khu vực / mức học phí hiện tại.
+                      </p>
+                      <p className="text-xs text-slate-300">
+                        Hãy đặt lại bộ lọc về Cả nước &amp; Tất cả mức học phí để xem đầy đủ danh sách trường xét tuyển.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx.playUiSelect();
+                        setTargetRegionFilter('ALL');
+                        setSelectedRegions(['BAC', 'TRUNG', 'NAM', 'DBSCL']);
+                        setMaxTuition(400);
+                      }}
+                      className="shrink-0 min-h-[40px] px-4 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-xs font-bold text-amber-200 cursor-pointer flex items-center gap-1.5"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Đặt lại bộ lọc khu vực &amp; học phí</span>
+                    </button>
+                  </div>
                 )}
               </div>
               );

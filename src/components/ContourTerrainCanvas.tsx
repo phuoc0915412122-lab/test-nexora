@@ -35,9 +35,22 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
     if (!ctx) return;
 
+    const isMobileViewport = () => width < 640;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let needsRender = true;
+    let lastActivityAt = performance.now();
+
+    const markActive = () => {
+      needsRender = true;
+      lastActivityAt = performance.now();
+    };
 
     const resize = () => {
       if (isFullPage) {
@@ -49,7 +62,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         height = parent?.clientHeight || window.innerHeight;
       }
 
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = width < 640 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -65,6 +78,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         mouseRef.current.x = mouseRef.current.targetX;
         mouseRef.current.y = mouseRef.current.targetY;
       }
+      markActive();
     };
 
     resize();
@@ -84,6 +98,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         mouseRef.current.targetX = clientX;
         mouseRef.current.targetY = clientY;
         mouseRef.current.isHovered = true;
+        markActive();
       }
     };
 
@@ -91,11 +106,13 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       mouseRef.current.isHovered = false;
       mouseRef.current.targetX = Math.round(width * 0.36);
       mouseRef.current.targetY = Math.round(height * 0.24);
+      markActive();
     };
 
     const handleNativeScroll = () => {
       if (!(window as any).__lenis) {
         scrollRef.current = window.scrollY || window.pageYOffset || 0;
+        markActive();
       }
     };
 
@@ -103,38 +120,73 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     const handleLenisScroll = (e: any) => {
       if (typeof e?.scroll === 'number') {
         scrollRef.current = e.scroll;
+        markActive();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        markActive();
       }
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     window.addEventListener('scroll', handleNativeScroll, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     if (lenis && typeof lenis.on === 'function') {
       lenis.on('scroll', handleLenisScroll);
     }
 
-    // 28 contour levels spanning 0.12 -> 1.15 matching nexora-taupe-delta.vercel.app
-    const numLevels = 28;
+    // 28 contour levels on desktop, 12 on mobile for battery & frame stability
+    const desktopLevels = 28;
+    const mobileLevels = 12;
     const minLevel = 0.12;
     const maxLevel = 1.15;
-    const levels: number[] = new Array(numLevels);
-    for (let i = 0; i < numLevels; i++) {
-      levels[i] = minLevel + (i / (numLevels - 1)) * (maxLevel - minLevel);
-    }
+    const buildLevels = (count: number) => {
+      const arr: number[] = new Array(count);
+      for (let i = 0; i < count; i++) {
+        arr[i] = minLevel + (i / (count - 1)) * (maxLevel - minLevel);
+      }
+      return arr;
+    };
 
-    const STEP = 14;
     let time = 0;
     let lastWidth = 0;
     let lastHeight = 0;
+    let lastStep = 0;
     let grid = new Float32Array(0);
+    let lastDrawTimestamp = 0;
 
-    const render = () => {
-      time += 0.005;
+    const render = (now = performance.now()) => {
+      if (document.hidden) {
+        animFrameId.current = requestAnimationFrame(render);
+        return;
+      }
 
       const dx = mouseRef.current.targetX - mouseRef.current.x;
       const dy = mouseRef.current.targetY - mouseRef.current.y;
+      const isSettled = Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25;
+      const isIdle = !needsRender && isSettled && now - lastActivityAt > 1500;
+
+      // Throttle to ~30fps when smoothly decaying, pause contour updates when idle
+      if (isIdle || (now - lastDrawTimestamp < 32 && lastDrawTimestamp > 0)) {
+        if (!prefersReducedMotion) {
+          animFrameId.current = requestAnimationFrame(render);
+        }
+        return;
+      }
+      lastDrawTimestamp = now;
+      needsRender = false;
+      time += prefersReducedMotion ? 0 : 0.005;
+
       mouseRef.current.x += dx * 0.08;
       mouseRef.current.y += dy * 0.08;
+
+      const mobile = isMobileViewport();
+      const STEP = mobile ? 22 : 14;
+      const numLevels = mobile ? mobileLevels : desktopLevels;
+      const levels = buildLevels(numLevels);
 
       const curX = mouseRef.current.x;
       const curY = mouseRef.current.y;
@@ -143,7 +195,9 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       ctx.clearRect(0, 0, width, height);
 
       if (width <= 0 || height <= 0) {
-        animFrameId.current = requestAnimationFrame(render);
+        if (!prefersReducedMotion) {
+          animFrameId.current = requestAnimationFrame(render);
+        }
         return;
       }
 
@@ -179,10 +233,11 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       const cols = Math.ceil(width / STEP) + 1;
       const rows = Math.ceil(height / STEP) + 1;
       const totalCells = cols * rows;
-      if (lastWidth !== width || lastHeight !== height || grid.length !== totalCells) {
+      if (lastWidth !== width || lastHeight !== height || lastStep !== STEP || grid.length !== totalCells) {
         grid = new Float32Array(totalCells);
         lastWidth = width;
         lastHeight = height;
+        lastStep = STEP;
       }
 
       const peak1BaseX = width * 0.28;
@@ -379,45 +434,49 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       ctx.lineWidth = 1.35;
       ctx.stroke(pathSummit);
 
-      // 4. Minimalist Technical HUD Coordinate Crosshairs matching nexora-taupe-delta
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-      ctx.lineWidth = 0.75;
-      ctx.beginPath();
-      ctx.moveTo(0, curY);
-      ctx.lineTo(width, curY);
-      ctx.moveTo(curX, 0);
-      ctx.lineTo(curX, height);
-      ctx.stroke();
+      // 4. Minimalist Technical HUD Coordinate Crosshairs (hidden on narrow mobile viewports)
+      if (!mobile && !prefersReducedMotion) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(0, curY);
+        ctx.lineTo(width, curY);
+        ctx.moveTo(curX, 0);
+        ctx.lineTo(curX, height);
+        ctx.stroke();
 
-      const tickSpacing = 96;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-      ctx.beginPath();
-      for (let tx = 0; tx < width; tx += tickSpacing) {
-        if (Math.abs(tx - curX) > 12) {
-          ctx.moveTo(tx, curY - 2);
-          ctx.lineTo(tx, curY + 2);
+        const tickSpacing = 96;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.beginPath();
+        for (let tx = 0; tx < width; tx += tickSpacing) {
+          if (Math.abs(tx - curX) > 12) {
+            ctx.moveTo(tx, curY - 2);
+            ctx.lineTo(tx, curY + 2);
+          }
         }
-      }
-      for (let ty = 0; ty < height; ty += tickSpacing) {
-        if (Math.abs(ty - curY) > 12) {
-          ctx.moveTo(curX - 2, ty);
-          ctx.lineTo(curX + 2, ty);
+        for (let ty = 0; ty < height; ty += tickSpacing) {
+          if (Math.abs(ty - curY) > 12) {
+            ctx.moveTo(curX - 2, ty);
+            ctx.lineTo(curX + 2, ty);
+          }
         }
+        ctx.stroke();
+
+        // 7x7 square coordinate marker & minimal floating coordinate readout
+        ctx.fillStyle = '#818CF8';
+        ctx.fillRect(curX - 3.5, curY - 3.5, 7, 7);
+
+        const xStr = String(Math.max(0, Math.round(curX))).padStart(4, '0');
+        const yStr = String(Math.max(0, Math.round(curY))).padStart(4, '0');
+        ctx.font = '10px "Space Mono", ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(228, 228, 231, 0.88)';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`X ${xStr} · Y ${yStr}`, curX + 10, curY + 14);
       }
-      ctx.stroke();
 
-      // 7x7 square coordinate marker & minimal floating coordinate readout
-      ctx.fillStyle = '#818CF8';
-      ctx.fillRect(curX - 3.5, curY - 3.5, 7, 7);
-
-      const xStr = String(Math.max(0, Math.round(curX))).padStart(4, '0');
-      const yStr = String(Math.max(0, Math.round(curY))).padStart(4, '0');
-      ctx.font = '10px "Space Mono", ui-monospace, monospace';
-      ctx.fillStyle = 'rgba(228, 228, 231, 0.88)';
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillText(`X ${xStr} · Y ${yStr}`, curX + 10, curY + 14);
-
-      animFrameId.current = requestAnimationFrame(render);
+      if (!prefersReducedMotion) {
+        animFrameId.current = requestAnimationFrame(render);
+      }
     };
 
     render();
@@ -427,6 +486,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       window.removeEventListener('scroll', handleNativeScroll);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (lenis && typeof lenis.off === 'function') {
         lenis.off('scroll', handleLenisScroll);
       }

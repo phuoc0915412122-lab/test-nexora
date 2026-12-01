@@ -286,10 +286,10 @@ const INSTITUTION_TUITION_OVERRIDES_MLN: Record<string, number> = {
   // Public / Autonomous university verified midpoints (prevents flat ~29tr across distinct campuses)
   QHI: 37,
   QSC: 36,
-  BKA: 31,
+  BKA: 34,
   QSB: 33,
   BVH: 32,
-  KHA: 29,
+  KHA: 24,
   NTH: 30,
   KSA: 37,
   UEH: 37,
@@ -307,7 +307,8 @@ const INSTITUTION_TUITION_OVERRIDES_MLN: Record<string, number> = {
   DKS: 21,
   DLS: 21,
   DAV: 39,
-  HMU: 39,
+  YHB: 42,
+  HMU: 42,
   YDS: 52,
 };
 
@@ -370,6 +371,21 @@ export function estimateSchoolProgramTuitionMln(
   const isPedagogy = isPedagogyMajorOrRecord(resolvedCode, majorName);
   if (isPedagogy) return 0;
   if (inst?.primary_sector === 'CONG_AN_QUAN_DOI' || resolvedCode.startsWith('786') || code === 'ZNH') return 0;
+
+  const nmNorm = normalizeName(majorName || '');
+  if (code === 'YHB' || code === 'HMU') {
+    if (nmNorm.includes('rang ham mat')) return 80;
+    if (nmNorm.includes('y khoa')) return 62.2;
+    if (nmNorm.includes('cong tac xa hoi') || nmNorm.includes('tam ly hoc') || nmNorm.includes('y te cong cong')) return 19.1;
+    if (nmNorm.includes('dieu duong') || nmNorm.includes('ho sinh') || nmNorm.includes('dinh duong')) return 31;
+    return 42;
+  }
+  if (code === 'BKA' && (nmNorm.includes('ke toan') || nmNorm.includes('tien tien') || nmNorm.includes('elitech') || nmNorm.includes('tieng anh'))) {
+    return 55;
+  }
+  if (code === 'QSB' && (nmNorm.includes('tien tien') || nmNorm.includes('tieng anh') || nmNorm.includes('nhat'))) {
+    return 84;
+  }
 
   if (typeof INSTITUTION_TUITION_OVERRIDES_MLN[code] === 'number') {
     return INSTITUTION_TUITION_OVERRIDES_MLN[code];

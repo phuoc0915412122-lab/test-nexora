@@ -1015,7 +1015,7 @@ function getSectorTemplate(sector: SectorGroup, school: Institution, policy?: In
 
   const baseDesc = isPrivate
     ? 'Thu học phí theo từng học kỳ căn cứ số tín chỉ đăng ký (phổ biến 28–65 triệu/năm, tức ~14–32,5 triệu/kỳ chuẩn).'
-    : 'Thu theo 2 học kỳ chính/năm (15–18 tín chỉ/kỳ) theo lộ trình Nghị định 81 & 97/2023/NĐ-CP (~16–35 triệu/năm, tức ~8–17,5 triệu/kỳ hệ chuẩn).';
+    : 'Thu theo 2 học kỳ chính/năm (15–18 tín chỉ/kỳ) theo khung Nghị định 238/2025/NĐ-CP (~16–35 triệu/năm, tức ~8–17,5 triệu/kỳ hệ chuẩn).';
 
   return {
     summaryBanner: `Môi trường học thuật năng động tại ${province}, cân bằng giữa lý thuyết nền tảng, thảo luận tình huống thực tế và mạng lưới CLB sinh viên.`,
@@ -1130,6 +1130,9 @@ function getChallengeNoteForMajor(majorName: string, sector: SectorGroup): strin
   if (lower.includes('kiến trúc') || lower.includes('thiết kế') || lower.includes('mỹ thuật')) {
     return 'Đồ án studio thức đêm, chấm bảo vệ bản vẽ/mô hình';
   }
+  if (lower.includes('kế toán') || lower.includes('kiểm toán') || lower.includes('quản trị') || lower.includes('kinh tế') || lower.includes('tài chính')) {
+    return 'Thuyết trình nhóm case study, chuẩn ngoại ngữ & phân tích tài chính';
+  }
   if (sector === 'KY_THUAT_CONG_NGHE') return 'Toán–Lý đại cương nặng, đồ án thiết kế & thực hành xưởng';
   if (sector === 'KINH_TE_QUAN_TRI') return 'Thuyết trình nhóm case study & chuẩn ngoại ngữ';
   return 'Đánh giá quá trình + thi cuối kỳ tín chỉ & chuẩn đầu ra';
@@ -1188,7 +1191,7 @@ export function buildPerMajorSemesterTuitionRows(
 
     rows.push({
       programKey,
-      majorCode: rec.program_id || '—',
+      majorCode: String(rec.program_id || '—').replace(new RegExp(`^${code}_+`), ''),
       majorName: cleanName || rec.audited_major_name,
       programTrack: getProgramTrackLabel(cleanName, school.primary_sector),
       annualMln,

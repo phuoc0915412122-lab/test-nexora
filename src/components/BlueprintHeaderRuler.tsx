@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { sfx } from '../services/soundEffects';
 import { useTheme } from '../context/ThemeContext';
-import { Bookmark, RefreshCw, KeyRound, Eye, EyeOff, CheckCircle2, X, Volume2, VolumeX, Loader2, Search, Settings2 } from 'lucide-react';
+import { Bookmark, RefreshCw, KeyRound, Eye, EyeOff, CheckCircle2, X, Volume2, VolumeX, Loader2, Search, Settings2, Compass, Layers, Building2, Calendar, TrendingUp } from 'lucide-react';
 import { SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
 import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
@@ -203,6 +203,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   };
 
   return (
+    <>
     <header className="w-full max-w-full overflow-x-clip bg-[#07080B]/95 border-b border-[#262630]/80 backdrop-blur-md sticky top-0 z-50 text-[11px] font-mono select-none">
       {/* Precision Scroll Tick Ruler Bar (clean, zero overlapping badge) */}
       <div className="relative w-full h-1 sm:h-1.5 border-b border-[#1c1d22]/80 overflow-hidden hidden sm:flex items-end bg-[#07080B]">
@@ -271,8 +272,8 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
           </button>
         </div>
 
-        {/* Center: Consolidated Nav Tabs */}
-        <div className="flex items-center gap-0.5 sm:gap-1 lg:gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+        {/* Center: Consolidated Nav Tabs (Desktop/Tablet; Mobile uses fixed bottom dock >= 48px) */}
+        <div className="hidden sm:flex items-center gap-0.5 sm:gap-1 lg:gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
           {[
             { id: 'home', num: '01', full: 'Cố Vấn & Tuyển Sinh', short: 'Cố Vấn' },
             { id: 'to-hop', num: '02', full: 'Tra Cứu Tổ Hợp', short: 'Tổ Hợp' },
@@ -416,14 +417,14 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             }}
             aria-label="Cấu hình khóa AI cá nhân"
             title="Cấu hình DeepSeek / Gemini / Groq API Key cá nhân"
-            className={`relative flex items-center gap-1 px-2 h-7 rounded-full border text-[10px] font-mono transition-colors cursor-pointer shrink-0 ${
+            className={`relative flex items-center gap-1 px-2.5 h-8 sm:h-7 rounded-full border text-[10px] font-mono transition-colors cursor-pointer shrink-0 ${
               isAiKeyBarOpen
                 ? 'bg-[#2563EB] border-[#3B82F6] text-white'
                 : 'border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-slate-200 hover:text-white'
             }`}
           >
             <Settings2 className="w-3.5 h-3.5 text-[#60A5FA]" />
-            <span className="hidden xl:inline">Cài đặt AI</span>
+            <span className="hidden xl:inline">Kết nối AI</span>
             {(connectedProviders.deepseek || connectedProviders.gemini || connectedProviders.groq) && (
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Đã kết nối khóa AI cá nhân" />
             )}
@@ -557,5 +558,42 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
       </div>
       )}
     </header>
+
+    {/* Mobile Fixed Bottom Dock (>= 48px touch targets) */}
+    <nav
+      aria-label="Điều hướng chính trên di động"
+      className="sm:hidden fixed bottom-0 inset-x-0 z-50 bg-[#07080B]/95 border-t border-[#262630] backdrop-blur-md grid grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)]"
+    >
+      {[
+        { id: 'home', label: 'Cố vấn', Icon: Compass },
+        { id: 'to-hop', label: 'Tổ hợp', Icon: Layers },
+        { id: 'truong', label: '300 Trường', Icon: Building2 },
+        { id: 'lich-thi', label: 'Lịch thi', Icon: Calendar },
+        { id: 'thi-truong', label: 'Lao động', Icon: TrendingUp }
+      ].map(({ id, label, Icon }) => {
+        const isActive =
+          currentTab === id ||
+          (id === 'to-hop' && (currentTab === 'to-hop-detail' || currentTab === 'to-hop')) ||
+          (id === 'truong' && (currentTab === 'truong-detail' || currentTab === 'truong'));
+        return (
+          <button
+            key={`mobile-tab-${id}`}
+            type="button"
+            onClick={() => {
+              sfx.playUiSelect();
+              onNavigate?.(id);
+            }}
+            aria-current={isActive ? 'page' : undefined}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              isActive ? 'text-[#60A5FA] font-bold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Icon className={`w-4 h-4 ${isActive ? 'text-[#60A5FA]' : 'text-slate-400'}`} />
+            <span className="truncate max-w-full">{label}</span>
+          </button>
+        );
+      })}
+    </nav>
+    </>
   );
 };

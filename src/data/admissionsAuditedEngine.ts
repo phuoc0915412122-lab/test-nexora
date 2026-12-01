@@ -11,6 +11,8 @@
 export type InstitutionStatus = 
   | 'ACTIVE_INDEPENDENT' 
   | 'BRANCH_CAMPUS' 
+  | 'PRIVATE'
+  | 'VNU_MEMBER'
   | 'MERGED_HISTORICAL' 
   | 'MERGED_RESTRUCTURED'
   | 'DUPLICATE_CODE' 

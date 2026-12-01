@@ -1045,6 +1045,28 @@ export function executeAdmissionsCalculation(
       break;
     }
 
+    case 'F07_MATH_DOUBLE_30': {
+      nativeScale = 'THANG_30';
+      scaleMax = 30;
+      const m2Val = resolvedCombo.sub2.name.toLowerCase().includes('toán') ? phys : m2;
+      const m3Val = resolvedCombo.sub3.name.toLowerCase().includes('toán') ? (chem || eng) : m3;
+      rawScore = Math.round(((math * 2 + m2Val + m3Val) * 0.75) * 100) / 100;
+      notes.push('Môn Toán nhân đôi [(Toán × 2 + Môn 2 + Môn 3) × 3/4] quy về thang 30.');
+      break;
+    }
+
+    case 'F05_IELTS_COMBO_30': {
+      nativeScale = 'THANG_30';
+      scaleMax = 30;
+      const convertedEng = (input.ieltsScore && input.ieltsScore > 0 && ieltsConv.convertedScore10) ? ieltsConv.convertedScore10 : eng;
+      rawScore = Math.round(((math || m1) + (phys || lit || m2) + convertedEng) * 100) / 100;
+      if (input.ieltsScore && input.ieltsScore >= 5.0 && ieltsConv.convertedScore10) {
+        isCcnnBonusLocked = true;
+        notes.push(`Quy đổi IELTS ${input.ieltsScore} → ${ieltsConv.convertedScore10}/10 thay điểm Tiếng Anh (khóa cộng trùng CCNN theo TT 06).`);
+      }
+      break;
+    }
+
     // -------------------------------------------------------------------------
     // F03: Tổ hợp K01 BKA
     // -------------------------------------------------------------------------
@@ -1071,6 +1093,7 @@ export function executeAdmissionsCalculation(
     // -------------------------------------------------------------------------
     // F05: Thang 40 môn chính nhân 2 không chia 4/3
     // -------------------------------------------------------------------------
+    case 'F02_THANG_40':
     case 'F05_THPT_W2_40': {
       nativeScale = 'THANG_40';
       scaleMax = 40;
@@ -1323,10 +1346,12 @@ export function executeAdmissionsCalculation(
     // -------------------------------------------------------------------------
     // F25: BKA TSA Thang 100
     // -------------------------------------------------------------------------
+    case 'F11_TSA_100':
     case 'F25_BKA_TSA_100': {
       nativeScale = 'THANG_100';
       scaleMax = 100;
       rawScore = input.tsaBka100 || 80.0;
+      notes.push('Điểm Đánh giá Tư duy (TSA) thang 100.');
       break;
     }
 
@@ -1485,6 +1510,13 @@ export function executeAdmissionsCalculation(
   if (isCcnnBonusLocked) {
     // Không cộng điểm thưởng CCNN nếu đã quy đổi môn: đặt bonus_ccnn = 0
     bonusRaw = 0;
+  } else if ((input.ieltsScore || 0) >= 5.0 && bonusRaw === 0 && ieltsConv.bonus30 > 0) {
+    bonusRaw = scaleMax === 100
+      ? Math.round((ieltsConv.bonus30 * 100 / 30) * 100) / 100
+      : scaleMax === 40
+        ? Math.round((ieltsConv.bonus30 * 40 / 30) * 100) / 100
+        : ieltsConv.bonus30;
+    notes.push(`Tự động cộng điểm khuyến khích IELTS ${input.ieltsScore}: +${bonusRaw}đ theo thang ${scaleMax}.`);
   }
   const bonusEffectiveRaw = calculateEffectiveBonus(bonusRaw, rawScore, scaleMax);
 

@@ -412,8 +412,6 @@ Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ 
       updated.targetJob = 'Luật sư / Chuyên viên pháp lý';
     } else if (norm.includes('nha thiet ke') || norm.includes('designer')) {
       updated.targetJob = 'Nhà thiết kế sáng tạo / UI-UX';
-    } else if (updated.currentStep >= 3 && !isCommandPrompt && userText.trim().length > 4 && !comboMatches.length && !matchScore) {
-      updated.targetJob = userText.trim().slice(0, 80);
     }
 
     // 6. RECORD STRENGTHS (chỉ lưu nội dung thực chất về sở thích/thế mạnh, bỏ câu lệnh):
@@ -761,10 +759,10 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
             <button
               onClick={() => setShowKeyConfig(!showKeyConfig)}
               className="px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 transition-colors cursor-pointer border bg-slate-800 text-slate-300 hover:text-white border-slate-700 hover:border-slate-600"
-              title="Tùy chọn cấu hình AI"
+              title="Tùy chọn kết nối AI"
             >
               <Sliders className="w-3.5 h-3.5 text-blue-400" />
-              <span className="hidden sm:inline font-mono text-slate-300">Cấu hình AI</span>
+              <span className="hidden sm:inline font-mono text-slate-300">Kết nối AI</span>
             </button>
 
             <button

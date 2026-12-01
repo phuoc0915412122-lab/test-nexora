@@ -739,7 +739,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                       className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
                     >
                       <option value="KV1">KV1 (+0.75đ)</option>
-                      <option value="KV2_NT">KV2-NT (+0.50đ)</option>
+                      <option value="KV2-NT">KV2-NT (+0.50đ)</option>
                       <option value="KV2">KV2 (+0.25đ)</option>
                       <option value="KV3">KV3 (0.00đ)</option>
                     </select>
