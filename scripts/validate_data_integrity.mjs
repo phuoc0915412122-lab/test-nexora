@@ -692,6 +692,96 @@ try {
     if (passedMatrix === matrixCases.length) {
       ok(`Section 10 automated QA matrix: ALL ${passedMatrix}/${matrixCases.length} cases (TC-001..TC-201) PASSED 8 Assertion Gates`);
     }
+
+    // 11. QA #74 Regression Guards (ERR-01..ERR-15)
+    const guideBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/data/admissionsApplicationGuides.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const guideMod = await import('data:text/javascript;base64,' + Buffer.from(guideBundle.outputFiles[0].text).toString('base64'));
+    for (const vnuCode of ['QST', 'QSB', 'QSC', 'QHI', 'QHT']) {
+      const g = guideMod.buildSchoolApplicationGuide(instMap.get(vnuCode));
+      if (/quân đội/i.test(g.specialSectorTag)) {
+        fail(`ERR-01 regression: civilian VNU school ${vnuCode} flagged as ${g.specialSectorTag}`);
+      }
+    }
+    const yqhGuide = guideMod.buildSchoolApplicationGuide(instMap.get('YQH'));
+    if (!/quân đội/i.test(yqhGuide.specialSectorTag)) {
+      fail(`ERR-01 regression: military academy YQH lost Military tag (${yqhGuide.specialSectorTag})`);
+    }
+    if (!yqhGuide.requiredDocuments.some((d) => d.includes(String(guideMod.ACTIVE_ADMISSIONS_YEAR))) || yqhGuide.requiredDocuments.some((d) => d.includes('THPT 2026'))) {
+      fail(`ERR-13 regression: guide documents still hardcode THPT 2026: ${JSON.stringify(yqhGuide.requiredDocuments)}`);
+    } else {
+      ok(`ERR-01 & ERR-13 checks pass: QST..QHT civilian, YQH Military, docs target ${guideMod.ACTIVE_ADMISSIONS_YEAR}`);
+    }
+
+    if (tctCnttTuition < 15 || tctCnttTuition > 23) {
+      fail(`ERR-05 regression: TCT non-pedagogy tuition expected 15-23tr, got ${tctCnttTuition}`);
+    }
+    const autoTuitions = ['BKA', 'SPK', 'DCN', 'GHA'].map((c) => mod.estimateSchoolProgramTuitionMln(instMap.get(c), '7520130', 'Công nghệ kỹ thuật ô tô'));
+    if (new Set(autoTuitions).size < 3) {
+      fail(`ERR-05 regression: Ô tô school tuitions collapsed to uniform values: ${JSON.stringify(autoTuitions)}`);
+    } else {
+      ok(`ERR-02 & ERR-05 checks pass: BUV=${buvTuition}tr, TCT CNTT=${tctCnttTuition}tr, Ô tô tuitions=${JSON.stringify(autoTuitions)}`);
+    }
+
+    const mathEntry = mod.CAREER_CATALOG.find((c) => c.codeTT09 === '7460101');
+    if (!mathEntry || !/toán học/i.test(mathEntry.name)) {
+      fail(`ERR-03 regression: 7460101 Toán học missing from CAREER_CATALOG`);
+    }
+    const dupComboEntry = mod.CAREER_CATALOG.find((c) => new Set(c.admissionsCombos || []).size !== (c.admissionsCombos || []).length);
+    if (dupComboEntry) {
+      fail(`ERR-08 regression: duplicate admissionsCombos in ${dupComboEntry.codeTT09}: ${JSON.stringify(dupComboEntry.admissionsCombos)}`);
+    } else {
+      ok(`ERR-03 & ERR-08 checks pass: 7460101 present & 100% CAREER_CATALOG entries have deduped combos`);
+    }
+
+    const prospectBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/services/careerProspectsService.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const prospectMod = await import('data:text/javascript;base64,' + Buffer.from(prospectBundle.outputFiles[0].text).toString('base64'));
+    const mathProspect = prospectMod.resolveAuditedCareerProspects('Toán học', 'QST');
+    const mathText = [mathProspect.sectorTitle, ...mathProspect.directlyRelatedJobs, mathProspect.prospectSummary].join(' ');
+    if (/vật liệu|R&D Materials|sư phạm/i.test(mathText)) {
+      fail(`ERR-03 regression: Toán học prospects leaked Materials/Pedagogy text: ${mathText}`);
+    }
+    const csJobs = prospectMod.resolveAuditedCareerProspects('Khoa học máy tính', 'BKA').directlyRelatedJobs.join('|');
+    const seJobs = prospectMod.resolveAuditedCareerProspects('Kỹ thuật phần mềm', 'QSC').directlyRelatedJobs.join('|');
+    const aiJobs = prospectMod.resolveAuditedCareerProspects('Trí tuệ nhân tạo', 'QHI').directlyRelatedJobs.join('|');
+    if (csJobs === seJobs || seJobs === aiJobs || csJobs === aiJobs) {
+      fail(`ERR-06 regression: CNTT branch job profiles are still identical`);
+    } else {
+      ok('ERR-03 & ERR-06 checks pass: Toán học uses Quant/Actuary jobs; CNTT sub-majors have distinct career profiles');
+    }
+
+    const cnttRecords = mod.getMajorAdmissionRecords('7480201');
+    if (!cnttRecords.some((r) => r.institution_code === 'BKA')) {
+      fail('ERR-09 regression: BKA missing from 7480201 CNTT records');
+    } else {
+      ok('ERR-09 check passes: BKA mapped into 7480201 CNTT recommendations');
+    }
+
+    if (instMap.get('SPK')?.official_scheme_or_cutoff_url !== 'https://hcmute.edu.vn/') {
+      fail(`ERR-11 regression: SPK URL is ${instMap.get('SPK')?.official_scheme_or_cutoff_url}`);
+    } else {
+      ok('ERR-11 check passes: SPK uses reliable https://hcmute.edu.vn/');
+    }
+
+    const emptyStrRep = buildPanorama({ studentName: 'T', mbtiType: 'INTJ', riasecScores: { R: 30, I: 85, A: 20, S: 40, E: 35, C: 55 }, careerInterests: 'Toán học', careerStrengths: '', careerWeaknesses: '', gradebookSummary: fakeGradebook, maxTuitionMln: 40, selectedRegions: ['NAM'], chosenMajorName: 'Toán học', chosenComboCode: 'A00', chosenScore: 27 });
+    if (/Chờ cập nhật thế mạnh học tập|Chưa ghi nhận rào cản cụ thể/.test(emptyStrRep.identitySection.synthesisInsight)) {
+      fail(`ERR-13 regression: synthesisInsight leaked placeholder text: ${emptyStrRep.identitySection.synthesisInsight}`);
+    } else {
+      ok('ERR-13 check passes: empty strengths/weaknesses never leak technical placeholder into synthesisInsight');
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

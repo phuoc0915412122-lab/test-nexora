@@ -512,29 +512,112 @@ export function resolveAuditedCareerProspects(
     norm.includes('vien tham') ||
     norm.includes('trac dia')
   ) {
-    const isAiData = norm.includes('tri tue nhan tao') || norm.includes('du lieu') || /\bai\b/.test(norm);
-    const isSec = norm.includes('an toan') || norm.includes('an ninh mang');
-    const fresherSalary = isAiData
+    const isData = norm.includes('khoa hoc du lieu') || norm.includes('du lieu');
+    const isAi = (norm.includes('tri tue nhan tao') || /\bai\b/.test(norm)) && !isData;
+    const isSec = norm.includes('an toan') || norm.includes('an ninh mang') || norm.includes('mang may tinh') || norm.includes('truyen thong du lieu');
+    const isSoftEng = norm.includes('ky thuat phan mem') || norm.includes('phan mem');
+    const isCS = norm.includes('khoa hoc may tinh');
+    const fresherSalary = (isAi || isData)
       ? '16 – 27 triệu/tháng'
       : isSec
         ? '15 – 25 triệu/tháng'
-        : norm.includes('phan mem')
-          ? '14 – 23 triệu/tháng'
+        : isSoftEng || isCS
+          ? '14 – 24 triệu/tháng'
           : '13 – 21 triệu/tháng';
+
+    const jobsByBranch = isAi
+      ? [
+          'Kỹ sư Trí tuệ nhân tạo & AI Tạo sinh (AI / GenAI Engineer)',
+          'Kỹ sư Học máy & Học sâu (Machine Learning / Deep Learning Engineer)',
+          'Kỹ sư Thị giác máy tính & Xử lý ngôn ngữ tự nhiên (CV / NLP Engineer)',
+          'Nhà nghiên cứu & Tối ưu mô hình AI ứng dụng (Applied AI Scientist)'
+        ]
+      : isData
+        ? [
+            'Nhà khoa học Dữ liệu & Phân tích dự báo (Data Scientist)',
+            'Kỹ sư Đường ống & Nền tảng Dữ liệu lớn (Data Engineer)',
+            'Chuyên viên Phân tích Kinh doanh & Dữ liệu (BI / Analytics Specialist)',
+            'Kiến trúc sư Kho dữ liệu & Mô hình phân tích (Data Architect)'
+          ]
+        : isSoftEng
+          ? [
+              'Kỹ sư Phát triển Phần mềm (Fullstack / Backend / Mobile Engineer)',
+              'Kiến trúc sư Phần mềm & Hệ thống phân tán (Software Architect)',
+              'Kỹ sư Đảm bảo Chất lượng & Kiểm thử tự động (QA / SDET Engineer)',
+              'Quản lý Kỹ thuật Sản phẩm Phần mềm (Technical Product Lead)'
+            ]
+          : isCS
+            ? [
+                'Kỹ sư Thuật toán & Hệ thống Cốt lõi (Systems / Algorithms Engineer)',
+                'Nhà nghiên cứu Khoa học Máy tính & Tính toán hiệu năng cao',
+                'Kỹ sư Biên dịch, Đồ họa máy tính & Hệ điều hành (Compiler / Core Engineer)',
+                'Kỹ sư Hạ tầng Phần mềm quy mô lớn (Distributed Systems Engineer)'
+              ]
+            : isSec
+              ? [
+                  'Chuyên viên An ninh mạng & Kiểm thử xâm nhập (Pentester / Red Team)',
+                  'Kỹ sư Giám sát & Ứng cứu sự cố An toàn thông tin (SOC Analyst)',
+                  'Kiến trúc sư Bảo mật Hệ thống & Đám mây (Cloud Security Architect)',
+                  'Kỹ sư Hạ tầng Mạng & Truyền thông dữ liệu (Network / DevSecOps)'
+                ]
+              : [
+                  'Kỹ sư Công nghệ thông tin & Phát triển ứng dụng doanh nghiệp',
+                  'Kỹ sư Điện toán đám mây & Hạ tầng số (Cloud / DevOps Engineer)',
+                  'Chuyên viên Phân tích Nghiệp vụ & Tích hợp hệ thống (IT BA / SI)',
+                  'Quản trị Cơ sở dữ liệu & Vận hành hệ thống số (DBA / SysAdmin)'
+                ];
+
+    const skillsByBranch = isAi
+      ? [
+          'Học sâu, LLM Fine-tuning & MLOps (PyTorch, TensorFlow, LangChain)',
+          'Toán ứng dụng cho AI (Đại số tuyến tính, Xác suất, Tối ưu hóa)',
+          'Xử lý dữ liệu đa phương thức (NLP, Computer Vision)',
+          'Triển khai mô hình AI hiệu năng cao trên GPU/Cloud'
+        ]
+      : isData
+        ? [
+            'Thống kê ứng dụng, SQL chuyên sâu & Khai phá dữ liệu (Python/R)',
+            'Xây dựng Data Pipeline & Lakehouse (Spark, Airflow, dbt, Kafka)',
+            'Trực quan hóa dữ liệu & Ra quyết định kinh doanh (PowerBI, Tableau)',
+            'Mô hình hóa dự báo và A/B Testing trong sản phẩm số'
+          ]
+        : isSoftEng
+          ? [
+              'Quy trình phát triển phần mềm Agile/Scrum, Clean Architecture & Design Patterns',
+              'Thành thạo TypeScript, Java, Go, React/Node.js & Thiết kế API',
+              'Kiểm thử tự động, CI/CD và Quản trị vòng đời ứng dụng',
+              'Tối ưu hiệu năng, khả năng mở rộng và bảo trì mã nguồn lớn'
+            ]
+          : isCS
+            ? [
+                'Cấu trúc dữ liệu, Giải thuật nâng cao & Lý thuyết độ phức tạp tính toán',
+                'Lập trình hệ thống (C/C++, Rust, Go), Hệ điều hành & Mạng máy tính',
+                'Thiết kế hệ thống phân tán chịu lỗi & Cơ sở dữ liệu lõi',
+                'Tư duy toán học rời rạc và nghiên cứu giải pháp công nghệ nền tảng'
+              ]
+            : [
+                'Cấu trúc dữ liệu, Lập trình (Python, Java, TypeScript) & Cơ sở dữ liệu',
+                'Kiến trúc hệ thống, Điện toán đám mây (AWS/GCP/Azure) & DevOps',
+                'An toàn thông tin mạng, quản trị hệ thống & phân tích nghiệp vụ',
+                'Tư duy giải quyết vấn đề và làm việc nhóm đa chức năng'
+              ];
+
     return {
-      sectorTitle: 'Công nghệ Thông tin, Trí tuệ Nhân tạo & Chuyển đổi Số',
+      sectorTitle: isAi
+        ? 'Trí tuệ Nhân tạo & Học máy (AI / ML)'
+        : isData
+          ? 'Khoa học Dữ liệu & Phân tích Kinh doanh (Data Science & BI)'
+          : isSoftEng
+            ? 'Kỹ thuật Phần mềm & Kiến trúc Hệ thống'
+            : isCS
+              ? 'Khoa học Máy tính & Thuật toán Lõi'
+              : 'Công nghệ Thông tin, Mạng & An toàn Thông tin',
       salaryRange: {
         fresher: fresherSalary,
-        midLevel: isAiData ? '32 – 65 triệu/tháng' : '28 – 55 triệu/tháng',
+        midLevel: (isAi || isData) ? '32 – 65 triệu/tháng' : '28 – 55 triệu/tháng',
         senior: '65 – 145+ triệu/tháng ($3.000 – $6.500 USD)'
       },
-      directlyRelatedJobs: [
-        'Kỹ sư Phần mềm (Fullstack / Backend / Frontend Engineer)',
-        'Kỹ sư Trí tuệ Nhân tạo & Học máy (AI/ML Engineer)',
-        'Kỹ sư Dữ liệu lớn & Kiến trúc sư Dữ liệu (Data Engineer / Data Architect)',
-        'Chuyên viên An ninh mạng & Kiểm thử xâm nhập (Cybersecurity / Pentester)',
-        'Kỹ sư Điện toán đám mây & DevOps (DevOps / Cloud Architect)'
-      ],
+      directlyRelatedJobs: jobsByBranch,
       employers: [
         'Tập đoàn công nghệ hàng đầu (FPT, Viettel, VNPT, VNG, CMC, MoMo)',
         'Trung tâm R&D quốc tế tại Việt Nam (Samsung, LG, Grab, Bosch, Shopee)',
@@ -542,13 +625,8 @@ export function resolveAuditedCareerProspects(
         'Công ty xuất khẩu phần mềm thị trường Mỹ, Nhật Bản, Châu Âu',
         'Startups công nghệ đổi mới sáng tạo & Viện nghiên cứu AI'
       ],
-      keySkills: [
-        'Cấu trúc dữ liệu & Thuật toán tối ưu',
-        'Ngôn ngữ lập trình cốt lõi (Python, Java, C++, TypeScript, Go)',
-        'Thiết kế kiến trúc hệ thống phân tán & Microservices',
-        'Khung làm việc AI/ML (PyTorch, TensorFlow, LLM Fine-tuning)'
-      ],
-      prospectSummary: `Kỹ sư ${majorName} tại ${schoolLabel} được săn đón hàng đầu nhờ tư duy thuật toán vững vàng và khả năng triển khai công nghệ mới. Xu hướng bùng nổ của AI tạo sinh, điện toán đám mây và an ninh mạng mang lại mức lương khởi điểm cao nhất thị trường và cơ hội làm việc quốc tế.`
+      keySkills: skillsByBranch,
+      prospectSummary: `Kỹ sư ${majorName} tại ${schoolLabel} được săn đón hàng đầu nhờ nền tảng ${isAi ? 'mô hình học máy & AI tạo sinh' : isData ? 'toán thống kê & khai phá dữ liệu lớn' : isSoftEng ? 'quy trình kỹ nghệ phần mềm & kiến trúc ứng dụng' : isCS ? 'thuật toán lõi & tính toán hệ thống' : 'hạ tầng CNTT, điện toán đám mây và chuyển đổi số'}. Mức thu nhập khởi điểm thuộc nhóm cao nhất thị trường và rộng mở cơ hội làm việc toàn cầu.`
     };
   }
 
@@ -856,9 +934,42 @@ export function resolveAuditedCareerProspects(
     };
   }
 
+  // 16B. NHÓM TOÁN HỌC, TOÁN ỨNG DỤNG & TOÁN TIN (Quantitative & Modeling)
+  if (
+    (norm.includes('toan hoc') || norm.includes('toan ung dung') || norm.includes('toan tin')) &&
+    !norm.includes('su pham')
+  ) {
+    return {
+      sectorTitle: 'Toán học, Toán ứng dụng, Định lượng & Mô hình hóa Dữ liệu',
+      salaryRange: {
+        fresher: '14 – 24 triệu/tháng',
+        midLevel: '28 – 55 triệu/tháng',
+        senior: '55 – 120+ triệu/tháng'
+      },
+      directlyRelatedJobs: [
+        'Chuyên viên phân tích dữ liệu định lượng (Quantitative Analyst)',
+        'Kỹ sư mô hình toán & Tối ưu hóa hệ thống (Mathematical Modeling Engineer)',
+        'Chuyên viên định phí bảo hiểm (Actuary)',
+        'Nhà nghiên cứu toán ứng dụng, Khoa học dữ liệu & Học máy'
+      ],
+      employers: [
+        'Ngân hàng thương mại, Quỹ đầu tư tài chính & Công ty bảo hiểm (Prudential, Manulife, AIA, Bảo Việt)',
+        'Tập đoàn công nghệ, Trung tâm R&D AI & Phân tích dữ liệu lớn (Viettel, FPT, VNG, MoMo)',
+        'Công ty tư vấn chiến lược, Logistics tối ưu hóa & Thương mại điện tử',
+        'Viện Toán học (VAST), Trường Đại học & Tổ chức nghiên cứu quốc tế'
+      ],
+      keySkills: [
+        'Giải tích, Đại số tuyến tính, Xác suất thống kê & Quá trình ngẫu nhiên',
+        'Tối ưu hóa lồi, Mô hình toán tài chính & Định phí bảo hiểm',
+        'Lập trình phân tích định lượng (Python, R, MATLAB, C++, SQL)',
+        'Nền tảng thuật toán học máy và suy diễn thống kê nâng cao'
+      ],
+      prospectSummary: `Cử nhân ngành ${majorName} tại ${schoolLabel} sở hữu nền tảng tư duy logic và định lượng xuất sắc. Đây là ngành lõi cung cấp nhân lực cho phân tích dữ liệu định lượng (Quant), định phí bảo hiểm (Actuary), tối ưu hóa AI và nghiên cứu sau đại học.`
+    };
+  }
+
   // 17. NHÓM KHOA HỌC TỰ NHIÊN, VẬT LIỆU, MÔI TRƯỜNG & HÀN LÂM
   if (
-    norm.includes('toan hoc') || 
     norm.includes('vat ly') || 
     norm.includes('hoa hoc') || 
     norm.includes('sinh hoc') || 

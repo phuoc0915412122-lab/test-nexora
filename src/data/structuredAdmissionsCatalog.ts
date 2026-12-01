@@ -1460,8 +1460,10 @@ export function buildStructuredFuturePanorama(params: {
     val.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
 
   const passion = params.careerInterests.trim() || 'Đang khám phá nhóm ngành phù hợp';
-  const strength = params.careerStrengths.trim() || 'Chờ cập nhật thế mạnh học tập';
-  const barrier = params.careerWeaknesses.trim() || 'Chưa ghi nhận rào cản cụ thể';
+  const rawStrength = params.careerStrengths.trim();
+  const rawBarrier = params.careerWeaknesses.trim();
+  const strength = rawStrength || 'Đang đánh giá theo điểm học tập & tổ hợp thế mạnh';
+  const barrier = rawBarrier || 'Không ghi nhận rào cản đáng kể';
   const activeMajorName = (params.chosenMajorName || '').trim();
   const activeMajorFold = foldVi(activeMajorName);
 
@@ -1504,9 +1506,12 @@ export function buildStructuredFuturePanorama(params: {
   const effectiveScore = typeof params.chosenScore === 'number' && Number.isFinite(params.chosenScore) && params.chosenScore > 0
     ? params.chosenScore
     : params.gradebookSummary.grade12ComboScore;
+  const strengthClause = rawStrength
+    ? `phù hợp phát triển thế mạnh "${rawStrength}"`
+    : `phù hợp lộ trình phát triển năng lực theo kết quả học tập hiện tại`;
   const synthesisInsight = activeMajorName
-    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbti.code} và Holland ${canonicalHollandCode} phù hợp phát triển thế mạnh "${strength}".`
-    : `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} hợp phát triển thế mạnh "${strength}".`;
+    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbti.code} và Holland ${canonicalHollandCode} ${strengthClause}.`
+    : `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} ${strengthClause}.`;
 
   const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
     BUSINESS_ECONOMICS: [

@@ -441,6 +441,74 @@
       ]
     },
     {
+      "codeTT09": "7480103",
+      "codeTT74": "480103",
+      "name": "Kỹ thuật phần mềm",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Kỹ sư Phát triển Phần mềm (Fullstack / Backend / Mobile)",
+        "Kiến trúc sư Hệ thống Phần mềm (Software Architect)",
+        "Kỹ sư Kiểm thử & Đảm bảo Chất lượng (QA / Automation Engineer)"
+      ]
+    },
+    {
+      "codeTT09": "7480107",
+      "codeTT74": "480107",
+      "name": "Trí tuệ nhân tạo",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Kỹ sư Học máy & AI Tạo sinh (ML / GenAI Engineer)",
+        "Kỹ sư Thị giác máy tính & NLP (Computer Vision / NLP)",
+        "Nhà nghiên cứu Khoa học Trí tuệ nhân tạo (AI Researcher)"
+      ]
+    },
+    {
+      "codeTT09": "7480109",
+      "codeTT74": "480109",
+      "name": "Khoa học dữ liệu",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Nhà khoa học Dữ liệu (Data Scientist)",
+        "Kỹ sư Đường ống & Nền tảng Dữ liệu (Data Engineer)",
+        "Chuyên gia Phân tích Kinh doanh & Dữ liệu lớn (BI / Analytics)"
+      ]
+    },
+    {
+      "codeTT09": "7460101",
+      "codeTT74": "460101",
+      "name": "Toán học",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Chuyên viên Phân tích Dữ liệu Định lượng (Quantitative Analyst)",
+        "Chuyên viên Định phí Bảo hiểm (Actuary)",
+        "Kỹ sư Mô hình Toán & Nghiên cứu Toán Ứng dụng"
+      ]
+    },
+    {
       "codeTT09": "7520208",
       "codeTT74": "520208",
       "name": "Kỹ thuật vi mạch bán dẫn",

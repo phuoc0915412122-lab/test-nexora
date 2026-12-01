@@ -272,7 +272,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
         </div>
 
         {/* Center: Consolidated Nav Tabs */}
-        <div className="flex items-center gap-0.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+        <div className="flex items-center gap-0.5 sm:gap-1 lg:gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0">
           {[
             { id: 'home', num: '01', full: 'Cố Vấn & Tuyển Sinh', short: 'Cố Vấn' },
             { id: 'to-hop', num: '02', full: 'Tra Cứu Tổ Hợp', short: 'Tổ Hợp' },
@@ -289,7 +289,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
                   sfx.playUiSelect();
                   onNavigate?.(tab.id);
                 }}
-                className={`px-2 sm:px-3 py-1 sm:py-1.5 whitespace-nowrap text-[11px] sm:text-xs transition-all duration-200 rounded-full flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-2 lg:px-2.5 py-1 sm:py-1.5 whitespace-nowrap text-[11px] lg:text-xs transition-all duration-200 rounded-full flex items-center gap-1 cursor-pointer shrink-0 ${
                   isActive
                     ? 'bg-[#3B82F6]/20 text-white border border-[#3B82F6] font-semibold'
                     : 'bg-transparent text-slate-200 hover:text-white border border-transparent hover:border-[#262630] font-medium'
@@ -319,8 +319,8 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
               className="flex items-center gap-1.5 px-2.5 h-7 rounded-full border border-[#3B82F6]/50 hover:border-[#C6F135] bg-[#121622] hover:bg-[#192033] text-slate-100 text-[11px] font-mono transition-colors cursor-pointer shrink-0"
             >
               <Search className="w-3.5 h-3.5 text-[#C6F135]" />
-              <span className="hidden md:inline">Tìm nhanh</span>
-              <span className="hidden lg:inline text-[9px] text-slate-400 px-1 py-0.2 border border-[#2d3548] rounded">Ctrl+K</span>
+              <span className="hidden xl:inline">Tìm nhanh</span>
+              <span className="hidden md:inline text-[9px] text-slate-400 px-1 py-0.2 border border-[#2d3548] rounded">Ctrl+K</span>
             </button>
           )}
 

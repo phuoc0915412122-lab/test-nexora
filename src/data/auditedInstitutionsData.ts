@@ -1342,7 +1342,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "01 Võ Văn Ngân, Linh Chiểu, TP. Thủ Đức, TP.HCM",
     "primary_sector": "KY_THUAT_CONG_NGHE",
-    "official_scheme_or_cutoff_url": "https://tuyensinh.hcmute.edu.vn/",
+    "official_scheme_or_cutoff_url": "https://hcmute.edu.vn/",
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "SCHEME_DIRECT",
     "latest_admission_methods": [

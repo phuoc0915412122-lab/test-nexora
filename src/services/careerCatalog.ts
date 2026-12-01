@@ -67,6 +67,7 @@ const CANONICAL_NAME_BY_CODE: Record<string, string> = {
   '7480109': 'Khoa học dữ liệu',
   '7480201': 'Công nghệ thông tin',
   '7480202': 'An toàn thông tin',
+  '7460101': 'Toán học',
   '7520114': 'Kỹ thuật cơ điện tử',
   '7520130': 'Công nghệ kỹ thuật ô tô',
   '7520208': 'Kỹ thuật vi mạch bán dẫn',
@@ -241,6 +242,7 @@ function resolveStandard7DigitMajorCode(majorName: string, _sector?: string): st
     [['huan luyen mua'], '7210244'],
     [['quan ly the duc the thao'], '7810301'],
     [['tam ly hoc'], '7310401'],
+    [['toan hoc', 'toan ung dung', 'toan tin'], '7460101'],
     [['xay dung dang', 'chinh quyen'], '7310202'],
     [['thu y'], '7640101'],
     [['nuoi trong thuy san'], '7620301'],
@@ -266,7 +268,7 @@ const baseNormalizeName = (value: string): string => normalizeName(
 );
 
 const INSTITUTION_TUITION_OVERRIDES_MLN: Record<string, number> = {
-  BUV: 280,
+  BUV: 350,
   RMU: 350,
   FUV: 450,
   VIN: 350,
@@ -281,6 +283,32 @@ const INSTITUTION_TUITION_OVERRIDES_MLN: Record<string, number> = {
   PKA: 36,
   DTU: 34,
   DNC: 32,
+  // Public / Autonomous university verified midpoints (prevents flat ~29tr across distinct campuses)
+  QHI: 37,
+  QSC: 36,
+  BKA: 31,
+  QSB: 33,
+  BVH: 32,
+  KHA: 29,
+  NTH: 30,
+  KSA: 37,
+  UEH: 37,
+  DDK: 29,
+  SPK: 32,
+  IUH: 33,
+  DCN: 24,
+  GHA: 18,
+  TLA: 20,
+  GTA: 19,
+  TCT: 19,
+  LPH: 31,
+  LPS: 37,
+  TMU: 26,
+  DKS: 21,
+  DLS: 21,
+  DAV: 39,
+  HMU: 39,
+  YDS: 52,
 };
 
 export function normalizeRecordCutoffToScale30(rec: MajorMethodScoringRecord): {
@@ -338,13 +366,14 @@ export function estimateSchoolProgramTuitionMln(
   anchorAvgMln?: number
 ): number {
   const code = String(inst?.institution_code || '').toUpperCase().trim();
-  if (typeof INSTITUTION_TUITION_OVERRIDES_MLN[code] === 'number') {
-    return INSTITUTION_TUITION_OVERRIDES_MLN[code];
-  }
   const resolvedCode = majorCode || resolveStandard7DigitMajorCode(majorName || '', inst?.primary_sector);
   const isPedagogy = isPedagogyMajorOrRecord(resolvedCode, majorName);
   if (isPedagogy) return 0;
   if (inst?.primary_sector === 'CONG_AN_QUAN_DOI' || resolvedCode.startsWith('786') || code === 'ZNH') return 0;
+
+  if (typeof INSTITUTION_TUITION_OVERRIDES_MLN[code] === 'number') {
+    return INSTITUTION_TUITION_OVERRIDES_MLN[code];
+  }
 
   if (typeof anchorAvgMln === 'number' && Number.isFinite(anchorAvgMln) && anchorAvgMln > 0) {
     return anchorAvgMln;
@@ -356,8 +385,16 @@ export function estimateSchoolProgramTuitionMln(
 
 const MAJOR_FAMILY_MATCHERS: Array<{
   matchesQuery: (n: string) => boolean;
-  matchesRecord: (rn: string) => boolean;
+  matchesRecord: (rn: string, instCode?: string) => boolean;
 }> = [
+  {
+    matchesQuery: (n) => n === '7480201' || n === 'cong nghe thong tin' || n === 'cntt',
+    matchesRecord: (rn, instCode) =>
+      /\bcong nghe thong tin\b|\bcntt\b/.test(rn) ||
+      (instCode === 'BKA' &&
+        /\b(khoa hoc may tinh|ky thuat may tinh|khoa hoc du lieu va tri tue nhan tao|global ict|it1|it2|it e6|it e7|it e10)\b/.test(rn)),
+  },
+  { matchesQuery: (n) => n === '7460101' || /^toan hoc\b|^toan ung dung\b|^toan tin\b/.test(n), matchesRecord: (rn) => /^toan (hoc|ung dung|tin)\b/.test(rn) && !/su pham/.test(rn) },
   { matchesQuery: (n) => n === '7480107' || n === 'tri tue nhan tao', matchesRecord: (rn) => rn.includes('tri tue nhan tao') && !/^cong nghe thong tin\b/.test(rn) },
   { matchesQuery: (n) => n === '7480109' || n === 'khoa hoc du lieu', matchesRecord: (rn) => rn.includes('khoa hoc du lieu') },
   { matchesQuery: (n) => /vi mach|ban dan/.test(n), matchesRecord: (rn) => /vi mach|ban dan/.test(rn) },
@@ -455,7 +492,7 @@ function getMatchedDbRecords(majorQuery: string): MajorMethodScoringRecord[] {
   const familyRule = MAJOR_FAMILY_MATCHERS.find((f) => f.matchesQuery(n) || (bn && f.matchesQuery(bn)));
   if (familyRule) {
     for (const item of indexedDbRecords) {
-      if (familyRule.matchesRecord(item.norm)) {
+      if (familyRule.matchesRecord(item.norm, item.rec.institution_code)) {
         matched.set(item.rec.record_id, item.rec);
       }
     }

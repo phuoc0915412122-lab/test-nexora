@@ -2094,27 +2094,52 @@ USER_REQUEST:
     const keyFindings = Array.isArray(parsed.key_findings) ? parsed.key_findings : [];
     const rawRecommendations = Array.isArray(parsed.recommendations) ? parsed.recommendations : [];
     const catalogList = ((seedData as any).majorCatalogLevelIV || []) as any[];
+    const stripOutOfCatalog = (val: string) => String(val || '').replace(/\s*\([^)]*ngoài danh mục[^)]*\)/gi, '').trim();
+    const fixCaps = (val: string) => String(val || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh');
     const recommendations = rawRecommendations.map((r: any, idx: number) => {
-      const matchingSeed = catalogList.find((c: any) =>
-        (r.id && (c.codeTT09 === r.id || c.codeTT09 === String(r.id).replace('major_', ''))) ||
-        c.name.toLowerCase() === String(r.name).toLowerCase() ||
-        String(r.name).toLowerCase().includes(c.name.toLowerCase()) ||
-        c.name.toLowerCase().includes(String(r.name).toLowerCase())
+      const cleanName = stripOutOfCatalog(r.name || '');
+      const cleanLower = cleanName.toLowerCase();
+      const rawCode = String(r.codeTT09 || '').trim();
+      const cleanId = String(r.id || '').replace('major_', '').trim();
+      const matchingSeed =
+        catalogList.find((c: any) =>
+          (rawCode && c.codeTT09 === rawCode) ||
+          (cleanId && c.codeTT09 === cleanId) ||
+          c.name.toLowerCase() === cleanLower
+        ) ||
+        catalogList.find((c: any) =>
+          cleanLower.length >= 4 &&
+          (cleanLower.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(cleanLower)) &&
+          !(cleanLower === 'toán học' && c.name.toLowerCase().includes('sư phạm'))
+        );
+      const resolvedRaw = /^\d{7}$/.test(rawCode) ? rawCode : (matchingSeed ? matchingSeed.codeTT09 : cleanId);
+      const codeTT09 = /^\d{7}$/.test(resolvedRaw) ? resolvedRaw : '7480101';
+      const rawCombos = Array.isArray(r.suitableCombos) && r.suitableCombos.length > 0
+        ? r.suitableCombos
+        : (matchingSeed?.admissionsCombos || ['A00', 'A01', 'D01']);
+      const suitableCombos: string[] = Array.from(
+        new Set<string>(rawCombos.map((c: any) => String(c || '').trim().toUpperCase()).filter(Boolean))
       );
-      const codeTT09 = r.codeTT09 || (matchingSeed ? matchingSeed.codeTT09 : String(r.id || '').replace('major_', '') || '7480101');
-      const suitableCombos = r.suitableCombos || matchingSeed?.admissionsCombos || ['A00', 'A01', 'D01'];
+      const isOfficial = /^\d{7}$/.test(codeTT09);
+      const sanitizeList = (arr: any[], fallback: string[]) => {
+        const cleaned = (Array.isArray(arr) ? arr : [])
+          .map((item: any) => fixCaps(String(item || '').trim()))
+          .filter(Boolean)
+          .filter((item: string) => !isOfficial || !/ngoài danh mục|không gán mã ngành|không gắn mã ngành/i.test(item));
+        return cleaned.length > 0 ? cleaned : fallback;
+      };
       const matchScore = typeof r.matchScore === 'number' ? r.matchScore : Math.max(80, 98 - idx * 2);
       const matchTier = r.matchTier || (idx < 3 ? 'Khuyến nghị hàng đầu' : (idx < 6 ? 'Tiềm năng cao' : 'Phù hợp tốt'));
       const riasecMatch = typeof r.riasecMatch === 'number' ? r.riasecMatch : (idx < 3 ? 92 : 86);
       const academicMatch = typeof r.academicMatch === 'number' ? r.academicMatch : (idx < 3 ? 98 : 92);
       return {
-        id: r.id || `major_${codeTT09}`,
+        id: matchingSeed?.codeTT09 ? `major_${matchingSeed.codeTT09}` : (r.id || `major_${codeTT09}`),
         type: 'major',
-        name: r.name || matchingSeed?.name || 'Ngành đào tạo',
+        name: cleanName || matchingSeed?.name || 'Ngành đào tạo',
         codeTT09,
-        reason: r.reason || 'Ngành học có độ tương thích cao với thế mạnh năng lực và định hướng của bạn.',
-        advantages: Array.isArray(r.advantages) && r.advantages.length > 0 ? r.advantages : ['Phù hợp với thế mạnh điểm số các môn đã thi'],
-        considerations: Array.isArray(r.considerations) && r.considerations.length > 0 ? r.considerations : ['Cần duy trì phong độ học tập'],
+        reason: fixCaps(r.reason || 'Ngành học có độ tương thích cao với thế mạnh năng lực và định hướng của bạn.'),
+        advantages: sanitizeList(r.advantages, ['Phù hợp với thế mạnh điểm số các môn đã thi']),
+        considerations: sanitizeList(r.considerations, ['Cần duy trì phong độ học tập']),
         evidence_status: r.evidence_status || 'verified',
         missing_information: r.missing_information || [],
         suitableCombos,
@@ -2265,24 +2290,59 @@ USER_REQUEST:
         const rawList = Array.isArray(analysis.recommendations) && analysis.recommendations.length > 0
           ? analysis.recommendations
           : (Array.isArray(analysis.recommendedMajors) ? analysis.recommendedMajors : []);
-        const normalizedProxyRecs = rawList.map((r: any, idx: number) => ({
-          id: r.id || (r.codeTT09 ? `major_${r.codeTT09}` : `major_proxy_${idx + 1}`),
-          type: 'major',
-          name: r.name || 'Ngành đào tạo',
-          codeTT09: r.codeTT09 || '',
-          reason: r.reason || r.whyFit || 'Phù hợp với định hướng và hồ sơ năng lực đã cung cấp.',
-          advantages: Array.isArray(r.advantages) && r.advantages.length > 0
-            ? r.advantages
-            : (r.evidence ? [String(r.evidence)] : ['Phù hợp với năng lực học tập thực tế']),
-          considerations: Array.isArray(r.considerations) && r.considerations.length > 0
-            ? r.considerations
-            : (r.nextStep ? [String(r.nextStep)] : ['Đối chiếu thêm đề án tuyển sinh chính thức 2026']),
-          suitableCombos: Array.isArray(r.suitableCombos) && r.suitableCombos.length > 0
+        const seedCatalog = ((seedData as any).majorCatalogLevelIV || []) as any[];
+        const cleanCatalogTag = (v: string) => String(v || '').replace(/\s*\([^)]*ngoài danh mục[^)]*\)/gi, '').trim();
+        const fixEngCaps = (v: string) => String(v || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh');
+        const normalizedProxyRecs = rawList.map((r: any, idx: number) => {
+          const cleanName = cleanCatalogTag(r.name || 'Ngành đào tạo');
+          const cleanLower = cleanName.toLowerCase();
+          const rawCode = String(r.codeTT09 || '').trim();
+          const matchedSeed =
+            seedCatalog.find((c: any) =>
+              (rawCode && c.codeTT09 === rawCode) ||
+              c.name.toLowerCase() === cleanLower
+            ) ||
+            seedCatalog.find((c: any) =>
+              cleanLower.length >= 4 &&
+              (cleanLower.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(cleanLower)) &&
+              !(cleanLower === 'toán học' && c.name.toLowerCase().includes('sư phạm'))
+            );
+          const resolvedCode = /^\d{7}$/.test(rawCode) ? rawCode : (matchedSeed?.codeTT09 || '');
+          const isOfficialCode = /^\d{7}$/.test(resolvedCode);
+          const rawCombos = Array.isArray(r.suitableCombos) && r.suitableCombos.length > 0
             ? r.suitableCombos
-            : (Array.isArray(r.admissionsCombos) ? r.admissionsCombos : undefined),
-          evidence_status: r.evidence_status || 'verified',
-          missing_information: r.missing_information || []
-        }));
+            : (Array.isArray(r.admissionsCombos) && r.admissionsCombos.length > 0
+                ? r.admissionsCombos
+                : matchedSeed?.admissionsCombos);
+          const suitableCombos: string[] | undefined = rawCombos
+            ? Array.from(new Set<string>(rawCombos.map((c: any) => String(c || '').trim().toUpperCase()).filter(Boolean)))
+            : undefined;
+          const sanitizeArr = (arr: any[], fallback: string[]) => {
+            const cleaned = (Array.isArray(arr) ? arr : [])
+              .map((item: any) => fixEngCaps(String(item || '').trim()))
+              .filter(Boolean)
+              .filter((item: string) => !isOfficialCode || !/ngoài danh mục|không gán mã ngành|không gắn mã ngành/i.test(item));
+            return cleaned.length > 0 ? cleaned : fallback;
+          };
+          const advRaw = Array.isArray(r.advantages) && r.advantages.length > 0
+            ? r.advantages
+            : (r.evidence ? [String(r.evidence)] : ['Phù hợp với năng lực học tập thực tế']);
+          const conRaw = Array.isArray(r.considerations) && r.considerations.length > 0
+            ? r.considerations
+            : (r.nextStep ? [String(r.nextStep)] : ['Đối chiếu thêm đề án tuyển sinh chính thức']);
+          return {
+            id: r.id || (resolvedCode ? `major_${resolvedCode}` : `major_proxy_${idx + 1}`),
+            type: 'major',
+            name: cleanName || matchedSeed?.name || 'Ngành đào tạo',
+            codeTT09: resolvedCode,
+            reason: fixEngCaps(r.reason || r.whyFit || 'Phù hợp với định hướng và hồ sơ năng lực đã cung cấp.'),
+            advantages: sanitizeArr(advRaw, ['Phù hợp với năng lực học tập thực tế']),
+            considerations: sanitizeArr(conRaw, ['Đối chiếu thêm đề án tuyển sinh chính thức']),
+            suitableCombos,
+            evidence_status: r.evidence_status || 'verified',
+            missing_information: r.missing_information || []
+          };
+        });
         if (normalizedProxyRecs.length > 0) {
           return {
             success: true,
@@ -2861,7 +2921,7 @@ export async function requestGeminiUniversityRecommendations(params: {
       );
       const isFreeMajor = estimatedTuition === 0;
       const schoolRegion = getRegionFromProvinceCity(inst.verified_province_city);
-      const programNames = [...new Set(recs.map(r => r.audited_major_name))].slice(0, 2).join(' / ');
+      const programNames = [...new Set(recs.map(r => String(r.audited_major_name || '').replace(/^ngành\s+/i, '').trim()))].slice(0, 2).join(' / ');
       const availCombos = [...new Set(recs.flatMap(r => r.subject_combinations || []))].slice(0, 5).join(', ');
       const isArtsSpecialized = (isStageDanceFilm || isMusicArts) && (PRIORITY_ARTS.has(inst.institution_code) || inst.primary_sector === 'KIEN_TRUC_NGHE_THUAT_TDTT');
       const freeNote = isFreeMajor ? ' · Miễn 100% học phí theo NĐ 116 / quy định ngành' : '';
@@ -2898,6 +2958,9 @@ export async function requestGeminiUniversityRecommendations(params: {
       const aBudgetOk = a.estimatedTuitionMln <= maxT ? 1 : 0;
       const bBudgetOk = b.estimatedTuitionMln <= maxT ? 1 : 0;
       if (bBudgetOk !== aBudgetOk) return bBudgetOk - aBudgetOk;
+      if (candScore >= a.benchmark && candScore >= b.benchmark) {
+        if (b.benchmark !== a.benchmark) return b.benchmark - a.benchmark;
+      }
       if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
       const distA = Math.abs(candScore - a.benchmark);
       const distB = Math.abs(candScore - b.benchmark);
@@ -3090,6 +3153,9 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC:
       const combined = [...mapped, ...extras];
       combined.sort((a, b) => {
         if (a.isBudgetFeasible !== b.isBudgetFeasible) return a.isBudgetFeasible ? -1 : 1;
+        if (candScore >= a.benchmark && candScore >= b.benchmark) {
+          if (b.benchmark !== a.benchmark) return b.benchmark - a.benchmark;
+        }
         if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
         const distA = Math.abs(a.margin ?? 0);
         const distB = Math.abs(b.margin ?? 0);
@@ -3279,6 +3345,9 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
     dbOnlyPool.sort((a, b) => {
       if (a.isBudgetFeasible !== b.isBudgetFeasible) {
         return a.isBudgetFeasible ? -1 : 1;
+      }
+      if (candScore >= a.benchmark && candScore >= b.benchmark) {
+        if (b.benchmark !== a.benchmark) return b.benchmark - a.benchmark;
       }
       if (b.matchScore !== a.matchScore) return b.matchScore - a.matchScore;
       const distA = Math.abs(a.margin ?? 0);

@@ -90,6 +90,7 @@ import { Scientific4TabPortal } from './Scientific4TabPortal';
 import { LaborAndPathwaysHubView } from './LaborAndPathwaysHubView';
 import { AIMajorSchoolAssistant } from './AIMajorSchoolAssistant';
 import { MajorQuickDetailModal } from './MajorQuickDetailModal';
+import { normalizeRecordCutoffToScale30 } from '../services/careerCatalog';
 import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { resolveWorkConditionsAndPhysicalReqs } from '../data/scientificGuidanceEnhancements';
 import { 
@@ -1713,6 +1714,55 @@ const CombinationDetailView: React.FC<{
     return AUDITED_INSTITUTIONS_300.filter(u => uniCodes.includes(u.code));
   }, [matchingRecords]);
 
+  // Featured 9 representative records aligned with combo flagship schools & valid numeric THANG_30 cutoffs
+  const featuredComboRecords = useMemo(() => {
+    const COMBO_PRIORITY_SCHOOLS: Record<string, string[]> = {
+      A00: ['BKA', 'QSB', 'QHI', 'DDK', 'QST', 'QSC', 'SPK', 'BVH', 'KHA', 'DCN'],
+      A01: ['QHI', 'QST', 'QSC', 'BKA', 'NTH', 'KHA', 'KSA', 'UEH', 'QSB', 'DDK'],
+      D01: ['NTH', 'KHA', 'KSA', 'UEH', 'QHX', 'QHF', 'DAV', 'LPH', 'LPS', 'TMU'],
+      D07: ['BKA', 'QSB', 'QST', 'KHA', 'NTH', 'SPH', 'SPS', 'DDK'],
+      B00: ['YHB', 'YDS', 'YQH', 'YCT', 'QST', 'YTC', 'TCT'],
+      C00: ['QHX', 'HBT', 'QSX', 'LPH', 'LPS', 'DAV', 'SPH', 'SPS', 'AJC'],
+      X06: ['QHI', 'KMA', 'BKA', 'QST', 'QSC', 'DDK', 'BVH'],
+      S00: ['SKD', 'DSD', 'ZNH', 'GNT', 'VHH'],
+    };
+    const priorityList = COMBO_PRIORITY_SCHOOLS[cleanCode] || [];
+    const priorityMap = new Map(priorityList.map((code, idx) => [code, priorityList.length - idx]));
+    const uniByCode = new Map(usingUnis.map((u) => [u.code, u]));
+
+    const scored = matchingRecords
+      .map((rec) => {
+        const scale = String(rec.audited_official_scale || 'THANG_30').toUpperCase();
+        const norm = normalizeRecordCutoffToScale30(rec);
+        const cutoff30 = norm.score30 ?? 0;
+        if (cutoff30 <= 0 || cutoff30 > 30) return null;
+        const uni = uniByCode.get(rec.institution_code);
+        const isMedicalSchool = uni?.primary_sector === 'Y_DUOC_SUC_KHOE';
+        const prefersMedicalCombo = ['B00', 'B08', 'D08', 'A02'].includes(cleanCode);
+        const sectorPenalty = isMedicalSchool && !prefersMedicalCombo ? -500 : 0;
+        const thptBonus = scale === 'THANG_30' ? 40 : 0;
+        const flagshipBonus = (priorityMap.get(rec.institution_code) || 0) * 20;
+        return {
+          rec,
+          score: sectorPenalty + thptBonus + flagshipBonus + cutoff30,
+        };
+      })
+      .filter((item): item is { rec: MajorMethodScoringRecord; score: number } => item !== null)
+      .sort((a, b) => b.score - a.score);
+
+    const perSchoolCount = new Map<string, number>();
+    const picked: MajorMethodScoringRecord[] = [];
+    for (const item of scored) {
+      const code = item.rec.institution_code;
+      const count = perSchoolCount.get(code) || 0;
+      if (count >= 1) continue;
+      perSchoolCount.set(code, count + 1);
+      picked.push(item.rec);
+      if (picked.length >= 9) break;
+    }
+    return picked;
+  }, [matchingRecords, usingUnis, cleanCode]);
+
   // Distinct provinces for filter
   const provinces = useMemo(() => {
     const p = Array.from(new Set(usingUnis.map(u => u.verified_province_city)));
@@ -2068,7 +2118,7 @@ const CombinationDetailView: React.FC<{
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {matchingRecords.slice(0, 9).map(rec => {
+              {(featuredComboRecords.length > 0 ? featuredComboRecords : matchingRecords.slice(0, 9)).map(rec => {
                 const uni = usingUnis.find(u => u.code === rec.institution_code);
                 return (
                   <div
@@ -3073,12 +3123,21 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
   clcDesc: string;
   livingCostDesc: string;
   isSpecial: boolean;
+  isPrivateOrIntl: boolean;
   color: string;
 } {
   const code = (uni?.code || uni?.institution_code || '').toUpperCase();
   const sector = uni?.primary_sector || '';
   const name = (uni?.official_name || '').toLowerCase();
   const city = (uni?.verified_province_city || '').toLowerCase();
+
+  const PRIVATE_OR_INTL_CODES = new Set([
+    'BUV', 'RMU', 'VIN', 'FUV', 'FPT', 'UEF', 'HSU', 'HIU',
+    'DTH', 'DVL', 'DKC', 'NTT', 'PKA', 'DTU', 'DNC'
+  ]);
+  const isPrivateOrIntl =
+    PRIVATE_OR_INTL_CODES.has(code) ||
+    /quốc tế|tư thục|rmit|vinuni|fpt|fulbright|anh quốc/.test(name);
 
   const livingCostDesc = city.includes('hà nội') || city.includes('hồ chí minh') || city.includes('tp.hcm')
     ? '4,5 – 6,5 triệu đồng / tháng tại Hà Nội & TP.HCM (tùy ký túc xá hoặc trọ tự túc).'
@@ -3087,6 +3146,31 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       : `2,8 – 4,0 triệu đồng / tháng tại ${uni?.verified_province_city || 'địa phương đào tạo'}.`;
 
   const schoolSpecificMap: Record<string, { shortRange: string; standardDesc: string; clcDesc: string }> = {
+    BUV: {
+      shortRange: '280 – 480+ triệu/năm',
+      standardDesc: '280 – 380 triệu đồng / năm học (Chương trình cử nhân Vương quốc Anh - British University Vietnam tại KĐT Ecopark).',
+      clcDesc: '380 – 480+ triệu đồng / năm học (Các chương trình cấp bằng kép / danh dự trực tiếp từ ĐH London, Staffordshire, Stirling).'
+    },
+    RMU: {
+      shortRange: '330 – 450 triệu/năm',
+      standardDesc: '330 – 380 triệu đồng / năm học (Chương trình chuẩn Đại học RMIT Việt Nam, tính theo số tín chỉ/môn học).',
+      clcDesc: '380 – 450+ triệu đồng / năm học (Nhóm ngành Kỹ thuật, Thiết kế, Truyền thông & Chuyển tiếp Melbourne).'
+    },
+    VIN: {
+      shortRange: '350 – 815 triệu/năm',
+      standardDesc: 'Khoảng 815 triệu đồng / năm học (hệ đại học công bố trước học bổng tại VinUni; thực đóng sau học bổng thường ~250–450 triệu/năm).',
+      clcDesc: 'Các suất học bổng Tài năng / Hỗ trợ tài chính hỗ trợ từ 35% đến 100% học phí.'
+    },
+    FUV: {
+      shortRange: '460 – 500 triệu/năm',
+      standardDesc: '467 – 500 triệu đồng / năm học tại ĐH Fulbright Việt Nam (trước hỗ trợ tài chính; hỗ trợ tài chính xét theo hoàn cảnh gia đình).' ,
+      clcDesc: 'Sinh viên đủ điều kiện được xét cấp hỗ trợ tài chính hoàn toàn hoặc bán phần theo chính sách nhu cầu thực tế.'
+    },
+    FPT: {
+      shortRange: '55 – 85 triệu/năm',
+      standardDesc: 'Khoảng 55 – 65 triệu đồng / năm học (gồm 3 học kỳ chuyên ngành/năm tại ĐH FPT, chưa tính học kỳ tiếng Anh chuẩn bị).',
+      clcDesc: '65 – 85 triệu đồng / năm học đối với các học kỳ chuyên ngành năm cuối hoặc học kỳ thực tập doanh nghiệp quốc tế.'
+    },
     KHA: {
       shortRange: '24 – 35 triệu/năm (CLC 45 – 65 tr)',
       standardDesc: '24 – 35 triệu đồng / năm học (Chương trình chuẩn ĐH Kinh tế Quốc dân 2025–2026).',
@@ -3133,14 +3217,14 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: 'Một số chương trình Y khoa quốc tế tăng cường ngoại ngữ áp dụng theo đề án ĐH Y Dược TP.HCM.'
     },
     TCT: {
-      shortRange: '21 – 37 triệu/năm (SP miễn phí NĐ116)',
-      standardDesc: '21 – 37 triệu đồng / năm học tùy nhóm ngành tại ĐH Cần Thơ (Sư phạm miễn 100% NĐ 116).',
-      clcDesc: '38 – 48 triệu đồng / năm học (Chương trình Chất lượng cao CNTT, Kinh doanh quốc tế).'
+      shortRange: '15 – 23 triệu/năm (CLC 35 – 42 tr, SP NĐ116)',
+      standardDesc: '15 – 23 triệu đồng / năm học tùy nhóm ngành hệ chuẩn tại ĐH Cần Thơ (Sư phạm miễn 100% NĐ 116).',
+      clcDesc: '35 – 42 triệu đồng / năm học (Chương trình Chất lượng cao CNTT, Kinh doanh quốc tế).'
     },
     SPK: {
       shortRange: '29 – 34 triệu/năm (CLC 48 – 56 tr)',
-      standardDesc: '29 – 34 triệu đồng / năm học (Hệ đại trà ĐH Sư phạm Kỹ thuật TP.HCM).',
-      clcDesc: '48 – 56 triệu đồng / năm học (Chất lượng cao tiếng Anh/tiếng Nhật).'
+      standardDesc: '29 – 34 triệu đồng / năm học (Hệ đại trà Trường ĐH Công nghệ Kỹ thuật TP.HCM - HCMUTE).',
+      clcDesc: '48 – 56 triệu đồng / năm học (Chất lượng cao tiếng Anh/tiếng Nhật tại HCMUTE).'
     },
     DDK: {
       shortRange: '26 – 33 triệu/năm (CLC 38 – 45 tr)',
@@ -3182,7 +3266,8 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: s.clcDesc,
       livingCostDesc,
       isSpecial: false,
-      color: 'text-sky-300 bg-sky-950/40 border-sky-500/30'
+      isPrivateOrIntl,
+      color: isPrivateOrIntl ? 'text-purple-300 bg-purple-950/40 border-purple-500/30' : 'text-sky-300 bg-sky-950/40 border-sky-500/30'
     };
   }
 
@@ -3193,6 +3278,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: 'Ngành ngoài sư phạm áp dụng mức 16 – 24 triệu/năm theo khung trần Nghị định 81 & 97.',
       livingCostDesc,
       isSpecial: true,
+      isPrivateOrIntl: false,
       color: 'text-emerald-300 bg-emerald-950/60 border-emerald-500/40'
     };
   }
@@ -3203,6 +3289,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: 'Hệ dân sự (nếu mở tuyển) thu theo biểu phí riêng của cơ sở đào tạo.',
       livingCostDesc: 'Sinh hoạt nội trú tập trung tại đơn vị đào tạo theo điều lệnh.',
       isSpecial: true,
+      isPrivateOrIntl: false,
       color: 'text-cyan-300 bg-cyan-950/60 border-cyan-500/40'
     };
   }
@@ -3213,16 +3300,18 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: '55 – 85 triệu đồng / năm học (Y khoa/RHM tự chủ hoặc chương trình hợp tác quốc tế).',
       livingCostDesc,
       isSpecial: false,
+      isPrivateOrIntl,
       color: 'text-amber-300 bg-amber-950/40 border-amber-500/30'
     };
   }
-  if (name.includes('quốc tế') || name.includes('rmit') || name.includes('vinuni') || name.includes('fpt') || name.includes('fulbright')) {
+  if (isPrivateOrIntl) {
     return {
       shortRange: '55 – 140+ triệu/năm',
       standardDesc: '55 – 85 triệu đồng / năm học (ĐH ngoài công lập hoặc chương trình song ngữ).',
       clcDesc: '120 – 320 triệu đồng / năm học (Chương trình 100% tiếng Anh / Bằng quốc tế trực tiếp).',
       livingCostDesc,
       isSpecial: false,
+      isPrivateOrIntl: true,
       color: 'text-purple-300 bg-purple-950/40 border-purple-500/30'
     };
   }
@@ -3233,6 +3322,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: '42 – 65 triệu đồng / năm học (Chương trình Chất lượng cao & Kỹ sư tiên tiến).',
       livingCostDesc,
       isSpecial: false,
+      isPrivateOrIntl: false,
       color: 'text-blue-300 bg-blue-950/40 border-blue-500/30'
     };
   }
@@ -3243,6 +3333,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: '45 – 65 triệu đồng / năm học (Chương trình Chất lượng cao & Giảng dạy bằng tiếng Anh).',
       livingCostDesc,
       isSpecial: false,
+      isPrivateOrIntl: false,
       color: 'text-sky-300 bg-sky-950/40 border-sky-500/30'
     };
   }
@@ -3252,6 +3343,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
     clcDesc: '36 – 55 triệu đồng / năm học (Chương trình Chất lượng cao hoặc tăng cường ngoại ngữ).',
     livingCostDesc,
     isSpecial: false,
+    isPrivateOrIntl: false,
     color: 'text-slate-200 bg-slate-900/60 border-slate-700/50'
   };
 }
@@ -3925,8 +4017,51 @@ const UniversityProfileView: React.FC<{
             <div className="space-y-2.5 text-slate-100 text-xs leading-relaxed">
               <div>• <strong className="text-white">Cơ chế quản lý:</strong> {formatInstitutionStatus(school.institution_status)}</div>
               <div>• <strong className="text-white">Lĩnh vực thế mạnh:</strong> {formatSectorName(school.primary_sector)}</div>
-              <div>• <strong className="text-white">Website chính thức:</strong> <a href={school.official_scheme_or_cutoff_url} target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 font-semibold underline">{school.official_scheme_or_cutoff_url}</a></div>
-              <div>• <strong className="text-white">Quy mô dữ liệu 2026:</strong> {schoolProgramSummary.overviewScaleText}</div>
+              {(() => {
+                const OFFICIAL_ROOT_WEBSITES: Record<string, string> = {
+                  KHA: 'https://neu.edu.vn',
+                  BKA: 'https://hust.edu.vn',
+                  TCT: 'https://ctu.edu.vn',
+                  SPK: 'https://hcmute.edu.vn',
+                  QSB: 'https://hcmut.edu.vn',
+                  QST: 'https://hcmus.edu.vn',
+                  QSC: 'https://uit.edu.vn',
+                  QHI: 'https://uet.vnu.edu.vn',
+                  KSA: 'https://ueh.edu.vn',
+                  NTH: 'https://ftu.edu.vn',
+                };
+                const rawUrl = String(school.official_scheme_or_cutoff_url || '').trim();
+                let rootWebsite = OFFICIAL_ROOT_WEBSITES[resolvedSchoolCode] || rawUrl;
+                if (!OFFICIAL_ROOT_WEBSITES[resolvedSchoolCode] && rawUrl) {
+                  try {
+                    const parsed = new URL(rawUrl);
+                    const host = parsed.hostname.replace(/^(ts|tuyensinh)\./i, '');
+                    rootWebsite = `${parsed.protocol}//${host}`;
+                  } catch {}
+                }
+                const hasDistinctAnnouncementUrl =
+                  rawUrl &&
+                  rawUrl.replace(/\/+$/, '') !== rootWebsite.replace(/\/+$/, '');
+                return (
+                  <>
+                    <div>
+                      • <strong className="text-white">Website chính thức:</strong>{' '}
+                      <a href={rootWebsite} target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 font-semibold underline break-all">
+                        {rootWebsite}
+                      </a>
+                    </div>
+                    {hasDistinctAnnouncementUrl && (
+                      <div>
+                        • <strong className="text-white">Đề án / Thông báo tuyển sinh:</strong>{' '}
+                        <a href={rawUrl} target="_blank" rel="noreferrer" className="text-[#C6F135] hover:text-lime-300 font-semibold underline break-all">
+                          {rawUrl}
+                        </a>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+              <div>• <strong className="text-white">Quy mô dữ liệu tuyển sinh:</strong> {schoolProgramSummary.overviewScaleText}</div>
             </div>
           </div>
 
@@ -4451,7 +4586,11 @@ const UniversityProfileView: React.FC<{
             <div className="p-5 bg-[#141622] border border-[#262838] rounded-xl space-y-3 text-xs text-slate-100 leading-relaxed">
               <div>• <strong className="text-white">Chương trình chuẩn:</strong> {tp.standardDesc}</div>
               <div>• <strong className="text-white">Chương trình tiên tiến / Chất lượng cao:</strong> {tp.clcDesc}</div>
-              <div>• <strong className="text-white">Lộ trình tăng học phí:</strong> Tuân thủ Nghị định 81/2021/NĐ-CP và Nghị định 97/2023/NĐ-CP của Chính phủ (riêng ngành Sư phạm áp dụng Nghị định 116/2020/NĐ-CP).</div>
+              {!tp.isPrivateOrIntl ? (
+                <div>• <strong className="text-white">Lộ trình tăng học phí:</strong> Tuân thủ Nghị định 81/2021/NĐ-CP và Nghị định 97/2023/NĐ-CP của Chính phủ (riêng ngành Sư phạm áp dụng Nghị định 116/2020/NĐ-CP).</div>
+              ) : (
+                <div>• <strong className="text-white">Cơ chế học phí ngoài công lập / quốc tế:</strong> Áp dụng theo biểu phí riêng và lộ trình học bổng do Hội đồng trường công bố chính thức từng năm học (không áp dụng khung trần Nghị định 81/97 khối công lập).</div>
+              )}
               <div>• <strong className="text-white">Chi phí sinh hoạt ước tính ({school.verified_province_city || 'địa phương'}):</strong> {tp.livingCostDesc}</div>
             </div>
 
@@ -4487,16 +4626,55 @@ const UniversityProfileView: React.FC<{
       })()}
 
       {/* Tab 6: Cơ sở đào tạo */}
-      {profileTab === 'campuses' && (
-        <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-4">
-          <h3 className="font-bold text-white text-base font-sans">Địa Chỉ Cơ Sở Đào Tạo Thực Tế</h3>
-          <div className="p-5 bg-[#141622] border border-[#262838] rounded-xl space-y-3 text-xs leading-relaxed">
-            <div className="text-white font-bold text-sm">1. Trụ sở chính:</div>
-            <div className="text-slate-100">{school.detailed_address_and_history}</div>
-            <div className="text-[#C6F135] font-bold">Tỉnh/Thành phố: {school.verified_province_city}</div>
+      {profileTab === 'campuses' && (() => {
+        const MULTI_CAMPUS_EXTRA_LOCATIONS: Record<string, Array<{ label: string; address: string }>> = {
+          TCT: [
+            { label: 'Khu I', address: 'Số 411 đường 30/4, P. Hưng Lợi, Q. Ninh Kiều, TP. Cần Thơ' },
+            { label: 'Khu III', address: 'Số 01 Lý Tự Trọng, P. An Phú, Q. Ninh Kiều, TP. Cần Thơ' },
+            { label: 'Khu Hòa An (Hậu Giang)', address: 'Số 554 Quốc lộ 61, xã Hòa An, huyện Phụng Hiệp, tỉnh Hậu Giang' }
+          ],
+          SPK: [
+            { label: 'Cơ sở 2 (Quận 9 cũ)', address: '484 Lê Văn Việt, P. Tăng Nhơn Phú A, TP. Thủ Đức, TP.HCM' }
+          ],
+          QSB: [
+            { label: 'Cơ sở 2 (Dĩ An)', address: 'Khu đô thị ĐHQG-HCM, P. Đông Hòa, TP. Dĩ An, Bình Dương' }
+          ],
+          QST: [
+            { label: 'Cơ sở 2 (Linh Trung)', address: 'Khu phố 6, P. Linh Trung, TP. Thủ Đức, TP.HCM' }
+          ],
+          KSA: [
+            { label: 'Cơ sở B', address: '279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM' },
+            { label: 'Cơ sở N (Nam Sài Gòn)', address: 'Khu chức năng số 15, Đô thị mới Nam Thành phố, Bình Chánh, TP.HCM' },
+            { label: 'Phân hiệu Vĩnh Long', address: '1B Nguyễn Trung Trực, P.8, TP. Vĩnh Long, tỉnh Vĩnh Long' }
+          ],
+          FPT: [
+            { label: 'Phân hiệu TP.HCM', address: 'Lô E2a-7, Đường D1, Khu CNC, P. Long Thạnh Mỹ, TP. Thủ Đức, TP.HCM' },
+            { label: 'Phân hiệu Đà Nẵng', address: 'Khu đô thị công nghệ FPT, P. Hòa Hải, Q. Ngũ Hành Sơn, TP. Đà Nẵng' },
+            { label: 'Phân hiệu Cần Thơ & Quy Nhơn', address: 'Số 600 Nguyễn Văn Cừ nối dài (Cần Thơ) & Khu ĐTM An Phú Thịnh (Bình Định)' }
+          ]
+        };
+        const extraCampuses = MULTI_CAMPUS_EXTRA_LOCATIONS[resolvedSchoolCode] || [];
+        return (
+          <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-4">
+            <h3 className="font-bold text-white text-base font-sans">Địa Chỉ Cơ Sở Đào Tạo Thực Tế</h3>
+            <div className="p-5 bg-[#141622] border border-[#262838] rounded-xl space-y-3 text-xs leading-relaxed">
+              <div className="text-white font-bold text-sm">1. Trụ sở chính:</div>
+              <div className="text-slate-100">{school.detailed_address_and_history}</div>
+              <div className="text-[#C6F135] font-bold">Tỉnh/Thành phố: {school.verified_province_city}</div>
+            </div>
+            {extraCampuses.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {extraCampuses.map((c, idx) => (
+                  <div key={c.label} className="p-4 bg-[#141622] border border-[#262838] rounded-xl space-y-1.5 text-xs">
+                    <div className="text-cyan-300 font-bold">{idx + 2}. {c.label}:</div>
+                    <div className="text-slate-200 leading-relaxed">{c.address}</div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Tab 7: Đời sống, Thử thách, Học phí theo kỳ & Video YouTube */}
       {profileTab === 'campus_life' && (
