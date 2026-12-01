@@ -48,11 +48,17 @@ export interface RiasecAssessmentProps {
 }
 
 export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileChange, onProgressChange }) => {
-  const [answers, setAnswers] = useState<RiasecAnswers>(() => readStoredAnswers());
+  const [answers, setAnswers] = useState<RiasecAnswers>({});
   const [pageIndex, setPageIndex] = useState(0);
   const [pageError, setPageError] = useState('');
   const callbackRef = useRef(onProfileChange);
   const progressCallbackRef = useRef(onProgressChange);
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }, []);
 
   useEffect(() => {
     callbackRef.current = onProfileChange;
@@ -63,9 +69,6 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
   }, [onProgressChange]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
-    } catch {}
     const profile = scoreRiasecAnswers(answers);
     callbackRef.current(profile.isComplete ? profile : null);
     progressCallbackRef.current?.({
@@ -215,7 +218,7 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
           <span className="font-bold text-cyan-300">Lưu ý trước khi làm trắc nghiệm:</span>
           <span>Chọn theo sở thích tự nhiên chứ không phải điểm số hiện tại</span>
           <span>· Không có đáp án đúng hay sai</span>
-          <span>· Tiến độ tự lưu trên trình duyệt</span>
+          <span>· Dữ liệu bắt đầu mới mỗi lần tải trang</span>
         </div>
       )}
 

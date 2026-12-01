@@ -63,15 +63,7 @@ import {
 const STUDENT_DOSSIER_STORAGE_KEY = 'nexora_student_dossier_v2';
 
 function loadSavedStudentDossier(): Record<string, any> | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : null;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
 // Metadata for 6 Holland RIASEC Dimensions
@@ -300,30 +292,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [studentGradeLevel, setStudentGradeLevel] = useState<StudentGradeLevel>('GRADE_12');
   const [selectedWorkValues, setSelectedWorkValues] = useState<string[]>([]);
   const [showFiveStepGuide, setShowFiveStepGuide] = useState<boolean>(false);
-  const [studentName, setStudentName] = useState<string>(() => savedDossier?.studentName || '');
-  const [mbtiType, setMbtiType] = useState<string>(() => savedDossier?.mbtiType || '');
-  const [mbtiAxesDraft, setMbtiAxesDraft] = useState<[string, string, string, string]>(() => {
-    const initial = String(savedDossier?.mbtiType || '').trim();
-    return initial.length === 4 ? [initial[0], initial[1], initial[2], initial[3]] : ['', '', '', ''];
-  });
+  const [studentName, setStudentName] = useState<string>('');
+  const [mbtiType, setMbtiType] = useState<string>('');
+  const [mbtiAxesDraft, setMbtiAxesDraft] = useState<[string, string, string, string]>(['', '', '', '']);
   const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('quiz');
-  const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>(() => savedDossier?.mbtiQuizAnswers || {});
-  const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(() => {
-    const pair = savedDossier?.electiveSubjects;
-    if (Array.isArray(pair) && pair.length === 2 && pair[0] !== pair[1]) {
-      return [pair[0], pair[1]];
-    }
-    return ['physics', 'english'];
-  });
-  const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>(() => savedDossier?.scoreInputMode || 'single');
+  const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>({});
+  const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(['physics', 'english']);
+  const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>('single');
   const [semesterGradebook, setSemesterGradebook] = useState<SemesterGradebook>(() =>
-    savedDossier?.semesterGradebook || createEmptySemesterGradebook()
+    createEmptySemesterGradebook()
   );
-  const [selectedRegions, setSelectedRegions] = useState<Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>>(() =>
-    Array.isArray(savedDossier?.selectedRegions) && savedDossier.selectedRegions.length > 0
-      ? savedDossier.selectedRegions
-      : ['NAM', 'DBSCL']
-  );
+  const [selectedRegions, setSelectedRegions] = useState<Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>>([]);
   const [panoramaReport, setPanoramaReport] = useState<FuturePanoramaReport | null>(null);
   const [isGeneratingPanorama, setIsGeneratingPanorama] = useState(false);
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
@@ -361,9 +340,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [liveSchoolResearchRefresh, setLiveSchoolResearchRefresh] = useState(0);
   const liveSchoolResearchCache = useRef(new Map<string, LiveSchoolResearchResult>());
   const forceNextSchoolResearchRef = useRef(false);
-  const [maxTuition, setMaxTuition] = useState<number | null>(() =>
-    savedDossier && 'maxTuition' in savedDossier ? savedDossier.maxTuition : 40
-  );
+  const [maxTuition, setMaxTuition] = useState<number | null>(null);
   const [targetRegionFilter, setTargetRegionFilter] = useState<'ALL' | 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>('ALL');
   const [priorityRegion, setPriorityRegion] = useState<'KV1' | 'KV2-NT' | 'KV2' | 'KV3'>('KV3');
   const [priorityObject, setPriorityObject] = useState<'DT_0' | 'DT_NHOM_1' | 'DT_NHOM_2'>('DT_0');
@@ -701,46 +678,15 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     Object.values(aptitudeScores).some((score) => score !== '')
   );
 
-  // Persist student dossier across page reloads
+  // Luôn bắt đầu trắng hoàn toàn mỗi lần mở / tải lại trang (xóa cache hồ sơ cũ nếu có)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem(
-        STUDENT_DOSSIER_STORAGE_KEY,
-        JSON.stringify({
-          studentName,
-          mbtiType,
-          mbtiQuizAnswers,
-          riasecScores,
-          careerInterests,
-          careerStrengths,
-          careerWeaknesses,
-          scores,
-          aptitudeScores,
-          electiveSubjects,
-          scoreInputMode,
-          semesterGradebook,
-          selectedRegions,
-          maxTuition
-        })
-      );
+      window.localStorage.removeItem(STUDENT_DOSSIER_STORAGE_KEY);
+      window.localStorage.removeItem('nexora_riasec_responses_v1');
+      window.localStorage.removeItem('nexora_riasec_assessment_v1');
     } catch {}
-  }, [
-    studentName,
-    mbtiType,
-    mbtiQuizAnswers,
-    riasecScores,
-    careerInterests,
-    careerStrengths,
-    careerWeaknesses,
-    scores,
-    aptitudeScores,
-    electiveSubjects,
-    scoreInputMode,
-    semesterGradebook,
-    selectedRegions,
-    maxTuition
-  ]);
+  }, []);
 
   // Compute gradebook analysis matching the active score input mode (6-semester vs quick single column)
   const gradebookSummary = useMemo(() => {
@@ -951,12 +897,14 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   };
 
   const ALL_REGIONS = ['BAC', 'TRUNG', 'NAM', 'DBSCL'] as const;
-  const isAllRegionsSelected = ALL_REGIONS.every((r) => selectedRegions.includes(r));
-  const regionSummaryLabel = isAllRegionsSelected
-    ? 'Cả nước (Toàn quốc)'
-    : selectedRegions
-        .map((r) => (r === 'NAM' ? 'TP.HCM' : r === 'DBSCL' ? 'Cần Thơ' : r === 'BAC' ? 'Hà Nội' : 'Đà Nẵng / Huế'))
-        .join(' + ');
+  const isAllRegionsSelected = selectedRegions.length === 0 || ALL_REGIONS.every((r) => selectedRegions.includes(r));
+  const regionSummaryLabel = selectedRegions.length === 0
+    ? 'Chưa chọn khu vực (Toàn quốc)'
+    : isAllRegionsSelected
+      ? 'Cả nước (Toàn quốc)'
+      : selectedRegions
+          .map((r) => (r === 'NAM' ? 'TP.HCM' : r === 'DBSCL' ? 'Cần Thơ' : r === 'BAC' ? 'Hà Nội' : 'Đà Nẵng / Huế'))
+          .join(' + ');
 
   const selectAllRegions = () => {
     sfx.playUiClick();
@@ -1536,77 +1484,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const isTraitsDone = hasTraitsData;
   const isScoresDone = hasScoresData;
   const readyInputsCount = (hasHollandData ? 1 : 0) + (hasTraitsData ? 1 : 0) + (hasScoresData ? 1 : 0);
-  const activeGradeMeta = GRADE_LEVEL_GUIDANCE[studentGradeLevel];
 
   return (
     <div className="career-flow w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-8 font-sans text-slate-100 space-y-6">
-
-      {/* THANH ĐỊNH VỊ KHỐI LỚP (LỚP 10-11-12) & QUY TRÌNH 5 BƯỚC CHỌN NGHỀ */}
-      <div className="rounded-2xl border border-cyan-500/30 bg-[#0B101B] p-4 space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-500/40 px-2 py-0.5 rounded">
-                ĐỊNH VỊ THEO KHỐI LỚP
-              </span>
-              <span className="text-xs font-bold text-white">{activeGradeMeta.title}</span>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">{activeGradeMeta.subtitle}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-            {(['GRADE_10', 'GRADE_11', 'GRADE_12'] as StudentGradeLevel[]).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => {
-                  sfx.playUiClick();
-                  setStudentGradeLevel(g);
-                }}
-                className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
-                  studentGradeLevel === g
-                    ? 'bg-[#2563EB] border-blue-400 text-white shadow'
-                    : 'bg-[#121827] border-slate-700 text-slate-300 hover:text-white'
-                }`}
-              >
-                {GRADE_LEVEL_GUIDANCE[g].shortLabel}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setShowFiveStepGuide(prev => !prev)}
-              className="px-2.5 py-1.5 rounded-lg border border-cyan-500/35 bg-cyan-950/40 hover:bg-cyan-900/40 text-xs font-semibold text-cyan-200 cursor-pointer"
-            >
-              {showFiveStepGuide ? 'Ẩn quy trình 5 bước ▲' : '5 bước chọn nghề ▼'}
-            </button>
-            {onNavigateToPathways && (
-              <button
-                type="button"
-                onClick={onNavigateToPathways}
-                className="px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/50 text-xs font-semibold text-amber-200 cursor-pointer"
-              >
-                Môn học &amp; Phân luồng →
-              </button>
-            )}
-          </div>
-        </div>
-
-        {showFiveStepGuide && (
-          <div className="pt-3 border-t border-slate-800 space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-              {FIVE_STEP_CAREER_PROCESS.map((st) => (
-                <div key={st.step} className="p-2.5 rounded-xl bg-[#101624] border border-slate-800 text-xs space-y-1">
-                  <div className="font-mono font-bold text-[#C6F135]">Bước {st.step}: {st.title}</div>
-                  <p className="text-[11px] text-slate-300 leading-snug">{st.desc}</p>
-                </div>
-              ))}
-            </div>
-            <p className="text-[11px] text-blue-200 bg-blue-950/25 border border-blue-500/25 rounded-lg px-3 py-2">
-              {activeGradeMeta.recommendedElectivesNote}
-            </p>
-          </div>
-        )}
-      </div>
 
       {/* =========================================================================
           BƯỚC 1: XÁC ĐỊNH NGÀNH HỌC

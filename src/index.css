@@ -720,6 +720,25 @@ html.light input::placeholder {
   color: #64748B !important;
 }
 
+html.light .nexora-gmail-sidebar {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+}
+
+html.light .nexora-gmail-sidebar nav button {
+  color: #334155 !important;
+}
+
+html.light .nexora-gmail-sidebar nav button:hover {
+  background-color: #F1F5F9 !important;
+  color: #0F172A !important;
+}
+
+html.light .nexora-gmail-sidebar nav button[aria-current="page"] {
+  background-color: #DBEAFE !important;
+  color: #1D4ED8 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

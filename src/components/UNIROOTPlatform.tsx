@@ -33,7 +33,9 @@ import {
   Bookmark,
   Share2,
   ChevronDown,
-  X
+  X,
+  Compass,
+  MessageSquare
 } from 'lucide-react';
 
 import { 
@@ -83,7 +85,6 @@ import { ContourTerrainCanvas } from './ContourTerrainCanvas';
 import { BlueprintHeaderRuler } from './BlueprintHeaderRuler';
 import { BlueprintGridOverlay } from './BlueprintGridOverlay';
 import { BlueprintCursor } from './BlueprintCursor';
-import { BlueprintCommandPalette } from './BlueprintCommandPalette';
 import { PierGorelliMotionSuite } from './PierGorelliMotionSuite';
 import { PageTransitionShutter } from './PageTransitionShutter';
 import { CareerPathwayNavigator } from './CareerPathwayNavigator';
@@ -220,9 +221,11 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   const [transitionTargetLabel, setTransitionTargetLabel] = useState<string>('');
   const [pendingRoute, setPendingRoute] = useState<{ route: ViewRoute; param?: string } | null>(null);
 
-  // Blueprint features
+  // Blueprint features & Gmail-style left navigation shelf
   const [isGridActive, setIsGridActive] = useState<boolean>(false);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
 
   // Global search input
   const [globalSearch, setGlobalSearch] = useState<string>('');
@@ -411,13 +414,9 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     return { totalSchools, totalRecords, totalFormulas, totalSources, activeSchools };
   }, [allInstitutions, allScoringRecords]);
 
-  // Handle keyboard shortcut for command palette (⌘K) and grid (⌥G)
+  // Handle keyboard shortcut for grid (⌥G)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setIsCommandPaletteOpen(prev => !prev);
-      }
       if ((e.altKey && e.code === 'KeyG') || ((e.metaKey || e.ctrlKey) && e.code === 'KeyG')) {
         e.preventDefault();
         setIsGridActive(prev => !prev);
@@ -426,6 +425,19 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  const GMAIL_SIDEBAR_SHELVES: Array<{
+    id: ViewRoute;
+    num: string;
+    label: string;
+    Icon: React.ComponentType<{ className?: string }>;
+  }> = [
+    { id: 'home', num: '01', label: 'Cố Vấn & Tuyển Sinh', Icon: Compass },
+    { id: 'to-hop', num: '02', label: 'Tra Cứu Tổ Hợp', Icon: Layers },
+    { id: 'truong', num: '03', label: 'Tra Cứu 300 Trường', Icon: Building2 },
+    { id: 'lich-thi', num: '04', label: 'Lịch Thi & Hồ Sơ', Icon: Calendar },
+    { id: 'thi-truong', num: '05', label: 'Lao Động & Phân Luồng', Icon: TrendingUp }
+  ];
 
   return (
     <div className="min-h-screen bg-transparent text-[#EAEAE3] flex flex-col relative font-sans selection:bg-[#3B82F6] selection:text-white">
@@ -446,31 +458,101 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
         onClose={() => setIsGridActive(false)} 
       />
 
-      {/* 3. Command Palette Modal (⌘K) */}
-      <BlueprintCommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        onNavigate={(routeId, param) => navigateTo(routeId as ViewRoute, param)}
-        onOpenAIChat={onOpenAIChat}
-        onToggleGrid={() => setIsGridActive(prev => !prev)}
-        onTriggerIntro={onTriggerIntro}
-      />
-
-      {/* 4. Consolidated Single-Row Header */}
+      {/* 4. Consolidated Clean Header */}
       <BlueprintHeaderRuler
         currentTab={currentRoute}
         isGridActive={isGridActive}
         onToggleGrid={() => setIsGridActive(prev => !prev)}
-        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenAIChat={() => onOpenAIChat()}
         onTriggerIntro={onTriggerIntro}
         onNavigate={(tab) => navigateTo(tab as ViewRoute)}
         savedCount={savedSchoolCodes.length}
         onOpenTestRunner={onOpenTestRunner}
+        isSidebarOpen={isSidebarOpen}
+        onToggleSidebar={() => setIsSidebarOpen(prev => !prev)}
       />
 
-      {/* 6. Main Dynamic View Container */}
-      <main className="flex-1 relative z-10">
+      {/* 5 & 6. Gmail-Style Shell: Left Horizontal-Shelf Sidebar + Main Dynamic View Container */}
+      <div className="flex flex-1 min-h-0 relative z-10">
+        {/* Mobile Backdrop for Drawer */}
+        {isSidebarOpen && (
+          <div
+            onClick={() => setIsSidebarOpen(false)}
+            className="lg:hidden fixed inset-0 top-[70px] bg-black/50 backdrop-blur-[1px] z-30"
+            aria-hidden="true"
+          />
+        )}
+
+        <aside
+          aria-label="Danh mục chức năng chính"
+          className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14]/95 border-r border-[#1E2536] backdrop-blur-md transition-all duration-200 flex flex-col py-4 select-none ${
+            isSidebarOpen
+              ? 'fixed lg:sticky top-[70px] sm:top-[76px] left-0 z-40 h-[calc(100vh-70px)] sm:h-[calc(100vh-76px)] w-[256px] pr-3'
+              : 'hidden lg:flex lg:sticky lg:top-[76px] h-[calc(100vh-76px)] w-[68px] pr-2'
+          }`}
+        >
+          {/* Compose-style Primary CTA */}
+          <div className={`${isSidebarOpen ? 'pl-3 mb-4' : 'pl-2.5 mb-4 flex justify-center'}`}>
+            <button
+              type="button"
+              onClick={() => {
+                onOpenAIChat();
+                if (typeof window !== 'undefined' && window.innerWidth < 1024) setIsSidebarOpen(false);
+              }}
+              title="Mở Trợ lý AI Hướng nghiệp"
+              className={`h-11 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-sm flex items-center gap-3 shadow-sm transition-colors cursor-pointer ${
+                isSidebarOpen ? 'px-4 w-full justify-start' : 'w-11 justify-center'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4 shrink-0" />
+              {isSidebarOpen && <span className="truncate">Tham vấn AI</span>}
+            </button>
+          </div>
+
+          {/* Gmail-style Horizontal Shelves (flush-left rounded-r-full pills) */}
+          <nav className="flex-1 overflow-y-auto space-y-1">
+            {GMAIL_SIDEBAR_SHELVES.map(({ id, num, label, Icon }) => {
+              const isActive =
+                currentRoute === id ||
+                (id === 'to-hop' && currentRoute === 'to-hop-detail') ||
+                (id === 'truong' && currentRoute === 'truong-detail');
+              return (
+                <button
+                  key={`gmail-shelf-${id}`}
+                  type="button"
+                  onClick={() => {
+                    sfx.playUiSelect();
+                    navigateTo(id);
+                    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                      setIsSidebarOpen(false);
+                    }
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  title={!isSidebarOpen ? `${num} ${label}` : undefined}
+                  className={`w-full min-h-[42px] rounded-r-full flex items-center transition-colors cursor-pointer ${
+                    isSidebarOpen ? 'pl-5 pr-4 justify-between gap-3' : 'justify-center px-2'
+                  } ${
+                    isActive
+                      ? 'bg-[#2563EB]/25 text-[#93C5FD] font-bold'
+                      : 'text-slate-300 hover:bg-[#141A28] hover:text-white font-medium'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-[#60A5FA]' : 'text-slate-400'}`} />
+                    {isSidebarOpen && <span className="text-[13px] truncate">{label}</span>}
+                  </div>
+                  {isSidebarOpen && (
+                    <span className={`text-[11px] font-mono shrink-0 ${isActive ? 'text-[#60A5FA] font-bold' : 'text-slate-400'}`}>
+                      {num}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </aside>
+
+        <main className="flex-1 min-w-0 relative z-10">
         <AnimatePresence mode="wait">
           {currentRoute === 'home' && (
             <motion.div
@@ -726,6 +808,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           )}
         </AnimatePresence>
       </main>
+      </div>
 
       {/* 7. Technical Blueprint Footer */}
       <footer className="mt-20 border-t border-[#262630] bg-[#0A0B0D] pt-10 pb-24 sm:pb-14 px-4 sm:px-6 pr-36 sm:pr-44 text-xs font-mono text-[#888888] relative z-20">
@@ -774,9 +857,9 @@ const HomeView: React.FC<{
   onTriggerIntro?: () => void;
 }> = ({ stats, onNavigate, onOpenAIChat }) => {
   return (
-    <div className="space-y-6 pb-24 sm:pb-16">
+    <div className="space-y-6 pb-16">
       <header className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
-        <div className="rounded-xl border border-[#242C3F] bg-[#0B0F17]/90 px-4 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="rounded-xl border border-[#242C3F] bg-[#0B0F17]/90 px-4 py-4 sm:px-6 sm:py-5">
           <div className="space-y-1.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#60A5FA]">
               <span>NEXORA 2026</span>
@@ -791,38 +874,6 @@ const HomeView: React.FC<{
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Khám phá mật mã Holland RIASEC, MBTI và học bạ 6 học kỳ để định vị ngành học chuẩn Thông tư 06/2026 &amp; tìm trường phù hợp ngân sách.
             </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                sfx.playUiSelect();
-                document.getElementById('nexora-step1-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold transition-colors cursor-pointer"
-            >
-              Bắt đầu hồ sơ RIASEC →
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                sfx.playUiSelect();
-                onNavigate('to-hop');
-              }}
-              className="min-h-[40px] px-3.5 py-2 rounded-full border border-[#2C3448] bg-[#121622] hover:border-[#60A5FA] text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Tra 204 tổ hợp &amp; 300 trường
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                sfx.playUiSelect();
-                onOpenAIChat('Gợi ý hướng chọn ngành theo sở thích và học lực lớp 12');
-              }}
-              className="min-h-[40px] px-3.5 py-2 rounded-full border border-[#2C3448] bg-[#121622] hover:border-[#60A5FA] text-slate-200 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Hỏi Trợ lý AI
-            </button>
           </div>
         </div>
       </header>
