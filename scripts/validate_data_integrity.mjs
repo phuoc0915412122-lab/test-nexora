@@ -875,6 +875,39 @@ try {
     } else {
       ok('#76 check passes: F07_MATH_DOUBLE_30, F11_TSA_100, F05_IELTS_COMBO_30, and F02_THANG_40 execute distinct formulas');
     }
+
+    // #78 Regression Checks: Interactive Section 4 Schedule & Separate Exams deep details + official https links
+    const schedBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/data/admissionsSchedule2026.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const schedMod = await import('data:text/javascript;base64,' + Buffer.from(schedBundle.outputFiles[0].text).toString('base64'));
+    const allMilestones = [...schedMod.ADMISSIONS_TIMELINE_2027, ...schedMod.ADMISSIONS_TIMELINE_2026];
+    const isValidHttpsList = (arr) => Array.isArray(arr) && arr.length > 0 && arr.every((x) => x?.label && /^https:\/\//.test(x?.url || ''));
+    const badMilestones = allMilestones.filter((m) =>
+      !m.detail?.whatIsIt ||
+      !Array.isArray(m.detail?.howItWorks) || m.detail.howItWorks.length === 0 ||
+      !m.detail?.whereDetailed ||
+      !isValidHttpsList(m.detail?.registerLinks) ||
+      !isValidHttpsList(m.detail?.infoLinks)
+    );
+    const badExams = schedMod.SEPARATE_EXAMS_LIST.filter((ex) =>
+      !ex.whatIsIt ||
+      !Array.isArray(ex.howToTake) || ex.howToTake.length === 0 ||
+      !ex.feeInfo ||
+      !Array.isArray(ex.detailedVenues) || ex.detailedVenues.length === 0 ||
+      !isValidHttpsList(ex.registerLinks) ||
+      !isValidHttpsList(ex.infoLinks)
+    );
+    if (badMilestones.length > 0 || badExams.length > 0) {
+      fail(`#78 regression: missing schedule/exam details (milestones=${badMilestones.map(m => m.id).join(',')}, exams=${badExams.map(e => e.id).join(',')})`);
+    } else {
+      ok(`#78 check passes: all ${allMilestones.length} timeline milestones & ${schedMod.SEPARATE_EXAMS_LIST.length} separate exams contain verified details & https links`);
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);
