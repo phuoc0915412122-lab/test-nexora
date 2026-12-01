@@ -87,8 +87,11 @@ import { PierGorelliMotionSuite } from './PierGorelliMotionSuite';
 import { PageTransitionShutter } from './PageTransitionShutter';
 import { CareerPathwayNavigator } from './CareerPathwayNavigator';
 import { Scientific4TabPortal } from './Scientific4TabPortal';
+import { LaborAndPathwaysHubView } from './LaborAndPathwaysHubView';
 import { AIMajorSchoolAssistant } from './AIMajorSchoolAssistant';
 import { MajorQuickDetailModal } from './MajorQuickDetailModal';
+import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
+import { resolveWorkConditionsAndPhysicalReqs } from '../data/scientificGuidanceEnhancements';
 import { 
   searchCombinations, 
   searchInstitutions, 
@@ -125,6 +128,7 @@ export type ViewRoute =
   | 'so-sanh' 
   | 'nguon-du-lieu'
   | 'lich-thi'
+  | 'thi-truong'
   | 'motion-suite';
 
 const DEFAULT_BKA_RECORD_ID =
@@ -135,7 +139,7 @@ const DEFAULT_BKA_RECORD_ID =
 const VALID_SPA_ROUTES: ViewRoute[] = [
   'home', 'to-hop', 'to-hop-detail', 'nganh', 'nganh-detail',
   'truong', 'truong-detail', 'tinh-diem', 'diem-chuan', 'hoc-phi',
-  'ban-do', 'so-sanh', 'nguon-du-lieu', 'lich-thi', 'motion-suite'
+  'ban-do', 'so-sanh', 'nguon-du-lieu', 'lich-thi', 'thi-truong', 'motion-suite'
 ];
 
 function parseHashRouteState(): {
@@ -258,6 +262,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     'so-sanh': 'So Sánh & Kế Hoạch',
     'nguon-du-lieu': 'Minh Bạch Nguồn Gốc',
     'lich-thi': 'Lịch Thi & Hồ Sơ 2026',
+    'thi-truong': 'Thị Trường Lao Động & Phân Luồng',
     'motion-suite': 'Motion & Micro-interactions Suite'
   };
 
@@ -682,6 +687,22 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
             </motion.div>
           )}
 
+          {currentRoute === 'thi-truong' && (
+            <motion.div
+              key="thi-truong"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <LaborAndPathwaysHubView
+                onSelectMajor={(q) => navigateTo('nganh-detail', q)}
+                onSelectCombo={(code) => navigateTo('to-hop-detail', code)}
+                onOpenAIChat={(query) => onOpenAIChat(query)}
+              />
+            </motion.div>
+          )}
+
           {currentRoute === 'motion-suite' && (
             <motion.div
               key="motion-suite"
@@ -756,6 +777,9 @@ const HomeView: React.FC<{
         }}
         onNavigateToCombos={() => {
           onNavigate('to-hop');
+        }}
+        onNavigateToPathways={() => {
+          onNavigate('thi-truong');
         }}
       />
     </div>
@@ -945,6 +969,25 @@ const CombinationsCatalogView: React.FC<{
                 <span>Xóa bộ lọc</span>
               </button>
             )}
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
+              <span className="text-slate-400 font-mono shrink-0">Tìm nhanh:</span>
+              {['A00', 'D01', 'C00', 'CA2', 'Toán Lý Anh', 'Tin học', 'Công nghệ thông tin', 'Sư phạm', 'Kinh tế'].map(chip => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => setSearchWord(chip)}
+                  className="px-2 py-0.5 rounded-md bg-[#181A24] hover:bg-[#2563EB] border border-[#2c3142] text-slate-200 hover:text-white whitespace-nowrap cursor-pointer transition-colors"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+            <span className="font-mono text-slate-400 shrink-0">
+              Khớp: <strong className="text-white">{comboResults.length}</strong> tổ hợp · <strong className="text-cyan-300">{schoolResults.length}</strong> trường · <strong className="text-[#C6F135]">{majorResults.length}</strong> ngành
+            </span>
           </div>
         </div>
 
@@ -2809,6 +2852,8 @@ const MajorDetailView: React.FC<{
   onSelectCombo: (code: string) => void;
   onOpenAIChat: (query?: string) => void;
 }> = ({ majorCode, onBack, onSelectSchool, onSelectCombo, onOpenAIChat }) => {
+  const [schoolQuery, setSchoolQuery] = useState('');
+
   // Matching records
   const matchingRecords = useMemo(() => {
     const q = (majorCode || '').toLowerCase().trim();
@@ -2824,68 +2869,130 @@ const MajorDetailView: React.FC<{
     return matchingRecords[0]?.audited_major_name || majorCode;
   }, [matchingRecords, majorCode]);
 
+  const careerProspects = useMemo(
+    () => resolveAuditedCareerProspects(currentMajorName, matchingRecords[0]?.institution_code || ''),
+    [currentMajorName, matchingRecords]
+  );
+
+  const workConditions = useMemo(
+    () => resolveWorkConditionsAndPhysicalReqs(currentMajorName),
+    [currentMajorName]
+  );
+
+  const filteredSchoolRecords = useMemo(() => {
+    const q = removeVietnameseTones(schoolQuery.trim());
+    if (!q) return matchingRecords;
+    return matchingRecords.filter(r => {
+      const uni = AUDITED_INSTITUTIONS_300.find(i => i.code === r.institution_code);
+      return (
+        removeVietnameseTones(r.institution_code).includes(q) ||
+        removeVietnameseTones(uni?.official_name || '').includes(q) ||
+        removeVietnameseTones(r.campus_location || uni?.verified_province_city || '').includes(q)
+      );
+    });
+  }, [matchingRecords, schoolQuery]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
       <div className="flex items-center justify-between border-b border-[#262630] pb-4">
-        <button onClick={onBack} className="text-[#888888] hover:text-[#C6F135] flex items-center gap-1">
+        <button onClick={onBack} className="text-[#888888] hover:text-[#C6F135] flex items-center gap-1 cursor-pointer">
           <span>← Quay lại danh mục ngành</span>
         </button>
         <span className="text-[#C6F135]">MÃ KIỂM TOÁN: {majorCode}</span>
       </div>
 
-      <div className="p-6 bg-[#121316] border border-[#262630] space-y-4">
+      <div className="p-6 bg-[#121316] border border-[#262630] space-y-5 rounded-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
+            <span className="text-[10px] font-mono text-cyan-400 uppercase block mb-1">{careerProspects.sectorTitle}</span>
             <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white">
               {currentMajorName}
             </h1>
-            <p className="text-xs text-[#888888] mt-1">
-              Phân tích đối soát tuyển sinh 2026 · {matchingRecords.length} cơ sở đào tạo chính thức
+            <p className="text-xs text-[#94A3B8] mt-1">
+              Phân tích đối soát tuyển sinh 2026 &amp; Thị trường nghề nghiệp · {matchingRecords.length} phương thức/chỉ mục đào tạo
             </p>
           </div>
           <button
             onClick={() => onOpenAIChat(`Phân tích cơ hội việc làm, mức lương và lộ trình học ngành ${currentMajorName} năm 2026`)}
-            className="px-3 py-2 bg-[#2563EB] hover:bg-[#1d4ed8] text-white flex items-center gap-1.5 self-start transition-colors"
+            className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white flex items-center gap-1.5 self-start transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#C6F135]" />
             <span>AI Đánh Giá Ngành</span>
           </button>
         </div>
 
-        {/* 8 Items required by prompt */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#1e1f26]">
-          <div className="p-3 bg-[#0E0F12] border border-[#1e1f26] space-y-1">
-            <span className="text-[#C6F135] font-bold">1. Mô tả ngành &amp; Chương trình đào tạo:</span>
-            <p className="text-[#AAAAAA] leading-relaxed">
-              Trang bị kiến thức chuyên sâu và năng lực thực hành chuyên nghiệp theo chuẩn đầu ra của Bộ GD&amp;ĐT. Đào tạo theo học chế tín chỉ hệ Cử nhân (4 năm) hoặc Kỹ sư / Bác sĩ chuyên sâu (4.5 – 6 năm).
-            </p>
-          </div>
-
-          <div className="p-3 bg-[#0E0F12] border border-[#1e1f26] space-y-1">
-            <span className="text-[#C6F135] font-bold">2. Tổ hợp xét tuyển được chấp nhận:</span>
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {Array.from(new Set(matchingRecords.flatMap(r => r.subject_combinations))).slice(0, 8).map(combo => {
-                const meta = VERIFIED_COMBINATIONS_219.find(c => c.code === combo);
-                return (
-                  <span key={combo} className="px-2 py-0.5 rounded bg-[#181920] border border-[#2c2d38] text-[10px] text-white font-mono">
-                    <strong>{combo}</strong> {meta ? `(${meta.subjects.join('-')})` : ''}
-                  </span>
-                );
-              })}
+        {/* 6-Card Career & Physical Requirement Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-[#1e1f26] font-sans">
+          <div className="p-3.5 rounded-xl bg-[#0E0F14] border border-[#232634] space-y-2">
+            <span className="text-[#C6F135] font-bold font-mono text-xs block">1. Từ Ngành học → Vị trí Nghề cụ thể:</span>
+            <div className="flex flex-wrap gap-1.5">
+              {careerProspects.directlyRelatedJobs.map(job => (
+                <span key={job} className="px-2 py-1 rounded bg-[#161B26] border border-[#2c3347] text-[11px] text-white">
+                  {job}
+                </span>
+              ))}
             </div>
           </div>
 
-          <div className="p-3 bg-[#0E0F12] border border-[#1e1f26] space-y-1">
-            <span className="text-[#C6F135] font-bold">3. Học phí &amp; Chi phí:</span>
-            <p className="text-[#AAAAAA]">
-              Trường công lập tự chủ: 24 – 35 triệu/năm; Khối Y Dược: 45 – 84 triệu/năm; Sư phạm: Miễn 100% học phí (Nghị định 116); Chương trình tiên tiến / Quốc tế: 45 – 75 triệu/năm.
+          <div className="p-3.5 rounded-xl bg-[#0E0F14] border border-[#232634] space-y-2">
+            <span className="text-cyan-300 font-bold font-mono text-xs block">2. Đơn vị tuyển dụng &amp; Môi trường làm việc:</span>
+            <p className="text-xs text-slate-200 leading-relaxed">
+              <strong>Nơi làm việc:</strong> {careerProspects.employers.join(', ')}.
+            </p>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              {workConditions.workEnvironment}
             </p>
           </div>
 
-          <div className="p-3 bg-[#0E0F12] border border-[#1e1f26] space-y-1">
-            <span className="text-[#C6F135] font-bold">4. Lương &amp; Nhu cầu thực tế:</span>
-            <p className="text-[#AAAAAA]">
-              Khởi điểm: 10 – 22 triệu/tháng; Sau 3 năm: 24 – 50 triệu/tháng; Các khối ngành mũi nhọn (AI, Bán dẫn, Y khoa, Dữ liệu) đạt trên 55 triệu/tháng.
+          <div className="p-3.5 rounded-xl bg-[#0E0F14] border border-[#232634] space-y-2">
+            <span className="text-emerald-300 font-bold font-mono text-xs block">3. Mức lương thực tế &amp; Triển vọng nhân lực:</span>
+            <div className="space-y-1 text-xs font-mono">
+              <div className="text-slate-200">Mới ra trường: <strong className="text-emerald-300">{careerProspects.salaryRange.fresher}</strong></div>
+              <div className="text-slate-200">3–5 năm KN: <strong className="text-cyan-300">{careerProspects.salaryRange.midLevel}</strong></div>
+              <div className="text-slate-200">Chuyên gia/QL: <strong className="text-[#C6F135]">{careerProspects.salaryRange.senior}</strong></div>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">{careerProspects.prospectSummary}</p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#0E0F14] border border-[#232634] space-y-2">
+            <span className="text-amber-300 font-bold font-mono text-xs block">4. Đối tượng lao động &amp; Yêu cầu Thể chất – Tâm lý:</span>
+            <p className="text-[11px] text-slate-300"><strong>Đối tượng:</strong> {workConditions.workObject}</p>
+            <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-0.5">
+              {workConditions.physicalAndPsychReqs.map((req, idx) => (
+                <li key={idx}>{req}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#0E0F14] border border-[#232634] space-y-2">
+            <span className="text-[#60A5FA] font-bold font-mono text-xs block">5. Tổ hợp xét tuyển &amp; Kỹ năng cần rèn:</span>
+            <div className="flex flex-wrap gap-1.5">
+              {Array.from(new Set(matchingRecords.flatMap(r => r.subject_combinations))).slice(0, 8).map(combo => {
+                const meta = VERIFIED_COMBINATIONS_219.find(c => c.code === combo);
+                return (
+                  <button
+                    key={combo}
+                    type="button"
+                    onClick={() => onSelectCombo(combo)}
+                    className="px-2 py-0.5 rounded bg-[#181920] hover:bg-[#2563EB] border border-[#2c2d38] text-[10px] text-white font-mono cursor-pointer transition-colors"
+                  >
+                    <strong>{combo}</strong> {meta ? `(${meta.subjects.join('-')})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-slate-400">
+              <strong>Kỹ năng cốt lõi:</strong> {careerProspects.keySkills.join(', ')}.
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-[#0E0F14] border border-[#232634] space-y-2">
+            <span className="text-rose-300 font-bold font-mono text-xs block">6. Học phí &amp; Lưu ý tránh cảnh báo học vụ:</span>
+            <p className="text-[11px] text-slate-300 leading-relaxed">
+              Công lập tự chủ: 22–38tr/năm (~11–19tr/kỳ); Y Dược: 45–85tr/năm; Sư phạm &amp; CA-QĐ: Miễn 100% học phí (NĐ 116 / Nhà nước đài thọ).
+            </p>
+            <p className="text-[11px] text-amber-200 leading-relaxed">
+              <strong>Lưu ý học đại học:</strong> {workConditions.academicRetentionTip}
             </p>
           </div>
         </div>
@@ -2893,10 +3000,22 @@ const MajorDetailView: React.FC<{
 
       {/* Schools offering this major */}
       <div className="space-y-3">
-        <h3 className="font-bold text-white text-sm font-sans">
-          Danh Sách Trường Đào Tạo Ngành Này (Đối soát theo Đề án 2026)
-        </h3>
-        <div className="border border-[#262630] overflow-x-auto bg-[#121316]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="font-bold text-white text-sm font-sans">
+            Danh Sách Trường Đào Tạo Ngành Này ({filteredSchoolRecords.length} chỉ mục đối soát 2026)
+          </h3>
+          <div className="relative w-full sm:w-80">
+            <Search className="w-3.5 h-3.5 text-[#C6F135] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={schoolQuery}
+              onChange={(e) => setSchoolQuery(e.target.value)}
+              placeholder="Lọc theo mã trường, tên trường hoặc tỉnh thành..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#121316] border border-[#2a2d3a] text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#3B82F6]"
+            />
+          </div>
+        </div>
+        <div className="border border-[#262630] overflow-x-auto bg-[#121316] rounded-xl">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#181920] text-[#888888] border-b border-[#262630] uppercase text-[10px]">
               <tr>
@@ -2909,7 +3028,7 @@ const MajorDetailView: React.FC<{
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1e1f26]">
-              {matchingRecords.slice(0, 50).map(r => {
+              {filteredSchoolRecords.slice(0, 50).map(r => {
                 const uni = AUDITED_INSTITUTIONS_300.find(i => i.code === r.institution_code);
                 return (
                   <tr key={r.record_id} className="hover:bg-[#181920] transition-colors">
@@ -3156,6 +3275,7 @@ const UniversitiesListView: React.FC<{
   const [statusFilter, setStatusFilter] = useState('All');
   const [locationFilter, setLocationFilter] = useState('All');
   const [methodFilter, setMethodFilter] = useState('All');
+  const [tuitionBandFilter, setTuitionBandFilter] = useState<'ALL' | 'FREE' | 'PUBLIC_AFFORDABLE' | 'AUTONOMOUS_INTL'>('ALL');
   const [visibleCount, setVisibleCount] = useState<number>(36);
 
   const programSummaryBySchool = useMemo(() => {
@@ -3178,7 +3298,7 @@ const UniversitiesListView: React.FC<{
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter]);
+  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
 
   const filtered = useMemo(() => {
     const q = removeVietnameseTones(searchTerm);
@@ -3211,9 +3331,26 @@ const UniversitiesListView: React.FC<{
           matchLocation = removeVietnameseTones(u.verified_province_city).includes(removeVietnameseTones(locationFilter));
         }
       }
-      return matchSearch && matchSector && matchStatus && matchLocation && matchMethod;
+
+      let matchTuitionBand = true;
+      if (tuitionBandFilter !== 'ALL') {
+        const tp = getVerifiedSchoolTuitionProfile(u);
+        if (tuitionBandFilter === 'FREE') {
+          matchTuitionBand = tp.isSpecial;
+        } else if (tuitionBandFilter === 'PUBLIC_AFFORDABLE') {
+          matchTuitionBand =
+            !tp.isSpecial &&
+            !tp.shortRange.includes('55 –') &&
+            !tp.shortRange.includes('85');
+        } else if (tuitionBandFilter === 'AUTONOMOUS_INTL') {
+          matchTuitionBand =
+            !tp.isSpecial &&
+            (tp.shortRange.includes('55 –') || tp.shortRange.includes('85') || tp.shortRange.includes('42'));
+        }
+      }
+      return matchSearch && matchSector && matchStatus && matchLocation && matchMethod && matchTuitionBand;
     });
-  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter]);
+  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-10 space-y-6 sm:space-y-8 font-mono text-xs min-w-0">
@@ -3330,6 +3467,35 @@ const UniversitiesListView: React.FC<{
               {reg.label}
             </button>
           ))}
+        </div>
+
+        {/* Tuition Band Filter Pills */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1e1f26] text-[11px]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[#888888] mr-1">Mức học phí:</span>
+            {[
+              { id: 'ALL' as const, label: 'Tất cả' },
+              { id: 'FREE' as const, label: 'Miễn 100% HP (Sư phạm / CA-QĐ)' },
+              { id: 'PUBLIC_AFFORDABLE' as const, label: 'Công lập vừa tầm' },
+              { id: 'AUTONOMOUS_INTL' as const, label: 'Tự chủ / Y Dược / Quốc tế' }
+            ].map(band => (
+              <button
+                key={band.id}
+                type="button"
+                onClick={() => setTuitionBandFilter(band.id)}
+                className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+                  tuitionBandFilter === band.id
+                    ? 'bg-emerald-600 text-white font-bold'
+                    : 'bg-[#181920] text-[#94A3B8] hover:text-white hover:bg-[#20222a]'
+                }`}
+              >
+                {band.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-[11px] font-mono text-slate-400">
+            Tìm thấy <strong className="text-[#C6F135]">{filtered.length}</strong> / {AUDITED_INSTITUTIONS_300.length} trường
+          </span>
         </div>
       </div>
 

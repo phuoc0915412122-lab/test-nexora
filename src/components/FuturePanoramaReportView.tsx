@@ -30,6 +30,8 @@ import {
   RIASEC_HEXAGON_ORDER,
   formatCanonicalHollandCode
 } from './HollandHexagonRadar';
+import { CareerEPortfolioAndParentPanel } from './CareerEPortfolioAndParentPanel';
+import type { StudentGradeLevel } from '../data/scientificGuidanceEnhancements';
 
 interface FuturePanoramaReportViewProps {
   report: FuturePanoramaReport;
@@ -40,6 +42,11 @@ interface FuturePanoramaReportViewProps {
   selectedMajorName?: string;
   selectedComboCode?: string | null;
   selectedTargetJob?: string;
+  gradeLevel?: StudentGradeLevel;
+  selectedWorkValues?: string[];
+  maxTuitionMln?: number | null;
+  onOpenPathwaysHub?: () => void;
+  onOpenAIChat?: (query: string) => void;
   onRefreshWithDeepSeek?: () => void;
   onSelectMajorByName?: (majorName: string) => void;
   onSelectSchoolByCode?: (schoolCode: string) => void;
@@ -54,6 +61,11 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
   selectedMajorName,
   selectedComboCode,
   selectedTargetJob,
+  gradeLevel = 'GRADE_12',
+  selectedWorkValues = [],
+  maxTuitionMln,
+  onOpenPathwaysHub,
+  onOpenAIChat,
   onRefreshWithDeepSeek,
   onSelectMajorByName,
   onSelectSchoolByCode
@@ -631,6 +643,26 @@ export const FuturePanoramaReportView: React.FC<FuturePanoramaReportViewProps> =
           </div>
         </section>
       )}
+
+      <CareerEPortfolioAndParentPanel
+        studentName={report.studentName}
+        gradeLevel={gradeLevel}
+        selectedWorkValues={selectedWorkValues}
+        hollandCode={canonicalHollandCode}
+        mbtiType={report.identitySection.mbtiCode}
+        majorName={activeMajorLabel}
+        comboCode={activeComboLabel}
+        candidateScore30={report.academicSection.grade12ComboScore}
+        referenceCutoff30={(() => {
+          const parsed = parseFloat(String(mergedUniversityRows[0]?.benchmarkDisplay || ''));
+          return Number.isFinite(parsed) && parsed <= 30 ? parsed : undefined;
+        })()}
+        schoolCode={selectedSchoolCode || mergedUniversityRows[0]?.schoolCode}
+        schoolName={selectedSchoolName || mergedUniversityRows[0]?.schoolName}
+        maxTuitionMln={maxTuitionMln}
+        onOpenPathwaysHub={onOpenPathwaysHub}
+        onOpenAIChat={onOpenAIChat}
+      />
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { sfx } from '../services/soundEffects';
 import { useTheme } from '../context/ThemeContext';
-import { Bookmark, RefreshCw, KeyRound, Eye, EyeOff, CheckCircle2, X, Volume2, VolumeX, Loader2 } from 'lucide-react';
+import { Bookmark, RefreshCw, KeyRound, Eye, EyeOff, CheckCircle2, X, Volume2, VolumeX, Loader2, Search, Settings2 } from 'lucide-react';
 import { SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
 import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
@@ -43,6 +43,7 @@ interface BlueprintHeaderRulerProps {
  */
 export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   currentTab,
+  onOpenCommandPalette,
   onOpenAIChat,
   onNavigate,
   savedCount
@@ -52,6 +53,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   const progressFillRef = useRef<HTMLDivElement>(null);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [isAudioMuted, setIsAudioMuted] = useState(false);
+  const [isAiKeyBarOpen, setIsAiKeyBarOpen] = useState(false);
 
   type TopBarProvider = 'deepseek' | 'gemini' | 'groq';
   const [activeKeyProvider, setActiveKeyProvider] = useState<TopBarProvider>(() => {
@@ -276,6 +278,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             { id: 'to-hop', num: '02', full: 'Tra Cứu Tổ Hợp', short: 'Tổ Hợp' },
             { id: 'truong', num: '03', full: 'Tra Cứu 300 Trường', short: 'Trường' },
             { id: 'lich-thi', num: '04', full: 'Lịch Thi & Hồ Sơ', short: 'Lịch Thi' },
+            { id: 'thi-truong', num: '05', full: 'Lao Động & Phân Luồng', short: 'Lao Động' }
           ].map((tab) => {
             const isActive = currentTab === tab.id || (tab.id === 'to-hop' && (currentTab === 'to-hop-detail' || currentTab === 'to-hop')) || (tab.id === 'truong' && (currentTab === 'truong-detail' || currentTab === 'truong'));
             return (
@@ -303,7 +306,24 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={() => {
+                sfx.playUiSelect();
+                onOpenCommandPalette();
+              }}
+              aria-label="Mở tìm kiếm tổng hợp trường, ngành, nghề và tổ hợp"
+              title="Tìm nhanh Ngành, Nghề, 300 Trường, Tổ hợp (Ctrl+K)"
+              className="flex items-center gap-1.5 px-2.5 h-7 rounded-full border border-[#3B82F6]/50 hover:border-[#C6F135] bg-[#121622] hover:bg-[#192033] text-slate-100 text-[11px] font-mono transition-colors cursor-pointer shrink-0"
+            >
+              <Search className="w-3.5 h-3.5 text-[#C6F135]" />
+              <span className="hidden md:inline">Tìm nhanh</span>
+              <span className="hidden lg:inline text-[9px] text-slate-400 px-1 py-0.2 border border-[#2d3548] rounded">Ctrl+K</span>
+            </button>
+          )}
+
           {savedCount !== undefined && savedCount > 0 && (
             <button
               type="button"
@@ -388,6 +408,27 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             <span className="hidden xl:inline">{isAudioMuted ? 'Tắt âm' : 'Âm thanh'}</span>
           </button>
 
+          <button
+            type="button"
+            onClick={() => {
+              sfx.playUiClick();
+              setIsAiKeyBarOpen(prev => !prev);
+            }}
+            aria-label="Cấu hình khóa AI cá nhân"
+            title="Cấu hình DeepSeek / Gemini / Groq API Key cá nhân"
+            className={`relative flex items-center gap-1 px-2 h-7 rounded-full border text-[10px] font-mono transition-colors cursor-pointer shrink-0 ${
+              isAiKeyBarOpen
+                ? 'bg-[#2563EB] border-[#3B82F6] text-white'
+                : 'border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-slate-200 hover:text-white'
+            }`}
+          >
+            <Settings2 className="w-3.5 h-3.5 text-[#60A5FA]" />
+            <span className="hidden xl:inline">Cài đặt AI</span>
+            {(connectedProviders.deepseek || connectedProviders.gemini || connectedProviders.groq) && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" title="Đã kết nối khóa AI cá nhân" />
+            )}
+          </button>
+
           {/* Signature Pill Button */}
           <button
             type="button"
@@ -402,8 +443,9 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
         </div>
       </div>
 
-      {/* Top-of-Page Self-Input Multi-Provider AI API Key Bar (DeepSeek / Gemini / Groq) */}
-      <div className="w-full bg-[#0A0D14] border-t border-[#1D2230] px-2 sm:px-6 py-1 sm:py-1.5">
+      {/* Collapsible Self-Input Multi-Provider AI API Key Bar (DeepSeek / Gemini / Groq) */}
+      {isAiKeyBarOpen && (
+      <div className="w-full bg-[#0A0D14] border-t border-[#1D2230] px-2 sm:px-6 py-1.5 sm:py-2">
         <form
           onSubmit={handleSaveAndTestApiKey}
           className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px]"
@@ -513,6 +555,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
           </div>
         </form>
       </div>
+      )}
     </header>
   );
 };

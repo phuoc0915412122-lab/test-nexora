@@ -30,6 +30,12 @@ import {
   type FuturePanoramaReport
 } from '../data/structuredAdmissionsCatalog';
 import { FuturePanoramaReportView } from './FuturePanoramaReportView';
+import {
+  FIVE_STEP_CAREER_PROCESS,
+  GRADE_LEVEL_GUIDANCE,
+  WORK_VALUES_6,
+  type StudentGradeLevel
+} from '../data/scientificGuidanceEnhancements';
 
 import seedData from '../data/seed_data.json';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
@@ -145,8 +151,8 @@ export interface AIGeneratedMajorRecommendation {
 
 export interface Scientific4TabPortalProps {
   onSelectSchool?: (schoolCode: string) => void;
-
   onNavigateToCombos?: () => void;
+  onNavigateToPathways?: () => void;
   onOpenAIChat?: (prompt?: string) => void;
 }
 
@@ -198,7 +204,9 @@ interface LiveSchoolResearchResult {
 
 export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   onSelectSchool,
-  onNavigateToCombos
+  onNavigateToCombos,
+  onNavigateToPathways,
+  onOpenAIChat
 }) => {
   // Navigation: 4 procedural steps
   const [activeTab, setActiveTab] = useState<ScientificTabKey>('tab-major');
@@ -281,6 +289,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [careerInterests, setCareerInterests] = useState<string>(() => savedDossier?.careerInterests || '');
   const [careerStrengths, setCareerStrengths] = useState<string>(() => savedDossier?.careerStrengths || '');
   const [careerWeaknesses, setCareerWeaknesses] = useState<string>(() => savedDossier?.careerWeaknesses || '');
+  const [studentGradeLevel, setStudentGradeLevel] = useState<StudentGradeLevel>('GRADE_12');
+  const [selectedWorkValues, setSelectedWorkValues] = useState<string[]>([]);
+  const [showFiveStepGuide, setShowFiveStepGuide] = useState<boolean>(false);
   const [studentName, setStudentName] = useState<string>(() => savedDossier?.studentName || '');
   const [mbtiType, setMbtiType] = useState<string>(() => savedDossier?.mbtiType || '');
   const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('quiz');
@@ -338,7 +349,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const liveSchoolResearchCache = useRef(new Map<string, LiveSchoolResearchResult>());
   const forceNextSchoolResearchRef = useRef(false);
   const [maxTuition, setMaxTuition] = useState<number | null>(() =>
-    savedDossier && 'maxTuition' in savedDossier ? savedDossier.maxTuition : 400
+    savedDossier && 'maxTuition' in savedDossier ? savedDossier.maxTuition : 40
   );
   const [targetRegionFilter, setTargetRegionFilter] = useState<'ALL' | 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>('ALL');
   const [priorityRegion, setPriorityRegion] = useState<'KV1' | 'KV2-NT' | 'KV2' | 'KV3'>('KV3');
@@ -757,15 +768,22 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       ? AUDITED_INSTITUTIONS_300.find((i) => i.institution_code === selectedSchoolCode)
       : undefined;
     const resolvedTargetJob = targetJob || getTargetJobsForMajor(currentMajor)[0] || undefined;
+    const workValueLabels = selectedWorkValues
+      .map((id) => WORK_VALUES_6.find((w) => w.id === id)?.label)
+      .filter(Boolean);
+    const enrichedInterests =
+      workValueLabels.length > 0
+        ? [careerInterests.trim(), `Giá trị ưu tiên: ${workValueLabels.join(', ')}`].filter(Boolean).join('. ')
+        : careerInterests;
     return buildStructuredFuturePanorama({
       studentName,
       mbtiType,
       riasecScores,
-      careerInterests,
+      careerInterests: enrichedInterests,
       careerStrengths,
       careerWeaknesses,
       gradebookSummary,
-      maxTuitionMln: maxTuition ?? 400,
+      maxTuitionMln: maxTuition ?? 40,
       selectedRegions,
       chosenMajorName: currentMajor?.name,
       chosenMajorCode: currentMajor?.codeTT09,
@@ -781,6 +799,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     mbtiType,
     riasecScores,
     careerInterests,
+    selectedWorkValues,
     careerStrengths,
     careerWeaknesses,
     gradebookSummary,
@@ -1444,15 +1463,89 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const enteredAptitudeScoresCount = Object.values(aptitudeScores).filter((v) => typeof v === 'number' && !Number.isNaN(v) && v >= 0).length;
   const totalScoresCount = enteredCulturalScoresCount + enteredAptitudeScoresCount;
   const hasHollandData = Boolean(dominantRiasec);
-  const hasTraitsData = Boolean(mbtiType.trim() || careerInterests.trim() || careerStrengths.trim() || careerWeaknesses.trim());
+  const hasTraitsData = Boolean(
+    mbtiType.trim() ||
+    careerInterests.trim() ||
+    careerStrengths.trim() ||
+    careerWeaknesses.trim() ||
+    selectedWorkValues.length > 0
+  );
   const hasScoresData = totalScoresCount > 0;
   const isHollandDone = hasHollandData;
   const isTraitsDone = hasTraitsData;
   const isScoresDone = hasScoresData;
   const readyInputsCount = (hasHollandData ? 1 : 0) + (hasTraitsData ? 1 : 0) + (hasScoresData ? 1 : 0);
+  const activeGradeMeta = GRADE_LEVEL_GUIDANCE[studentGradeLevel];
 
   return (
     <div className="career-flow w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-8 font-sans text-slate-100 space-y-6">
+
+      {/* THANH ĐỊNH VỊ KHỐI LỚP (LỚP 10-11-12) & QUY TRÌNH 5 BƯỚC CHỌN NGHỀ */}
+      <div className="rounded-2xl border border-cyan-500/30 bg-[#0B101B] p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono font-bold text-cyan-300 bg-cyan-950/70 border border-cyan-500/40 px-2 py-0.5 rounded">
+                ĐỊNH VỊ THEO KHỐI LỚP
+              </span>
+              <span className="text-xs font-bold text-white">{activeGradeMeta.title}</span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">{activeGradeMeta.subtitle}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {(['GRADE_10', 'GRADE_11', 'GRADE_12'] as StudentGradeLevel[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => {
+                  sfx.playUiClick();
+                  setStudentGradeLevel(g);
+                }}
+                className={`px-3 py-1.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
+                  studentGradeLevel === g
+                    ? 'bg-[#2563EB] border-blue-400 text-white shadow'
+                    : 'bg-[#121827] border-slate-700 text-slate-300 hover:text-white'
+                }`}
+              >
+                {GRADE_LEVEL_GUIDANCE[g].shortLabel}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setShowFiveStepGuide(prev => !prev)}
+              className="px-2.5 py-1.5 rounded-lg border border-cyan-500/35 bg-cyan-950/40 hover:bg-cyan-900/40 text-xs font-semibold text-cyan-200 cursor-pointer"
+            >
+              {showFiveStepGuide ? 'Ẩn quy trình 5 bước ▲' : '5 bước chọn nghề ▼'}
+            </button>
+            {onNavigateToPathways && (
+              <button
+                type="button"
+                onClick={onNavigateToPathways}
+                className="px-2.5 py-1.5 rounded-lg border border-amber-500/40 bg-amber-950/40 hover:bg-amber-900/50 text-xs font-semibold text-amber-200 cursor-pointer"
+              >
+                Môn học &amp; Phân luồng →
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showFiveStepGuide && (
+          <div className="pt-3 border-t border-slate-800 space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              {FIVE_STEP_CAREER_PROCESS.map((st) => (
+                <div key={st.step} className="p-2.5 rounded-xl bg-[#101624] border border-slate-800 text-xs space-y-1">
+                  <div className="font-mono font-bold text-[#C6F135]">Bước {st.step}: {st.title}</div>
+                  <p className="text-[11px] text-slate-300 leading-snug">{st.desc}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-blue-200 bg-blue-950/25 border border-blue-500/25 rounded-lg px-3 py-2">
+              {activeGradeMeta.recommendedElectivesNote}
+            </p>
+          </div>
+        )}
+      </div>
 
       {/* =========================================================================
           BƯỚC 1: XÁC ĐỊNH NGÀNH HỌC
@@ -2804,6 +2897,52 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     </label>
                   </div>
 
+                  {/* Ô 4: Giá trị nghề nghiệp cốt lõi (Rễ thứ 4 của Cây nghề nghiệp) */}
+                  <div className="p-4 rounded-xl border border-cyan-500/30 bg-[#0A0F1A] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-sm font-bold text-white">4. Giá Trị Nghề Nghiệp Cốt Lõi (Rễ thứ 4 — chọn tối đa 3)</span>
+                        <p className="text-xs text-slate-400">
+                          Giúp thu hẹp lựa chọn chính xác hơn giữa khu vực nhà nước, doanh nghiệp thu nhập cao, gần gia đình hay ra nghề thực hành sớm.
+                        </p>
+                      </div>
+                      <span className="text-xs font-mono text-cyan-300">{selectedWorkValues.length}/3 đã chọn</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      {WORK_VALUES_6.map((val) => {
+                        const isPicked = selectedWorkValues.includes(val.id);
+                        return (
+                          <button
+                            key={val.id}
+                            type="button"
+                            onClick={() => {
+                              sfx.playUiClick();
+                              setHasAnalyzedMajor(false);
+                              setSelectedWorkValues((prev) =>
+                                prev.includes(val.id)
+                                  ? prev.filter((x) => x !== val.id)
+                                  : prev.length >= 3
+                                    ? [...prev.slice(1), val.id]
+                                    : [...prev, val.id]
+                              );
+                            }}
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer space-y-1 ${
+                              isPicked
+                                ? 'bg-blue-600/25 border-blue-400 text-white shadow'
+                                : 'bg-[#111725] border-slate-800 text-slate-300 hover:border-slate-600'
+                            }`}
+                          >
+                            <div className="text-xs font-bold flex items-center justify-between gap-2">
+                              <span>{val.label}</span>
+                              {isPicked && <span className="text-emerald-400 font-mono">✓</span>}
+                            </div>
+                            <p className="text-[11px] text-slate-400 leading-snug">{val.shortDesc}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* Nút điều hướng */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
                     <button
@@ -3397,7 +3536,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
                 <span>0 triệu</span>
                 <div className="flex flex-wrap gap-1.5">
-                  {[40, 60, 150, 400].map((preset) => (
+                  {[0, 25, 40, 80, 150, 400].map((preset) => (
                     <button
                       key={preset}
                       type="button"
@@ -3408,7 +3547,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           : 'bg-[#141923] border-slate-700 text-slate-300 hover:text-white'
                       }`}
                     >
-                      {preset}tr
+                      {preset === 0 ? 'Miễn HP' : `${preset}tr`}
                     </button>
                   ))}
                 </div>
@@ -4014,6 +4153,11 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
             selectedMajorName={currentMajor?.name}
             selectedComboCode={selectedComboCode || (topCombo?.hasSubjectScores ? topCombo.code : null)}
             selectedTargetJob={targetJob || getTargetJobsForMajor(currentMajor)[0] || undefined}
+            gradeLevel={studentGradeLevel}
+            selectedWorkValues={selectedWorkValues}
+            maxTuitionMln={maxTuition}
+            onOpenPathwaysHub={onNavigateToPathways}
+            onOpenAIChat={onOpenAIChat}
             onRefreshWithDeepSeek={handleRefreshPanoramaWithDeepSeek}
             onSelectMajorByName={(mName) => {
               const matched = catalog.find(
