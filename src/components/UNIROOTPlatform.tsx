@@ -93,6 +93,7 @@ import {
 import { ContourTerrainCanvas } from './ContourTerrainCanvas';
 import { BlueprintHeaderRuler } from './BlueprintHeaderRuler';
 import { BlueprintCommandPalette } from './BlueprintCommandPalette';
+import { CampusMapWorkspace } from './CampusMapWorkspace';
 import { BlueprintGridOverlay } from './BlueprintGridOverlay';
 import { BlueprintCursor } from './BlueprintCursor';
 import { PierGorelliMotionSuite } from './PierGorelliMotionSuite';
@@ -822,7 +823,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25 }}
             >
-              <CampusMapView 
+              <CampusMapWorkspace 
                 onSelectSchool={(code) => navigateTo('truong-detail', code)}
               />
             </motion.div>
@@ -6582,81 +6583,6 @@ const TuitionExplorerView: React.FC<{
             <p className="text-xs text-slate-200 mt-2 pt-2 border-t border-[#1e1f26] leading-relaxed">
               {item.note}
             </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-/**
- * 9. CAMPUS MAP VIEW (Bản Đồ Cơ Sở Đào Tạo)
- */
-const CampusMapView: React.FC<{
-  onSelectSchool: (code: string) => void;
-}> = ({ onSelectSchool }) => {
-  const [selectedCity, setSelectedCity] = useState('All');
-
-  const campusList = useMemo(() => {
-    return AUDITED_INSTITUTIONS_300.map(u => ({
-      code: u.code,
-      name: u.official_name,
-      city: u.verified_province_city,
-      address: u.detailed_address_and_history,
-      status: u.institution_status
-    }));
-  }, []);
-
-  const filtered = campusList.filter(c => selectedCity === 'All' || c.city.includes(selectedCity));
-
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
-      <div>
-        <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
-          <span>XÁC THỰC CƠ SỞ ĐÀO TẠO THỰC TẾ</span>
-          <span>·</span>
-          <span className="text-[#C6F135]">TRỤ SỞ VS PHÂN HIỆU</span>
-        </div>
-        <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
-          Bản Đồ Địa Điểm Cơ Sở Đào Tạo {ACTIVE_SEASON_YEAR}
-        </h1>
-        <p className="text-xs sm:text-sm text-[#999999] mt-1 max-w-2xl">
-          Tránh nhầm lẫn giữa địa chỉ đăng ký pháp lý và địa chỉ học tập thực tế của từng ngành (ví dụ: UTH cơ sở Vũng Tàu, ĐH Y Hà Nội phân hiệu Thanh Hóa...).
-        </p>
-      </div>
-
-      <div className="p-4 bg-[#121316] border border-[#262630] flex items-center gap-3">
-        <span className="text-[#888888]">Lọc theo tỉnh thành:</span>
-        <select
-          value={selectedCity}
-          onChange={(e) => setSelectedCity(e.target.value)}
-          className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs"
-        >
-          <option value="All">Tất cả các tỉnh / thành phố</option>
-          <option value="Hà Nội">Hà Nội</option>
-          <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
-          <option value="Đà Nẵng">Đà Nẵng</option>
-          <option value="Cần Thơ">Cần Thơ</option>
-          <option value="Thanh Hóa">Thanh Hóa</option>
-          <option value="Thái Nguyên">Thái Nguyên</option>
-        </select>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {filtered.slice(0, 24).map(c => (
-          <div
-            key={c.code}
-            onClick={() => onSelectSchool(c.code)}
-            className="p-4 bg-[#121316] hover:bg-[#181920] border border-[#22232a] hover:border-[#C6F135] cursor-pointer transition-colors"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#60A5FA] bg-[#2563EB]/15 px-2 py-0.5 border border-[#3B82F6]/30">
-                {c.code}
-              </span>
-              <span className="text-[#C6F135] text-[10px]">{c.city}</span>
-            </div>
-            <div className="font-bold text-white text-sm font-sans mt-2">{c.name}</div>
-            <p className="text-[11px] text-[#888888] mt-2 line-clamp-2">{c.address}</p>
           </div>
         ))}
       </div>
