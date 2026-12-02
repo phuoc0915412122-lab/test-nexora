@@ -92,6 +92,7 @@ import {
 } from '../data/verifiedAdmissionDatabase';
 import { ContourTerrainCanvas } from './ContourTerrainCanvas';
 import { BlueprintHeaderRuler } from './BlueprintHeaderRuler';
+import { BlueprintCommandPalette } from './BlueprintCommandPalette';
 import { BlueprintGridOverlay } from './BlueprintGridOverlay';
 import { BlueprintCursor } from './BlueprintCursor';
 import { PierGorelliMotionSuite } from './PierGorelliMotionSuite';
@@ -243,9 +244,21 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
 
   // Blueprint features & Gmail-style left navigation shelf
   const [isGridActive, setIsGridActive] = useState<boolean>(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Global search input
   const [globalSearch, setGlobalSearch] = useState<string>('');
@@ -287,7 +300,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     'ban-do': 'Bản Đồ Cơ Sở Đào Tạo',
     'so-sanh': 'So Sánh & Kế Hoạch',
     'nguon-du-lieu': 'Minh Bạch Nguồn Gốc',
-    'lich-thi': 'Lịch Thi & Hồ Sơ 2026',
+    'lich-thi': `Lịch Thi & Hồ Sơ ${ACTIVE_SEASON_YEAR}`,
     'thi-truong': 'Thị Trường Lao Động & Phân Luồng',
     'motion-suite': 'Motion & Micro-interactions Suite'
   };
@@ -498,6 +511,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
         onOpenAIChat={() => onOpenAIChat()}
         onTriggerIntro={onTriggerIntro}
         onNavigate={(tab) => navigateTo(tab as ViewRoute)}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         savedCount={savedSchoolCodes.length}
         onOpenTestRunner={onOpenTestRunner}
         isSidebarOpen={isSidebarOpen}
@@ -520,8 +534,8 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           data-lenis-prevent="true"
           className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14]/95 border-r border-[#1E2536] backdrop-blur-md transition-all duration-200 flex flex-col py-4 select-none overflow-y-auto overscroll-contain ${
             isSidebarOpen
-              ? 'fixed lg:sticky top-[80px] sm:top-[88px] left-0 z-40 h-[calc(100vh-80px)] sm:h-[calc(100vh-88px)] w-[272px] pr-3'
-              : 'hidden lg:flex lg:sticky lg:top-[88px] h-[calc(100vh-88px)] w-[68px] pr-2'
+              ? 'fixed lg:sticky lg:self-start top-[88px] sm:top-[96px] left-0 z-40 h-[calc(100vh-88px)] sm:h-[calc(100vh-96px)] w-[272px] pr-3'
+              : 'hidden lg:flex lg:sticky lg:self-start lg:top-[96px] h-[calc(100vh-96px)] w-[68px] pr-2'
           }`}
         >
           {/* Compose-style Primary CTA */}
@@ -562,7 +576,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
                   }}
                   aria-current={isActive ? 'page' : undefined}
                   title={!isSidebarOpen ? `${num} ${label}` : undefined}
-                  className={`w-full min-h-[42px] rounded-r-full flex items-center transition-colors cursor-pointer ${
+                  className={`relative w-full min-h-[42px] rounded-r-full flex items-center transition-colors cursor-pointer ${
                     isSidebarOpen ? 'pl-5 pr-4 justify-between gap-3' : 'justify-center px-2'
                   } ${
                     isActive
@@ -570,6 +584,13 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
                       : 'text-slate-300 hover:bg-[#141A28] hover:text-white font-medium'
                   }`}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId="sidebar-active-rail"
+                      transition={{ type: 'spring', stiffness: 440, damping: 32 }}
+                      className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-[#60A5FA]"
+                    />
+                  )}
                   <div className="flex items-center gap-3.5 min-w-0">
                     <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-[#60A5FA]' : 'text-slate-400'}`} />
                     {isSidebarOpen && <span className="text-[13px] truncate">{label}</span>}
@@ -582,6 +603,45 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
                 </button>
               );
             })}
+
+            {isSidebarOpen && (
+              <div className="pt-4 mt-3 border-t border-[#1E2536] px-4 space-y-1">
+                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">
+                  Công cụ &amp; Tra cứu
+                </div>
+                {[
+                  { id: 'tinh-diem' as ViewRoute, label: 'Máy Tính Điểm', Icon: Calculator },
+                  { id: 'so-sanh' as ViewRoute, label: 'So Sánh Trường', Icon: Scale },
+                  { id: 'ban-do' as ViewRoute, label: 'Bản Đồ Cơ Sở', Icon: MapPin },
+                  { id: 'nganh' as ViewRoute, label: 'Danh Mục Ngành', Icon: Layers },
+                  { id: 'diem-chuan' as ViewRoute, label: 'Điểm Chuẩn Lịch Sử', Icon: TrendingUp },
+                  { id: 'hoc-phi' as ViewRoute, label: 'Học Phí & Hỗ Trợ', Icon: DollarSign },
+                  { id: 'nguon-du-lieu' as ViewRoute, label: 'Nguồn Pháp Lý', Icon: ShieldCheck }
+                ].map((tool) => {
+                  const ToolIcon = tool.Icon;
+                  const active = currentRoute === tool.id || (tool.id === 'nganh' && currentRoute === 'nganh-detail');
+                  return (
+                    <button
+                      key={`tool-${tool.id}`}
+                      type="button"
+                      onClick={() => {
+                        sfx.playUiSelect();
+                        navigateTo(tool.id);
+                        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                          setIsSidebarOpen(false);
+                        }
+                      }}
+                      className={`w-full py-1.5 px-2.5 rounded-lg flex items-center gap-2.5 text-xs transition-colors cursor-pointer ${
+                        active ? 'bg-[#2563EB]/20 text-[#93C5FD] font-bold' : 'text-slate-400 hover:bg-[#141A28] hover:text-white'
+                      }`}
+                    >
+                      <ToolIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{tool.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </nav>
         </aside>
 
@@ -779,6 +839,9 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
               <ComparisonAndPlanningView 
                 savedSchoolCodes={savedSchoolCodes}
                 onRemoveSavedSchool={toggleSaveSchool}
+                onAddSavedSchool={(code) => {
+                  if (!savedSchoolCodes.includes(code)) toggleSaveSchool(code);
+                }}
                 onSelectSchool={(code) => navigateTo('truong-detail', code)}
                 onOpenCalculator={() => navigateTo('tinh-diem')}
               />
@@ -849,7 +912,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-white font-sans font-bold text-sm">
               <span>NEXORA</span>
-              <span className="text-[10px] font-bold text-[#0C0D0E] bg-[#C6F135] px-2 py-0.5 rounded font-mono">
+              <span className="text-[11px] font-bold text-[#0C0D0E] bg-[#C6F135] px-2 py-0.5 rounded font-mono">
                 VIỆT NAM {ACTIVE_SEASON_YEAR}
               </span>
             </div>
@@ -871,6 +934,15 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           </div>
         </div>
       </footer>
+
+      <BlueprintCommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onNavigate={(tab) => navigateTo(tab as ViewRoute)}
+        onOpenAIChat={() => onOpenAIChat()}
+        onToggleGrid={() => setIsGridActive((prev) => !prev)}
+        onTriggerIntro={onTriggerIntro}
+      />
     </div>
   );
 };
@@ -891,20 +963,20 @@ const HomeView: React.FC<{
 }> = ({ stats, onNavigate, onOpenAIChat }) => {
   return (
     <div className="space-y-6 pb-16">
-      <header className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
-        <div className="px-1 py-1 sm:py-2">
-          <div className="space-y-1.5 max-w-3xl">
+      <header className="max-w-7xl mx-auto px-4 sm:px-6 pt-3 sm:pt-6">
+        <div className="px-1 py-0.5 sm:py-1.5">
+          <div className="space-y-1 sm:space-y-1.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#60A5FA]">
               <span>NEXORA {ACTIVE_SEASON_YEAR}</span>
               <span>·</span>
               <span>{stats.totalSchools} TRƯỜNG ĐẠI HỌC</span>
               <span>·</span>
-              <span>{stats.totalRecords.toLocaleString('vi-VN')} CHỈ TIÊU ĐÃ KIỂM TOÁN</span>
+              <span>{stats.totalRecords.toLocaleString('vi-VN')} BẢN GHI NGÀNH XÉT TUYỂN</span>
             </div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-snug">
+            <h1 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-snug">
               Hệ Thống Cố Vấn Hướng Nghiệp &amp; Đối Chiếu Tuyển Sinh 300 Đại Học
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="hidden sm:block text-xs sm:text-sm text-slate-300 leading-relaxed">
               Khám phá mật mã Holland RIASEC, MBTI và học bạ 6 học kỳ để định vị ngành học chuẩn Thông tư 06/2026 &amp; tìm trường phù hợp ngân sách.
             </p>
           </div>
@@ -3266,11 +3338,17 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
   const PRIVATE_OR_INTL_CODES = new Set([
     'BUV', 'RMU', 'VIN', 'VUN', 'FUV', 'FPT', 'UEF', 'HSU', 'HIU',
     'DTH', 'DVL', 'DKC', 'NTT', 'PKA', 'DTU', 'DNC', 'DNU', 'DDT',
-    'EAU', 'DPX', 'DBH', 'DVB', 'DVP', 'DCQ', 'UMT', 'DHV', 'NTU'
+    'EAU', 'DPX', 'DBH', 'DVB', 'DVP', 'DCQ', 'UMT', 'DHV', 'NTU',
+    'DTL', 'DPD', 'CMC', 'DNT', 'VJU'
   ]);
+  const isVnuOrPublicForeignAffairs =
+    uni?.institution_status === 'VNU_MEMBER' ||
+    /^(QH|QS)/.test(code) ||
+    ['DHI', 'DTQ', 'YHB', 'KHA', 'NTH'].includes(code);
   const isPrivateOrIntl =
+    uni?.institution_status === 'PRIVATE' ||
     PRIVATE_OR_INTL_CODES.has(code) ||
-    /quốc tế|tư thục|rmit|vinuni|fpt|fulbright|anh quốc/.test(name);
+    (!isVnuOrPublicForeignAffairs && /quốc tế|tư thục|rmit|vinuni|fpt|fulbright|anh quốc/.test(name));
 
   const livingCostDesc = city.includes('hà nội') || city.includes('hồ chí minh') || city.includes('tp.hcm')
     ? '4,5 – 6,5 triệu đồng / tháng tại Hà Nội & TP.HCM (tùy ký túc xá hoặc trọ tự túc).'
@@ -3507,11 +3585,11 @@ function resolveInstitutionCategoryBadge(uni: any): {
   if (uni?.primary_sector === 'CONG_AN_QUAN_DOI') {
     return { categoryKey: 'MILITARY_POLICE', label: 'Quân đội / Công an' };
   }
-  if (getVerifiedSchoolTuitionProfile(uni).isPrivateOrIntl) {
-    return { categoryKey: 'PRIVATE', label: 'Tư thục / Quốc tế' };
-  }
-  if (/^(QH|QS)/.test(code) || /thành viên đhqg/i.test(String(uni?.official_name || ''))) {
+  if (uni?.institution_status === 'VNU_MEMBER' || /^(QH|QS)/.test(code) || /thành viên đhqg/i.test(String(uni?.official_name || ''))) {
     return { categoryKey: 'PUBLIC', label: 'Thành viên ĐHQG' };
+  }
+  if (uni?.institution_status === 'PRIVATE' || getVerifiedSchoolTuitionProfile(uni).isPrivateOrIntl) {
+    return { categoryKey: 'PRIVATE', label: 'Tư thục / Quốc tế' };
   }
   return { categoryKey: 'PUBLIC', label: 'Công lập' };
 }
@@ -3531,6 +3609,7 @@ const UniversitiesListView: React.FC<{
   const [locationFilter, setLocationFilter] = useState('All');
   const [methodFilter, setMethodFilter] = useState('All');
   const [tuitionBandFilter, setTuitionBandFilter] = useState<'ALL' | 'FREE' | 'PUBLIC_AFFORDABLE' | 'AUTONOMOUS_INTL'>('ALL');
+  const [showMergedOrDuplicate, setShowMergedOrDuplicate] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(36);
 
   const normalizeDisplayCity = (city?: string): string => {
@@ -3573,11 +3652,15 @@ const UniversitiesListView: React.FC<{
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [debouncedSearchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
+  }, [debouncedSearchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter, showMergedOrDuplicate]);
 
   const filtered = useMemo(() => {
     const q = removeVietnameseTones(debouncedSearchTerm);
     return AUDITED_INSTITUTIONS_300.filter(u => {
+      const isMergedOrDup = u.institution_status === 'MERGED_HISTORICAL' || u.institution_status === 'DUPLICATE_BRANCH_ROW';
+      if (isMergedOrDup && !showMergedOrDuplicate && statusFilter !== 'MERGED_HISTORICAL' && !q) {
+        return false;
+      }
       const allProvs = [u.verified_province_city, ...(Array.isArray(u.extraProvinces) ? u.extraProvinces : [])].filter(Boolean);
       const allProvNorms = allProvs.map(p => removeVietnameseTones(p));
       const allProvKeys = allProvs.map(p => normalizeProvinceKey(p)).filter(Boolean);
@@ -3636,7 +3719,7 @@ const UniversitiesListView: React.FC<{
       }
       return matchSearch && matchSector && matchStatus && matchLocation && matchMethod && matchTuitionBand;
     });
-  }, [debouncedSearchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
+  }, [debouncedSearchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter, showMergedOrDuplicate]);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-10 space-y-6 sm:space-y-8 font-mono text-xs min-w-0">
@@ -3644,26 +3727,26 @@ const UniversitiesListView: React.FC<{
         <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
           <span>DANH BẠ 300 CƠ SỞ ĐÀO TẠO</span>
           <span>·</span>
-          <span className="text-[#C6F135]">CẬP NHẬT ĐỀ ÁN &amp; ĐIỂM CHUẨN 2026</span>
+          <span className="text-[#C6F135]">CẬP NHẬT ĐỀ ÁN &amp; ĐIỂM CHUẨN {ACTIVE_SEASON_YEAR}</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
           Hồ Sơ 300 Trường Đại Học &amp; Học Viện
         </h1>
         <p className="text-[#999999] mt-1 max-w-2xl text-xs sm:text-sm">
-          Tra cứu phương thức tuyển sinh 2026 mới nhất, điểm chuẩn tham chiếu 2026, danh mục ngành đầy đủ và đường dẫn Đề án tuyển sinh chính thức của từng trường.
+          Tra cứu phương thức tuyển sinh {ACTIVE_SEASON_YEAR} mới nhất, điểm chuẩn tham chiếu, danh mục ngành đầy đủ và đường dẫn Đề án tuyển sinh chính thức của từng trường.
         </p>
       </div>
 
       {/* Filter Controls */}
       <div className="p-3.5 sm:p-4 bg-[#121316] border border-[#262630] space-y-3 rounded-xl">
-        <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3">
-          <div className="relative flex-1 w-full">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 sm:gap-3">
+          <div className="relative flex-1 min-w-[240px] w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#C6F135]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Tìm theo mã trường (KHA, BKA, QSB...), tên trường, tỉnh thành hoặc phương thức..."
+              placeholder="Tìm mã trường (KHA, BKA, QSB...), tên trường, tỉnh thành hoặc phương thức..."
               className="w-full bg-[#181920] text-white pl-9 pr-4 py-2 border border-[#2c2d38] focus:border-[#C6F135] focus:outline-none rounded-lg"
             />
           </div>
@@ -3726,21 +3809,7 @@ const UniversitiesListView: React.FC<{
             'Hà Nội',
             'TP. Hồ Chí Minh',
             'Đà Nẵng',
-            'Cần Thơ',
-            'Hải Phòng',
-            'TP. Huế',
-            'Thái Nguyên',
-            'Nghệ An',
-            'Bình Định',
-            'Khánh Hòa',
-            'Đắk Lắk',
-            'Đồng Nai',
-            'Bình Dương',
-            'Quảng Ninh',
-            'Thanh Hóa',
-            'Lâm Đồng',
-            'An Giang',
-            'Kiên Giang'
+            'Cần Thơ'
           ].map(loc => (
             <button
               key={loc}
@@ -3768,7 +3837,7 @@ const UniversitiesListView: React.FC<{
               </option>
             ))}
           </select>
-          <div className="h-3 w-px bg-[#262630] mx-1" />
+          <span className="text-slate-500 mx-0.5">·</span>
           {[
             { id: 'BAC', label: 'Miền Bắc' },
             { id: 'TRUNG', label: 'Miền Trung' },
@@ -3814,9 +3883,20 @@ const UniversitiesListView: React.FC<{
               </button>
             ))}
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
-            Tìm thấy <strong className="text-[#C6F135]">{filtered.length}</strong> / {AUDITED_INSTITUTIONS_300.length} trường
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showMergedOrDuplicate}
+                onChange={(e) => setShowMergedOrDuplicate(e.target.checked)}
+                className="w-3.5 h-3.5 accent-blue-500"
+              />
+              <span>Hiện trường sáp nhập / trùng mã</span>
+            </label>
+            <span className="text-[11px] font-mono text-slate-400">
+              Tìm thấy <strong className="text-[#C6F135]">{filtered.length}</strong> / {AUDITED_INSTITUTIONS_300.length} trường
+            </span>
+          </div>
         </div>
       </div>
 
@@ -3846,13 +3926,13 @@ const UniversitiesListView: React.FC<{
                       {uni.code}
                     </span>
                     {programCount > 0 && schoolSummary && (
-                      <span className="text-[10px] font-mono font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-mono font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
                         {schoolSummary.cardBadgeLabel}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-mono text-slate-300 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50 whitespace-nowrap shrink-0">
+                    <span className="text-[11px] font-mono text-slate-300 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50 whitespace-nowrap shrink-0">
                       {resolveInstitutionCategoryBadge(uni).label}
                     </span>
                     <button
@@ -3887,7 +3967,7 @@ const UniversitiesListView: React.FC<{
                     {methods2026.map((methodLabel) => (
                       <span
                         key={methodLabel}
-                        className="px-1.5 py-0.5 rounded bg-[#182032] border border-[#2C3A57] text-[10px] font-mono text-[#93C5FD]"
+                        className="px-1.5 py-0.5 rounded bg-[#182032] border border-[#2C3A57] text-[11px] font-mono text-[#93C5FD]"
                       >
                         {methodLabel}
                       </span>
@@ -4069,6 +4149,7 @@ const UniversityProfileView: React.FC<{
   const [majorSearchQuery, setMajorSearchQuery] = useState(initialMajorSearch || '');
   const [selectedComboFilter, setSelectedComboFilter] = useState('ALL');
   const [selectedRecordForDetail, setSelectedRecordForDetail] = useState<any | null>(null);
+  const [cutoffsVisibleCount, setCutoffsVisibleCount] = useState<number>(12);
 
   useEffect(() => {
     if (initialMajorSearch) {
@@ -4079,6 +4160,7 @@ const UniversityProfileView: React.FC<{
       setProfileTab(initialTab || 'overview');
     }
     setSelectedComboFilter('ALL');
+    setCutoffsVisibleCount(12);
   }, [schoolCode, initialMajorSearch, initialTab]);
 
   const school = useMemo(() => {
@@ -4180,13 +4262,25 @@ const UniversityProfileView: React.FC<{
           </a>
         </div>
 
-        {/* Methods & 2026 Cutoff Summary Strip */}
+        {(school.institution_status === 'MERGED_HISTORICAL' ||
+          school.institution_status === 'DUPLICATE_BRANCH_ROW' ||
+          school.institution_status === 'BRANCH_CAMPUS') && (
+          <div className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-950/30 text-xs text-amber-200 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-amber-300">Lưu ý trạng thái cơ sở ({formatInstitutionStatus(school.institution_status)}):</strong>{' '}
+              Dữ liệu ngành và chỉ tiêu tuyển sinh của đơn vị này được công bố tập trung tại trường chủ quản hoặc đề án chính thức của cơ sở mẹ.
+            </div>
+          </div>
+        )}
+
+        {/* Methods & Cutoff Summary Strip */}
         {(school.latest_admission_methods?.length || school.cutoff_2026_summary || school.cutoff_2025_summary) && (
           <div className="border-t border-[#222536] pt-4 grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
             {Array.isArray(school.latest_admission_methods) && school.latest_admission_methods.length > 0 && (
               <div className="p-3 rounded-xl bg-[#161925] border border-[#283148] space-y-1.5">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300 font-bold block">
-                  Phương thức tuyển sinh mới nhất 2026:
+                <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-bold block">
+                  Phương thức tuyển sinh mới nhất {ACTIVE_SEASON_YEAR}:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {school.latest_admission_methods.map((m) => (
@@ -4199,7 +4293,7 @@ const UniversityProfileView: React.FC<{
             )}
             {(school.cutoff_2026_summary || school.cutoff_2025_summary) && (
               <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30 space-y-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold block">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-300 font-bold block">
                   Tóm tắt điểm chuẩn &amp; tham chiếu chính thức:
                 </span>
                 {school.cutoff_2026_summary && (
@@ -4218,7 +4312,7 @@ const UniversityProfileView: React.FC<{
         )}
 
         {/* 7 Tabs */}
-        <div className="border-t border-[#222536] pt-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="border-t border-[#222536] pt-4 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
           {[
             { id: 'overview', label: '1. Tổng quan' },
             { id: 'majors', label: schoolProgramSummary.tabProgramsLabel },
@@ -4227,19 +4321,30 @@ const UniversityProfileView: React.FC<{
             { id: 'tuition', label: '5. Học phí' },
             { id: 'campuses', label: '6. Cơ sở đào tạo' },
             { id: 'campus_life', label: '7. Đời sống & Video' }
-          ].map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setProfileTab(tab.id as any)}
-              className={`px-3.5 py-2 border text-xs whitespace-nowrap transition-colors rounded-lg cursor-pointer ${
-                profileTab === tab.id
-                  ? 'bg-[#2563EB] text-white border-[#3B82F6] font-bold shadow-md shadow-blue-600/30'
-                  : 'bg-[#181a26] text-slate-200 hover:text-[#C6F135] hover:bg-[#222536] border-[#36384a] font-semibold'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ].map(tab => {
+            const isTabActive = profileTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setProfileTab(tab.id as any)}
+                className={`relative px-3.5 py-2 border text-xs whitespace-nowrap shrink-0 transition-colors rounded-lg cursor-pointer ${
+                  isTabActive
+                    ? 'text-white border-transparent font-bold'
+                    : 'bg-[#181a26] text-slate-200 hover:text-[#C6F135] hover:bg-[#222536] border-[#36384a] font-semibold'
+                }`}
+              >
+                {isTabActive && (
+                  <motion.span
+                    layoutId="school-profile-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-[#2563EB] border border-[#3B82F6] shadow-md shadow-blue-600/30"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -4298,8 +4403,13 @@ const UniversityProfileView: React.FC<{
                     {hasDistinctAnnouncementUrl && (
                       <div>
                         • <strong className="text-white">Đề án / Thông báo tuyển sinh:</strong>{' '}
-                        <a href={rawUrl} target="_blank" rel="noreferrer" className="text-[#C6F135] hover:text-lime-300 font-semibold underline break-all">
-                          {rawUrl}
+                        <a
+                          href={rawUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-950/50 border border-emerald-500/40 text-[#C6F135] hover:bg-emerald-900/50 font-semibold transition-colors"
+                        >
+                          <span>Xem đề án gốc ↗</span>
                         </a>
                       </div>
                     )}
@@ -4571,8 +4681,8 @@ const UniversityProfileView: React.FC<{
                   <th className="py-3 px-4">Tên Ngành</th>
                   <th className="py-3 px-4">Tổ Hợp Xét Tuyển</th>
                   <th className="py-3 px-4">Phương Thức</th>
-                  <th className="py-3 px-4 text-right">Điểm Chuẩn 2026</th>
-                  <th className="py-3 px-4 text-right">Thao Tác</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Điểm Chuẩn 2026</th>
+                  <th className="py-3 px-4 text-right whitespace-nowrap">Thao Tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1e202e]">
@@ -4630,17 +4740,17 @@ const UniversityProfileView: React.FC<{
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-right">
+                        <td className="py-3 px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => setSelectedRecordForDetail(r)}
-                              className="px-2.5 py-1 bg-[#1a233a] text-blue-200 border border-blue-500/40 hover:bg-blue-600 hover:text-white text-xs font-semibold rounded transition-colors cursor-pointer"
+                              className="px-2.5 py-1 bg-[#1a233a] text-blue-200 border border-blue-500/40 hover:bg-blue-600 hover:text-white text-xs font-semibold rounded transition-colors cursor-pointer whitespace-nowrap"
                             >
                               Chi tiết
                             </button>
                             <button
                               onClick={() => onCalculateScore(r.record_id)}
-                              className="px-2.5 py-1 bg-[#2563EB] text-white hover:bg-blue-600 text-xs font-bold rounded shadow-sm transition-colors cursor-pointer"
+                              className="px-2.5 py-1 bg-[#2563EB] text-white hover:bg-blue-600 text-xs font-bold rounded shadow-sm transition-colors cursor-pointer whitespace-nowrap"
                             >
                               Tính điểm
                             </button>
@@ -4687,7 +4797,10 @@ const UniversityProfileView: React.FC<{
             <div className="space-y-3">
               {Array.from(
                 schoolRecords.reduce((acc, r) => {
-                  const key = `${r.formula_expression || 'M1 + M2 + M3'}::${r.scale_max || 30}::${formatAdmissionMethod(r.method_id)}`;
+                  const formatted = formatFormulaDisplay(r.formula_expression || 'M1 + M2 + M3');
+                  const key = r.formula_id
+                    ? `${r.formula_id}::${r.scale_max || 30}`
+                    : `${formatted}::${r.scale_max || 30}::${formatAdmissionMethod(r.method_id)}`;
                   if (!acc.has(key)) {
                     acc.set(key, {
                       key,
@@ -4802,52 +4915,81 @@ const UniversityProfileView: React.FC<{
       {/* Tab 4: Điểm chuẩn */}
       {profileTab === 'cutoffs' && (
         <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-4">
-          <h3 className="font-bold text-white text-base font-sans">Điểm Chuẩn Lịch Sử Theo Thang Điểm Gốc</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold text-white text-base font-sans">Điểm Chuẩn Lịch Sử Theo Thang Điểm Gốc</h3>
+            <span className="text-[11px] font-mono text-slate-400">
+              Hiển thị {Math.min(cutoffsVisibleCount, schoolRecords.length)} / {schoolRecords.length} bản ghi
+            </span>
+          </div>
           <p className="text-xs text-slate-200">
             Hệ thống phân tách chính xác điểm thang 30, thang 40, thang 100 và tách riêng Nam / Nữ (với khối CAND) để tránh sai lệch thống kê.
           </p>
+          {(school.cutoff_2025_summary || school.cutoff_2026_summary) && (
+            <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-xs font-mono space-y-1">
+              <div className="text-[11px] text-emerald-300 font-bold uppercase">Mốc tham chiếu chu kỳ 2023–2026:</div>
+              {school.cutoff_2026_summary && (
+                <div className="text-slate-100">2026: <strong className="text-[#C6F135]">{school.cutoff_2026_summary}</strong></div>
+              )}
+              {school.cutoff_2025_summary && (
+                <div className="text-slate-300">2023–2025: {school.cutoff_2025_summary}</div>
+              )}
+            </div>
+          )}
           {schoolRecords.length === 0 ? (
             <div className="p-6 text-center bg-[#141622] border border-[#262838] rounded-xl text-xs text-slate-300">
               Chưa có điểm chuẩn xác thực chi tiết cho cơ sở này ({school.code}).
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {schoolRecords.map(r => (
-                <div key={r.record_id} className="p-4 bg-[#141622] border border-[#262838] rounded-xl hover:border-[#383a4c] transition-colors space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="text-white font-semibold text-xs leading-snug">{r.audited_major_name}</div>
-                    <span className="text-[10px] font-mono text-slate-400 shrink-0">{r.admissions_year || 2026}</span>
-                  </div>
-                  <div className="text-[10px] font-mono text-slate-400">
-                    {formatAdmissionMethod(r.method_id)} · {(r.subject_combinations || []).join(', ')}
-                  </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-[#222536]">
-                    <span className="text-xs text-slate-200 font-medium font-mono">Thang {r.scale_max || 30}đ</span>
-                    <span className="text-base font-bold text-[#C6F135] font-mono">
-                      {typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0
-                        ? r.audited_official_cutoff
-                        : 'Chưa có'}
-                    </span>
-                  </div>
-                  {(typeof r.cutoff_male === 'number' || typeof r.cutoff_female === 'number' || r.cand_region_scope) && (
-                    <div className="pt-1.5 border-t border-[#222536] space-y-1 text-[11px] font-mono">
-                      {(typeof r.cutoff_male === 'number' || typeof r.cutoff_female === 'number') && (
-                        <div className="flex items-center justify-between gap-2 text-cyan-300">
-                          {typeof r.cutoff_male === 'number' && <span>Nam: <strong>{r.cutoff_male}đ</strong></span>}
-                          {typeof r.cutoff_female === 'number' && <span className="text-pink-300">Nữ: <strong>{r.cutoff_female}đ</strong></span>}
-                        </div>
-                      )}
-                      {r.cand_region_scope && (
-                        <div className="text-[10px] text-amber-300">Phạm vi: {r.cand_region_scope}</div>
-                      )}
-                      {r.gender_note && (
-                        <div className="text-[10px] text-slate-400 leading-tight">{r.gender_note}</div>
-                      )}
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {schoolRecords.slice(0, cutoffsVisibleCount).map(r => (
+                  <div key={r.record_id} className="p-4 bg-[#141622] border border-[#262838] rounded-xl hover:border-[#383a4c] transition-colors space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-white font-semibold text-xs leading-snug">{r.audited_major_name}</div>
+                      <span className="text-[11px] font-mono text-slate-400 shrink-0">{r.admissions_year || 2026}</span>
                     </div>
-                  )}
+                    <div className="text-[11px] font-mono text-slate-400">
+                      {formatAdmissionMethod(r.method_id)} · {(r.subject_combinations || []).join(', ')}
+                    </div>
+                    <div className="flex items-center justify-between pt-1 border-t border-[#222536]">
+                      <span className="text-xs text-slate-200 font-medium font-mono">Thang {r.scale_max || 30}đ</span>
+                      <span className="text-base font-bold text-[#C6F135] font-mono">
+                        {typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0
+                          ? r.audited_official_cutoff
+                          : 'Chưa có'}
+                      </span>
+                    </div>
+                    {(typeof r.cutoff_male === 'number' || typeof r.cutoff_female === 'number' || r.cand_region_scope) && (
+                      <div className="pt-1.5 border-t border-[#222536] space-y-1 text-[11px] font-mono">
+                        {(typeof r.cutoff_male === 'number' || typeof r.cutoff_female === 'number') && (
+                          <div className="flex items-center justify-between gap-2 text-cyan-300">
+                            {typeof r.cutoff_male === 'number' && <span>Nam: <strong>{r.cutoff_male}đ</strong></span>}
+                            {typeof r.cutoff_female === 'number' && <span className="text-pink-300">Nữ: <strong>{r.cutoff_female}đ</strong></span>}
+                          </div>
+                        )}
+                        {r.cand_region_scope && (
+                          <div className="text-[11px] text-amber-300">Phạm vi: {r.cand_region_scope}</div>
+                        )}
+                        {r.gender_note && (
+                          <div className="text-[11px] text-slate-400 leading-tight">{r.gender_note}</div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {schoolRecords.length > cutoffsVisibleCount && (
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setCutoffsVisibleCount(prev => prev + 12)}
+                    className="px-5 py-2 rounded-lg bg-[#181a26] hover:bg-[#222536] border border-[#36384a] text-xs font-bold text-[#C6F135] cursor-pointer"
+                  >
+                    Xem thêm điểm chuẩn ({Math.min(cutoffsVisibleCount, schoolRecords.length)} / {schoolRecords.length})
+                  </button>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -5470,7 +5612,7 @@ const AdmissionCalculatorView: React.FC<{
               <span className="text-xs font-bold text-white uppercase tracking-wider font-sans">
                 1. Chọn Trường &amp; Ngành Xét Tuyển
               </span>
-              <div className="flex items-center gap-1.5 text-[10px]">
+              <div className="flex items-center gap-1.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setSelectionMode('bySchool')}
@@ -5489,7 +5631,7 @@ const AdmissionCalculatorView: React.FC<{
             </div>
 
             {selectionMode === 'bySchool' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                 {/* School Selector */}
                 <div>
                   <label className="block text-[11px] text-slate-300 font-medium mb-1">
@@ -5503,7 +5645,7 @@ const AdmissionCalculatorView: React.FC<{
                       const firstRec = AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.institution_code === code);
                       if (firstRec) setSelectedRecordId(firstRec.record_id);
                     }}
-                    className="w-full bg-[#181920] text-white border border-[#2c2d38] rounded-lg p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                    className="w-full min-h-[40px] bg-[#181920] text-white border border-[#2c2d38] rounded-lg px-2.5 py-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
                   >
                     {filteredUniversities.map(u => (
                       <option key={u.code} value={u.code}>
@@ -5522,7 +5664,7 @@ const AdmissionCalculatorView: React.FC<{
                     value={selectedRecord?.record_id || ''}
                     onChange={(e) => setSelectedRecordId(e.target.value)}
                     disabled={recordsOfSelectedUni.length === 0}
-                    className="w-full bg-[#181920] text-white border border-[#2c2d38] rounded-lg p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none truncate disabled:opacity-60"
+                    className="w-full min-h-[40px] bg-[#181920] text-white border border-[#2c2d38] rounded-lg px-2.5 py-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none truncate disabled:opacity-60"
                   >
                     {recordsOfSelectedUni.length === 0 ? (
                       <option value="">Chưa có điểm chuẩn xác thực cho cơ sở này</option>
@@ -6528,48 +6670,93 @@ const CampusMapView: React.FC<{
 const ComparisonAndPlanningView: React.FC<{
   savedSchoolCodes: string[];
   onRemoveSavedSchool: (code: string) => void;
+  onAddSavedSchool?: (code: string) => void;
   onSelectSchool: (code: string) => void;
   onOpenCalculator: () => void;
-}> = ({ savedSchoolCodes, onRemoveSavedSchool, onSelectSchool, onOpenCalculator }) => {
+}> = ({ savedSchoolCodes, onRemoveSavedSchool, onAddSavedSchool, onSelectSchool, onOpenCalculator }) => {
+  const [schoolToAdd, setSchoolToAdd] = useState<string>('');
   const savedUnis = useMemo(() => {
     return AUDITED_INSTITUTIONS_300.filter(u => savedSchoolCodes.includes(u.code));
   }, [savedSchoolCodes]);
+  const addableSchools = useMemo(() => {
+    return AUDITED_INSTITUTIONS_300.filter(
+      (u) => !savedSchoolCodes.includes(u.code) && u.institution_status !== 'MERGED_HISTORICAL' && u.institution_status !== 'DUPLICATE_BRANCH_ROW'
+    );
+  }, [savedSchoolCodes]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
-      <div>
-        <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
-          <span>ĐỐI CHIẾU TIÊU CHÍ ĐA TRƯỜNG</span>
-          <span>·</span>
-          <span className="text-[#C6F135]">HỒ SƠ CÁ NHÂN</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 font-mono text-xs">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
+            <span>ĐỐI CHIẾU TIÊU CHÍ ĐA TRƯỜNG</span>
+            <span>·</span>
+            <span className="text-[#C6F135]">HỒ SƠ CÁ NHÂN</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
+            Bảng So Sánh Trường &amp; Kế Hoạch Nguyện Vọng
+          </h1>
+          <p className="text-xs sm:text-sm text-[#999999] mt-1 max-w-2xl">
+            So sánh trực tiếp các trường theo tổ hợp, thang điểm, học phí, cơ sở đào tạo và độ tin cậy nguồn.
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
-          Bảng So Sánh Trường &amp; Kế Hoạch Nguyện Vọng
-        </h1>
-        <p className="text-xs sm:text-sm text-[#999999] mt-1 max-w-2xl">
-          So sánh trực tiếp các trường theo tổ hợp, thang điểm, học phí, cơ sở đào tạo và độ tin cậy nguồn.
-        </p>
+
+        {onAddSavedSchool && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              value={schoolToAdd}
+              onChange={(e) => setSchoolToAdd(e.target.value)}
+              aria-label="Chọn trường để thêm vào bảng so sánh"
+              className="bg-[#181920] text-white border border-[#2c2d38] rounded-lg px-2.5 py-2 text-xs font-mono max-w-[260px]"
+            >
+              <option value="">+ Chọn trường để thêm so sánh...</option>
+              {addableSchools.map((u) => (
+                <option key={u.code} value={u.code}>
+                  [{u.code}] {u.official_name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!schoolToAdd}
+              onClick={() => {
+                if (!schoolToAdd) return;
+                onAddSavedSchool(schoolToAdd);
+                setSchoolToAdd('');
+              }}
+              className="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-45 text-white font-bold text-xs cursor-pointer whitespace-nowrap"
+            >
+              + Thêm trường
+            </button>
+          </div>
+        )}
       </div>
 
       {savedUnis.length === 0 ? (
-        <div className="p-8 bg-[#121316] border border-[#262630] text-center space-y-3">
+        <div className="p-8 bg-[#121316] border border-[#262630] text-center space-y-3 rounded-xl">
           <Bookmark className="w-8 h-8 text-[#888888] mx-auto" />
           <div className="text-white font-bold text-sm">Chưa có trường nào trong danh sách quan tâm</div>
-          <p className="text-[#888888] text-xs">Hãy nhấn biểu tượng Bookmark tại trang hồ sơ trường để thêm vào bảng so sánh.</p>
+          <p className="text-[#888888] text-xs">Hãy chọn trường ở menu &quot;+ Thêm trường&quot; phía trên hoặc nhấn Bookmark tại trang hồ sơ trường để thêm vào bảng so sánh.</p>
         </div>
       ) : (
-        <div className="border border-[#262630] overflow-x-auto bg-[#121316]">
+        <div className="border border-[#262630] overflow-x-auto bg-[#121316] rounded-xl">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#181920] text-[#888888] border-b border-[#262630] uppercase text-[10px]">
+            <thead className="bg-[#181920] text-[#888888] border-b border-[#262630] uppercase text-[11px]">
               <tr>
                 <th className="py-2.5 px-3">Tiêu chí</th>
                 {savedUnis.map(u => (
                   <th key={u.code} className="py-2.5 px-3 min-w-[200px]">
                     <div className="flex items-center justify-between">
-                      <span className="text-[#C6F135] font-bold">{u.code}</span>
+                      <button
+                        type="button"
+                        onClick={() => onSelectSchool(u.code)}
+                        className="text-[#C6F135] font-bold hover:underline cursor-pointer"
+                      >
+                        {u.code}
+                      </button>
                       <button 
                         onClick={() => onRemoveSavedSchool(u.code)}
-                        className="text-[#EF4444] hover:underline text-[9px]"
+                        className="text-[#EF4444] hover:underline text-[11px] cursor-pointer"
                       >
                         [Bỏ]
                       </button>
@@ -6608,13 +6795,28 @@ const ComparisonAndPlanningView: React.FC<{
                 })}
               </tr>
               <tr>
-                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Điểm chuẩn tham chiếu 2026</td>
+                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Thang điểm xét tuyển</td>
+                {savedUnis.map(u => {
+                  const scales = Array.from(new Set(
+                    AUDITED_MAJOR_METHOD_SCORING_DB
+                      .filter(r => r.institution_code === u.code)
+                      .map(r => `Thang ${r.scale_max || 30}`)
+                  ));
+                  return (
+                    <td key={u.code} className="py-2.5 px-3 text-cyan-300 font-semibold">
+                      {scales.length > 0 ? scales.join(', ') : 'Thang 30'}
+                    </td>
+                  );
+                })}
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Điểm chuẩn tham chiếu {ACTIVE_SEASON_YEAR - 1}</td>
                 {savedUnis.map(u => {
                   const recs = AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === u.code && typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0);
                   const scores30 = recs.filter(r => !r.scale_max || r.scale_max === 30).map(r => r.audited_official_cutoff);
                   const minMax30 = scores30.length > 0
-                    ? `${Math.min(...scores30).toFixed(2)} – ${Math.max(...scores30).toFixed(2)} / 30đ`
-                    : (recs[0] ? `${recs[0].audited_official_cutoff} (Thang ${recs[0].scale_max || 30})` : `Theo đề án ${ACTIVE_SEASON_YEAR}`);
+                    ? `${Math.min(...scores30).toFixed(2)} – ${Math.max(...scores30).toFixed(2)} / 30.00đ`
+                    : (recs[0] ? `${Number(recs[0].audited_official_cutoff).toFixed(2)} (Thang ${recs[0].scale_max || 30})` : `Theo đề án ${ACTIVE_SEASON_YEAR}`);
                   const summaryStr = String(u.cutoff_2026_summary || '').trim();
                   const showBoth = summaryStr && !/Chưa có trên bảng/i.test(summaryStr);
                   return (
@@ -6622,7 +6824,7 @@ const ComparisonAndPlanningView: React.FC<{
                       {showBoth ? (
                         <div className="space-y-0.5">
                           <div>{summaryStr}</div>
-                          <div className="text-[10px] font-normal text-slate-400">CSDL ngành: {minMax30}</div>
+                          <div className="text-[11px] font-normal text-slate-400">CSDL ngành: {minMax30}</div>
                         </div>
                       ) : (
                         minMax30
@@ -6643,24 +6845,39 @@ const ComparisonAndPlanningView: React.FC<{
                 })}
               </tr>
               <tr>
-                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Trạng thái &amp; Tin cậy nguồn</td>
+                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Địa chỉ trụ sở / Cơ sở</td>
                 {savedUnis.map(u => (
-                  <td key={u.code} className="py-2.5 px-3 text-emerald-300">
-                    {formatInstitutionStatus(u.institution_status)} · Đã đối soát 2026
+                  <td key={u.code} className="py-2.5 px-3 text-slate-300 text-[11px] leading-relaxed">
+                    {u.detailed_address_and_history || u.verified_province_city}
                   </td>
                 ))}
               </tr>
               <tr>
-                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Đề án tuyển sinh</td>
+                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Trạng thái &amp; Tin cậy nguồn</td>
+                {savedUnis.map(u => (
+                  <td key={u.code} className="py-2.5 px-3 text-emerald-300">
+                    {formatInstitutionStatus(u.institution_status)} · Đã đối soát {ACTIVE_SEASON_YEAR}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <td className="py-2.5 px-3 font-bold text-[#94A3B8]">Đề án tuyển sinh &amp; Thử điểm</td>
                 {savedUnis.map(u => {
                   const rawUrl = u.official_scheme_or_cutoff_url || 'https://thitotnghiepthpt.edu.vn/';
                   const safeUrl = rawUrl.startsWith('http') ? rawUrl : `https://${rawUrl}`;
                   return (
-                    <td key={u.code} className="py-2.5 px-3">
+                    <td key={u.code} className="py-2.5 px-3 space-x-3 whitespace-nowrap">
                       <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="text-[#60A5FA] hover:text-cyan-300 underline inline-flex items-center gap-1">
                         <span>Xem đề án</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
+                      <button
+                        type="button"
+                        onClick={onOpenCalculator}
+                        className="text-[#C6F135] hover:underline font-bold cursor-pointer"
+                      >
+                        Tính điểm →
+                      </button>
                     </td>
                   );
                 })}
@@ -6679,42 +6896,97 @@ const ComparisonAndPlanningView: React.FC<{
 const DataProvenanceView: React.FC<{
   onOpenModal: () => void;
 }> = ({ onOpenModal }) => {
+  const [sourceQuery, setSourceQuery] = useState('');
+  const [visibleSourceCount, setVisibleSourceCount] = useState(10);
+
+  const primarySources = useMemo(() => {
+    const q = removeVietnameseTones(sourceQuery);
+    return AUDITED_SOURCE_REGISTRY.filter(
+      (s) =>
+        s.tier !== 'TIER_3_SECONDARY_AUDITED' &&
+        (!q ||
+          removeVietnameseTones(s.source_id).includes(q) ||
+          removeVietnameseTones(s.issuing_organization).includes(q) ||
+          removeVietnameseTones(s.document_title).includes(q) ||
+          removeVietnameseTones(s.exact_evidence_supported).includes(q))
+    );
+  }, [sourceQuery]);
+
+  const secondarySources = useMemo(() => {
+    const q = removeVietnameseTones(sourceQuery);
+    return AUDITED_SOURCE_REGISTRY.filter(
+      (s) =>
+        s.tier === 'TIER_3_SECONDARY_AUDITED' &&
+        (!q ||
+          removeVietnameseTones(s.source_id).includes(q) ||
+          removeVietnameseTones(s.issuing_organization).includes(q) ||
+          removeVietnameseTones(s.document_title).includes(q))
+    );
+  }, [sourceQuery]);
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
-      <div>
-        <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
-          <span>TIÊU CHUẨN KIỂM TOÁN DỮ LIỆU</span>
-          <span>·</span>
-          <span className="text-[#C6F135]">CÔNG KHAI PHÁP LÝ QUỐC GIA 2026</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 font-mono text-xs">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-mono text-[#888888] mb-1">
+            <span>TIÊU CHUẨN KIỂM TOÁN DỮ LIỆU</span>
+            <span>·</span>
+            <span className="text-[#C6F135]">CÔNG KHAI PHÁP LÝ QUỐC GIA {ACTIVE_SEASON_YEAR}</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
+            Sổ Đăng Ký {AUDITED_SOURCE_REGISTRY.length} Nguồn Pháp Lý &amp; Nhật Ký Đối Soát
+          </h1>
+          <p className="text-xs sm:text-sm text-[#999999] mt-1 max-w-2xl">
+            Tách bạch rõ văn bản pháp quy cấp Bộ / Đề án chính thức các trường (Cấp 1–2) với nguồn tổng hợp tham khảo thứ cấp (Cấp 3).
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
-          Sổ Đăng Ký {AUDITED_SOURCE_REGISTRY.length} Nguồn Pháp Lý &amp; Nhật Ký Đối Soát
-        </h1>
-        <p className="text-xs sm:text-sm text-[#999999] mt-1 max-w-2xl">
-          Minh bạch 100% mọi căn cứ dữ liệu: văn bản quy phạm pháp luật Bộ GD&amp;ĐT, Nghị định Chính phủ và đề án tuyển sinh chính thức các trường.
-        </p>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={sourceQuery}
+              onChange={(e) => {
+                setSourceQuery(e.target.value);
+                setVisibleSourceCount(10);
+              }}
+              placeholder="Tìm văn bản / cơ quan..."
+              className="bg-[#181920] text-white border border-[#2c2d38] rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#C6F135]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onOpenModal}
+            className="px-3 py-1.5 rounded-lg border border-[#383a4c] bg-[#141620] hover:border-[#C6F135] text-[#C6F135] font-bold text-xs cursor-pointer whitespace-nowrap"
+          >
+            Xem Quy Chuẩn
+          </button>
+        </div>
       </div>
 
-      {/* Audited Sources Table */}
+      {/* Primary Tier 1 & 2 Audited Sources Table */}
       <div className="space-y-3">
-        <h3 className="font-bold text-white text-sm font-sans flex items-center justify-between">
-          <span>{AUDITED_SOURCE_REGISTRY.length} Nguồn Pháp Lý &amp; Cổng Thông Tin Chính Thức</span>
-          <span className="text-[#C6F135] text-[10px]">ĐÃ XÁC MINH CẤP 1 &amp; 2</span>
-        </h3>
-        <div className="border border-[#262630] overflow-x-auto bg-[#121316]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-white text-sm font-sans">
+            Cấp 1 &amp; Cấp 2: Văn Bản Bộ GD&amp;ĐT / Bộ Công An &amp; Đề Án Chính Thức Các Trường ({primarySources.length})
+          </h3>
+          <span className="text-[#C6F135] text-[11px] font-bold">NGUỒN CHÍNH THỐNG</span>
+        </div>
+        <div className="border border-[#262630] overflow-x-auto bg-[#121316] rounded-xl">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#181920] text-[#888888] border-b border-[#262630] uppercase text-[10px]">
+            <thead className="bg-[#181920] text-[#888888] border-b border-[#262630] uppercase text-[11px]">
               <tr>
-                <th className="py-2.5 px-3">Mã Nguồn</th>
-                <th className="py-2.5 px-3">Cơ Quan Ban Hành</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Mã Nguồn</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Cơ Quan Ban Hành</th>
                 <th className="py-2.5 px-3">Tiêu Đề Văn Bản</th>
-                <th className="py-2.5 px-3">Ngày Công Bố</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Ngày Công Bố</th>
                 <th className="py-2.5 px-3 min-w-[260px]">Nội Dung Hỗ Trợ</th>
-                <th className="py-2.5 px-3">Liên Kết</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Liên Kết</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1e1f26]">
-              {AUDITED_SOURCE_REGISTRY.map(s => (
+              {primarySources.slice(0, visibleSourceCount).map(s => (
                 <tr key={s.source_id} className="hover:bg-[#181920] align-top">
                   <td className="py-2.5 px-3 font-bold text-[#60A5FA] whitespace-nowrap">{s.source_id}</td>
                   <td className="py-2.5 px-3 text-slate-300">{s.issuing_organization}</td>
@@ -6732,7 +7004,59 @@ const DataProvenanceView: React.FC<{
             </tbody>
           </table>
         </div>
+        {primarySources.length > visibleSourceCount && (
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => setVisibleSourceCount(prev => prev + 10)}
+              className="px-4 py-2 rounded-lg bg-[#14151a] hover:bg-[#1c1d24] border border-[#2c2d38] text-xs font-bold text-[#C6F135] cursor-pointer"
+            >
+              Xem thêm nguồn ({Math.min(visibleSourceCount, primarySources.length)} / {primarySources.length})
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Secondary Tier 3 Reference Sources */}
+      {secondarySources.length > 0 && (
+        <div className="space-y-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-bold text-slate-200 text-sm font-sans">
+              Cấp 3: Nguồn Tổng Hợp Đối Chiếu Thứ Cấp ({secondarySources.length})
+            </h3>
+            <span className="text-amber-300 text-[11px] font-mono">ĐỂ ĐỐI CHIẾU THAM KHẢO CHÉO</span>
+          </div>
+          <div className="border border-[#262630] overflow-x-auto bg-[#121316] rounded-xl">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#181920] text-[#888888] border-b border-[#262630] uppercase text-[11px]">
+                <tr>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Mã Nguồn</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Đơn Vị Tổng Hợp</th>
+                  <th className="py-2.5 px-3">Mô Tả Phạm Vi</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Ngày Công Bố</th>
+                  <th className="py-2.5 px-3 whitespace-nowrap">Liên Kết</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#1e1f26]">
+                {secondarySources.map(s => (
+                  <tr key={s.source_id} className="hover:bg-[#181920] align-top">
+                    <td className="py-2.5 px-3 font-bold text-amber-300 whitespace-nowrap">{s.source_id}</td>
+                    <td className="py-2.5 px-3 text-slate-200 whitespace-nowrap">{s.issuing_organization}</td>
+                    <td className="py-2.5 px-3 text-slate-300">{s.document_title} — {s.exact_evidence_supported}</td>
+                    <td className="py-2.5 px-3 text-[#888888] whitespace-nowrap">{s.publication_date}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <a href={s.direct_url} target="_blank" rel="noopener noreferrer" className="text-[#60A5FA] underline flex items-center gap-1">
+                        <span>Mở link</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -66407,7 +66407,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -66438,7 +66441,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D07",
       "CA1",
       "CA2",
-      "CA3"
+      "CA3",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -66466,7 +66472,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -73528,7 +73537,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "C03",
       "D01",
       "CA1",
-      "CA4"
+      "CA4",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -84598,7 +84610,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -84628,7 +84643,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -84658,7 +84676,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -84686,7 +84707,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -84714,7 +84738,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "C01",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -86372,7 +86399,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -86402,7 +86432,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01",
       "D01",
-      "D07"
+      "D07",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",
@@ -86430,7 +86463,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07",
       "CA1",
-      "CA2"
+      "CA2",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "0.4 × (M1 + M2 + M3) + 0.18 × BTBCA + ĐƯT_giảm_dần",
     "audited_official_scale": "THANG_30",
@@ -86460,7 +86496,10 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01",
       "D01",
-      "D07"
+      "D07",
+      "X02",
+      "X03",
+      "X04"
     ],
     "formula_expression": "M1 + M2 + M3 + Priority_Eff",
     "audited_official_scale": "THANG_30",

@@ -95,8 +95,8 @@ const FLAGSHIP_CAMPUS_LIFE_PROFILES: Record<string, FlagshipCampusLifeSeed> = {
       }
     ],
     semesterBillingOverview:
-      'Thu theo từng học kỳ (2 kỳ chính/năm) căn cứ số tín chỉ đăng ký thực tế. Chương trình chuẩn khoảng 26–32 triệu/năm (~13–16 triệu/kỳ); ELITECH/tiên tiến từ 35–48 triệu/năm (~17,5–24 triệu/kỳ).',
-    livingCostHint: 'KTX ĐHBK hoặc trọ quanh Bách – Kinh – Xây: khoảng 4,0 – 6,5 triệu đồng/tháng.'
+      'Thu theo từng học kỳ (2 kỳ chính/năm) căn cứ số tín chỉ đăng ký thực tế. Chương trình chuẩn khoảng 28–40 triệu/năm (~14–20 triệu/kỳ); ELITECH/tiên tiến từ 35–68 triệu/năm (~17,5–34 triệu/kỳ).',
+    livingCostHint: 'Khuôn viên Bách Khoa Hà Nội (Hai Bà Trưng): chi phí trọ hoặc KTX khoảng 4,0 – 6,5 triệu đồng/tháng.'
   },
   KHA: {
     summaryBanner:
@@ -133,7 +133,7 @@ const FLAGSHIP_CAMPUS_LIFE_PROFILES: Record<string, FlagshipCampusLifeSeed> = {
       }
     ],
     semesterBillingOverview:
-      'Thu theo 2 học kỳ chính/năm theo số tín chỉ đăng ký. Hệ chuẩn 2025–2026 khoảng 20–24 triệu/năm (~10–12 triệu/kỳ); các ngành CLC/POHE/tiếng Anh khoảng 40–65 triệu/năm (~20–32,5 triệu/kỳ).',
+      'Thu theo 2 học kỳ chính/năm theo số tín chỉ đăng ký. Hệ chuẩn năm học 2026–2027 khoảng 20–28 triệu/năm (~10–14 triệu/kỳ); các ngành CLC/POHE/tiếng Anh khoảng 41–68 triệu/năm (~20,5–34 triệu/kỳ).',
     livingCostHint: 'Khu Trần Đại Nghĩa – Giải Phóng – Trường Chinh: khoảng 4,5 – 7,0 triệu đồng/tháng.'
   },
   NTH: {
@@ -209,7 +209,7 @@ const FLAGSHIP_CAMPUS_LIFE_PROFILES: Record<string, FlagshipCampusLifeSeed> = {
       }
     ],
     semesterBillingOverview:
-      'Thu theo 2 học kỳ chính/năm. Theo lộ trình công lập tự chủ: khối Điều dưỡng/YTCC/Kỹ thuật y học khoảng 21–42 triệu/năm (~10,5–21 triệu/kỳ); Y khoa & Răng Hàm Mặt khoảng 55–56 triệu/năm (~27,5–28 triệu/kỳ).',
+      'Thu theo 2 học kỳ chính/năm theo biểu mức ĐH Y Hà Nội: Tâm lý học/CTXH ~19,1 triệu/năm (~9,5 tr/kỳ); Điều dưỡng/KTYH/Dinh dưỡng ~31–42 triệu/năm; Y khoa ~55,2–62,2 triệu/năm; Răng - Hàm - Mặt ~80 triệu/năm.',
     livingCostHint: 'Khu Tôn Thất Tùng – Chùa Bộc – Phương Mai: khoảng 4,0 – 6,5 triệu đồng/tháng.'
   },
   QHI: {
@@ -513,7 +513,7 @@ const FLAGSHIP_CAMPUS_LIFE_PROFILES: Record<string, FlagshipCampusLifeSeed> = {
       }
     ],
     semesterBillingOverview:
-      'Thu 2 học kỳ chính/năm theo tín chỉ. Mức học phí công lập rất hợp lý vùng ĐBSCL: từ 15–23 triệu/năm (~7,5–11,5 triệu/kỳ) với hệ chuẩn; Sư phạm được miễn học phí theo NĐ 116.',
+      'Thu 2 học kỳ chính/năm theo biểu mức công bố CTU 2026–2027: hệ chuẩn ~19–33,4 triệu/năm (~9,5–16,7 tr/kỳ tùy ngành); CTCLC ~44 triệu/năm; Sư phạm miễn 100% theo NĐ 116.',
     livingCostHint: 'Thành phố Cần Thơ chi phí cực kỳ dễ chịu: khoảng 2,5 – 4,5 triệu đồng/tháng.'
   },
   DDK: {

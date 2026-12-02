@@ -58,23 +58,24 @@ function hydrateDossierSnapshot(base: SavedDossierProfile): SavedDossierProfile 
     const d = JSON.parse(raw);
     if (!d || typeof d !== 'object') return base;
     const next = { ...base };
-    if (next.major === 'Chưa xác định' && d.selectedMajorCode) {
+    if (d.selectedMajorName || d.selectedMajorCode) {
       const catalog = seedData.majorCatalogLevelIV || [];
-      const found = catalog.find((m) => m.codeTT09 === d.selectedMajorCode);
-      if (found) {
-        next.major = found.name;
-        next.majorCode = found.codeTT09;
-      }
+      const found = d.selectedMajorCode
+        ? catalog.find((m) => m.codeTT09 === d.selectedMajorCode)
+        : null;
+      next.major = found?.name || String(d.selectedMajorName || next.major);
+      next.majorCode = found?.codeTT09 || String(d.selectedMajorCode || '');
     }
-    if (next.combo === 'Chưa xác định' && d.selectedComboCode) {
+    if (d.selectedComboCode) {
       next.combo = String(d.selectedComboCode).toUpperCase();
       next.combos = [next.combo];
     }
-    if (!next.score && d.expectedScoreInput) {
+    if (d.expectedScoreInput) {
       next.score = String(d.expectedScoreInput);
     }
-    if (next.strengths === 'Chưa có dữ liệu' && d.careerInterests) {
-      next.strengths = String(d.careerInterests).slice(0, 100);
+    const syncedStrength = String(d.careerStrengths || d.careerInterests || '').trim();
+    if (syncedStrength && (next.strengths === 'Chưa có dữ liệu' || !next.strengths)) {
+      next.strengths = syncedStrength.slice(0, 100);
     }
     if (next.major !== 'Chưa xác định' && next.combo !== 'Chưa xác định') {
       next.currentStep = next.targetJob !== 'Chưa xác định' ? 4 : 3;
@@ -380,7 +381,8 @@ Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ 
     }
 
     // 5. PARSE TARGET JOB (không ghi đè bằng câu lệnh điều hướng / hỏi AI):
-    const isCommandPrompt = /^(toi chon|hay xuat|tu van cho em|hoi ai|neu toi doi|de xuat)/i.test(norm);
+    const isCommandPrompt = /^(toi (chon|muon chon|dat)|hay xuat|tu van|hoi ai|neu toi doi|de xuat|minh chon)/i.test(norm);
+    const hasStrengthIntent = /\b(the manh|so truong|gioi ve|yeu thich|dam me|thich lam)\b/.test(norm);
     if (norm.includes('giao vien') || norm.includes('giang vien') || norm.includes('day hoc') || norm.includes('su pham')) {
       updated.targetJob = 'Giáo viên / Giảng viên Sư phạm';
     } else if (norm.includes('nghe si') || norm.includes('ca si') || norm.includes('nhac cong') || norm.includes('bieu dien')) {
@@ -393,8 +395,8 @@ Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ 
       updated.targetJob = 'Nhà thiết kế sáng tạo / UI-UX';
     }
 
-    // 6. RECORD STRENGTHS (chỉ lưu nội dung thực chất về sở thích/thế mạnh, bỏ câu lệnh):
-    if (!isCommandPrompt && userText.length > 5 && !norm.includes('thien huong ve khoi')) {
+    // 6. RECORD STRENGTHS (chỉ lưu nội dung thực chất về sở thích/thế mạnh, không nuốt câu lệnh):
+    if (!isCommandPrompt && (hasStrengthIntent || (!norm.includes('chon nganh') && !norm.includes('to hop') && !norm.includes('thien huong ve khoi') && userText.length > 8))) {
       updated.strengths = userText.slice(0, 90);
     }
 
@@ -974,23 +976,23 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
                 <button
                   type="button"
                   onClick={() => handleSend('Tôi có thiên hướng về Khối Tự nhiên (STEM, Kỹ thuật, CNTT, Y Dược)')}
-                  className="px-2.5 py-1 rounded-lg bg-blue-950/70 hover:bg-blue-900 border border-blue-500/40 text-blue-200 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#162033] hover:bg-blue-700 border border-blue-500/40 text-blue-200 hover:text-white text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  💻 Khối Tự nhiên (STEM/CNTT/Y Dược)
+                  Khối Tự nhiên (STEM/CNTT/Y Dược)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSend('Tôi có thiên hướng về Khối Xã hội (Kinh tế, Luật, Báo chí, Truyền thông)')}
-                  className="px-2.5 py-1 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#241B12] hover:bg-amber-700 border border-amber-500/45 text-amber-200 hover:text-white text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  ⚖️ Khối Xã hội (Kinh tế/Luật)
+                  Khối Xã hội (Kinh tế/Luật)
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSend('Tôi có thiên hướng về Khối Khai phóng (Nghệ thuật, Thiết kế, Âm nhạc N00-N05)')}
-                  className="px-2.5 py-1 rounded-lg bg-pink-950/70 hover:bg-pink-900 border border-pink-500/40 text-pink-200 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#1D172B] hover:bg-indigo-700 border border-indigo-400/50 text-indigo-100 hover:text-white text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  🎨 Khối Khai phóng (Nghệ thuật/Âm nhạc)
+                  Khối Khai phóng (Nghệ thuật/Âm nhạc)
                 </button>
                 <button
                   type="button"
@@ -1023,9 +1025,9 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
                 <button
                   type="button"
                   onClick={() => handleSend('Tôi chọn ngành Nghiệp vụ Cảnh sát (CAND) tổ hợp CA1')}
-                  className="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-[#27161B] hover:bg-rose-700 border border-rose-500/45 text-rose-200 hover:text-white text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  🛡️ Công an nhân dân (CA1–CA4)
+                  Công an nhân dân (CA1–CA4)
                 </button>
                 <button
                   type="button"
@@ -1187,10 +1189,10 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
             <button
               type="submit"
               disabled={!inputPrompt.trim() || isSending}
-              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors cursor-pointer shrink-0 ${
                 inputPrompt.trim() && !isSending
-                  ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                  ? 'bg-blue-600 hover:bg-blue-500 border-blue-500 text-white shadow-sm'
+                  : 'bg-[#1D2330] border-slate-600 text-slate-200 opacity-75 cursor-not-allowed'
               }`}
             >
               <span>Gửi</span>

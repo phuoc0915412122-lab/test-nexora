@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { sfx } from '../services/soundEffects';
 import {
   calculateEffectivePriority,
@@ -19,7 +20,7 @@ import {
   type GeminiDiagnosisResponse,
   type GeneratedUniversityRecommendation
 } from '../services/geminiService';
-import { Loader2, Sparkles, Hexagon, WifiOff, RotateCcw } from 'lucide-react';
+import { Loader2, Sparkles, Hexagon, WifiOff, RotateCcw, Briefcase, ChevronDown, ChevronUp } from 'lucide-react';
 import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import {
   MBTI_PROFILES_CATALOG,
@@ -349,7 +350,22 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     | 'scores-pick'
     | 'scores-input'
     | 'diagnose-card';
-  const [step1Node, setStep1Node] = useState<Step1NodeKey>('holland-pick');
+  const [step1Node, _setStep1Node] = useState<Step1NodeKey>('holland-pick');
+  const [stepDirection, setStepDirection] = useState<1 | -1>(1);
+  const [showAllSubjects, setShowAllSubjects] = useState<boolean>(false);
+  const [expandedMajorKeys, setExpandedMajorKeys] = useState<Record<string, boolean>>({});
+  const setStep1Node = (next: Step1NodeKey) => {
+    const rank = (node: Step1NodeKey) =>
+      node === 'holland-pick' || node === 'holland-input'
+        ? 1
+        : node === 'mbti-pick' || node === 'mbti-input' || node === 'traits-input'
+        ? 2
+        : node === 'scores-pick' || node === 'scores-input'
+        ? 3
+        : 4;
+    setStepDirection(rank(next) >= rank(step1Node) ? 1 : -1);
+    _setStep1Node(next);
+  };
   const [step1Phase, setStep1Phase] = useState<'holland' | 'profile'>('holland');
 
   // =========================================================================
@@ -769,6 +785,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           electiveSubjects,
           scoreInputMode,
           expectedScoreInput,
+          selectedMajorCode,
+          selectedMajorName: currentMajor?.name || '',
+          selectedComboCode,
           riasecScores,
           careerInterests,
           careerStrengths,
@@ -785,6 +804,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     electiveSubjects,
     scoreInputMode,
     expectedScoreInput,
+    selectedMajorCode,
+    currentMajor?.name,
+    selectedComboCode,
     riasecScores,
     careerInterests,
     careerStrengths,
@@ -1662,12 +1684,12 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           {(hasMajorChoice === 'YES' || hasMajorChoice === 'NO') && (
             <div className="space-y-6">
               {/* THANH TIẾN TRÌNH CỐ VẤN 4 BƯỚC */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0B0F19] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-                <div>
+              <div className="rounded-2xl border border-slate-800 bg-[#0B0F19] p-3.5 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="w-full lg:w-auto min-w-0">
                   <span className="text-[11px] font-mono font-bold text-blue-400 uppercase tracking-wider block">
                     CỐ VẤN TUYỂN SINH · 4 BƯỚC CHẨN ĐOÁN
                   </span>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-mono">
+                  <div className="mt-2 flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2 text-xs font-mono pb-0.5">
                     {[
                       {
                         step: 1,
@@ -1708,16 +1730,23 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                             setMajorRevealWave((w) => w + 1);
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-lg border font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`relative shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg border font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
                           item.active
-                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                            ? 'text-white border-transparent'
                             : item.done
                             ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
                             : 'bg-[#121723] border-slate-700 text-slate-300 hover:text-white hover:border-slate-500'
                         }`}
                       >
-                        {item.done && !item.active && <span className="text-emerald-400">✓</span>}
-                        <span>{item.label}</span>
+                        {item.active && (
+                          <motion.span
+                            layoutId="home-stepper-active"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className="absolute inset-0 rounded-lg bg-blue-600 border border-blue-500 shadow-sm"
+                          />
+                        )}
+                        {item.done && !item.active && <span className="relative z-10 text-emerald-400">✓</span>}
+                        <span className="relative z-10">{item.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1727,10 +1756,11 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   <button
                     type="button"
                     onClick={handleResetCleanDossier}
-                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold font-mono cursor-pointer transition-all"
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold font-mono cursor-pointer transition-all inline-flex items-center gap-1.5"
                     title="Xóa dữ liệu đã nhập để bắt đầu hồ sơ học sinh mới"
                   >
-                    🔄 Làm mới hồ sơ trắng
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Làm mới hồ sơ trắng</span>
                   </button>
                   <div className="px-3 py-2 rounded-xl bg-[#141923] border border-slate-700 text-xs font-mono">
                     <span className="text-slate-300 mr-1.5">Đã nạp:</span>
@@ -1740,6 +1770,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   </div>
                 </div>
               </div>
+
+              <AnimatePresence mode="wait" custom={stepDirection}>
+                <motion.div
+                  key={step1Node}
+                  custom={stepDirection}
+                  initial={{ opacity: 0, x: stepDirection * 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: stepDirection * -14 }}
+                  transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                  className="space-y-6"
+                >
 
               {/* =========================================================================
                   TRANG 1: 3 LÁ BÀI MẬT MÃ HOLLAND (60 CÂU HỎI / TỰ CHỈNH NHANH / BỎ QUA)
@@ -1982,7 +2023,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       className="group rounded-2xl border-2 border-slate-700 bg-[#111520] hover:bg-[#171d2c] hover:border-slate-500 p-5 text-left flex flex-col justify-between min-h-[240px] transition-all duration-200 hover:-translate-y-1 shadow-xl cursor-pointer"
                     >
                       <div className="space-y-3">
-                        <span className="text-xs font-mono font-bold text-slate-400 uppercase block">Lá bài 04 · Tùy chọn</span>
+                        <span className="text-xs font-mono font-bold text-slate-400 uppercase block">Cách 4 · Bỏ qua</span>
                         <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl">
                           ⏭️
                         </div>
@@ -2381,99 +2422,95 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         }
 
                         return (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                            {displayMajors.map((major, index) => {
-                              const matchScore = major.matchScore || Math.max(60, 94 - index * 2);
-                              const isTopTier = matchScore >= 80;
-                              const isHighTier = matchScore >= 65 && matchScore < 80;
-                              const tierBadge = isTopTier
-                                ? 'Khuyến nghị hàng đầu'
-                                : isHighTier
-                                ? 'Tiềm năng cao'
-                                : 'Phù hợp tiềm năng';
-                              const tierClass = isTopTier
-                                ? 'bg-blue-950/70 border-blue-500/50 text-blue-300' 
-                                : isHighTier
-                                ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300' 
-                                : 'bg-purple-950/70 border-purple-500/50 text-purple-300';
-                              const riasecScore = typeof major.riasecMatch === 'number' ? major.riasecMatch : 0;
-                              const academicScore = typeof major.academicMatch === 'number' ? major.academicMatch : 0;
-                              const selectableKey = getSelectableMajorKey(major);
+                          <div className="space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                              {displayMajors.slice(0, 3).map((major, index) => {
+                                const matchScore = major.matchScore || Math.max(60, 94 - index * 2);
+                                const isTopTier = matchScore >= 80;
+                                const isHighTier = matchScore >= 65 && matchScore < 80;
+                                const tierBadge = isTopTier
+                                  ? 'Khuyến nghị hàng đầu'
+                                  : isHighTier
+                                  ? 'Tiềm năng cao'
+                                  : 'Phù hợp tiềm năng';
+                                const tierClass = isTopTier
+                                  ? 'bg-blue-950/70 border-blue-500/50 text-blue-300'
+                                  : isHighTier
+                                  ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
+                                  : 'bg-purple-950/70 border-purple-500/50 text-purple-300';
+                                const riasecScore = typeof major.riasecMatch === 'number' ? major.riasecMatch : 0;
+                                const academicScore = typeof major.academicMatch === 'number' ? major.academicMatch : 0;
+                                const selectableKey = getSelectableMajorKey(major);
+                                const prospect = resolveAuditedCareerProspects(major.name, 'NX_PORTAL');
 
-                              return (
-                                <MajorPixelReveal
-                                  key={selectableKey || major.name || index}
-                                  revealKey={`${majorRevealWave}-${selectableKey || major.name || index}`}
-                                  cardIndex={index}
-                                  className="rounded-xl flex flex-col justify-between"
-                                >
-                                <div className="h-full rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
-                                  <div className="space-y-2.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-xs font-bold text-blue-300 font-mono">Gợi ý {index + 1}</span>
-                                      <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold border ${tierClass}`}>
-                                        {tierBadge} ({matchScore}%)
-                                      </span>
-                                    </div>
+                                return (
+                                  <MajorPixelReveal
+                                    key={selectableKey || major.name || index}
+                                    revealKey={`${majorRevealWave}-${selectableKey || major.name || index}`}
+                                    cardIndex={index}
+                                    className="rounded-xl flex flex-col justify-between"
+                                  >
+                                    <div className="h-full rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
+                                      <div className="space-y-2.5">
+                                        <div className="flex items-center justify-between gap-2">
+                                          <span className="text-xs font-bold text-blue-300 font-mono whitespace-nowrap">Gợi ý {index + 1}</span>
+                                          <span className={`px-2 py-0.5 rounded text-xs font-mono font-bold border whitespace-nowrap ${tierClass}`}>
+                                            {tierBadge} ({matchScore}%)
+                                          </span>
+                                        </div>
 
-                                    <div>
-                                      <h4 className="text-lg font-bold text-white">{major.name.replace(/\s*\([^)]*ngoài danh mục[^)]*\)/gi, '').trim()}</h4>
-                                      <span className="text-xs font-mono text-slate-400 block mt-0.5">
-                                        {(() => {
-                                          const dedupCombos = Array.from(new Set((major.suitableCombos || []).map((c: string) => String(c || '').trim().toUpperCase()).filter(Boolean)));
-                                          return `Mã ngành: ${major.codeTT09 || 'Chính thức'}${dedupCombos.length ? ` · Tổ hợp: ${dedupCombos.join(', ')}` : ''}`;
-                                        })()}
-                                      </span>
-                                    </div>
+                                        <div>
+                                          <h4 className="text-lg font-bold text-white">{major.name.replace(/\s*\([^)]*ngoài danh mục[^)]*\)/gi, '').trim()}</h4>
+                                          <span className="text-xs font-mono text-slate-400 block mt-0.5">
+                                            {(() => {
+                                              const dedupCombos = Array.from(new Set((major.suitableCombos || []).map((c: string) => String(c || '').trim().toUpperCase()).filter(Boolean)));
+                                              return `Mã ngành: ${major.codeTT09 || 'Chính thức'}${dedupCombos.length ? ` · Tổ hợp: ${dedupCombos.join(', ')}` : ''}`;
+                                            })()}
+                                          </span>
+                                        </div>
 
-                                    {/* Phân tích lý do cá nhân hóa từ AI */}
-                                    <p className="text-sm text-slate-300 leading-relaxed font-sans">
-                                      {String(major.reason || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}
-                                    </p>
+                                        <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                                          {String(major.reason || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}
+                                        </p>
 
-                                    {/* Ưu thế và Lưu ý từ AI */}
-                                    {major.advantages && major.advantages.length > 0 && (
-                                      <div className="space-y-1 pt-1 border-t border-slate-800">
-                                        <span className="text-[11px] font-bold text-emerald-400 font-mono uppercase tracking-wider block">Ưu thế cá nhân:</span>
-                                        <ul className="text-xs text-slate-300 space-y-1">
-                                          {major.advantages.map((adv: string, i: number) => (
-                                            <li key={i} className="flex items-start gap-1.5">
-                                              <span className="text-emerald-400">✓</span>
-                                              <span>{String(adv || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}</span>
-                                            </li>
-                                          ))}
-                                        </ul>
-                                      </div>
-                                    )}
+                                        {major.advantages && major.advantages.length > 0 && (
+                                          <div className="space-y-1 pt-1 border-t border-slate-800">
+                                            <span className="text-[11px] font-bold text-emerald-400 font-mono uppercase tracking-wider block">Ưu thế cá nhân:</span>
+                                            <ul className="text-xs text-slate-300 space-y-1">
+                                              {major.advantages.map((adv: string, i: number) => (
+                                                <li key={i} className="flex items-start gap-1.5">
+                                                  <span className="text-emerald-400">✓</span>
+                                                  <span>{String(adv || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}</span>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          </div>
+                                        )}
 
-                                    {major.considerations && major.considerations.length > 0 && (
-                                      <div className="space-y-1 pt-1 border-t border-slate-800">
-                                        <span className="text-[11px] font-bold text-amber-400 font-mono uppercase tracking-wider block">Lưu ý thích ứng:</span>
-                                        <ul className="text-xs text-slate-300 space-y-1">
-                                          {major.considerations
-                                            .filter((con: string) => !/^\d{7}$/.test(String(major.codeTT09 || '')) || !/ngoài danh mục|không gán mã ngành|không gắn mã ngành/i.test(String(con || '')))
-                                            .map((con: string, i: number) => (
-                                              <li key={i} className="flex items-start gap-1.5">
-                                                <span className="text-amber-400">⚠️</span>
-                                                <span>{String(con || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}</span>
-                                              </li>
-                                            ))}
-                                        </ul>
-                                      </div>
-                                    )}
+                                        {major.considerations && major.considerations.length > 0 && (
+                                          <div className="space-y-1 pt-1 border-t border-slate-800">
+                                            <span className="text-[11px] font-bold text-amber-400 font-mono uppercase tracking-wider block">Lưu ý thích ứng:</span>
+                                            <ul className="text-xs text-slate-300 space-y-1">
+                                              {major.considerations
+                                                .filter((con: string) => !/^\d{7}$/.test(String(major.codeTT09 || '')) || !/ngoài danh mục|không gán mã ngành|không gắn mã ngành/i.test(String(con || '')))
+                                                .map((con: string, i: number) => (
+                                                  <li key={i} className="flex items-start gap-1.5">
+                                                    <span className="text-amber-400">!</span>
+                                                    <span>{String(con || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}</span>
+                                                  </li>
+                                                ))}
+                                            </ul>
+                                          </div>
+                                        )}
 
-                                    {/* Thang đo tỷ trọng thành phần cho từng gợi ý */}
-                                    {(() => {
-                                      const prospect = resolveAuditedCareerProspects(major.name, 'NX_PORTAL');
-                                      return (
                                         <div className="pt-2 border-t border-slate-800 space-y-1.5">
-                                          <div className="flex items-center justify-between text-[11px] font-mono">
-                                            <span className="text-emerald-400 font-bold flex items-center gap-1">
-                                              <span>💼 Triển vọng:</span>
-                                              <span className="text-slate-300 font-normal">{prospect.sectorTitle}</span>
+                                          <div className="flex items-start justify-between gap-2 text-[11px] font-mono">
+                                            <span className="text-emerald-400 font-bold flex items-center gap-1.5 min-w-0">
+                                              <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                                              <span className="text-slate-300 font-normal truncate">{prospect.sectorTitle}</span>
                                             </span>
                                             {prospect.salaryRange && (
-                                              <span className="text-cyan-300 font-bold bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-800/40">
+                                              <span className="text-cyan-300 font-bold bg-cyan-950/40 px-2 py-0.5 rounded border border-cyan-800/40 whitespace-nowrap shrink-0">
                                                 {prospect.salaryRange.fresher}
                                               </span>
                                             )}
@@ -2483,25 +2520,100 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                             <span>{prospect.directlyRelatedJobs.slice(0, 2).join(' • ')}</span>
                                           </div>
                                         </div>
-                                      );
-                                    })()}
-                                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                                      <span>RIASEC: <strong className="text-amber-300">{riasecScore}%</strong></span>
-                                      <span>Năng lực học tập: <strong className="text-emerald-300">{academicScore}%</strong></span>
-                                    </div>
-                                  </div>
 
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSelectMajor(getSelectableMajorKey(major), 'tab-combo')}
-                                    className="min-h-11 w-full rounded-lg bg-blue-600 px-4 text-base font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer mt-3 flex items-center justify-center gap-1.5 shadow-md"
-                                  >
-                                    <span>Chọn ngành này →</span>
-                                  </button>
+                                        <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                                          <span>RIASEC: <strong className="text-amber-300">{riasecScore}%</strong></span>
+                                          <span>Năng lực học tập: <strong className="text-emerald-300">{academicScore}%</strong></span>
+                                        </div>
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSelectMajor(getSelectableMajorKey(major), 'tab-combo')}
+                                        className="min-h-11 w-full rounded-lg bg-blue-600 px-4 text-base font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer mt-3 flex items-center justify-center gap-1.5 shadow-md"
+                                      >
+                                        <span>Chọn ngành này →</span>
+                                      </button>
+                                    </div>
+                                  </MajorPixelReveal>
+                                );
+                              })}
+                            </div>
+
+                            {displayMajors.length > 3 && (
+                              <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                                <div className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">
+                                  6 Ngành Tiềm Năng Bổ Sung (Hạng 4 – 9)
                                 </div>
-                                </MajorPixelReveal>
-                              );
-                            })}
+                                <div className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-[#141923] overflow-hidden">
+                                  {displayMajors.slice(3).map((major, extraIdx) => {
+                                    const rankNum = extraIdx + 4;
+                                    const selectableKey = getSelectableMajorKey(major) || major.name || `extra-${rankNum}`;
+                                    const matchScore = major.matchScore || Math.max(60, 94 - (rankNum - 1) * 2);
+                                    const isRowOpen = !!expandedMajorKeys[selectableKey];
+                                    const dedupCombos = Array.from(new Set((major.suitableCombos || []).map((c: string) => String(c || '').trim().toUpperCase()).filter(Boolean)));
+                                    const prospect = resolveAuditedCareerProspects(major.name, 'NX_PORTAL');
+
+                                    return (
+                                      <div key={selectableKey} className="p-3.5 hover:bg-slate-800/25 transition-colors">
+                                        <div className="flex flex-wrap items-center justify-between gap-2.5">
+                                          <div className="min-w-0 flex-1 space-y-0.5">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                              <span className="text-[11px] font-mono font-bold text-slate-400 whitespace-nowrap">Gợi ý {rankNum}</span>
+                                              <span className="text-sm font-bold text-white truncate">
+                                                {major.name.replace(/\s*\([^)]*ngoài danh mục[^)]*\)/gi, '').trim()}
+                                              </span>
+                                              <span className="px-2 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-bold whitespace-nowrap">
+                                                {matchScore}%
+                                              </span>
+                                            </div>
+                                            <div className="text-[11px] font-mono text-slate-400">
+                                              Mã: {major.codeTT09 || 'Chính thức'}{dedupCombos.length ? ` · Tổ hợp: ${dedupCombos.slice(0, 4).join(', ')}` : ''}{prospect.salaryRange?.fresher ? ` · ${prospect.salaryRange.fresher}` : ''}
+                                            </div>
+                                          </div>
+
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setExpandedMajorKeys((prev) => ({
+                                                  ...prev,
+                                                  [selectableKey]: !prev[selectableKey]
+                                                }))
+                                              }
+                                              className="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-[#0A0D14] text-xs font-semibold text-slate-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                                            >
+                                              <span>{isRowOpen ? 'Thu gọn' : 'Xem chi tiết'}</span>
+                                              {isRowOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => handleSelectMajor(selectableKey, 'tab-combo')}
+                                              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
+                                            >
+                                              Chọn ngành này →
+                                            </button>
+                                          </div>
+                                        </div>
+
+                                        <div className="nx-accordion-grid" data-open={isRowOpen ? 'true' : 'false'}>
+                                          <div className="nx-accordion-inner">
+                                            <div className="pt-2.5 mt-2.5 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
+                                              <p className="leading-relaxed">
+                                                {String(major.reason || '').replace(/(^|[\s,(/:–-])tiếng Anh\b/g, '$1Tiếng Anh')}
+                                              </p>
+                                              <div className="text-[11px] text-slate-400">
+                                                <strong className="text-slate-300">Vị trí tiêu biểu:</strong> {prospect.directlyRelatedJobs.slice(0, 3).join(' • ')}
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         );
                       })()}
@@ -3307,7 +3419,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                             <strong className="text-emerald-300">{gradebookSummary.primaryComboCode}</strong>
                             <span>({gradebookSummary.primaryComboName})</span>
                             {gradebookSummary.isEstimatedFromLowerGrades && (
-                              <span className="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
+                              <span className="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
                                 Ước tính từ L10–11
                               </span>
                             )}
@@ -3325,12 +3437,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h4 className="text-base font-bold text-white flex items-center gap-2">
-                            <span>📚</span>
-                            <span>Bảng điểm {CULTURAL_SUBJECTS_META.length} môn qua 6 học kỳ (HK1-L10 đến HK2-L12)</span>
+                            <span>Bảng điểm {showAllSubjects ? CULTURAL_SUBJECTS_META.length : 4} môn qua 6 học kỳ (HK1-L10 đến HK2-L12)</span>
                           </h4>
-                          <span className="text-xs text-slate-400">
-                            Các môn không học ở THPT có thể tích chọn &ldquo;Không học&rdquo;
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setShowAllSubjects((prev) => !prev)}
+                              className="px-3 py-1 rounded-lg border border-blue-500/40 bg-blue-950/40 text-xs font-bold text-blue-300 hover:bg-blue-900/50 cursor-pointer"
+                            >
+                              {showAllSubjects ? 'Thu gọn về 4 môn chính' : `+ Mở rộng đủ ${CULTURAL_SUBJECTS_META.length} môn`}
+                            </button>
+                          </div>
                         </div>
                         <div className="overflow-x-auto rounded-xl border border-slate-800 bg-[#141923]">
                           <table className="w-full text-left border-collapse text-xs sm:text-sm">
@@ -3348,7 +3465,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/70">
-                              {CULTURAL_SUBJECTS_META.map((subj) => {
+                              {(showAllSubjects
+                                ? CULTURAL_SUBJECTS_META
+                                : CULTURAL_SUBJECTS_META.filter((s) => s.key === 'math' || s.key === 'literature' || electiveSubjects.includes(s.key))
+                              ).map((subj) => {
                                 const rec = semesterGradebook[subj.key] || {
                                   notStudied: false,
                                   hk1_10: '',
@@ -3366,7 +3486,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                     <td className="py-2 px-3 font-bold text-white whitespace-nowrap">
                                       {subj.label}
                                       {isElec && (
-                                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/40 text-[10px] font-mono">
+                                        <span className="ml-1.5 px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/40 text-[11px] font-mono">
                                           Tự chọn
                                         </span>
                                       )}
@@ -3464,12 +3584,23 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       </div>
                     ) : (
                     <div>
-                      <h4 className="mb-3 text-base font-bold text-white flex items-center gap-2">
-                        <span>📚</span>
-                        <span>Điểm {CULTURAL_SUBJECTS_META.length} môn học văn hóa</span>
-                      </h4>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        {CULTURAL_SUBJECTS_META.map((subject) => {
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <h4 className="text-base font-bold text-white flex items-center gap-2">
+                          <span>Điểm {showAllSubjects ? CULTURAL_SUBJECTS_META.length : 4} môn học văn hóa chính</span>
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => setShowAllSubjects((prev) => !prev)}
+                          className="px-3 py-1 rounded-lg border border-blue-500/40 bg-blue-950/40 text-xs font-bold text-blue-300 hover:bg-blue-900/50 cursor-pointer"
+                        >
+                          {showAllSubjects ? 'Thu gọn về 4 môn chính' : `+ Mở rộng đủ ${CULTURAL_SUBJECTS_META.length} môn`}
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                        {(showAllSubjects
+                          ? CULTURAL_SUBJECTS_META
+                          : CULTURAL_SUBJECTS_META.filter((s) => s.key === 'math' || s.key === 'literature' || electiveSubjects.includes(s.key))
+                        ).map((subject) => {
                           const fieldKey = `single:${subject.key}`;
                           const rawDisplay =
                             singleScoreDrafts[fieldKey] !== undefined
@@ -3509,7 +3640,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                     });
                                   }
                                 }}
-                                placeholder="0 - 10 (vd: 8,75)"
+                                placeholder="0 - 10"
                                 className={`min-h-10 w-full rounded-lg border bg-[#0A0D14] px-3 text-base text-white focus:outline-none font-mono ${
                                   errMsg ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-slate-700 focus:border-blue-500'
                                 }`}
@@ -3625,6 +3756,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   </div>
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           )}
         </section>

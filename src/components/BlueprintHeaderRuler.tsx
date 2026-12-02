@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { sfx } from '../services/soundEffects';
 import { useTheme } from '../context/ThemeContext';
-import { Bookmark, RefreshCw, Volume2, VolumeX, Menu } from 'lucide-react';
-import { SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
+import { Bookmark, RefreshCw, Volume2, VolumeX, Menu, Search } from 'lucide-react';
+import { ACTIVE_SEASON_YEAR, SYSTEM_UPDATE_COUNT, SYSTEM_LAST_UPDATED } from '../config/systemVersion';
 import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 
 interface BlueprintHeaderRulerProps {
@@ -12,6 +12,7 @@ interface BlueprintHeaderRulerProps {
   isGridActive?: boolean;
   onToggleGrid?: () => void;
   onOpenAIChat: () => void;
+  onOpenCommandPalette?: () => void;
   onTriggerIntro?: () => void;
   viewportSize?: { width: number; height: number };
   onNavigate?: (tab: any) => void;
@@ -22,10 +23,11 @@ interface BlueprintHeaderRulerProps {
 }
 
 /**
- * Technical Blueprint Header Ruler (Clean Top Bar with Gmail-style Menu Toggle)
+ * Editorial Academic Header Ruler (Single-row clean bar with Menu Toggle & Ctrl+K)
  */
 export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
   onOpenAIChat,
+  onOpenCommandPalette,
   onNavigate,
   savedCount,
   isSidebarOpen,
@@ -100,26 +102,25 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
       </div>
 
       {/* Real-time System Status & Update Counter Bar */}
-      <div className="w-full bg-[#080B10] border-b border-[#1A1D27] px-2 sm:px-6 py-0.5 sm:py-1 text-[9.5px] sm:text-[10px] font-mono text-slate-400 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+      <div className="w-full bg-[#0C0F14] border-b border-[#1E232E] px-2.5 sm:px-6 py-1 text-[11px] font-mono text-slate-300 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-2 shrink-0">
           <span className="text-slate-300 hidden sm:inline">
-            HỆ THỐNG: <strong className="text-emerald-400 font-bold">HOẠT ĐỘNG CHUẨN XÁC</strong>
+            NEXORA {ACTIVE_SEASON_YEAR}: <strong className="text-emerald-400 font-semibold">Dữ liệu chính quy</strong>
           </span>
-          <span className="text-slate-300 sm:hidden">
-            <strong className="text-emerald-400 font-bold">NEXORA 2026</strong>
+          <span className="text-slate-200 sm:hidden">
+            <strong className="text-emerald-400 font-bold">NEXORA {ACTIVE_SEASON_YEAR}</strong>
           </span>
           <span className="text-slate-600">|</span>
-          <span className="px-1.5 py-0.2 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 font-bold flex items-center gap-1">
-            <RefreshCw className="w-2.5 h-2.5 text-cyan-400" />
+          <span className="px-1.5 py-0.5 rounded bg-blue-950/70 border border-blue-500/35 text-blue-200 font-semibold inline-flex items-center gap-1">
+            <RefreshCw className="w-3 h-3 text-blue-300" />
             <span>CẬP NHẬT #{SYSTEM_UPDATE_COUNT}</span>
           </span>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 text-slate-400 text-[9px] sm:text-[9.5px]">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-slate-300 text-[11px]">
           <span className="hidden md:inline">300 ĐẠI HỌC · {VERIFIED_COMBINATIONS_219.length} TỔ HỢP · KIỂM CHỨNG ĐỘC LẬP</span>
           <span className="hidden md:inline">·</span>
           <span className="hidden sm:inline">NGÀY {SYSTEM_LAST_UPDATED}</span>
-          <span className="px-1.5 py-0.2 bg-[#141923] border border-[#262630] text-[#60A5FA] font-bold">
+          <span className="px-1.5 py-0.5 rounded bg-[#151A23] border border-[#2A303E] text-blue-300 font-semibold tabular-nums">
             {scrollPercent}%
           </span>
         </div>
@@ -166,11 +167,29 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={() => {
+                sfx.playUiClick();
+                onOpenCommandPalette();
+              }}
+              aria-label="Tìm nhanh toàn hệ thống (Ctrl+K)"
+              title="Tìm nhanh ngành, trường, tổ hợp (Ctrl+K)"
+              className="flex items-center gap-1.5 px-2.5 h-8 rounded-full border border-[#2A303E] hover:border-blue-400/60 bg-[#141821] text-slate-200 hover:text-white text-[11px] font-sans transition-colors cursor-pointer shrink-0"
+            >
+              <Search className="w-3.5 h-3.5 text-blue-400" />
+              <span className="hidden md:inline">Tìm nhanh</span>
+              <kbd className="hidden xl:inline-block px-1 py-0.2 text-[11px] font-mono rounded bg-[#1E2430] text-slate-300 border border-[#32394A]">
+                Ctrl+K
+              </kbd>
+            </button>
+          )}
           {savedCount !== undefined && savedCount > 0 && (
             <button
               type="button"
               onClick={() => onNavigate?.('so-sanh')}
-              className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[#EAEAE3] hover:text-[#60A5FA] transition-colors cursor-pointer mr-1"
+              className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[#EAEAE3] hover:text-[#60A5FA] transition-colors cursor-pointer mr-1 tabular-nums"
             >
               <Bookmark className="w-3.5 h-3.5 text-[#3B82F6]" />
               <span>Đã lưu ({savedCount})</span>
@@ -179,7 +198,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
 
           {/* UI Zoom Pill (Desktop) */}
           <div
-            className="hidden lg:flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-[#262630] hover:border-[#3B82F6]/60 bg-[#121316] text-[#D1D5DB] text-[10px] font-mono transition-colors"
+            className="hidden lg:flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-[#2A303E] hover:border-[#3B82F6]/60 bg-[#141821] text-[#D1D5DB] text-[11px] font-mono transition-colors"
             title="Tùy chỉnh tỷ lệ phóng to giao diện"
           >
             <button
@@ -240,7 +259,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             onClick={handleToggleAudio}
             aria-label={isAudioMuted ? 'Bật hiệu ứng âm thanh' : 'Tắt hiệu ứng âm thanh'}
             title={isAudioMuted ? 'Âm thanh đang tắt — bấm để bật hiệu ứng' : 'Âm thanh đang bật — bấm để tắt hiệu ứng'}
-            className="hidden sm:flex items-center gap-1 px-2 h-7 rounded-full border border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0 text-[10px]"
+            className="hidden sm:flex items-center gap-1 px-2.5 h-8 rounded-full border border-[#2A303E] hover:border-[#60A5FA] bg-[#141821] text-slate-200 hover:text-white transition-colors cursor-pointer shrink-0 text-[11px]"
           >
             {isAudioMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-400" />

@@ -59,6 +59,7 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
   const [cooldown, setCooldown] = useState(0);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [results, setResults] = useState<GeneratedRecommendation[] | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   // In-memory cache to prevent redundant requests
   const queryCacheRef = useRef<Record<string, GeneratedRecommendation[]>>({});
@@ -99,11 +100,18 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
         { label: '🏛️ Trường top đầu tại Hà Nội / TP.HCM', prompt: 'Gợi ý các trường đại học uy tín nhất tuyển tổ hợp này' },
       ];
     } else {
+      const sampleMajorsText = records.map(r => r.audited_major_name.toLowerCase()).join(' ');
+      const hasTech = /công nghệ thông tin|máy tính|điện tử|tự động|vi mạch|kỹ thuật/.test(sampleMajorsText);
+      const hasBiz = /quản trị|kinh tế|tài chính|kế toán|marketing/.test(sampleMajorsText);
       return [
-        { label: '🔥 Top ngành hot nhất trường', prompt: 'Gợi ý các ngành có điểm chuẩn cao và được quan tâm nhất tại trường này' },
-        { label: '🎯 Điểm chuẩn vừa phải (22 – 25đ)', prompt: 'Tìm các ngành có điểm chuẩn dao động từ 22 đến 25 điểm' },
-        { label: '🌐 Ngành có ngoại ngữ / quốc tế', prompt: 'Các ngành có chương trình đào tạo liên kết hoặc sử dụng ngoại ngữ' },
-        { label: '📊 Ngành quản trị & công nghệ', prompt: 'Các ngành kết hợp quản trị kinh doanh với công nghệ số' },
+        { label: 'Top ngành nổi bật nhất trường', prompt: 'Gợi ý các ngành có điểm chuẩn cao và được quan tâm nhất tại trường này' },
+        { label: 'Điểm chuẩn vừa sức (22 – 26đ)', prompt: 'Tìm các ngành có điểm chuẩn dao động từ 22 đến 26 điểm' },
+        hasTech
+          ? { label: 'CNTT, Vi mạch & Tự động hóa', prompt: 'Gợi ý các ngành công nghệ thông tin, vi mạch, kỹ thuật điện tử hoặc tự động hóa tại trường này' }
+          : { label: 'Ngành thế mạnh tại trường', prompt: 'Gợi ý các ngành đào tạo mũi nhọn đặc thù của trường này' },
+        hasBiz
+          ? { label: 'Kinh tế, Quản trị & Phân tích', prompt: 'Các ngành kết hợp kinh tế, quản trị hoặc phân tích dữ liệu tại trường này' }
+          : { label: 'Chương trình chuẩn & Quốc tế', prompt: 'Các ngành có chương trình đào tạo tiên tiến hoặc tăng cường ngoại ngữ' },
       ];
     }
   }, [mode, contextId]);
@@ -366,34 +374,58 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-[#0D1017] border border-[#2563EB]/30 shadow-xl space-y-4 font-sans text-xs">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#2563EB]/20 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-[#2563EB]/20 border border-[#3B82F6]/40 flex items-center justify-center text-[#60A5FA]">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="font-bold text-white text-xs sm:text-sm">
-              Trợ Lý AI: Gợi Ý Chọn {mode === 'combo' ? `Ngành & Trường Theo Tổ Hợp ${contextId}` : `Ngành Phù Hợp Tại ${contextId}`}
+    <div className="rounded-2xl bg-[#12151C] border border-blue-500/30 shadow-sm font-sans text-xs overflow-hidden">
+      {/* Compact Collapsible Pill Bar (Progressive Disclosure) */}
+      <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            sfx.playUiClick();
+            setIsExpanded((prev) => !prev);
+          }}
+          aria-expanded={isExpanded}
+          className="flex items-center gap-2.5 text-left cursor-pointer flex-1 min-w-0 group"
+        >
+          <span className="w-7 h-7 rounded-lg bg-blue-600/20 border border-blue-500/35 flex items-center justify-center text-blue-300 shrink-0">
+            <Sparkles className="w-3.5 h-3.5" />
+          </span>
+          <div className="min-w-0">
+            <h4 className="font-bold text-white text-xs sm:text-sm truncate group-hover:text-blue-300 transition-colors">
+              Hỏi Trợ Lý AI về {mode === 'combo' ? `tổ hợp ${contextId}` : `ngành học tại ${contextId}`}
             </h4>
-            <p className="text-xs text-slate-200 font-mono">
-              Phân tích tự động từ dữ liệu tuyển sinh 2026 đã kiểm toán &middot; Tốc độ phản hồi tức thì
+            <p className="text-[11px] text-slate-300 truncate">
+              {isExpanded ? 'Nhập mục tiêu điểm hoặc sở thích để lọc nhanh từ CSDL' : 'Bấm để mở trợ lý lọc ngành & điểm chuẩn nhanh'}
             </p>
           </div>
-        </div>
+        </button>
 
-        {results && (
+        <div className="flex items-center gap-2 shrink-0">
+          {results && isExpanded && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="text-[11px] font-mono text-slate-300 hover:text-white flex items-center gap-1 transition-colors cursor-pointer px-2 py-1 rounded-lg border border-slate-700"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Làm mới</span>
+            </button>
+          )}
           <button
             type="button"
-            onClick={handleReset}
-            className="text-xs font-mono text-slate-200 hover:text-white flex items-center gap-1 transition-colors cursor-pointer"
+            onClick={() => {
+              sfx.playUiClick();
+              setIsExpanded((prev) => !prev);
+            }}
+            className="px-3 py-1.5 rounded-full bg-blue-600/20 hover:bg-blue-600 border border-blue-500/40 text-blue-200 hover:text-white text-[11px] font-semibold transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3 h-3" />
-            <span>Làm mới</span>
+            {isExpanded ? 'Thu gọn ▲' : 'Mở trợ lý AI ▼'}
           </button>
-        )}
+        </div>
       </div>
+
+      <div className="nx-accordion-grid" data-open={isExpanded ? 'true' : 'false'}>
+        <div className="nx-accordion-inner">
+          <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-slate-800/80 space-y-4">
 
       {/* Input Form with Cooldown & Anti-Spam Indicator */}
       <form 
@@ -527,6 +559,9 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
           </div>
         </div>
       )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

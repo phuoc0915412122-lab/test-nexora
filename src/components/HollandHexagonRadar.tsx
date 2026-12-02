@@ -485,7 +485,10 @@ export const HollandHexagonRadar: React.FC<HollandHexagonRadarProps> = ({
               stroke="#22D3EE"
               strokeWidth={2.4}
               strokeLinejoin="round"
-              style={{ pointerEvents: 'none' }}
+              style={{
+                pointerEvents: 'none',
+                transition: draggingCode ? 'none' : 'all 200ms cubic-bezier(0.23, 1, 0.32, 1)'
+              }}
             />
 
             {/* Center badge inside hexagon */}

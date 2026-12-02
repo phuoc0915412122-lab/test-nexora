@@ -18,7 +18,9 @@ import {
   ChevronRight, 
   FileText,
   Save,
-  RotateCcw
+  RotateCcw,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { 
   AUDITED_INSTITUTIONS_300 
@@ -38,7 +40,8 @@ import {
 import { 
   ComprehensiveCandidateInput,
   executeAdmissionsCalculation,
-  EngineScoringBreakdown
+  EngineScoringBreakdown,
+  CAND_INSTITUTION_CODES
 } from '../services/admissionsCalculationEngine';
 import { formatFormulaDisplay } from '../utils/formulaFormatter';
 import { sfx } from '../services/soundEffects';
@@ -228,6 +231,8 @@ export const AuditedAdmissionsSuite: React.FC = () => {
   const [selectedUniCode, setSelectedUniCode] = useState<string>('BKA');
   const [selectedRecordId, setSelectedRecordId] = useState<string>('BKA_IT1_PT100');
   const [uniSearchQuery, setUniSearchQuery] = useState<string>('');
+  const [manualCandEnabled, setManualCandEnabled] = useState<boolean>(false);
+  const [showSeparateExamsPanel, setShowSeparateExamsPanel] = useState<boolean>(false);
 
   // ===========================================================================
   // MODULE 3: ASPIRATION OPTIMIZER LIST STATE
@@ -244,6 +249,12 @@ export const AuditedAdmissionsSuite: React.FC = () => {
   // ===========================================================================
   const [registryTab, setRegistryTab] = useState<'institutions' | 'formulas' | 'conversions' | 'sources' | 'eligibility'>('institutions');
   const [registrySearch, setRegistrySearch] = useState<string>('');
+
+  const isCandTargetActive = useMemo(() => {
+    if (manualCandEnabled) return true;
+    if (CAND_INSTITUTION_CODES.has(selectedUniCode)) return true;
+    return aspirations.some((recId) => CAND_INSTITUTION_CODES.has(String(recId || '').split('_')[0]));
+  }, [manualCandEnabled, selectedUniCode, aspirations]);
 
   // ---------------------------------------------------------------------------
   // FILTERED INSTITUTIONS
@@ -630,7 +641,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
               <div className="border-b border-[#262630] pb-3">
                 <h4 className="text-sm font-bold text-white flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  Học Bạ 6 Kỳ & Kỳ Thi ĐGNL / ĐGTD 2026
+                  Học Bạ 6 Kỳ &amp; Kỳ Thi ĐGNL / ĐGTD 2027
                 </h4>
                 <span className="text-[11px] text-zinc-400">Dùng cho UEH Thang 100, VGU HB10, QSB, HUST TSA</span>
               </div>
@@ -638,9 +649,9 @@ export const AuditedAdmissionsSuite: React.FC = () => {
               <div className="space-y-3 text-xs">
                 <div className="bg-[#121217] p-3 rounded-xl border border-[#262630] space-y-2">
                   <div className="font-bold text-zinc-300">Điểm TBC Học Bạ Theo Lớp</div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-2 items-end">
                     <div>
-                      <div className="text-[10px] text-zinc-400 mb-1">Lớp 10 (TB)</div>
+                      <div className="text-[11px] text-zinc-400 mb-1">Lớp 10 (TB)</div>
                       {renderValidatedInput(
                         'hb:overall10',
                         profile.transcriptAvg6HK.overall10,
@@ -656,7 +667,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <div className="text-[10px] text-zinc-400 mb-1">Lớp 11 (TB)</div>
+                      <div className="text-[11px] text-zinc-400 mb-1">Lớp 11 (TB)</div>
                       {renderValidatedInput(
                         'hb:overall11',
                         profile.transcriptAvg6HK.overall11,
@@ -672,7 +683,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                       )}
                     </div>
                     <div>
-                      <div className="text-[10px] text-zinc-400 mb-1">Lớp 12 (TB)</div>
+                      <div className="text-[11px] text-zinc-400 mb-1">Lớp 12 (TB)</div>
                       {renderValidatedInput(
                         'hb:overall12',
                         profile.transcriptAvg6HK.overall12,
@@ -690,48 +701,67 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="bg-[#121217] p-2.5 rounded-lg border border-[#262630]">
-                    <div className="text-zinc-400 text-[11px] mb-1">HSA ĐHQGHN (max 150)</div>
-                    {renderValidatedInput(
-                      'exam:hsa',
-                      profile.dgnlHsa150,
-                      0,
-                      150,
-                      'HSA ĐHQGHN',
-                      '0 - 150',
-                      (val) => setProfile(prev => ({ ...prev, dgnlHsa150: val })),
-                      'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
-                    )}
+                <div className="bg-[#121217] rounded-xl border border-[#262630] p-2.5 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSeparateExamsPanel((prev) => !prev)}
+                    aria-expanded={showSeparateExamsPanel}
+                    className="w-full flex items-center justify-between gap-2 text-left text-xs font-bold text-zinc-200 hover:text-white cursor-pointer"
+                  >
+                    <span>Điểm kỳ thi riêng (HSA / V-ACT / TSA)</span>
+                    {showSeparateExamsPanel ? <ChevronUp className="w-4 h-4 text-zinc-400" /> : <ChevronDown className="w-4 h-4 text-zinc-400" />}
+                  </button>
+
+                  <div className="nx-accordion-grid" data-open={showSeparateExamsPanel ? 'true' : 'false'}>
+                    <div className="nx-accordion-inner">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-end pt-1">
+                        <div className="bg-[#16161D] p-2.5 rounded-lg border border-[#262630]">
+                          <div className="text-zinc-400 text-[11px] mb-1">HSA ĐHQGHN (max 150)</div>
+                          {renderValidatedInput(
+                            'exam:hsa',
+                            profile.dgnlHsa150,
+                            0,
+                            150,
+                            'HSA ĐHQGHN',
+                            '0 - 150',
+                            (val) => setProfile(prev => ({ ...prev, dgnlHsa150: val })),
+                            'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
+                          )}
+                        </div>
+                        <div className="bg-[#16161D] p-2.5 rounded-lg border border-[#262630]">
+                          <div className="text-zinc-400 text-[11px] mb-1">V-ACT ĐHQG-HCM (max 1200)</div>
+                          {renderValidatedInput(
+                            'exam:vact',
+                            profile.dgnlVact1200,
+                            0,
+                            1200,
+                            'V-ACT ĐHQG-HCM',
+                            '0 - 1200',
+                            (val) => setProfile(prev => ({ ...prev, dgnlVact1200: val })),
+                            'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
+                          )}
+                        </div>
+                        <div className="bg-[#16161D] p-2.5 rounded-lg border border-[#262630] sm:col-span-2">
+                          <div className="text-zinc-400 text-[11px] mb-1">TSA Bách Khoa (max 100)</div>
+                          {renderValidatedInput(
+                            'exam:tsa',
+                            profile.tsaBka100,
+                            0,
+                            100,
+                            'TSA Bách Khoa',
+                            '0 - 100',
+                            (val) => setProfile(prev => ({ ...prev, tsaBka100: val })),
+                            'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="bg-[#121217] p-2.5 rounded-lg border border-[#262630]">
-                    <div className="text-zinc-400 text-[11px] mb-1">V-ACT ĐHQG-HCM (max 1200)</div>
-                    {renderValidatedInput(
-                      'exam:vact',
-                      profile.dgnlVact1200,
-                      0,
-                      1200,
-                      'V-ACT ĐHQG-HCM',
-                      '0 - 1200',
-                      (val) => setProfile(prev => ({ ...prev, dgnlVact1200: val })),
-                      'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
-                    )}
-                  </div>
-                  <div className="bg-[#121217] p-2.5 rounded-lg border border-[#262630]">
-                    <div className="text-zinc-400 text-[11px] mb-1">TSA Bách Khoa (max 100)</div>
-                    {renderValidatedInput(
-                      'exam:tsa',
-                      profile.tsaBka100,
-                      0,
-                      100,
-                      'TSA Bách Khoa',
-                      '0 - 100',
-                      (val) => setProfile(prev => ({ ...prev, tsaBka100: val })),
-                      'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
-                    )}
-                  </div>
-                  <div className="bg-[#121217] p-2.5 rounded-lg border border-[#262630]">
-                    <div className="text-zinc-400 text-[11px] mb-1">Bài thi Bộ Công an (max 100)</div>
+                </div>
+
+                {isCandTargetActive && (
+                  <div className="bg-[#121217] p-2.5 rounded-lg border border-blue-500/30">
+                    <div className="text-blue-300 text-[11px] font-semibold mb-1">Bài thi Bộ Công an (max 100)</div>
                     {renderValidatedInput(
                       'exam:btbca',
                       profile.btbca100,
@@ -743,7 +773,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                       'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
                     )}
                   </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -838,53 +868,71 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                       (val) => setProfile(prev => ({ ...prev, rawIncentiveBonus: val ?? 0 })),
                       'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-sm font-mono font-bold text-white focus:outline-none focus:border-blue-500'
                     )}
-                    <div className="text-[10px] text-zinc-500 mt-1">Trần tối đa 3.0đ/30</div>
+                    <div className="text-[11px] text-zinc-500 mt-1">Trần tối đa 3.0đ/30</div>
                   </div>
                   <div className="bg-[#121217] p-2.5 rounded-lg border border-[#262630]">
                     <div className="text-zinc-400 text-[11px] mb-1">Năm Tốt Nghiệp THPT</div>
                     <select
                       value={profile.graduationYear}
                       onChange={(e) => setProfile({ ...profile, graduationYear: parseInt(e.target.value, 10) })}
-                      className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
+                      className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
                     >
-                      <option value={2026}>2026 (Năm hiện tại)</option>
+                      <option value={2027}>2027 (Năm tuyển sinh)</option>
+                      <option value={2026}>2026 (Hưởng ưu tiên)</option>
                       <option value={2025}>2025 (Hưởng ưu tiên)</option>
                       <option value={2024}>2024 (Mất ưu tiên KV)</option>
                     </select>
-                    <div className="text-[10px] text-amber-500/80 mt-1">&gt; 1 năm mất KV theo TT06</div>
+                    <div className="text-[11px] text-amber-500/80 mt-1">&gt; 1 năm mất KV theo TT06</div>
                   </div>
                 </div>
 
                 {/* CAND Gender / Region / Preliminary Screening */}
                 <div className="bg-[#121217] p-2.5 rounded-lg border border-[#262630] space-y-2">
-                  <div className="text-zinc-300 text-[11px] font-bold">Thông tin Sơ tuyển &amp; Phân vùng CAND</div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <select
-                      value={profile.gender || 'NAM'}
-                      onChange={(e) => setProfile({ ...profile, gender: e.target.value as 'NAM' | 'NU' })}
-                      className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="NAM">Giới tính: Nam</option>
-                      <option value="NU">Giới tính: Nữ</option>
-                    </select>
-                    <select
-                      value={profile.candRegion || 'BAC'}
-                      onChange={(e) => setProfile({ ...profile, candRegion: e.target.value as 'BAC' | 'NAM' })}
-                      className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="BAC">Phía Bắc (Huế trở ra)</option>
-                      <option value="NAM">Phía Nam (Đà Nẵng trở vào)</option>
-                    </select>
-                  </div>
-                  <label className="flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
+                  <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-300 font-semibold cursor-pointer">
+                    <span>Đăng ký xét tuyển khối Công an (CAND)</span>
                     <input
                       type="checkbox"
-                      checked={profile.passedCandPreliminary !== false}
-                      onChange={(e) => setProfile({ ...profile, passedCandPreliminary: e.target.checked })}
-                      className="w-3.5 h-3.5 accent-emerald-500"
+                      checked={isCandTargetActive}
+                      onChange={(e) => setManualCandEnabled(e.target.checked)}
+                      className="w-3.5 h-3.5 accent-blue-500"
                     />
-                    <span>Đạt Sơ tuyển Bộ Công an &amp; đặt NV1 CAND</span>
                   </label>
+                  {isCandTargetActive ? (
+                    <div className="space-y-2 pt-1.5 border-t border-[#262630]">
+                      <div className="text-blue-300 text-[11px] font-bold">Thông tin Sơ tuyển &amp; Phân vùng CAND</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-end">
+                        <select
+                          value={profile.gender || 'NAM'}
+                          onChange={(e) => setProfile({ ...profile, gender: e.target.value as 'NAM' | 'NU' })}
+                          className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
+                        >
+                          <option value="NAM">Giới tính: Nam</option>
+                          <option value="NU">Giới tính: Nữ</option>
+                        </select>
+                        <select
+                          value={profile.candRegion || 'BAC'}
+                          onChange={(e) => setProfile({ ...profile, candRegion: e.target.value as 'BAC' | 'NAM' })}
+                          className="w-full bg-[#1c1c24] border border-[#333344] rounded px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-blue-500"
+                        >
+                          <option value="BAC">Phía Bắc (Huế trở ra)</option>
+                          <option value="NAM">Phía Nam (Đà Nẵng trở vào)</option>
+                        </select>
+                      </div>
+                      <label className="flex items-center gap-2 text-[11px] text-zinc-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={profile.passedCandPreliminary !== false}
+                          onChange={(e) => setProfile({ ...profile, passedCandPreliminary: e.target.checked })}
+                          className="w-3.5 h-3.5 accent-emerald-500"
+                        />
+                        <span>Đạt Sơ tuyển Bộ Công an &amp; đặt NV1 CAND</span>
+                      </label>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-zinc-500">
+                      Bật tùy chọn này hoặc chọn trường khối CAND để nhập phân vùng &amp; Bài thi Bộ Công an.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -1013,7 +1061,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
             </div>
 
             {/* University & Major Selectors */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 items-end">
               <div>
                 <label className="block text-xs font-bold text-zinc-300 mb-1.5">
                   1. Cơ sở giáo dục đại học (02_Institution_Registry):
@@ -1024,7 +1072,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                     sfx.play('click');
                     setSelectedUniCode(e.target.value);
                   }}
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                  className="w-full min-h-[42px] bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                 >
                   {filteredInstitutions.slice(0, 100).map(u => (
                     <option key={u.institution_code} value={u.institution_code}>
@@ -1044,7 +1092,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                     sfx.play('click');
                     setSelectedRecordId(e.target.value);
                   }}
-                  className="w-full bg-[#121217] border border-[#262630] rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
+                  className="w-full min-h-[42px] bg-[#121217] border border-[#262630] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500 cursor-pointer"
                 >
                   {availableMajorRecords.length === 0 ? (
                     <option value="">Chưa có dữ liệu ngành / điểm chuẩn xác thực cho cơ sở này</option>
@@ -1164,7 +1212,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                   <div className="text-xl font-mono font-bold text-white mt-1">
                     {calculationResult.isCalculated ? calculationResult.rawScore.toFixed(2) : '--'}
                   </div>
-                  <div className="text-[10px] text-zinc-500 mt-1">Chưa ưu tiên/thưởng</div>
+                  <div className="text-[11px] text-zinc-500 mt-1">Chưa ưu tiên/thưởng</div>
                 </div>
 
                 <div className="bg-[#121217] p-3.5 rounded-xl border border-[#262630]">
@@ -1172,7 +1220,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                   <div className="text-xl font-mono font-bold text-emerald-400 mt-1">
                     {calculationResult.isCalculated ? `+${calculationResult.bonusEffective.toFixed(2)}` : '--'}
                   </div>
-                  <div className="text-[10px] text-zinc-500 mt-1">
+                  <div className="text-[11px] text-zinc-500 mt-1">
                     {calculationResult.isCcnnBonusLocked 
                       ? 'Khóa (Đã quy đổi CCNN)' 
                       : `Trần: max ${(calculationResult.scaleMax === 30 ? 3 : calculationResult.scaleMax === 100 ? 10 : 4).toFixed(1)}đ`}
@@ -1184,7 +1232,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                   <div className="text-xl font-mono font-bold text-amber-400 mt-1">
                     {calculationResult.isCalculated ? `+${calculationResult.effectivePriority.toFixed(3)}` : '--'}
                   </div>
-                  <div className="text-[10px] text-zinc-500 mt-1">
+                  <div className="text-[11px] text-zinc-500 mt-1">
                     {calculationResult.isPriorityReduced 
                       ? 'Đã giảm tuyến tính từ 75%' 
                       : `Gốc: ${calculationResult.basePriority.toFixed(2)}đ`}
@@ -1196,7 +1244,7 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                   <div className="text-2xl font-mono font-black text-white mt-1">
                     {calculationResult.isCalculated ? calculationResult.officialAdmissionsScore.toFixed(2) : '--'}
                   </div>
-                  <div className="text-[10px] text-blue-400/80 mt-1 font-mono">
+                  <div className="text-[11px] text-blue-400/80 mt-1 font-mono">
                     / Thang {calculationResult.scaleMax}
                   </div>
                 </div>

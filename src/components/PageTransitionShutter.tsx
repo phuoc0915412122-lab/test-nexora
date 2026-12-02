@@ -14,9 +14,9 @@ function isReducedMotionPreferred(): boolean {
 
 /**
  * Pier Gorelli Authentic Page Transition (div.pt — Monogram Sheet & View Transitions)
- * Pha 1 (0s -> 0.24s): Quét màn trập che trang cũ, kéo 4 cột lưới, trượt .pt__stage, vẽ monogram + hiện tên trang đích
+ * Pha 1 (0s -> 0.18s): Quét màn trập che trang cũ, kéo 4 cột lưới, vẽ monogram + hiện tên trang đích
  * Midpoint: Hoán đổi nội dung route
- * Pha 2 (0.24s -> 0.54s): Rút màn trập lên để lộ trang mới
+ * Pha 2 (0.18s -> 0.38s): Rút màn trập lên để lộ trang mới
  */
 export const PageTransitionShutter: React.FC<PageTransitionShutterProps> = ({
   isActive,
@@ -41,13 +41,13 @@ export const PageTransitionShutter: React.FC<PageTransitionShutterProps> = ({
       const midTimer = setTimeout(() => {
         if (onAnimationMidpoint) onAnimationMidpoint();
         setPhase('opening');
-      }, 240);
+      }, 180);
 
       // Complete: lift shutter & unmount
       const completeTimer = setTimeout(() => {
         setPhase('idle');
         if (onAnimationComplete) onAnimationComplete();
-      }, 540);
+      }, 380);
 
       return () => {
         clearTimeout(midTimer);

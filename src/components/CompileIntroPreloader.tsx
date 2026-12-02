@@ -185,36 +185,56 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
         }}
         onEnded={triggerLift}
         onError={triggerLift}
-        className="w-full h-full object-contain bg-[#07080B]"
+        className="w-full h-full object-cover sm:object-contain bg-[#101216]"
       />
 
-      {/* Minimal Bottom-Right Controls */}
-      <div className="fixed bottom-5 right-6 z-20 flex items-center gap-2 font-mono text-xs">
-        <button
-          type="button"
-          onClick={toggleMute}
-          className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#07080B]/85 hover:bg-[#141720] border border-white/25 text-[#F3F4F6] flex items-center gap-1.5 backdrop-blur-sm transition-colors cursor-pointer"
-        >
-          {isMuted ? (
-            <>
-              <VolumeX className="w-4 h-4 text-[#60A5FA]" />
-              <span>Bật âm thanh</span>
-            </>
-          ) : (
-            <>
-              <Volume2 className="w-4 h-4 text-[#60A5FA]" />
-              <span>Tắt âm thanh</span>
-            </>
-          )}
-        </button>
+      {/* Crisp Editorial Overlay for Mobile & Desktop Legibility */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-20 p-5 sm:p-7 flex items-center justify-between bg-gradient-to-b from-[#101216]/90 via-[#101216]/45 to-transparent">
+        <div className="space-y-0.5">
+          <div className="text-xs font-mono font-bold tracking-widest text-blue-300 uppercase">
+            NEXORA · 2027
+          </div>
+          <div className="text-sm sm:text-base font-semibold text-white">
+            Hướng Nghiệp &amp; Đối Chiếu 300 Đại Học
+          </div>
+        </div>
+        <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/10 text-slate-200 border border-white/15 tabular-nums">
+          {Math.round(progress)}%
+        </span>
+      </div>
 
-        <button
-          type="button"
-          onClick={triggerLift}
-          className="min-h-[40px] px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#3B82F6] text-white font-bold tracking-wide transition-colors cursor-pointer"
-        >
-          Bỏ qua →
-        </button>
+      {/* Minimal Bottom-Right Controls (Safe-area aware on iOS Safari) */}
+      <div className="fixed bottom-0 inset-x-0 px-5 sm:px-7 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 font-mono text-xs bg-gradient-to-t from-[#101216]/95 via-[#101216]/60 to-transparent">
+        <span className="text-[11px] text-slate-300 font-sans">
+          Hệ thống cố vấn chọn ngành chuẩn TT06/2026
+        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleMute}
+            className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#161920]/90 hover:bg-[#1E232E] border border-white/25 text-[#F3F4F6] flex items-center gap-1.5 backdrop-blur-sm transition-colors cursor-pointer"
+          >
+            {isMuted ? (
+              <>
+                <VolumeX className="w-4 h-4 text-[#60A5FA]" />
+                <span>Bật âm thanh</span>
+              </>
+            ) : (
+              <>
+                <Volume2 className="w-4 h-4 text-[#60A5FA]" />
+                <span>Tắt âm thanh</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={triggerLift}
+            className="min-h-[40px] px-4 py-2 rounded-full bg-[#2563EB] hover:bg-[#3B82F6] text-white font-bold tracking-wide transition-colors cursor-pointer"
+          >
+            Bỏ qua →
+          </button>
+        </div>
       </div>
 
       {/* Subtle 2px Accent Progress Bar */}

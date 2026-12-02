@@ -775,7 +775,7 @@ export const VERIFIED_COMBINATIONS_219: SubjectComboItem[] = [
     "popularRank": 12,
     "majorCount": 140,
     "benchmarkRange": "20.0 - 27.8",
-    "description": "Giao thoa giữa thuật toán và ngôn ngữ - Truyền thông số, Thiết kế UI/UX."
+    "description": "Toán – Ngữ văn – Tin học: Xét tuyển Khối Công an nhân dân (CSH, ANS, CSS, ANH), An ninh mạng, CNTT và Truyền thông số."
   },
   {
     "code": "X03",

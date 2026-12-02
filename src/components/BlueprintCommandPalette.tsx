@@ -63,8 +63,8 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
     () => [
       { id: 'home', route: '/', label: '01. Cố Vấn & Lộ Trình Chọn Nghề', desc: 'Chọn khối lớp 10–12, Holland, Tính cách, Giá trị nghề & Xuất E-Portfolio', icon: BookOpen },
       { id: 'to-hop', route: '/to-hop', label: '02. Tra Cứu 204 Tổ Hợp Xét Tuyển', desc: 'Lọc theo môn học, địa điểm, GDPT 2018 mới & tổ hợp cũ 2006', icon: Layers },
-      { id: 'truong', route: '/truong', label: '03. Hồ Sơ 300 Trường Đại Học & Đời Sống SV', desc: 'Học phí từng ngành × kỳ, đánh giá thi cử, video YouTube & Đề án 2026', icon: Building2 },
-      { id: 'lich-thi', route: '/lich-thi', label: '04. Lịch Thi ĐGNL / V-SAT & Hồ Sơ 2026', desc: 'Mốc nộp hồ sơ Bộ GD&ĐT, checklist giấy tờ, sơ tuyển CA-QĐ', icon: Calendar },
+      { id: 'truong', route: '/truong', label: '03. Hồ Sơ 300 Trường Đại Học & Đời Sống SV', desc: 'Học phí từng ngành × kỳ, đánh giá thi cử, video YouTube & Đề án 2027', icon: Building2 },
+      { id: 'lich-thi', route: '/lich-thi', label: '04. Lịch Thi ĐGNL / V-SAT & Hồ Sơ 2027', desc: 'Mốc nộp hồ sơ Bộ GD&ĐT, checklist giấy tờ, sơ tuyển CA-QĐ', icon: Calendar },
       { id: 'thi-truong', route: '/thi-truong', label: '05. Thị Trường Lao Động & Phân Luồng Sau THPT', desc: 'Cầu nối 11 môn THPT → Nghề, lương thực tế, Cao đẳng thực hành & Liên thông', icon: Compass },
       { id: 'nganh', route: '/nganh', label: 'Khám Phá Danh Mục Ngành Học', desc: 'Chi tiết công việc cụ thể, yêu cầu thể chất – tâm lý & điểm chuẩn', icon: GraduationCap },
       { id: 'tinh-diem', route: '/tinh-diem', label: 'Máy Tính Điểm Xét Tuyển', desc: 'Tính điểm chuẩn xác theo 36 họ công thức Bộ GD&ĐT', icon: Calculator },
@@ -484,9 +484,9 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
         </div>
 
         {/* Footer info */}
-        <div className="px-4 py-2.5 border-t border-[#262630] bg-[#0E0F12] flex items-center justify-between text-[10px] font-mono text-[#8892A4]">
+        <div className="px-4 py-2.5 border-t border-[#262630] bg-[#0E0F12] flex items-center justify-between text-[11px] font-mono text-[#8892A4]">
           <span>↑ ↓ để di chuyển · Enter để mở ngay · Gõ không dấu tự động nhận diện</span>
-          <span className="text-[#C6F135]">NEXORA · 2026</span>
+          <span className="text-[#D98A2B] font-semibold">NEXORA · 2027</span>
         </div>
       </div>
     </div>

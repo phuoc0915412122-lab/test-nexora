@@ -1,5 +1,6 @@
 import seedData from '../data/seed_data.json';
 import official2026ProgramEvidenceData from '../data/official2026ProgramEvidence.json';
+import officialInstitutionTuitionFactsData from '../data/officialInstitutionTuitionFacts.json';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
 import type { Institution, MajorMethodScoringRecord } from '../data/admissionsAuditedEngine';
@@ -366,6 +367,31 @@ export function isPedagogyMajorOrRecord(majorCode?: string, majorName?: string):
   return /^(su pham\b|giao duc (mam non|tieu hoc|dac biet|cong dan|the chat|quoc phong|chinh tri|phap luat)\b)/.test(n);
 }
 
+interface OfficialTuitionFactRow {
+  institutionCode?: string;
+  programCode?: string;
+  programName?: string;
+  annualVnd?: number;
+}
+
+const OFFICIAL_TUITION_BY_INST_CODE = (() => {
+  const map = new Map<string, OfficialTuitionFactRow[]>();
+  const facts = ((officialInstitutionTuitionFactsData as any)?.facts || []) as OfficialTuitionFactRow[];
+  for (const row of facts) {
+    const rawInst = String(row.institutionCode || '').toUpperCase();
+    const parenMatch = rawInst.match(/\(([A-Z0-9]{2,5})\)/);
+    const code = (parenMatch ? parenMatch[1] : rawInst).trim();
+    if (!code || !Number.isFinite(Number(row.annualVnd))) continue;
+    let bucket = map.get(code);
+    if (!bucket) {
+      bucket = [];
+      map.set(code, bucket);
+    }
+    bucket.push(row);
+  }
+  return map;
+})();
+
 export function estimateSchoolProgramTuitionMln(
   inst: Institution,
   majorCode?: string,
@@ -379,22 +405,66 @@ export function estimateSchoolProgramTuitionMln(
   if (inst?.primary_sector === 'CONG_AN_QUAN_DOI' || resolvedCode.startsWith('786') || code === 'ZNH') return 0;
 
   const nmNorm = normalizeName(majorName || '');
+  const isClcOrIntl = /\b(clc|ctclc|chat luong cao|tien tien|elitech|tieng anh|tang cuong|quoc te|pohe|nhat|pfiev|tai nang|isb)\b/.test(nmNorm);
+
+  // 1. Lookup exact program annualVnd from officialInstitutionTuitionFacts.json (CTU/TCT, HCMUS/QST, etc.)
+  const officialRows = OFFICIAL_TUITION_BY_INST_CODE.get(code);
+  if (officialRows && officialRows.length > 0 && (nmNorm || resolvedCode)) {
+    const cleanTarget = normalizeName(String(majorName || '').replace(/\(\*\)/g, ''));
+    const rowIsClcOrIntl = (row: OfficialTuitionFactRow): boolean => {
+      const pn = normalizeName(String(row.programName || ''));
+      const pc = String(row.programCode || '').trim().toUpperCase();
+      return /\b(clc|ctclc|chat luong cao|tien tien|elitech|tieng anh|tang cuong|quoc te|pohe|nhat|pfiev|tai nang|isb)\b/.test(pn) || /(_DKD|_CLC|_TT|_TN|C)$/.test(pc);
+    };
+    const matchingTrackRows = officialRows.filter((r) => rowIsClcOrIntl(r) === isClcOrIntl);
+    const searchPool = matchingTrackRows.length > 0 ? matchingTrackRows : officialRows;
+    const exactMatch =
+      searchPool.find((r) => resolvedCode && String(r.programCode || '').trim() === resolvedCode) ||
+      searchPool.find((r) => normalizeName(String(r.programName || '').replace(/\(\*\)/g, '')) === cleanTarget) ||
+      searchPool.find((r) => {
+        const pn = normalizeName(String(r.programName || '').replace(/\(\*\)/g, ''));
+        return pn.length >= 5 && cleanTarget.length >= 5 && (pn.includes(cleanTarget) || cleanTarget.includes(pn));
+      });
+    if (exactMatch && typeof exactMatch.annualVnd === 'number' && exactMatch.annualVnd > 0) {
+      return Number((exactMatch.annualVnd / 1_000_000).toFixed(1));
+    }
+  }
+
+  // 2. Track & major-specific official profiles across flagship universities
   if (code === 'YHB' || code === 'HMU') {
     if (nmNorm.includes('rang ham mat')) return 80;
-    if (nmNorm.includes('y khoa')) return 62.2;
+    if (nmNorm.includes('y khoa')) return 55.2;
     if (nmNorm.includes('cong tac xa hoi') || nmNorm.includes('tam ly hoc') || nmNorm.includes('y te cong cong')) return 19.1;
     if (nmNorm.includes('dieu duong') || nmNorm.includes('ho sinh') || nmNorm.includes('dinh duong')) return 31;
     return 42;
   }
-  if (code === 'BKA' && (nmNorm.includes('ke toan') || nmNorm.includes('tien tien') || nmNorm.includes('elitech') || nmNorm.includes('tieng anh'))) {
-    return 55;
+  if (code === 'BKA') {
+    if (isClcOrIntl || nmNorm.includes('ke toan') || nmNorm.includes('global ict') || nmNorm.includes('it e')) return 55;
+    return 32;
   }
-  if (code === 'QSB' && (nmNorm.includes('tien tien') || nmNorm.includes('tieng anh') || nmNorm.includes('nhat'))) {
-    return 84;
+  if (code === 'QSB') {
+    if (isClcOrIntl) return 84;
+    return 32;
   }
+  if (code === 'KHA') return isClcOrIntl ? 54 : 24;
+  if (code === 'NTH') return isClcOrIntl ? 52 : 27;
+  if (code === 'KSA') return isClcOrIntl ? 62 : 37;
+  if (code === 'BVH') return isClcOrIntl ? 52 : 32;
+  if (code === 'SPK') return isClcOrIntl ? 52 : 32;
+  if (code === 'DDK') return isClcOrIntl ? 42 : 29;
+  if (code === 'LPH') return isClcOrIntl ? 58 : 31;
+  if (code === 'LPS') return isClcOrIntl ? 72 : 37;
+  if (code === 'TCT') return isClcOrIntl ? 38 : 22.8;
+  if (code === 'QSC') return isClcOrIntl ? 58 : 36;
+  if (code === 'QHI') return isClcOrIntl ? 45 : 37;
 
   if (typeof INSTITUTION_TUITION_OVERRIDES_MLN[code] === 'number') {
-    return INSTITUTION_TUITION_OVERRIDES_MLN[code];
+    const base = INSTITUTION_TUITION_OVERRIDES_MLN[code];
+    return isClcOrIntl && base < 80 ? Number((base * 1.45).toFixed(1)) : base;
+  }
+
+  if (inst?.institution_status === 'PRIVATE') {
+    return isClcOrIntl ? 75 : 55;
   }
 
   if (typeof anchorAvgMln === 'number' && Number.isFinite(anchorAvgMln) && anchorAvgMln > 0) {
@@ -402,7 +472,8 @@ export function estimateSchoolProgramTuitionMln(
   }
   const sectorAvg = getSectorTuitionBenchmark(inst?.primary_sector || '')?.avg2026_2027;
   const sectorRounded = typeof sectorAvg === 'number' && Number.isFinite(sectorAvg) ? Math.round(sectorAvg) : 25;
-  return Math.max(15, sectorRounded);
+  const baseSector = Math.max(15, sectorRounded);
+  return isClcOrIntl ? Number((baseSector * 1.5).toFixed(1)) : baseSector;
 }
 
 const MAJOR_FAMILY_MATCHERS: Array<{

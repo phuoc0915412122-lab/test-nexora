@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Calendar,
   MapPin,
@@ -138,6 +139,8 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
   const [timelinePhaseFilter, setTimelinePhaseFilter] = useState<'ALL' | MilestonePhase>('ALL');
   const [expandedMilestoneIds, setExpandedMilestoneIds] = useState<Record<string, boolean>>({});
   const [expandedExamIds, setExpandedExamIds] = useState<Record<string, boolean>>({});
+  const [expandedChecklistIds, setExpandedChecklistIds] = useState<Record<string, boolean>>({});
+  const [showHeaderInfo, setShowHeaderInfo] = useState(false);
   const [examRegionFilter, setExamRegionFilter] = useState<'ALL' | ExamRegion>('ALL');
   const [examCategoryFilter, setExamCategoryFilter] = useState<'ALL' | 'SEPARATE_EXAM' | 'CERTIFICATE'>('ALL');
 
@@ -275,104 +278,102 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 py-6 space-y-6 text-slate-100">
       {/* Header */}
-      <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-[#0F172A] via-[#0B111E] to-[#080B12] p-5 sm:p-7 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40">
-                <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
-                CẨM NANG MỐC THỜI GIAN, HỒ SƠ &amp; LỊCH THI RIÊNG
-              </span>
-              {/* Season Switcher */}
-              <div className="inline-flex items-center rounded-full bg-[#121723] border border-slate-700 p-0.5 text-xs font-mono">
-                <button
-                  type="button"
-                  onClick={() => setActiveYear(2027)}
-                  className={`px-2.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
-                    activeYear === 2027 ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Mùa 2027 (Hiện hành)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveYear(2026)}
-                  className={`px-2.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
-                    activeYear === 2026 ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Lưu trữ 2026
-                </button>
-              </div>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Lịch Tuyển Sinh {activeYear}, Hồ Sơ &amp; Kỳ Thi ĐGNL / V-SAT
+      <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-[#0F172A] via-[#0B111E] to-[#080B12] p-4 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">
+              Lịch Tuyển Sinh {activeYear}, Hồ Sơ &amp; Kỳ Thi Riêng
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-3xl">
-              Theo dõi mốc nộp hồ sơ Bộ GD&amp;ĐT (Thông tư 06/2026/TT-BGDĐT — tối đa 15 NV, Sư phạm xét NV 1–5), checklist giấy tờ cá nhân hóa và lịch + địa điểm 10 kỳ thi riêng &amp; 4 nhóm chứng chỉ quốc tế (V-ACT, HSA, TSA, V-SAT, SPT, SP2E, H-SCA, Năng khiếu, Quân đội, Công An, IELTS/SAT/TOEFL/VSTEP).
-            </p>
+            <button
+              type="button"
+              onClick={() => setShowHeaderInfo((prev) => !prev)}
+              aria-expanded={showHeaderInfo}
+              title="Xem hướng dẫn Thông tư 06/2026 & phạm vi dữ liệu"
+              className={`w-7 h-7 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                showHeaderInfo
+                  ? 'bg-cyan-600 text-white border-cyan-400'
+                  : 'bg-[#12192B] text-cyan-300 border-slate-700 hover:border-cyan-500/60'
+              }`}
+            >
+              <Info className="w-3.5 h-3.5" />
+            </button>
           </div>
-          <div className="rounded-2xl bg-[#12192B] border border-emerald-500/40 px-4 py-3 text-left shrink-0">
-            <span className="text-[11px] font-mono text-emerald-400 uppercase block">Tiến độ hồ sơ</span>
-            <span className="text-xl font-extrabold text-white font-mono">
-              {checkedVisibleCount}/{visibleDossierItems.length} mục ({progressPct}%)
-            </span>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {/* Season Switcher */}
+            <div className="inline-flex items-center rounded-full bg-[#121723] border border-slate-700 p-0.5 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => setActiveYear(2027)}
+                className={`px-2.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
+                  activeYear === 2027 ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Mùa 2027
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveYear(2026)}
+                className={`px-2.5 py-0.5 rounded-full font-bold transition-colors cursor-pointer ${
+                  activeYear === 2026 ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                2026
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActiveSection('dossier')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#12192B] border border-emerald-500/40 px-3 py-1 text-[11px] font-mono font-bold text-white hover:border-emerald-400 transition-colors cursor-pointer"
+            >
+              <span className="text-emerald-400 uppercase">Hồ sơ</span>
+              <span>{checkedVisibleCount}/{visibleDossierItems.length} mục ({progressPct}%)</span>
+            </button>
           </div>
         </div>
 
-        {/* 3 Sub-tabs */}
-        <div className="flex flex-wrap gap-2 pt-1 print:hidden">
-          <button
-            type="button"
-            onClick={() => setActiveSection('timeline')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
-              activeSection === 'timeline'
-                ? 'bg-blue-600 text-white border-blue-400 shadow-lg shadow-blue-900/30'
-                : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>1. Lịch Tuyển Sinh &amp; Nộp Hồ Sơ ({activeTimeline.length})</span>
-          </button>
+        <div className="nx-accordion-grid" data-open={showHeaderInfo ? 'true' : 'false'}>
+          <div className="nx-accordion-inner">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1 border-t border-slate-800/80">
+              Theo dõi mốc nộp hồ sơ Bộ GD&amp;ĐT (Thông tư 06/2026/TT-BGDĐT — tối đa 15 NV, Sư phạm xét NV 1–5), checklist giấy tờ cá nhân hóa và lịch + địa điểm 10 kỳ thi riêng &amp; 4 nhóm chứng chỉ quốc tế (V-ACT, HSA, TSA, V-SAT, SPT, SP2E, H-SCA, Năng khiếu, Quân đội, Công An, IELTS/SAT/TOEFL/VSTEP).
+            </p>
+          </div>
+        </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveSection('exams')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
-              activeSection === 'exams'
-                ? 'bg-cyan-600 text-white border-cyan-400 shadow-lg shadow-cyan-900/30'
-                : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
-            }`}
-          >
-            <MapPin className="w-4 h-4" />
-            <span>2. Kỳ Thi Riêng &amp; Chứng Chỉ ({getSeparateExamsByYear(activeYear).length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSection('dossier')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
-              activeSection === 'dossier'
-                ? 'bg-emerald-600 text-white border-emerald-400 shadow-lg shadow-emerald-900/30'
-                : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
-            }`}
-          >
-            <FileCheck2 className="w-4 h-4" />
-            <span>3. Checklist Hồ Sơ ({checkedVisibleCount}/{visibleDossierItems.length})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSection('guides')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
-              activeSection === 'guides'
-                ? 'bg-rose-600 text-white border-rose-400 shadow-lg shadow-rose-900/30'
-                : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>4. Sơ tuyển Công an &amp; Nộp hồ sơ từng trường</span>
-          </button>
+        {/* 4 Sub-tabs — single-row scrollable rail with sliding active pill */}
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pt-0.5 print:hidden">
+          {[
+            { id: 'timeline' as const, label: `1. Lịch & Hồ sơ (${activeTimeline.length})`, icon: Calendar, activeBg: 'bg-blue-600 border-blue-400' },
+            { id: 'exams' as const, label: `2. Kỳ thi riêng (${getSeparateExamsByYear(activeYear).length})`, icon: MapPin, activeBg: 'bg-cyan-600 border-cyan-400' },
+            { id: 'dossier' as const, label: `3. Checklist (${checkedVisibleCount}/${visibleDossierItems.length})`, icon: FileCheck2, activeBg: 'bg-emerald-600 border-emerald-400' },
+            { id: 'guides' as const, label: '4. Sơ tuyển & Trường', icon: ShieldCheck, activeBg: 'bg-rose-600 border-rose-400' }
+          ].map((tab) => {
+            const TabIcon = tab.icon;
+            const isActive = activeSection === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSection(tab.id)}
+                className={`relative shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-white border-transparent'
+                    : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="schedule-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={`absolute inset-0 rounded-xl border shadow-lg ${tab.activeBg}`}
+                  />
+                )}
+                <TabIcon className="w-4 h-4 relative z-10 shrink-0" />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -486,8 +487,10 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                     </p>
                   </button>
 
-                  {isExpanded && m.detail && (
-                    <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-slate-800/80 space-y-3.5 bg-[#0C101A]/75 rounded-b-2xl">
+                  {m.detail && (
+                    <div className="nx-accordion-grid" data-open={isExpanded ? 'true' : 'false'}>
+                      <div className="nx-accordion-inner">
+                        <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-slate-800/80 space-y-3.5 bg-[#0C101A]/75 rounded-b-2xl">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="rounded-xl border border-slate-800 bg-[#111726] p-3.5 space-y-1.5">
                           <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-cyan-300 uppercase">
@@ -549,6 +552,8 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         ))}
+                      </div>
+                    </div>
                       </div>
                     </div>
                   )}
@@ -696,8 +701,9 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                     </div>
                   </div>
 
-                  {isExpanded && (
-                    <div className="px-4 sm:px-5 pb-5 pt-4 border-t border-slate-800 bg-[#0B0F1A]/85 space-y-4">
+                  <div className="nx-accordion-grid" data-open={isExpanded ? 'true' : 'false'}>
+                    <div className="nx-accordion-inner">
+                      <div className="px-4 sm:px-5 pb-5 pt-4 border-t border-slate-800 bg-[#0B0F1A]/85 space-y-4">
                       {/* Kỳ thi này là gì & Lệ phí */}
                       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                         <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-[#111726] p-3.5 space-y-1.5">
@@ -818,8 +824,9 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                       <p className="text-xs text-amber-300/95 bg-amber-950/20 border border-amber-500/20 rounded-xl px-3 py-2">
                         <strong>💡 Lưu ý:</strong> {exam.keyTips}
                       </p>
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -830,20 +837,42 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
       {/* SECTION 3: DOSSIER CHECKLIST */}
       {activeSection === 'dossier' && (
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#121723] border border-slate-800 p-4">
-            <div className="space-y-1 flex-1 min-w-[220px]">
-              <div className="flex items-center justify-between text-xs font-mono">
+          <div className="rounded-2xl bg-[#121723] border border-slate-800 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 text-xs font-mono">
                 <span className="text-emerald-300 font-bold">
                   Đã chuẩn bị: {checkedVisibleCount} / {visibleDossierItems.length} giấy tờ
                 </span>
-                <span className="text-white font-bold">{progressPct}%</span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/30 text-emerald-300 font-bold">{progressPct}%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div
-                  className="h-full bg-emerald-400 transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
+
+              <div className="flex items-center gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => typeof window !== 'undefined' && window.print()}
+                  className="px-3 py-1 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>In / Lưu PDF</span>
+                </button>
+                {checkedIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCheckedIds([])}
+                    className="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 flex items-center gap-1 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Đặt lại</span>
+                  </button>
+                )}
               </div>
+            </div>
+
+            <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-emerald-400 transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
 
             <div className="flex flex-wrap items-center gap-2 print:hidden">
@@ -867,26 +896,6 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                   </button>
                 ))}
               </div>
-
-              <button
-                type="button"
-                onClick={() => typeof window !== 'undefined' && window.print()}
-                className="px-3 py-1.5 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center gap-1.5 cursor-pointer"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>In / Lưu PDF</span>
-              </button>
-
-              {checkedIds.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setCheckedIds([])}
-                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Đặt lại</span>
-                </button>
-              )}
             </div>
           </div>
 
@@ -898,41 +907,63 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               <div className="divide-y divide-slate-800/70">
                 {grp.items.map((item) => {
                   const isChecked = checkedIds.includes(item.id);
+                  const isItemOpen = !!expandedChecklistIds[item.id];
                   const resolvedTitle = item.titleTemplate.replace(/\{year\}/g, String(activeYear));
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => toggleCheck(item.id)}
-                      className="w-full text-left px-4 py-3.5 flex items-start gap-3 hover:bg-slate-800/30 transition-colors cursor-pointer"
-                    >
-                      <div className="mt-0.5 shrink-0">
-                        {isChecked ? (
-                          <CheckSquare className="w-5 h-5 text-emerald-400" />
-                        ) : (
-                          <Square className="w-5 h-5 text-slate-500" />
-                        )}
-                      </div>
-                      <div className="space-y-1 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className={`text-sm font-bold ${isChecked ? 'line-through text-slate-400' : 'text-white'}`}>
-                            {resolvedTitle}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">
-                            {item.requirementType}
-                          </span>
-                          {item.genderScope === 'MALE_ONLY' && (
-                            <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">
-                              Chỉ áp dụng thí sinh nam
-                            </span>
+                    <div key={item.id} className="px-4 py-3 hover:bg-slate-800/20 transition-colors">
+                      <div className="flex items-start gap-3">
+                        <button
+                          type="button"
+                          onClick={() => toggleCheck(item.id)}
+                          aria-label={`Đánh dấu ${resolvedTitle}`}
+                          className="mt-0.5 shrink-0 cursor-pointer"
+                        >
+                          {isChecked ? (
+                            <CheckSquare className="w-5 h-5 text-emerald-400" />
+                          ) : (
+                            <Square className="w-5 h-5 text-slate-500 hover:text-slate-300" />
                           )}
-                        </div>
-                        <p className="text-xs text-slate-300">
-                          <strong className="text-slate-400">Đối tượng:</strong> {item.whoNeedsIt} ·{' '}
-                          <strong className="text-amber-300">Lưu ý:</strong> {item.note}
-                        </p>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedChecklistIds((prev) => ({
+                              ...prev,
+                              [item.id]: !prev[item.id]
+                            }))
+                          }
+                          aria-expanded={isItemOpen}
+                          className="flex-1 text-left flex items-start justify-between gap-2 cursor-pointer"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`text-sm font-bold ${isChecked ? 'line-through text-slate-400' : 'text-white'}`}>
+                              {resolvedTitle}
+                            </span>
+                            <span className="px-2 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/30 text-[11px] font-mono font-bold">
+                              {item.requirementType}
+                            </span>
+                            {item.genderScope === 'MALE_ONLY' && (
+                              <span className="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30 text-[11px] font-mono font-bold">
+                                Chỉ áp dụng thí sinh nam
+                              </span>
+                            )}
+                          </div>
+                          <span className="shrink-0 mt-0.5 text-slate-400">
+                            {isItemOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </span>
+                        </button>
                       </div>
-                    </button>
+
+                      <div className="nx-accordion-grid" data-open={isItemOpen ? 'true' : 'false'}>
+                        <div className="nx-accordion-inner">
+                          <p className="text-xs text-slate-300 pt-2 pl-8 leading-relaxed">
+                            <strong className="text-slate-400">Đối tượng:</strong> {item.whoNeedsIt} ·{' '}
+                            <strong className="text-amber-300">Lưu ý:</strong> {item.note}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   );
                 })}
               </div>

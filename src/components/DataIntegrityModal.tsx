@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { ShieldCheck, CheckCircle2, AlertTriangle, FileText, Database, X, ExternalLink } from 'lucide-react';
 
 interface DataIntegrityModalProps {
@@ -18,8 +18,6 @@ export const DataIntegrityModal: React.FC<DataIntegrityModalProps> = ({ isOpen, 
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const dataSources = [
     {
       domain: 'Quy chế tuyển sinh & Danh mục ngành',
@@ -29,7 +27,7 @@ export const DataIntegrityModal: React.FC<DataIntegrityModalProps> = ({ isOpen, 
     },
     {
       domain: 'Điểm chuẩn & Học phí các trường',
-      source: 'Đề án tuyển sinh chính thức công bố của từng trường ĐH & CĐ năm 2024–2026',
+      source: 'Đề án tuyển sinh chính thức công bố của từng trường ĐH & CĐ năm 2024–2027',
       status: 'Đã xác minh theo đề án',
       type: 'Thông báo chính thức từ cơ sở đào tạo'
     },
@@ -48,17 +46,26 @@ export const DataIntegrityModal: React.FC<DataIntegrityModalProps> = ({ isOpen, 
   ];
 
   const modalNode = (
-    <div
-      className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-[#0A0E15] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl relative"
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="data-integrity-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            key="data-integrity-dialog"
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 6 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-[#0A0E15] border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl relative"
+          >
         <button
           onClick={onClose}
           className="absolute top-6 right-6 p-2 rounded-full bg-white/5 hover:bg-white/10 text-[#8E9BAE] hover:text-white"
@@ -139,8 +146,10 @@ export const DataIntegrityModal: React.FC<DataIntegrityModalProps> = ({ isOpen, 
             Đã Hiểu Nguyên Tắc
           </button>
         </div>
-      </motion.div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;

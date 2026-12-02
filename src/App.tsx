@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
 import { UNIROOTPlatform } from './components/UNIROOTPlatform';
 import { AICareerCopilot } from './components/AICareerCopilot';
 import { DataIntegrityModal } from './components/DataIntegrityModal';
@@ -33,6 +34,7 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <UserJourneyProvider>
         <SmoothScroll>
@@ -81,5 +83,6 @@ export default function App() {
         </SmoothScroll>
       </UserJourneyProvider>
     </ThemeProvider>
+    </MotionConfig>
   );
 }

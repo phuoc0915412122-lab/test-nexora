@@ -719,8 +719,8 @@ try {
       ok(`ERR-01 & ERR-13 checks pass: QST..QHT civilian, YQH Military, docs target ${guideMod.ACTIVE_ADMISSIONS_YEAR}`);
     }
 
-    if (tctCnttTuition < 15 || tctCnttTuition > 23) {
-      fail(`ERR-05 regression: TCT non-pedagogy tuition expected 15-23tr, got ${tctCnttTuition}`);
+    if (tctCnttTuition < 15 || tctCnttTuition > 36 || Math.abs(tctCnttTuition - 33.4) > 0.2) {
+      fail(`ERR-05 regression: TCT non-pedagogy official tuition expected 33.4tr (CTU 2026-2027 table), got ${tctCnttTuition}`);
     }
     const autoTuitions = ['BKA', 'SPK', 'DCN', 'GHA'].map((c) => mod.estimateSchoolProgramTuitionMln(instMap.get(c), '7520130', 'Công nghệ kỹ thuật ô tô'));
     if (new Set(autoTuitions).size < 3) {
@@ -1164,6 +1164,63 @@ try {
       fail('#81 regression: UI/animation/scroll/button gating check failed');
     } else {
       ok('#81 check passes: MBTI titles only, clean banner & combos bar, Light modal contrast, manual Gợi ý trường button, intro 2x, native scroll, PixelReveal & Shutter Back wired');
+    }
+
+    // #82 Editorial redesign, Motion, X02/CAND, Logistics, Private/VNU classification checks
+    const privateInsts = inst80.filter(i => i.institution_status === 'PRIVATE');
+    const vnuInsts = inst80.filter(i => i.institution_status === 'VNU_MEMBER');
+    const dtlInst = inst80.find(i => i.institution_code === 'DTL');
+    const gntInst = inst80.find(i => i.institution_code === 'GNT');
+    const tdhInst = inst80.find(i => i.institution_code === 'TDH');
+    const stsInst = inst80.find(i => i.institution_code === 'STS');
+    const dnvInst = inst80.find(i => i.institution_code === 'DNV');
+    const lbsInst = inst80.find(i => i.institution_code === 'LBS');
+    const vjuInst = inst80.find(i => i.institution_code === 'VJU');
+
+    if (
+      privateInsts.length < 50 ||
+      vnuInsts.length < 18 ||
+      dtlInst?.institution_status !== 'PRIVATE' ||
+      vjuInst?.institution_status !== 'VNU_MEMBER' ||
+      gntInst?.primary_sector !== 'SU_PHAM_GIAO_DUC' ||
+      tdhInst?.primary_sector !== 'SU_PHAM_GIAO_DUC' ||
+      stsInst?.primary_sector !== 'SU_PHAM_GIAO_DUC' ||
+      dnvInst?.institution_status !== 'MERGED_HISTORICAL' ||
+      lbsInst?.institution_status !== 'DUPLICATE_BRANCH_ROW' ||
+      yhtRec?.institution_status !== 'BRANCH_CAMPUS'
+    ) {
+      fail(`#82 regression: institution status/sector classification check failed (PRIVATE=${privateInsts.length}, VNU=${vnuInsts.length}, DTL=${dtlInst?.institution_status})`);
+    } else {
+      ok(`#82 check passes: ${privateInsts.length} PRIVATE (incl. DTL) & ${vnuInsts.length} VNU_MEMBER (incl. VJU), GNT/TDH/STS Sư phạm, DNV/LBS/YHT clean`);
+    }
+
+    const candX02Missing = ['HCA', 'HCB', 'HCN', 'PCH', 'PCS'].filter(c => {
+      const recs = db79.filter(r => r.institution_code === c);
+      const combos = new Set(recs.flatMap(r => r.subject_combinations || []));
+      return !combos.has('X02') || !combos.has('X03') || !combos.has('X04');
+    });
+    const logisticsProspect = prospectMod.resolveAuditedCareerProspects('Logistics và Quản lý chuỗi cung ứng', 'KHA');
+    const verifiedDbSrc = fs.readFileSync(path.join(nxRoot, 'src/data/verifiedAdmissionDatabase.ts'), 'utf8');
+    const rulerSrc = fs.readFileSync(path.join(nxRoot, 'src/components/BlueprintHeaderRuler.tsx'), 'utf8');
+    const appSrc = fs.readFileSync(path.join(nxRoot, 'src/App.tsx'), 'utf8');
+    const x02Idx = verifiedDbSrc.indexOf('"code": "X02"');
+    const x02EndIdx = x02Idx >= 0 ? verifiedDbSrc.indexOf('}', x02Idx) : -1;
+    const x02Block = x02Idx >= 0 && x02EndIdx > x02Idx ? verifiedDbSrc.slice(x02Idx, x02EndIdx) : '';
+
+    if (
+      candX02Missing.length > 0 ||
+      !/Logistics/i.test(logisticsProspect.sectorTitle) ||
+      /\b(CNTT|GIS)\b/i.test(logisticsProspect.sectorTitle) ||
+      !/CSH|ANS|CSS/i.test(x02Block) ||
+      rulerSrc.includes('NEXORA 2026') ||
+      !rulerSrc.includes('ACTIVE_SEASON_YEAR') ||
+      uniroot81Src.includes('CHỈ TIÊU ĐÃ KIỂM TOÁN') ||
+      !uniroot81Src.includes('BẢN GHI NGÀNH XÉT TUYỂN') ||
+      !appSrc.includes('<MotionConfig')
+    ) {
+      fail(`#82 regression: check failed (missingX02=${candX02Missing.join(',')}, logSector=${logisticsProspect.sectorTitle}, x02Len=${x02Block.length}, x02Match=${/CSH|ANS|CSS/i.test(x02Block)}, ruler26=${rulerSrc.includes('NEXORA 2026')}, motion=${appSrc.includes('<MotionConfig')})`);
+    } else {
+      ok('#82 check passes: CAND X02-X04 active on HCA/HCB/HCN/PCH/PCS, Logistics clean, X02 CAND copy aligned, NEXORA {ACTIVE_SEASON_YEAR}, BẢN GHI NGÀNH XÉT TUYỂN & MotionConfig wired');
     }
   }
 } catch (err) {

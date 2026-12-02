@@ -609,8 +609,8 @@ export function resolveAuditedCareerProspects(
     norm.includes('cong nghe thong tin') ||
     norm.includes('tin hoc') ||
     norm.includes('an ninh mang') ||
-    norm.includes('iot') ||
-    norm.includes('gis') ||
+    /\biot\b/.test(norm) ||
+    /\bgis\b/.test(norm) ||
     norm.includes('ban do so') ||
     norm.includes('vien tham') ||
     norm.includes('trac dia')

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   BookOpen,
   Briefcase,
@@ -47,6 +48,8 @@ export const LaborAndPathwaysHubView: React.FC<LaborAndPathwaysHubViewProps> = (
   const [hubTab, setHubTab] = useState<'subjects' | 'labor' | 'pathways'>('subjects');
   const [selectedSubjectIdx, setSelectedSubjectIdx] = useState<number>(0);
   const [sectorSearchQuery, setSectorSearchQuery] = useState('');
+  const [visibleProspectsLimit, setVisibleProspectsLimit] = useState(6);
+  const [expandedProspectKeys, setExpandedProspectKeys] = useState<Record<string, boolean>>({});
 
   const activeSubject = SUBJECT_TO_CAREER_BRIDGES[selectedSubjectIdx] || SUBJECT_TO_CAREER_BRIDGES[0];
 
@@ -113,13 +116,20 @@ export const LaborAndPathwaysHubView: React.FC<LaborAndPathwaysHubViewProps> = (
               key={tab.id}
               type="button"
               onClick={() => setHubTab(tab.id)}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-2.5 ${
+              className={`relative p-3 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-2.5 overflow-hidden ${
                 active
-                  ? 'bg-[#2563EB] border-blue-400 text-white shadow-lg'
+                  ? 'bg-[#2563EB] border-blue-400 text-white shadow-md'
                   : 'bg-[#171923] border-transparent hover:border-[#2e3244] text-slate-300 hover:text-white'
               }`}
             >
-              <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#C6F135]' : 'text-blue-400'}`} />
+              {active && (
+                <motion.span
+                  layoutId="labor-hub-tab-bg"
+                  transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                  className="absolute inset-0 bg-[#2563EB] -z-10 rounded-xl"
+                />
+              )}
+              <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-amber-200' : 'text-blue-400'}`} />
               <div>
                 <div className="text-xs sm:text-sm font-bold">{tab.label}</div>
                 <div className={`text-[11px] ${active ? 'text-blue-100' : 'text-slate-400'}`}>{tab.desc}</div>
@@ -311,7 +321,9 @@ export const LaborAndPathwaysHubView: React.FC<LaborAndPathwaysHubViewProps> = (
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {sectorProspectRows.map(({ majorName, detail }) => (
+              {sectorProspectRows.slice(0, visibleProspectsLimit).map(({ majorName, detail }) => {
+                const isCardExpanded = Boolean(expandedProspectKeys[majorName]);
+                return (
                 <div
                   key={majorName}
                   className="p-4 rounded-xl bg-[#0B0F18] border border-slate-800 hover:border-blue-500/50 transition-colors space-y-2.5 flex flex-col justify-between"
@@ -319,7 +331,7 @@ export const LaborAndPathwaysHubView: React.FC<LaborAndPathwaysHubViewProps> = (
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[10px] font-mono text-cyan-400 block">{detail.sectorTitle}</span>
+                        <span className="text-[11px] font-mono text-cyan-400 block">{detail.sectorTitle}</span>
                         <h3 className="text-sm font-bold text-white">{majorName}</h3>
                       </div>
                       <button
@@ -331,21 +343,48 @@ export const LaborAndPathwaysHubView: React.FC<LaborAndPathwaysHubViewProps> = (
                       </button>
                     </div>
 
-                    <div className="p-2 rounded-lg bg-[#111726] border border-slate-800 text-[11px] font-mono space-y-0.5">
+                    <div className="p-2 rounded-lg bg-[#111726] border border-slate-800 text-[11px] font-mono space-y-0.5 tabular-nums">
                       <div className="text-slate-300">Mới ra trường: <strong className="text-emerald-300">{detail.salaryRange.fresher}</strong></div>
                       <div className="text-slate-300">Sau 2–5 năm: <strong className="text-cyan-300">{detail.salaryRange.midLevel}</strong></div>
                     </div>
 
-                    <div className="text-xs text-slate-200">
-                      <strong className="text-slate-400">Nghề cụ thể:</strong> {detail.directlyRelatedJobs.slice(0, 3).join('; ')}
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      <strong>Nơi làm việc:</strong> {detail.employers.slice(0, 3).join(', ')}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedProspectKeys((prev) => ({ ...prev, [majorName]: !prev[majorName] }))
+                      }
+                      aria-expanded={isCardExpanded}
+                      className="text-[11px] font-semibold text-blue-300 hover:text-white cursor-pointer"
+                    >
+                      {isCardExpanded ? 'Thu gọn vị trí & nơi làm việc ▲' : 'Xem vị trí & nhà tuyển dụng ▼'}
+                    </button>
+
+                    <div className="nx-accordion-grid" data-open={isCardExpanded ? 'true' : 'false'}>
+                      <div className="nx-accordion-inner space-y-1.5 pt-1">
+                        <div className="text-xs text-slate-200">
+                          <strong className="text-slate-400">Nghề cụ thể:</strong> {detail.directlyRelatedJobs.slice(0, 3).join('; ')}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          <strong>Nơi làm việc:</strong> {detail.employers.slice(0, 3).join(', ')}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
+            {sectorProspectRows.length > visibleProspectsLimit && (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setVisibleProspectsLimit((prev) => prev + 6)}
+                  className="px-4 py-2 rounded-xl border border-slate-700 hover:border-blue-500/50 bg-[#141923] text-xs font-semibold text-slate-200 hover:text-white cursor-pointer"
+                >
+                  Xem thêm {sectorProspectRows.length - visibleProspectsLimit} nhóm ngành
+                </button>
+              </div>
+            )}
           </div>
 
           <LaborMarketObservatory />

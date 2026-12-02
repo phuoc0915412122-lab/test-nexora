@@ -823,7 +823,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DTL",
     "official_name": "Trường Đại Học Thăng Long",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Đường Nghiêm Xuân Yêm, Đại Kim, Hoàng Mai, Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -1324,7 +1324,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHS",
     "official_name": "Trường Đại Học Giáo Dục - ĐHQG Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Nhà G7, 144 Xuân Thủy, Cầu Giấy, Hà Nội",
     "primary_sector": "SU_PHAM_GIAO_DUC",
@@ -1815,7 +1815,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QSQ",
     "official_name": "Trường Đại Học Quốc Tế - ĐHQG TPHCM",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "Khu phố 6, Linh Trung, TP. Thủ Đức, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -2116,7 +2116,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "institution_status": "ACTIVE_INDEPENDENT",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "18 ngõ 55 Trần Phú, Văn Quán, Hà Đông, Hà Nội",
-    "primary_sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+    "primary_sector": "SU_PHAM_GIAO_DUC",
     "official_scheme_or_cutoff_url": "https://spnttw.edu.vn",
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
@@ -2439,7 +2439,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "institution_status": "ACTIVE_INDEPENDENT",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Phụng Châu, Chương Mỹ, Hà Nội",
-    "primary_sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+    "primary_sector": "SU_PHAM_GIAO_DUC",
     "official_scheme_or_cutoff_url": "https://dhspttdt.edu.vn",
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
@@ -2474,7 +2474,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHQ",
     "official_name": "Trường Quốc Tế - ĐHQG Hà Nội (VNU-IS)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Nhà G7-G8, 144 Xuân Thủy, Cầu Giấy, Hà Nội",
     "primary_sector": "NGON_NGU_QUOC_TE",
@@ -2729,7 +2729,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DPD",
     "official_name": "Trường Đại Học Phương Đông",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Số 171 Trung Kính, Yên Hòa, Cầu Giấy, Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -2763,7 +2763,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "KTD",
     "official_name": "Trường Đại Học Kiến Trúc Đà Nẵng",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Đà Nẵng",
     "detailed_address_and_history": "566 Núi Thành, Hòa Cường Nam, Hải Châu, Đà Nẵng",
     "primary_sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
@@ -2781,7 +2781,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DQK",
     "official_name": "Trường Đại Học Kinh Doanh và Công Nghệ Hà Nội (HUBT)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Số 29A, Ngõ 124, Vĩnh Tuy, Hai Bà Trưng, Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -2818,7 +2818,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "institution_status": "ACTIVE_INDEPENDENT",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "639 Nguyễn Trãi, Phường 11, Quận 5, TP.HCM",
-    "primary_sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+    "primary_sector": "SU_PHAM_GIAO_DUC",
     "official_scheme_or_cutoff_url": "https://upes.edu.vn",
     "verification_status": "VERIFIED_OFFICIAL",
     "url_type": "OFFICIAL_PORTAL",
@@ -2902,7 +2902,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "CMC",
     "official_name": "Trường Đại Học CMC",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Số 84 phố Duy Tân, Dịch Vọng Hậu, Cầu Giấy, Hà Nội",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -3117,7 +3117,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "TTU",
     "official_name": "Trường Đại học Tân Tạo",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Long An",
     "detailed_address_and_history": "Đại lộ Đại học Tân Tạo, Tân Đức E.City, Đức Hòa, Long An",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3155,7 +3155,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DCL",
     "official_name": "Trường Đại Học Cửu Long",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Vĩnh Long",
     "detailed_address_and_history": "Quốc Lộ 1A, Phú Quới, Long Hồ, Vĩnh Long",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3212,7 +3212,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "UKB",
     "official_name": "Trường Đại Học Kinh Bắc",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bắc Ninh",
     "detailed_address_and_history": "Phố Phúc Sơn, Phường Vũ Ninh, TP. Bắc Ninh",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -3231,7 +3231,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "ETU",
     "official_name": "Trường Đại Học Hòa Bình",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Số 8 Bùi Xuân Phái, Mỹ Đình 2, Nam Từ Liêm, Hà Nội",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3250,7 +3250,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DDN",
     "official_name": "Trường Đại Học Đại Nam",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Số 1 Phố Xốm, Phú Lãm, Hà Đông, Hà Nội",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3288,7 +3288,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DAD",
     "official_name": "Trường Đại Học Đông Á",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Đà Nẵng",
     "detailed_address_and_history": "33 Xô Viết Nghệ Tĩnh, Hòa Cường Nam, Hải Châu, Đà Nẵng",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3414,7 +3414,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "QHD",
     "official_name": "Trường Quản Trị và Kinh Doanh - ĐHQG Hà Nội (HSB)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Nhà B1, 144 Xuân Thủy, Cầu Giấy, Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -3548,7 +3548,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DTD",
     "official_name": "Trường Đại Học Tây Đô",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Cần Thơ",
     "detailed_address_and_history": "68 đường Trần Chiên, Lê Bình, Cái Răng, Cần Thơ",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3587,7 +3587,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DDU",
     "official_name": "Trường Đại Học Đông Đô",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Tòa nhà Đông Đô, 60B Nguyễn Huy Tưởng, Thanh Xuân, Hà Nội",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3604,7 +3604,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DLH",
     "official_name": "Trường Đại Học Lạc Hồng",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Đồng Nai",
     "detailed_address_and_history": "Số 10 Huỳnh Văn Nghệ, Bửu Long, TP. Biên Hòa, Đồng Nai",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -3624,7 +3624,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DDB",
     "official_name": "Trường Đại Học Thành Đông",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hải Dương",
     "detailed_address_and_history": "Số 3 đường Vũ Công Đán, Tứ Minh, TP. Hải Dương",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3660,7 +3660,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DYD",
     "official_name": "Trường Đại Học Yersin Đà Lạt",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Lâm Đồng",
     "detailed_address_and_history": "Số 27 Tôn Thất Tùng, Phường 8, TP. Đà Lạt, Lâm Đồng",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3677,7 +3677,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "TDD",
     "official_name": "Trường Đại học Thành Đô",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Km 15, Quốc lộ 32, Kim Chung, Hoài Đức, Hà Nội",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3695,7 +3695,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DBD",
     "official_name": "Trường Đại Học Bình Dương",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bình Dương",
     "detailed_address_and_history": "504 Đại lộ Bình Dương, Hiệp Thành, TP. Thủ Dầu Một, Bình Dương",
     "primary_sector": "Y_DUOC_SUC_KHOE",
@@ -3712,7 +3712,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DTV",
     "official_name": "Trường Đại Học Lương Thế Vinh",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Nam Định",
     "detailed_address_and_history": "Phường Lộc Vượng, TP. Nam Định",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -3730,7 +3730,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "VJU",
     "official_name": "Trường Đại học Việt Nhật - ĐHQG Hà Nội",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "VNU_MEMBER",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "Đường Lưu Hữu Phước, Mỹ Đình 1, Nam Từ Liêm / KĐT ĐHQGHN Hòa Lạc, Hà Nội",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -3747,7 +3747,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "BVU",
     "official_name": "Trường Đại Học Bà Rịa – Vũng Tàu",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bà Rịa – Vũng Tàu",
     "detailed_address_and_history": "80 Trương Công Định, Phường 3, TP. Vũng Tàu",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -3785,7 +3785,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "MIT",
     "official_name": "Trường Đại học Công nghệ Miền Đông (MIT University)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Đồng Nai",
     "detailed_address_and_history": "Quốc Lộ 1A, Khu phố Trần Hưng Đạo, Dầu Giây, Thống Nhất, Đồng Nai",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -3829,7 +3829,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DKB",
     "official_name": "Trường Đại Học Kinh Tế Kỹ Thuật Bình Dương (BETU)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bình Dương",
     "detailed_address_and_history": "333 Thuận Giao 16, Thuận Giao, Thuận An, Bình Dương",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -3935,7 +3935,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DNT",
     "official_name": "Trường Đại Học Ngoại Ngữ Tin Học TPHCM (HUFLIT)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "828 Sư Vạn Hạnh, Phường 13, Quận 10, TP.HCM",
     "primary_sector": "NGON_NGU_QUOC_TE",
@@ -4011,7 +4011,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DVH",
     "official_name": "Trường Đại Học Văn Hiến",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "665-667-669 Điện Biên Phủ, Phường 1, Quận 3, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4031,7 +4031,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DQT",
     "official_name": "Trường Đại Học Quang Trung",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bình Định",
     "detailed_address_and_history": "130 Trần Hưng Đạo, Hải Cảng, TP. Quy Nhơn, Bình Định",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4067,7 +4067,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DPT",
     "official_name": "Trường Đại Học Phan Thiết",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bình Thuận",
     "detailed_address_and_history": "225 Nguyễn Thông, Phú Hài, TP. Phan Thiết, Bình Thuận",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4086,7 +4086,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DVP",
     "official_name": "Trường Đại Học Trưng Vương",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Vĩnh Phúc",
     "detailed_address_and_history": "Kim Long, Tam Dương, Vĩnh Phúc",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4143,7 +4143,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DCD",
     "official_name": "Trường Đại Học Công Nghệ Đồng Nai (DNTU)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Đồng Nai",
     "detailed_address_and_history": "Đường Nguyễn Khuyến, KP5, Trảng Dài, Biên Hòa, Đồng Nai",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -4162,7 +4162,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "EIU",
     "official_name": "Trường Đại Học Quốc Tế Miền Đông (EIU)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bình Dương",
     "detailed_address_and_history": "Đường Nam Kỳ Khởi Nghĩa, Định Hòa, TP. Thủ Dầu Một, Bình Dương",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4392,7 +4392,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "NTU",
     "official_name": "Trường Đại Học Nguyễn Trãi",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "28A Lê Trọng Tấn, La Khê, Hà Đông, Hà Nội",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4502,7 +4502,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "SIU",
     "official_name": "Trường Đại học Quốc Tế Sài Gòn (SIU)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "8C & 16 Tống Hữu Định, Thảo Điền, TP. Thủ Đức, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4562,7 +4562,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DBH",
     "official_name": "Trường Đại Học Quốc Tế Bắc Hà",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bắc Ninh",
     "detailed_address_and_history": "Đường Nguyễn Văn Cừ, Đình Bảng, Từ Sơn, Bắc Ninh",
     "primary_sector": "CNTT_BAN_DAN_AI",
@@ -4691,7 +4691,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "TBD",
     "official_name": "Trường Đại Học Thái Bình Dương",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Khánh Hòa",
     "detailed_address_and_history": "Số 79 đường Mai Thị Dõng, Vĩnh Ngọc, Nha Trang, Khánh Hòa",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4710,7 +4710,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DHV",
     "official_name": "Trường Đại học Hùng Vương TPHCM (HVUH)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "736 Nguyễn Trãi, Phường 11, Quận 5, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4766,7 +4766,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "HPU",
     "official_name": "Trường Đại học Quản lý và Công nghệ Hải Phòng (HPU)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Hải Phòng",
     "detailed_address_and_history": "Số 36 Đường Dân Lập, Dư Hàng Kênh, Lê Chân, Hải Phòng",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -4873,7 +4873,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "GDU",
     "official_name": "Trường Đại Học Gia Định",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "185-187 Hoàng Văn Thụ, Phường 8, Phú Nhuận, TP.HCM",
     "primary_sector": "KINH_TE_QUAN_TRI",
@@ -4930,7 +4930,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DSG",
     "official_name": "Trường Đại Học Công Nghệ Sài Gòn (STU)",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "TP. Hồ Chí Minh",
     "detailed_address_and_history": "180 Cao Lỗ, Phường 4, Quận 8, TP.HCM",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -5138,7 +5138,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "LBS",
     "official_name": "Trường Sĩ quan Lục quân 2 [Mã phía Nam - Trùng LBH]",
-    "institution_status": "DUPLICATE_CODE",
+    "institution_status": "DUPLICATE_BRANCH_ROW",
     "verified_province_city": "Đồng Nai",
     "detailed_address_and_history": "Tam Phước, TP. Biên Hòa, Đồng Nai",
     "primary_sector": "CONG_AN_QUAN_DOI",
@@ -5211,7 +5211,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DVX",
     "official_name": "Trường Đại Học Công Nghệ Vạn Xuân",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Nghệ An",
     "detailed_address_and_history": "Số 103 Đại lộ Nguyễn Sinh Cung, Cửa Lò, Nghệ An",
     "primary_sector": "KY_THUAT_CONG_NGHE",
@@ -5475,7 +5475,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   {
     "institution_code": "DDA",
     "official_name": "Trường Đại Học Công Nghệ Đông Á",
-    "institution_status": "ACTIVE_INDEPENDENT",
+    "institution_status": "PRIVATE",
     "verified_province_city": "Bắc Ninh",
     "detailed_address_and_history": "Từ Sơn, Bắc Ninh & Tòa nhà Polyco, Trịnh Văn Bô, Nam Từ Liêm, Hà Nội",
     "primary_sector": "KY_THUAT_CONG_NGHE",

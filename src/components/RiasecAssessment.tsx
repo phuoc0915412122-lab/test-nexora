@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   RIASEC_CODES,
   RIASEC_PROFILE_NOTICE,
@@ -223,69 +224,79 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
       )}
 
       {/* Page Question Cards */}
-      <div className="mt-5 space-y-3.5">
-        <div className="flex items-center justify-between text-xs font-mono text-slate-400 px-1">
-          <span>Phần {safePageIndex + 1} / {pageCount}</span>
-          <span>Chọn 1 trong 5 mức độ phù hợp</span>
-        </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`riasec-page-${safePageIndex}`}
+          initial={{ opacity: 0, x: 14 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -14 }}
+          transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          className="mt-5 space-y-3.5"
+        >
+          <div className="flex items-center justify-between text-xs font-mono text-slate-400 px-1">
+            <span>Phần {safePageIndex + 1} / {pageCount}</span>
+            <span>Chọn 1 trong 5 mức độ phù hợp</span>
+          </div>
 
-        {visibleQuestions.map((question, localIndex) => {
-          const questionNumber = safePageIndex * QUESTIONS_PER_PAGE + localIndex + 1;
-          const currentVal = answers[question.id];
-          const isAnswered = isValidRiasecAnswer(currentVal);
+          {visibleQuestions.map((question, localIndex) => {
+            const questionNumber = safePageIndex * QUESTIONS_PER_PAGE + localIndex + 1;
+            const currentVal = answers[question.id];
+            const isAnswered = isValidRiasecAnswer(currentVal);
 
-          return (
-            <div
-              key={question.id}
-              className={`p-3.5 sm:p-4 rounded-xl border transition-all ${
-                isAnswered
-                  ? 'border-cyan-500/30 bg-[#0B1019]/90'
-                  : 'border-slate-800 bg-[#0A0D15]/80 hover:border-slate-700'
-              }`}
-            >
-              {/* Question text */}
-              <div className="flex items-start gap-2.5">
-                <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono font-bold shrink-0 mt-0.5 ${
-                  isAnswered ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-400'
-                }`}>
-                  {questionNumber}
-                </span>
-                <span className="text-sm font-medium text-slate-100 leading-snug">
-                  {question.text}
-                </span>
+            return (
+              <div
+                key={question.id}
+                className={`p-3.5 sm:p-4 rounded-xl border transition-all ${
+                  isAnswered
+                    ? 'border-cyan-500/30 bg-[#0B1019]/90'
+                    : 'border-slate-800 bg-[#0A0D15]/80 hover:border-slate-700'
+                }`}
+              >
+                {/* Question text */}
+                <div className="flex items-start gap-2.5">
+                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono font-bold shrink-0 mt-0.5 ${
+                    isAnswered ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-400'
+                  }`}>
+                    {questionNumber}
+                  </span>
+                  <span className="text-sm font-medium text-slate-100 leading-snug">
+                    {question.text}
+                  </span>
+                </div>
+
+                {/* Simplified, elegant 5-point choice buttons */}
+                <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
+                  {RESPONSE_OPTIONS.map((opt) => {
+                    const selected = currentVal === opt.value;
+                    return (
+                      <motion.button
+                        key={opt.value}
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => setResponse(question.id, opt.value)}
+                        className={`group relative min-h-[44px] flex flex-col items-center justify-center py-2 px-1 rounded-lg border text-center transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-md shadow-cyan-950/60 ring-1 ring-cyan-400'
+                            : 'border-slate-800/90 bg-[#121824]/60 text-slate-300 hover:border-slate-600 hover:bg-[#151D2C]'
+                        }`}
+                      >
+                        <span className={`text-xs sm:text-sm font-bold ${selected ? 'text-cyan-300 scale-110' : 'text-slate-400 group-hover:text-slate-200'}`}>
+                          {opt.value}
+                        </span>
+                        <span className={`text-[11px] leading-tight mt-0.5 truncate w-full ${
+                          selected ? 'font-semibold text-cyan-200' : 'text-slate-400 group-hover:text-slate-300'
+                        }`}>
+                          {opt.shortLabel}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
               </div>
-
-              {/* Simplified, elegant 5-point choice buttons */}
-              <div className="mt-3 grid grid-cols-5 gap-1.5 sm:gap-2">
-                {RESPONSE_OPTIONS.map((opt) => {
-                  const selected = currentVal === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setResponse(question.id, opt.value)}
-                      className={`group relative min-h-[44px] flex flex-col items-center justify-center py-2 px-1 rounded-lg border text-center transition-all cursor-pointer ${
-                        selected
-                          ? 'border-cyan-400 bg-cyan-950/70 text-cyan-200 shadow-md shadow-cyan-950/60 ring-1 ring-cyan-400'
-                          : 'border-slate-800/90 bg-[#121824]/60 text-slate-300 hover:border-slate-600 hover:bg-[#151D2C]'
-                      }`}
-                    >
-                      <span className={`text-xs sm:text-sm font-bold ${selected ? 'text-cyan-300 scale-110' : 'text-slate-400 group-hover:text-slate-200'}`}>
-                        {opt.value}
-                      </span>
-                      <span className={`text-[10px] sm:text-[11px] leading-tight mt-0.5 truncate w-full ${
-                        selected ? 'font-semibold text-cyan-200' : 'text-slate-400 group-hover:text-slate-300'
-                      }`}>
-                        {opt.shortLabel}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Validation alert */}
       {pageError && (
