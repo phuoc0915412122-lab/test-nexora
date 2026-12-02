@@ -312,7 +312,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               Theo dõi mốc nộp hồ sơ Bộ GD&amp;ĐT (Thông tư 06/2026/TT-BGDĐT — tối đa 15 NV, Sư phạm xét NV 1–5), checklist giấy tờ cá nhân hóa và lịch + địa điểm 10 kỳ thi riêng &amp; 4 nhóm chứng chỉ quốc tế (V-ACT, HSA, TSA, V-SAT, SPT, SP2E, H-SCA, Năng khiếu, Quân đội, Công An, IELTS/SAT/TOEFL/VSTEP).
             </p>
           </div>
-          <div className="rounded-2xl bg-[#12192B] border border-emerald-500/40 px-4 py-3 text-right shrink-0">
+          <div className="rounded-2xl bg-[#12192B] border border-emerald-500/40 px-4 py-3 text-left shrink-0">
             <span className="text-[11px] font-mono text-emerald-400 uppercase block">Tiến độ hồ sơ</span>
             <span className="text-xl font-extrabold text-white font-mono">
               {checkedVisibleCount}/{visibleDossierItems.length} mục ({progressPct}%)

@@ -4,6 +4,12 @@ import {
   calculateEffectivePriority,
   calculateBasePriority30
 } from '../services/admissionsCalculationEngine';
+import {
+  parseVietnameseScore,
+  validateScoreInput,
+  roundScore2,
+  deepMergeScoreMap
+} from '../utils/scoreUtils';
 import { getTuitionContext, linkAndRankMajorsWithDossier } from '../services/counselorBackend';
 import {
   requestGeminiDossierDiagnosis,
@@ -63,7 +69,15 @@ import {
 const STUDENT_DOSSIER_STORAGE_KEY = 'nexora_student_dossier_v2';
 
 function loadSavedStudentDossier(): Record<string, any> | null {
-  return null;
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
 }
 
 // Metadata for 6 Holland RIASEC Dimensions
@@ -297,11 +311,24 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [mbtiAxesDraft, setMbtiAxesDraft] = useState<[string, string, string, string]>(['', '', '', '']);
   const [mbtiInputMode, setMbtiInputMode] = useState<'axes' | 'quiz' | 'select'>('quiz');
   const [mbtiQuizAnswers, setMbtiQuizAnswers] = useState<Record<number, 'A' | 'B'>>({});
-  const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(['physics', 'english']);
-  const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>('single');
-  const [semesterGradebook, setSemesterGradebook] = useState<SemesterGradebook>(() =>
-    createEmptySemesterGradebook()
+  const [electiveSubjects, setElectiveSubjects] = useState<[string, string]>(() =>
+    Array.isArray(savedDossier?.electiveSubjects) && savedDossier.electiveSubjects.length === 2
+      ? [String(savedDossier.electiveSubjects[0]), String(savedDossier.electiveSubjects[1])]
+      : ['physics', 'english']
   );
+  const [scoreInputMode, setScoreInputMode] = useState<'6semesters' | 'single'>(() =>
+    savedDossier?.scoreInputMode === '6semesters' ? '6semesters' : 'single'
+  );
+  const [semesterGradebook, setSemesterGradebook] = useState<SemesterGradebook>(() => {
+    const empty = createEmptySemesterGradebook();
+    return savedDossier?.semesterGradebook && typeof savedDossier.semesterGradebook === 'object'
+      ? (deepMergeScoreMap(empty as Record<string, any>, savedDossier.semesterGradebook) as SemesterGradebook)
+      : empty;
+  });
+  const [gradebookDrafts, setGradebookDrafts] = useState<Record<string, string>>({});
+  const [singleScoreDrafts, setSingleScoreDrafts] = useState<Record<string, string>>({});
+  const [aptitudeScoreDrafts, setAptitudeScoreDrafts] = useState<Record<string, string>>({});
+  const [scoreValidationErrors, setScoreValidationErrors] = useState<Record<string, string>>({});
   const [selectedRegions, setSelectedRegions] = useState<Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>>([]);
   const [panoramaReport, setPanoramaReport] = useState<FuturePanoramaReport | null>(null);
   const [isGeneratingPanorama, setIsGeneratingPanorama] = useState(false);
@@ -325,7 +352,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // STEP 2 STATE: COMBINATION SELECTION (Locked to Step 1 Major)
   // =========================================================================
   const [selectedComboCode, setSelectedComboCode] = useState<string | null>(null);
-  const [expectedScoreInput, setExpectedScoreInput] = useState<string>('');
+  const [expectedScoreInput, setExpectedScoreInput] = useState<string>(() =>
+    typeof savedDossier?.expectedScoreInput === 'string' ? savedDossier.expectedScoreInput : ''
+  );
 
   // =========================================================================
   // STEP 3 STATE: UNIVERSITY STRATIFICATION (Requires Tuition Budget & Region)
@@ -678,15 +707,61 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     Object.values(aptitudeScores).some((score) => score !== '')
   );
 
-  // Luôn bắt đầu trắng hoàn toàn mỗi lần mở / tải lại trang (xóa cache hồ sơ cũ nếu có)
+  // Auto-save scores & dossier to localStorage (300ms debounce, deep-merge nested maps)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.removeItem(STUDENT_DOSSIER_STORAGE_KEY);
-      window.localStorage.removeItem('nexora_riasec_responses_v1');
-      window.localStorage.removeItem('nexora_riasec_assessment_v1');
-    } catch {}
-  }, []);
+    const timer = window.setTimeout(() => {
+      try {
+        const existingRaw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
+        const existing = existingRaw ? JSON.parse(existingRaw) : {};
+        const safeExisting = existing && typeof existing === 'object' ? existing : {};
+
+        const mergedScores = deepMergeScoreMap(safeExisting.scores || {}, scores);
+        const mergedAptitude = deepMergeScoreMap(safeExisting.aptitudeScores || {}, aptitudeScores);
+        const mergedGradebook = deepMergeScoreMap(safeExisting.semesterGradebook || {}, semesterGradebook as Record<string, any>);
+        const mergedThptScores = deepMergeScoreMap(safeExisting.thptScores || {}, scores);
+        const mergedTranscriptAvg = deepMergeScoreMap(
+          safeExisting.transcriptAvg6HK || {},
+          Object.fromEntries(
+            Object.entries(mergedGradebook).map(([subjKey, rec]: [string, any]) => {
+              const vals = SEMESTER_LABELS.map((s) => rec?.[s.key]).filter((v) => typeof v === 'number' && Number.isFinite(v));
+              const avg = vals.length > 0 ? Number((vals.reduce((a: number, b: number) => a + b, 0) / vals.length).toFixed(2)) : '';
+              return [subjKey, avg];
+            })
+          )
+        );
+
+        const nextPayload = {
+          ...safeExisting,
+          scores: mergedScores,
+          thptScores: mergedThptScores,
+          aptitudeScores: mergedAptitude,
+          semesterGradebook: mergedGradebook,
+          transcriptAvg6HK: mergedTranscriptAvg,
+          electiveSubjects,
+          scoreInputMode,
+          expectedScoreInput,
+          riasecScores,
+          careerInterests,
+          careerStrengths,
+          careerWeaknesses,
+        };
+        window.localStorage.setItem(STUDENT_DOSSIER_STORAGE_KEY, JSON.stringify(nextPayload));
+      } catch {}
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [
+    scores,
+    aptitudeScores,
+    semesterGradebook,
+    electiveSubjects,
+    scoreInputMode,
+    expectedScoreInput,
+    riasecScores,
+    careerInterests,
+    careerStrengths,
+    careerWeaknesses,
+  ]);
 
   // Compute gradebook analysis matching the active score input mode (6-semester vs quick single column)
   const gradebookSummary = useMemo(() => {
@@ -735,8 +810,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // Live baseline panorama report so Step 1 and Step 4 always have a complete 360° panorama synced with active combo/score/school/job
   const activePanoramaReport = useMemo(() => {
     if (panoramaReport) return panoramaReport;
-    const typedExpected = Number(expectedScoreInput);
-    const hasExpected = expectedScoreInput.trim() !== '' && Number.isFinite(typedExpected) && typedExpected > 0 && typedExpected <= 30;
+    const typedExpected = parseVietnameseScore(expectedScoreInput);
+    const hasExpected = typedExpected !== null && typedExpected >= 0 && typedExpected <= 30;
     const chosenSchoolObj = selectedSchoolCode
       ? AUDITED_INSTITUTIONS_300.find((i) => i.institution_code === selectedSchoolCode)
       : undefined;
@@ -788,8 +863,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const handleRefreshPanoramaWithDeepSeek = async () => {
     setIsGeneratingPanorama(true);
     try {
-      const typedExpected = Number(expectedScoreInput);
-      const hasExpected = expectedScoreInput.trim() !== '' && Number.isFinite(typedExpected) && typedExpected > 0 && typedExpected <= 30;
+      const typedExpected = parseVietnameseScore(expectedScoreInput);
+      const hasExpected = typedExpected !== null && typedExpected >= 0 && typedExpected <= 30;
       const chosenSchoolObj = selectedSchoolCode
         ? AUDITED_INSTITUTIONS_300.find((i) => i.institution_code === selectedSchoolCode)
         : undefined;
@@ -862,6 +937,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setPriorityRegion('KV3');
     setPriorityObject('DT_0');
     setExpectedScoreInput('');
+    setGradebookDrafts({});
+    setSingleScoreDrafts({});
+    setAptitudeScoreDrafts({});
+    setScoreValidationErrors({});
     setSelectedMajorCode(null);
     setSelectedComboCode(null);
     setSelectedSchoolCode(null);
@@ -887,6 +966,60 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         window.localStorage.removeItem(STUDENT_DOSSIER_STORAGE_KEY);
         window.localStorage.removeItem('nexora_riasec_responses_v1');
         window.localStorage.removeItem('nexora_riasec_assessment_v1');
+      } catch {}
+    }
+  };
+
+  const handleClearEnteredScores = () => {
+    sfx.playUiClick();
+    setScores({
+      math: '',
+      literature: '',
+      english: '',
+      physics: '',
+      chemistry: '',
+      biology: '',
+      history: '',
+      geography: '',
+      informatics: '',
+      economicLegal: '',
+      technology: ''
+    });
+    setAptitudeScores({
+      apt_hinhHoa: '',
+      apt_trangTri: '',
+      apt_veMyThuat: '',
+      apt_thamAm: '',
+      apt_thanhNhac: '',
+      apt_theThao: '',
+      apt_mamNon: '',
+      apt_baoChi: '',
+      apt_dienXuat: ''
+    });
+    setSemesterGradebook(createEmptySemesterGradebook());
+    setExpectedScoreInput('');
+    setGradebookDrafts({});
+    setSingleScoreDrafts({});
+    setAptitudeScoreDrafts({});
+    setScoreValidationErrors({});
+    setPanoramaReport(null);
+    setHasAnalyzedMajor(false);
+    setSelectedSchoolCode(null);
+    if (typeof window !== 'undefined') {
+      try {
+        const existingRaw = window.localStorage.getItem(STUDENT_DOSSIER_STORAGE_KEY);
+        if (existingRaw) {
+          const parsed = JSON.parse(existingRaw);
+          if (parsed && typeof parsed === 'object') {
+            delete parsed.scores;
+            delete parsed.thptScores;
+            delete parsed.aptitudeScores;
+            delete parsed.semesterGradebook;
+            delete parsed.transcriptAvg6HK;
+            delete parsed.expectedScoreInput;
+            window.localStorage.setItem(STUDENT_DOSSIER_STORAGE_KEY, JSON.stringify(parsed));
+          }
+        }
       } catch {}
     }
   };
@@ -938,8 +1071,14 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
     const chosenCombo = selectedComboCode || gradebookSummary.primaryComboCode || (topCombo?.hasSubjectScores ? topCombo.code : (currentMajor.admissionsCombos?.[0] || 'A01'));
     const selectedEvaluation = evaluatedCombos.find((combo: any) => combo.code === chosenCombo);
-    const typedScore = Number(expectedScoreInput);
-    const hasTypedScore = expectedScoreInput.trim() !== '' && Number.isFinite(typedScore) && typedScore >= 0 && typedScore <= 30;
+    const typedScore = parseVietnameseScore(expectedScoreInput);
+    const hasExpectedErr = Boolean(scoreValidationErrors.expectedScore);
+    if (hasExpectedErr) {
+      setAnalysisError(scoreValidationErrors.expectedScore);
+      setIsAnalyzingSchoolsWithAI(false);
+      return;
+    }
+    const hasTypedScore = typedScore !== null && typedScore >= 0 && typedScore <= 30;
     // Use realistic estimated exam midpoint when score comes from 6-semester gradebook
     const candScore = hasTypedScore
       ? typedScore
@@ -1244,9 +1383,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         hasData = typeof v1 === 'number' && typeof v2 === 'number' && typeof v3 === 'number';
       }
 
-      // If user typed an expected score directly, use it
-      const typedScore = Number(expectedScoreInput);
-      const hasTypedScore = expectedScoreInput.trim() !== '' && Number.isFinite(typedScore) && typedScore >= 0 && typedScore <= 30;
+      // If user typed an expected score directly, use it (block when invalid input)
+      const typedScore = parseVietnameseScore(expectedScoreInput);
+      const hasExpectedErr = Boolean(scoreValidationErrors.expectedScore);
+      const hasTypedScore = !hasExpectedErr && typedScore !== null && typedScore >= 0 && typedScore <= 30;
       const hasComparableScore = hasTypedScore || hasData;
       const rawScore = hasTypedScore ? typedScore : (hasData ? Number((m1 + m2 + m3).toFixed(2)) : 0);
       const priorityRes = calculateEffectivePriority(basePriority, rawScore, 30);
@@ -1264,7 +1404,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         hasSubjectScores: hasData
       };
     }).sort((a: any, b: any) => (b.officialScore ?? -1) - (a.officialScore ?? -1));
-  }, [currentMajor, validCombosForMajor, scores, aptitudeScores, expectedScoreInput, basePriority]);
+  }, [currentMajor, validCombosForMajor, scores, aptitudeScores, expectedScoreInput, scoreValidationErrors.expectedScore, basePriority]);
 
   // Top combo recommended
   const topCombo = evaluatedCombos[0] || null;
@@ -1313,8 +1453,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     }
 
     const selectedEvaluation = evaluatedCombos.find((combo: any) => combo.code === chosenCombo);
-    const typedScore = Number(expectedScoreInput);
-    const hasTypedScore = expectedScoreInput.trim() !== '' && Number.isFinite(typedScore) && typedScore >= 0 && typedScore <= 30;
+    const typedScore = parseVietnameseScore(expectedScoreInput);
+    const hasExpectedErr = Boolean(scoreValidationErrors.expectedScore);
+    const hasTypedScore = !hasExpectedErr && typedScore !== null && typedScore >= 0 && typedScore <= 30;
     const hasScore = hasTypedScore || Boolean(selectedEvaluation?.hasData);
     const userScore = hasTypedScore ? typedScore : selectedEvaluation?.officialScore;
     const tuitionBenchmark = getSectorTuitionBenchmark(currentMajor.sector);
@@ -1541,10 +1682,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         }}
                         className={`px-3 py-1.5 rounded-lg border font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                           item.active
-                            ? 'bg-blue-600/25 border-blue-400 text-white shadow-sm'
+                            ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
                             : item.done
                             ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:border-emerald-400'
-                            : 'bg-[#121723] border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-600'
+                            : 'bg-[#121723] border-slate-700 text-slate-300 hover:text-white hover:border-slate-500'
                         }`}
                       >
                         {item.done && !item.active && <span className="text-emerald-400">✓</span>}
@@ -1563,9 +1704,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   >
                     🔄 Làm mới hồ sơ trắng
                   </button>
-                  <div className="px-3 py-2 rounded-xl bg-black/40 border border-slate-800 text-xs font-mono">
-                    <span className="text-slate-400 mr-1.5">Đã nạp:</span>
-                    <strong className={readyInputsCount > 0 ? 'text-emerald-400' : 'text-amber-300'}>
+                  <div className="px-3 py-2 rounded-xl bg-[#141923] border border-slate-700 text-xs font-mono">
+                    <span className="text-slate-300 mr-1.5">Đã nạp:</span>
+                    <strong className={readyInputsCount > 0 ? 'text-emerald-400' : 'text-amber-500'}>
                       {readyInputsCount}/3
                     </strong>
                   </div>
@@ -3040,11 +3181,19 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 bg-[#141923] p-3 rounded-xl border border-slate-700">
+                    <div className="flex flex-wrap items-center gap-2 bg-[#141923] p-3 rounded-xl border border-slate-700">
                       <span className="text-xs text-slate-400 font-mono">Đã nhập:</span>
                       <span className="px-2.5 py-0.5 rounded text-xs font-bold font-mono bg-emerald-950 text-emerald-400 border border-emerald-500/40">
                         {totalScoresCount} môn có điểm
                       </span>
+                      <button
+                        type="button"
+                        onClick={handleClearEnteredScores}
+                        className="ml-1 px-3 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-xs font-bold text-rose-200 cursor-pointer transition-colors"
+                        title="Xóa toàn bộ điểm số đã nhập trên trình duyệt"
+                      >
+                        🗑 Xóa điểm
+                      </button>
                     </div>
                   </div>
 
@@ -3135,9 +3284,16 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           </select>
                         </label>
 
-                        <div className="p-3 rounded-xl bg-[#0A0D14] border border-emerald-500/40 text-xs space-y-0.5">
-                          <div className="text-slate-400 font-mono">
-                            Tổ hợp tối ưu: <strong className="text-emerald-300">{gradebookSummary.primaryComboCode}</strong> ({gradebookSummary.primaryComboName})
+                        <div className="p-3 rounded-xl bg-[#0A0D14] border border-emerald-500/40 text-xs space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5 text-slate-400 font-mono">
+                            <span>Tổ hợp tối ưu:</span>
+                            <strong className="text-emerald-300">{gradebookSummary.primaryComboCode}</strong>
+                            <span>({gradebookSummary.primaryComboName})</span>
+                            {gradebookSummary.isEstimatedFromLowerGrades && (
+                              <span className="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
+                                Ước tính từ L10–11
+                              </span>
+                            )}
                           </div>
                           <div className="text-white font-mono font-bold">
                             {gradebookSummary.grade12ComboScore > 0
@@ -3219,35 +3375,63 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                         />
                                       )}
                                     </td>
-                                    {SEMESTER_LABELS.map((sem) => (
-                                      <td key={sem.key} className="py-1.5 px-1.5 text-center">
-                                        <input
-                                          type="number"
-                                          min="0"
-                                          max="10"
-                                          step="0.1"
-                                          disabled={Boolean(rec.notStudied)}
-                                          value={rec[sem.key] === '' ? '' : rec[sem.key]}
-                                          onChange={(e) => {
-                                            const val =
-                                              e.target.value === ''
+                                    {SEMESTER_LABELS.map((sem) => {
+                                      const fieldKey = `gb:${subj.key}:${sem.key}`;
+                                      const rawDisplay =
+                                        gradebookDrafts[fieldKey] !== undefined
+                                          ? gradebookDrafts[fieldKey]
+                                          : (rec[sem.key] === '' || rec[sem.key] === undefined ? '' : String(rec[sem.key]));
+                                      const hasFieldError = Boolean(scoreValidationErrors[fieldKey]);
+                                      return (
+                                        <td key={sem.key} className="py-1.5 px-1.5 text-center">
+                                          <input
+                                            type="text"
+                                            inputMode="decimal"
+                                            disabled={Boolean(rec.notStudied)}
+                                            value={rawDisplay}
+                                            title={scoreValidationErrors[fieldKey] || undefined}
+                                            onChange={(e) => {
+                                              const rawVal = e.target.value;
+                                              setGradebookDrafts((prev) => ({ ...prev, [fieldKey]: rawVal }));
+                                              const check = validateScoreInput(rawVal, 0, 10, `${subj.label} (${sem.shortLabel})`);
+                                              setScoreValidationErrors((prev) => {
+                                                const next = { ...prev };
+                                                if (check.error) next[fieldKey] = check.error;
+                                                else delete next[fieldKey];
+                                                return next;
+                                              });
+                                              const nextNumeric: number | '' = check.isEmpty
                                                 ? ''
-                                                : Math.min(10, Math.max(0, parseFloat(e.target.value)));
-                                            setSemesterGradebook((prev) => ({
-                                              ...prev,
-                                              [subj.key]: {
-                                                ...(prev[subj.key] || rec),
-                                                [sem.key]: val
+                                                : (check.isValid && check.value !== null ? roundScore2(check.value) : '');
+                                              setSemesterGradebook((prev) => ({
+                                                ...prev,
+                                                [subj.key]: {
+                                                  ...(prev[subj.key] || rec),
+                                                  [sem.key]: nextNumeric
+                                                }
+                                              }));
+                                              setPanoramaReport(null);
+                                              setHasAnalyzedMajor(false);
+                                            }}
+                                            onBlur={() => {
+                                              if (!scoreValidationErrors[fieldKey]) {
+                                                setGradebookDrafts((prev) => {
+                                                  const next = { ...prev };
+                                                  delete next[fieldKey];
+                                                  return next;
+                                                });
                                               }
-                                            }));
-                                            setPanoramaReport(null);
-                                            setHasAnalyzedMajor(false);
-                                          }}
-                                          placeholder="--"
-                                          className="w-14 h-8 rounded border border-slate-700 bg-[#0A0D14] text-center font-mono text-xs text-white focus:outline-none focus:border-blue-500 disabled:opacity-40"
-                                        />
-                                      </td>
-                                    ))}
+                                            }}
+                                            placeholder="--"
+                                            className={`w-14 h-8 rounded border bg-[#0A0D14] text-center font-mono text-xs text-white focus:outline-none disabled:opacity-40 ${
+                                              hasFieldError
+                                                ? 'border-rose-500 ring-1 ring-rose-500/60'
+                                                : 'border-slate-700 focus:border-blue-500'
+                                            }`}
+                                          />
+                                        </td>
+                                      );
+                                    })}
                                     <td className="py-2 px-2.5 text-center font-mono font-bold text-cyan-300">
                                       {summaryRow?.avg6Semesters ?? '--'}
                                     </td>
@@ -3268,26 +3452,57 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         <span>Điểm {CULTURAL_SUBJECTS_META.length} môn học văn hóa</span>
                       </h4>
                       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        {CULTURAL_SUBJECTS_META.map((subject) => (
-                          <label key={subject.key} className="space-y-1 text-sm font-medium text-white block bg-[#141923] p-3 rounded-xl border border-slate-800">
-                            <span className="text-slate-300 block">{subject.label}</span>
-                            <input
-                              type="number"
-                              min="0"
-                              max="10"
-                              step="0.1"
-                              value={scores[subject.key] === '' ? '' : scores[subject.key]}
-                              onChange={(e) => {
-                                const value = e.target.value === '' ? '' : Math.min(10, Math.max(0, parseFloat(e.target.value)));
-                                setScores((previous) => ({ ...previous, [subject.key]: value }));
-                                setPanoramaReport(null);
-                                setHasAnalyzedMajor(false);
-                              }}
-                              placeholder="0 - 10"
-                              className="min-h-10 w-full rounded-lg border border-slate-700 bg-[#0A0D14] px-3 text-base text-white focus:outline-none focus:border-blue-500 font-mono"
-                            />
-                          </label>
-                        ))}
+                        {CULTURAL_SUBJECTS_META.map((subject) => {
+                          const fieldKey = `single:${subject.key}`;
+                          const rawDisplay =
+                            singleScoreDrafts[fieldKey] !== undefined
+                              ? singleScoreDrafts[fieldKey]
+                              : (scores[subject.key] === '' || scores[subject.key] === undefined ? '' : String(scores[subject.key]));
+                          const errMsg = scoreValidationErrors[fieldKey];
+                          return (
+                            <label key={subject.key} className="space-y-1 text-sm font-medium text-white block bg-[#141923] p-3 rounded-xl border border-slate-800">
+                              <span className="text-slate-300 block">{subject.label}</span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={rawDisplay}
+                                onChange={(e) => {
+                                  const rawVal = e.target.value;
+                                  setSingleScoreDrafts((prev) => ({ ...prev, [fieldKey]: rawVal }));
+                                  const check = validateScoreInput(rawVal, 0, 10, subject.label);
+                                  setScoreValidationErrors((prev) => {
+                                    const next = { ...prev };
+                                    if (check.error) next[fieldKey] = check.error;
+                                    else delete next[fieldKey];
+                                    return next;
+                                  });
+                                  const nextVal: number | '' = check.isEmpty
+                                    ? ''
+                                    : (check.isValid && check.value !== null ? roundScore2(check.value) : '');
+                                  setScores((previous) => ({ ...previous, [subject.key]: nextVal }));
+                                  setPanoramaReport(null);
+                                  setHasAnalyzedMajor(false);
+                                }}
+                                onBlur={() => {
+                                  if (!errMsg) {
+                                    setSingleScoreDrafts((prev) => {
+                                      const next = { ...prev };
+                                      delete next[fieldKey];
+                                      return next;
+                                    });
+                                  }
+                                }}
+                                placeholder="0 - 10 (vd: 8,75)"
+                                className={`min-h-10 w-full rounded-lg border bg-[#0A0D14] px-3 text-base text-white focus:outline-none font-mono ${
+                                  errMsg ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-slate-700 focus:border-blue-500'
+                                }`}
+                              />
+                              {errMsg && (
+                                <span className="block text-[11px] text-rose-400 font-medium leading-tight">{errMsg}</span>
+                              )}
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
                     )}
@@ -3298,28 +3513,73 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         <span>Điểm môn năng khiếu (Vẽ, Nhạc, Thể thao, Sân khấu...)</span>
                       </h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {APTITUDE_SUBJECTS_METADATA.map((subject) => (
-                          <label key={subject.key} className="space-y-1 text-sm font-medium text-white block bg-[#141923] p-3 rounded-xl border border-slate-800">
-                            <span className="text-slate-300 block">{subject.label}</span>
-                            <input
-                              type="number"
-                              min="0"
-                              max="10"
-                              step="0.1"
-                              value={aptitudeScores[subject.key] === '' ? '' : aptitudeScores[subject.key]}
-                              onChange={(e) => {
-                                const value = e.target.value === '' ? '' : Math.min(10, Math.max(0, parseFloat(e.target.value)));
-                                setAptitudeScores((previous) => ({ ...previous, [subject.key]: value }));
-                                setHasAnalyzedMajor(false);
-                              }}
-                              placeholder="0 - 10"
-                              className="min-h-10 w-full rounded-lg border border-slate-700 bg-[#0A0D14] px-3 text-base text-white focus:outline-none focus:border-blue-500 font-mono"
-                            />
-                          </label>
-                        ))}
+                        {APTITUDE_SUBJECTS_METADATA.map((subject) => {
+                          const fieldKey = `apt:${subject.key}`;
+                          const rawDisplay =
+                            aptitudeScoreDrafts[fieldKey] !== undefined
+                              ? aptitudeScoreDrafts[fieldKey]
+                              : (aptitudeScores[subject.key] === '' || aptitudeScores[subject.key] === undefined ? '' : String(aptitudeScores[subject.key]));
+                          const errMsg = scoreValidationErrors[fieldKey];
+                          return (
+                            <label key={subject.key} className="space-y-1 text-sm font-medium text-white block bg-[#141923] p-3 rounded-xl border border-slate-800">
+                              <span className="text-slate-300 block">{subject.label}</span>
+                              <input
+                                type="text"
+                                inputMode="decimal"
+                                value={rawDisplay}
+                                onChange={(e) => {
+                                  const rawVal = e.target.value;
+                                  setAptitudeScoreDrafts((prev) => ({ ...prev, [fieldKey]: rawVal }));
+                                  const check = validateScoreInput(rawVal, 0, 10, subject.label);
+                                  setScoreValidationErrors((prev) => {
+                                    const next = { ...prev };
+                                    if (check.error) next[fieldKey] = check.error;
+                                    else delete next[fieldKey];
+                                    return next;
+                                  });
+                                  const nextVal: number | '' = check.isEmpty
+                                    ? ''
+                                    : (check.isValid && check.value !== null ? roundScore2(check.value) : '');
+                                  setAptitudeScores((previous) => ({ ...previous, [subject.key]: nextVal }));
+                                  setHasAnalyzedMajor(false);
+                                }}
+                                onBlur={() => {
+                                  if (!errMsg) {
+                                    setAptitudeScoreDrafts((prev) => {
+                                      const next = { ...prev };
+                                      delete next[fieldKey];
+                                      return next;
+                                    });
+                                  }
+                                }}
+                                placeholder="0 - 10 (vd: 8,5)"
+                                className={`min-h-10 w-full rounded-lg border bg-[#0A0D14] px-3 text-base text-white focus:outline-none font-mono ${
+                                  errMsg ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-slate-700 focus:border-blue-500'
+                                }`}
+                              />
+                              {errMsg && (
+                                <span className="block text-[11px] text-rose-400 font-medium leading-tight">{errMsg}</span>
+                              )}
+                            </label>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
+
+                  {Object.keys(scoreValidationErrors).some((k) => k !== 'expectedScore') && (
+                    <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 space-y-1">
+                      <div className="font-bold">⚠️ Có ô điểm vượt biên [0 – 10] hoặc sai định dạng — vui lòng sửa trước khi tính tổ hợp &amp; chẩn đoán:</div>
+                      <ul className="list-disc pl-5 space-y-0.5">
+                        {Object.entries(scoreValidationErrors)
+                          .filter(([k]) => k !== 'expectedScore')
+                          .slice(0, 4)
+                          .map(([k, msg]) => (
+                            <li key={k}>{msg}</li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
 
                   {/* Nút điều hướng */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
@@ -3335,11 +3595,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     </button>
                     <button
                       type="button"
+                      disabled={Object.keys(scoreValidationErrors).some((k) => k !== 'expectedScore')}
                       onClick={() => {
+                        if (Object.keys(scoreValidationErrors).some((k) => k !== 'expectedScore')) return;
                         sfx.playUiClick();
                         setStep1Node('diagnose-card');
                       }}
-                      className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
+                      className="px-6 py-2.5 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 disabled:opacity-45 disabled:cursor-not-allowed text-white shadow-lg shadow-blue-900/30 cursor-pointer transition-all flex items-center gap-2"
                     >
                       <span>Hoàn tất: Tới Lá Bài Chẩn Đoán →</span>
                     </button>
@@ -3381,18 +3643,59 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               </div>
 
               {/* Expected Score Input */}
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-mono text-slate-300 font-bold">Mức điểm dự kiến:</span>
-                <input
-                  type="number"
-                  min="10"
-                  max="30"
-                  step="0.25"
-                  value={expectedScoreInput}
-                  onChange={(e) => { setExpectedScoreInput(e.target.value); setSelectedSchoolCode(null); }}
-                  placeholder="Ví dụ: 25.5"
-                  className="w-28 bg-[#141923] border border-slate-700 rounded-lg px-2.5 py-1 text-sm text-blue-300 font-mono font-bold focus:outline-none focus:border-blue-500"
-                />
+              <div className="flex flex-col items-end gap-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-mono text-slate-300 font-bold">Mức điểm dự kiến:</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={expectedScoreInput}
+                    onChange={(e) => {
+                      const rawVal = e.target.value;
+                      setExpectedScoreInput(rawVal);
+                      setSelectedSchoolCode(null);
+                      const check = validateScoreInput(rawVal, 0, 30, 'Mức điểm dự kiến');
+                      setScoreValidationErrors((prev) => {
+                        const next = { ...prev };
+                        if (check.error) next.expectedScore = check.error;
+                        else delete next.expectedScore;
+                        return next;
+                      });
+                    }}
+                    onBlur={() => {
+                      const check = validateScoreInput(expectedScoreInput, 0, 30, 'Mức điểm dự kiến');
+                      if (!check.isEmpty && check.isValid && check.value !== null) {
+                        setExpectedScoreInput(String(roundScore2(check.value)));
+                      }
+                    }}
+                    placeholder="0 - 30 (vd: 25,5)"
+                    className={`w-36 bg-[#141923] border rounded-lg px-2.5 py-1 text-sm text-blue-300 font-mono font-bold focus:outline-none ${
+                      scoreValidationErrors.expectedScore
+                        ? 'border-rose-500 ring-1 ring-rose-500/60'
+                        : 'border-slate-700 focus:border-blue-500'
+                    }`}
+                  />
+                  {expectedScoreInput !== '' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExpectedScoreInput('');
+                        setSelectedSchoolCode(null);
+                        setScoreValidationErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.expectedScore;
+                          return next;
+                        });
+                      }}
+                      className="px-2 py-1 rounded border border-rose-500/40 bg-rose-950/50 text-xs font-bold text-rose-200 hover:bg-rose-900/70 cursor-pointer"
+                    >
+                      Xóa điểm
+                    </button>
+                  )}
+                </div>
+                {scoreValidationErrors.expectedScore && (
+                  <span className="text-xs text-rose-400 font-medium">{scoreValidationErrors.expectedScore}</span>
+                )}
               </div>
             </div>
 

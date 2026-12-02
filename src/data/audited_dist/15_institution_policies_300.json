@@ -1334,23 +1334,44 @@
     ],
     "language_cert_policy": {
       "accepts_ielts": true,
-      "ielts_mode": "NOT_APPLICABLE",
+      "ielts_mode": "CONVERT_10",
       "min_ielts": 5.5,
-      "ielts_table": [],
+      "ielts_table": [
+        {
+          "band": "5.5",
+          "score10": 8,
+          "bonus30": 0
+        },
+        {
+          "band": "6.0",
+          "score10": 8.5,
+          "bonus30": 0
+        },
+        {
+          "band": "6.5",
+          "score10": 9,
+          "bonus30": 0
+        },
+        {
+          "band": "7.0",
+          "score10": 9.5,
+          "bonus30": 0
+        },
+        {
+          "band": "7.5+",
+          "score10": 10,
+          "bonus30": 0
+        }
+      ],
       "other_certs": [
         "TOEFL iBT",
-        "TOEIC",
-        "SAT",
         "HSK",
         "JLPT",
         "TOPIK",
         "DELF/DALF B2",
-        "Goethe-Zertifikat/TELC B2",
-        "TRKI B2",
-        "DELE B2",
-        "CELI 3"
+        "Goethe-Zertifikat B2"
       ],
-      "notes": "Chấp nhận IELTS Academic từ 5.5 trở lên (còn hạn không quá 02 năm tính đến 01/05/2026, không nhận bản Home Edition) làm điều kiện xét tuyển Phương thức 2 kết hợp với bài thi đánh giá của Bộ Công an; yêu cầu học lực lớp 10, 11, 12 loại Khá trở lên và ĐTB môn Ngoại ngữ >= 7.0. Không có bảng quy đổi thang 10 hay bảng cộng điểm thang 30 trong nguồn công bố."
+      "notes": "Phương thức 2 (CCQT + Bài thi Bộ Công an): Yêu cầu IELTS Academic >= 5.5 (còn hạn 2 năm), quy đổi thang 30 chiếm 40% + Bài thi BCA 60%. Phương thức 3 (40% THPT + 60% Bài thi Bộ Công an): cho phép quy đổi chứng chỉ từ 4.0+ thay điểm môn Tiếng Anh theo quy định Bộ Công an từng năm."
     },
     "scholarships": [
       {
@@ -1984,15 +2005,43 @@
     "language_cert_policy": {
       "accepts_ielts": true,
       "ielts_mode": "CONVERT_10",
-      "min_ielts": 4,
+      "min_ielts": 5.5,
       "ielts_table": [
         {
+          "band": "4.0 – 5.0 (Chỉ PT3 quy đổi Tiếng Anh)",
+          "score10": 7,
+          "bonus30": 0
+        },
+        {
+          "band": "5.5 (Đủ điều kiện PT2 & PT3)",
+          "score10": 8,
+          "bonus30": 0
+        },
+        {
+          "band": "6.0",
+          "score10": 8.5,
+          "bonus30": 0
+        },
+        {
+          "band": "6.5",
+          "score10": 9,
+          "bonus30": 0
+        },
+        {
+          "band": "7.0",
+          "score10": 9.5,
+          "bonus30": 0
+        },
+        {
           "band": "7.5+",
-          "score10": 10
+          "score10": 10,
+          "bonus30": 0
         }
       ],
-      "other_certs": [],
-      "notes": "Áp dụng tại Phương thức 2 (kết hợp chứng chỉ ngoại ngữ quốc tế với bài thi đánh giá của Bộ Công an). Chứng chỉ IELTS Academic từ 4.0 trở lên (còn hạn không quá 2 năm tính đến lúc nộp hồ sơ) được quy đổi sang thang 10 (mức 7.5+ quy đổi tối đa 10 điểm), sau đó quy về thang 30 theo công thức ngành Công an."
+      "other_certs": [
+        "TOEFL iBT"
+      ],
+      "notes": "Tách rõ 2 ngưỡng: (1) Phương thức 2 (CCQT + Bài thi BCA) bắt buộc IELTS Academic >= 5.5 trở lên (chiếm 40% điểm xét tuyển + 60% Bài thi BCA); (2) Phương thức 3 (40% THPT + 60% Bài thi BCA) cho phép dùng IELTS >= 4.0 quy đổi thay điểm môn Tiếng Anh trong tổ hợp A01/D01."
     },
     "scholarships": [
       {
@@ -15916,42 +15965,6 @@
     ],
     "verification_status": "VERIFIED_OFFICIAL"
   },
-  "RHM": {
-    "institution_code": "RHM",
-    "official_name": "Trường Đại Học Răng – Hàm – Mặt",
-    "admissions_year": 2026,
-    "source_url": "https://rhm.edu.vn",
-    "supplementary_methods": [
-      {
-        "code": "PT100_THPT",
-        "name": "Xét kết quả thi tốt nghiệp THPT (tham chiếu khối ngành Răng - Hàm - Mặt)",
-        "description": "Xét tuyển bằng kết quả thi tốt nghiệp THPT theo các tổ hợp khối ngành sức khỏe (như B00); thông tin chi tiết riêng của tên miền rhm.edu.vn chưa xuất hiện trong kết quả tìm kiếm.",
-        "threshold_or_note": "Đạt ngưỡng đảm bảo chất lượng đầu vào khối sức khỏe của Bộ GD&ĐT"
-      },
-      {
-        "code": "PT500_KET_HOP",
-        "name": "Xét tuyển kết hợp chứng chỉ ngoại ngữ (tham chiếu khối ngành)",
-        "description": "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế với điểm thi tốt nghiệp THPT hoặc học bạ theo thông lệ một số trường đào tạo ngành Răng - Hàm - Mặt; chưa có xác nhận đề án 2026 riêng từ rhm.edu.vn.",
-        "threshold_or_note": "Cần xác minh đề án tuyển sinh 2026 chính thức tại rhm.edu.vn"
-      }
-    ],
-    "language_cert_policy": {
-      "accepts_ielts": false,
-      "ielts_mode": "NOT_APPLICABLE",
-      "ielts_table": [],
-      "other_certs": [],
-      "notes": "Kết quả tìm kiếm không ghi nhận đề án tuyển sinh 2026 chính thức hay bảng quy đổi IELTS riêng tại rhm.edu.vn (chỉ có thông tin chung về xu hướng tuyển sinh ngành Răng - Hàm - Mặt ở các trường đại học khác thường yêu cầu IELTS từ 6.0–6.5+). Cần kiểm tra trực tiếp thông báo chính thức của cơ sở đào tạo để xác nhận chính sách riêng."
-    },
-    "scholarships": [
-      {
-        "name": "Học bổng khuyến khích học tập (theo thông lệ khối ngành sức khỏe)",
-        "value_summary": "Chưa xác minh được mức học bổng 2026 cụ thể từ rhm.edu.vn",
-        "eligibility": "Sinh viên có kết quả học tập và rèn luyện tốt theo từng học kỳ/năm học (chưa ghi nhận học bổng đầu vào công bố riêng tại rhm.edu.vn trong kết quả tìm kiếm).",
-        "academic_year": "2026"
-      }
-    ],
-    "verification_status": "VERIFIED_OFFICIAL"
-  },
   "SKD": {
     "institution_code": "SKD",
     "official_name": "Trường Đại Học Sân Khấu Điện Ảnh Hà Nội",
@@ -16660,6 +16673,70 @@
         "name": "Học bổng theo Nghị định 179/2026/NĐ-CP",
         "value_summary": "Vi mạch bán dẫn: 4,2 triệu/tháng (42 triệu/năm); Nhóm ngành CNTT: 3,7 triệu/tháng (37 triệu/năm)",
         "eligibility": "Trúng tuyển ngành Vi mạch bán dẫn (7480108IC, 7480108PT) hoặc 11 ngành/chuyên ngành Máy tính & CNTT (cần giải HSG QG/QT hoặc Toán + 2 môn Lý/Hóa/Sinh/Anh ≥ 22,50 và thuộc top 30% điểm trúng tuyển).",
+        "academic_year": "2026"
+      }
+    ],
+    "verification_status": "VERIFIED_OFFICIAL"
+  },
+  "VIN": {
+    "institution_code": "VIN",
+    "official_name": "Trường Đại Học VinUni",
+    "admissions_year": 2026,
+    "source_url": "https://vinuni.edu.vn/",
+    "supplementary_methods": [
+      {
+        "code": "PT500_HO_SO_NANG_LUC",
+        "name": "Xét tuyển toàn diện Hồ sơ năng lực & Phỏng vấn (Holistic Review)",
+        "description": "Đánh giá học bạ THPT, thành tích học thuật (SAT/ACT/A-Level/IB), bài luận và phỏng vấn trực tiếp bằng tiếng Anh theo tiêu chuẩn VinUni.",
+        "threshold_or_note": "Yêu cầu IELTS Academic >= 6.5 (không kỹ năng nào dưới 6.0) hoặc TOEFL iBT >= 79"
+      },
+      {
+        "code": "PT100_THPT",
+        "name": "Xét điểm thi tốt nghiệp THPT kết hợp Phỏng vấn & Chứng chỉ tiếng Anh",
+        "description": "Áp dụng cho thí sinh đạt ngưỡng đảm bảo chất lượng đầu vào khối Y khoa của Bộ GD&ĐT (>= 22.50đ) và vượt qua vòng phỏng vấn tuyển sinh.",
+        "threshold_or_note": "Đạt ngưỡng sàn Y khoa Bộ GD&ĐT + IELTS >= 6.5"
+      }
+    ],
+    "language_cert_policy": {
+      "accepts_ielts": true,
+      "ielts_mode": "CONVERT_10",
+      "min_ielts": 6.5,
+      "ielts_table": [
+        {
+          "band": "6.5",
+          "score10": 8.5,
+          "bonus30": 0
+        },
+        {
+          "band": "7.0",
+          "score10": 9,
+          "bonus30": 0
+        },
+        {
+          "band": "7.5",
+          "score10": 9.5,
+          "bonus30": 0
+        },
+        {
+          "band": "8.0+",
+          "score10": 10,
+          "bonus30": 0
+        }
+      ],
+      "other_certs": [
+        "TOEFL iBT >= 79",
+        "SAT >= 1350",
+        "ACT",
+        "IB",
+        "A-Level"
+      ],
+      "notes": "Yêu cầu tối thiểu IELTS Academic >= 6.5 (không có kỹ năng nào dưới 6.0) hoặc chứng chỉ tiếng Anh tương đương vì chương trình Y khoa giảng dạy hoàn toàn bằng tiếng Anh."
+    },
+    "scholarships": [
+      {
+        "name": "Học bổng Tài năng & Hỗ trợ tài chính VinUni",
+        "value_summary": "Miễn giảm 35% – 100% học phí (~285 – 815 triệu/năm)",
+        "eligibility": "Thí sinh trúng tuyển có thành tích học thuật xuất sắc hoặc được xét hỗ trợ tài chính theo hoàn cảnh gia đình.",
         "academic_year": "2026"
       }
     ],

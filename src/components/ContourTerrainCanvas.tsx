@@ -138,6 +138,14 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       lenis.on('scroll', handleLenisScroll);
     }
 
+    const themeObserver = new MutationObserver(() => {
+      markActive();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
     // 28 contour levels on desktop, 12 on mobile for battery & frame stability
     const desktopLevels = 28;
     const mobileLevels = 12;
@@ -475,16 +483,9 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         }
         ctx.stroke();
 
-        // 7x7 square coordinate marker & minimal floating coordinate readout
+        // 7x7 square coordinate marker (right-edge watermark hidden to prevent clipping)
         ctx.fillStyle = isLightTheme ? '#8C5220' : '#818CF8';
         ctx.fillRect(curX - 3.5, curY - 3.5, 7, 7);
-
-        const xStr = String(Math.max(0, Math.round(curX))).padStart(4, '0');
-        const yStr = String(Math.max(0, Math.round(curY))).padStart(4, '0');
-        ctx.font = '10px "Space Mono", ui-monospace, monospace';
-        ctx.fillStyle = isLightTheme ? 'rgba(62, 47, 35, 0.78)' : 'rgba(228, 228, 231, 0.88)';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillText(`X ${xStr} · Y ${yStr}`, curX + 10, curY + 14);
       }
 
       if (!prefersReducedMotion) {
@@ -495,6 +496,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     render();
 
     return () => {
+      themeObserver.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);

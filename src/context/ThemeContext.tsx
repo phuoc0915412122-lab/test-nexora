@@ -46,6 +46,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const applyTheme = (mode: ThemeMode) => {
     const root = document.documentElement;
+    root.classList.add('theme-switching');
     if (mode === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -55,6 +56,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
     }
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
     try {
       localStorage.setItem('nexora_theme_mode', mode);
     } catch {}

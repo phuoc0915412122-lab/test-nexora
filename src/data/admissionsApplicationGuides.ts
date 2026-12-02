@@ -11,6 +11,7 @@ export const POLICE_INSTITUTION_CODES = new Set([
   'HCN',
   'PCH',
   'PCS',
+  'AIS',
 ]);
 
 export interface PoliceScreeningRound {
@@ -161,7 +162,7 @@ export const POLICE_MAJOR_SCREENING_GUIDES: PoliceMajorScreeningGuide[] = [
     id: 'PCCC_CNCH',
     majorGroupTitle: 'Phòng cháy chữa cháy & Cứu nạn, cứu hộ (PCCC & CNCH)',
     schoolCodes: ['PCH', 'PCS'],
-    schoolNames: ['Trường Đại học PCCC — Cơ sở Phía Bắc (Hà Nội)', 'Trường Đại học PCCC — Cơ sở Phía Nam (TP.HCM)'],
+    schoolNames: ['Trường Đại học PCCC — Cơ sở Phía Bắc (Hà Nội)', 'Trường Đại học PCCC — Cơ sở Phía Nam (Đồng Nai)'],
     examCombinations: ['A00', 'A01', 'D01', 'D07'],
     bcaExamCodes: 'CA1 (Vật lý), CA2 (Hóa học)',
     majorSpecificNote:
@@ -206,8 +207,8 @@ export const POLICE_MAJOR_SCREENING_GUIDES: PoliceMajorScreeningGuide[] = [
   {
     id: 'NGON_NGU_CAND',
     majorGroupTitle: 'Ngôn ngữ Anh / Ngôn ngữ Trung Quốc (CAND)',
-    schoolCodes: ['ANH'],
-    schoolNames: ['Học viện An ninh nhân dân / Học viện Quốc tế (Bộ Công an)'],
+    schoolCodes: ['ANH', 'AIS'],
+    schoolNames: ['Học viện An ninh nhân dân', 'Học viện Quốc tế (Bộ Công an · Mã B06 / AIS)'],
     examCombinations: ['A01', 'D01', 'D04'],
     bcaExamCodes: 'CA1 (Vật lý), CA2 (Hóa học), CA3 (Sinh học), CA4 (Địa lý)',
     majorSpecificNote:

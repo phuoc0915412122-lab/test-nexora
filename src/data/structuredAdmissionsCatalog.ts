@@ -313,6 +313,7 @@ export interface GradebookAnalysisSummary {
   avg6SemComboScore: number;
   estimatedExamRange: [number, number];
   estimatedExamMidpoint: number;
+  isEstimatedFromLowerGrades: boolean;
   strongestSubjects: string[];
   seniorGrowthNote: string;
   weakestMandatoryNote: string;
@@ -399,6 +400,7 @@ export function analyzeSemesterGradebook(
   const rows: GradebookAnalysisSummary['subjectRows'] = [];
   const grade12Map: Record<string, number> = {};
   const avg6Map: Record<string, number> = {};
+  const hasGrade12Map: Record<string, boolean> = {};
 
   for (const meta of CULTURAL_SUBJECTS_META) {
     const rec = gradebook[meta.key];
@@ -433,7 +435,7 @@ export function analyzeSemesterGradebook(
 
     // Fallback to single score input if 6-semester cells were not filled
     const fallbackSingle = singleScoresFallback[meta.key];
-    if (!notStudied && validAll.length === 0 && typeof fallbackSingle === 'number' && Number.isFinite(fallbackSingle) && fallbackSingle > 0) {
+    if (!notStudied && validAll.length === 0 && typeof fallbackSingle === 'number' && Number.isFinite(fallbackSingle) && fallbackSingle >= 0) {
       validAll.push(fallbackSingle);
       valid12.push(fallbackSingle);
       semesters.hk1_12 = fallbackSingle;
@@ -444,6 +446,7 @@ export function analyzeSemesterGradebook(
     const avg12 = valid12.length > 0 ? Number((valid12.reduce((a, b) => a + b, 0) / valid12.length).toFixed(2)) : avg6;
     const avg10_11 = valid10_11.length > 0 ? valid10_11.reduce((a, b) => a + b, 0) / valid10_11.length : null;
 
+    hasGrade12Map[meta.key] = valid12.length > 0;
     if (avg12 !== null) grade12Map[meta.key] = avg12;
     if (avg6 !== null) avg6Map[meta.key] = avg6;
 
@@ -469,16 +472,29 @@ export function analyzeSemesterGradebook(
     });
   }
 
-  // Determine optimal combo formed by Math + Literature + 2 Electives
+  // Strictly constrain optimal combo suggestions to Math + Literature + declared 2 Electives
   const graduationPool = new Set(['math', 'literature', electiveSubjects[0], electiveSubjects[1]].filter(Boolean));
-  const candidateCombos = ELECTIVE_COMBO_MAPPING.filter(c =>
-    c.subjects.every(s => graduationPool.has(s) && typeof grade12Map[s] === 'number')
+  const poolCombos = ELECTIVE_COMBO_MAPPING.filter(c =>
+    c.subjects.every(s => graduationPool.has(s))
+  );
+  const candidateCombos = poolCombos.filter(c =>
+    c.subjects.every(s => typeof grade12Map[s] === 'number')
   );
 
-  // If math + 2 electives forms a combo (like A01 = math + physics + english), prioritize it first when its score is highest
-  let chosenCombo = candidateCombos[0] || ELECTIVE_COMBO_MAPPING[0];
+  // Fallback combo purely within declared electives if poolCombos had no pre-mapped triple (never jump to undeclared subjects)
+  const fallbackDeclaredCombo = poolCombos[0] || (
+    electiveSubjects[0] && electiveSubjects[1]
+      ? {
+          code: 'TO_HOP_TU_CHON',
+          name: `Toán – ${CULTURAL_SUBJECTS_META.find(m => m.key === electiveSubjects[0])?.label || electiveSubjects[0]} – ${CULTURAL_SUBJECTS_META.find(m => m.key === electiveSubjects[1])?.label || electiveSubjects[1]}`,
+          subjects: ['math', electiveSubjects[0], electiveSubjects[1]] as [string, string, string]
+        }
+      : { code: 'D01', name: 'Toán – Ngữ văn – Tiếng Anh', subjects: ['math', 'literature', 'english'] as [string, string, string] }
+  );
+
+  let chosenCombo = candidateCombos[0] || fallbackDeclaredCombo;
   let best12Score = -1;
-  for (const combo of (candidateCombos.length > 0 ? candidateCombos : ELECTIVE_COMBO_MAPPING)) {
+  for (const combo of (candidateCombos.length > 0 ? candidateCombos : poolCombos)) {
     const [s1, s2, s3] = combo.subjects;
     if (typeof grade12Map[s1] === 'number' && typeof grade12Map[s2] === 'number' && typeof grade12Map[s3] === 'number') {
       const sum12 = Number((grade12Map[s1] + grade12Map[s2] + grade12Map[s3]).toFixed(2));
@@ -491,12 +507,17 @@ export function analyzeSemesterGradebook(
 
   const [c1, c2, c3] = chosenCombo.subjects;
   const hasFullComboScores =
-    best12Score > 0 ||
+    best12Score >= 0 ||
     (typeof grade12Map[c1] === 'number' &&
       typeof grade12Map[c2] === 'number' &&
       typeof grade12Map[c3] === 'number');
 
-  const grade12ComboScore = best12Score > 0
+  const isEstimatedFromLowerGrades = Boolean(
+    hasFullComboScores &&
+    (!hasGrade12Map[c1] || !hasGrade12Map[c2] || !hasGrade12Map[c3])
+  );
+
+  const grade12ComboScore = best12Score >= 0
     ? best12Score
     : hasFullComboScores
       ? Number((grade12Map[c1] + grade12Map[c2] + grade12Map[c3]).toFixed(2))
@@ -541,6 +562,7 @@ export function analyzeSemesterGradebook(
     avg6SemComboScore,
     estimatedExamRange: [estLow, estHigh],
     estimatedExamMidpoint: estMid,
+    isEstimatedFromLowerGrades,
     strongestSubjects,
     seniorGrowthNote,
     weakestMandatoryNote

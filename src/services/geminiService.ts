@@ -13,7 +13,7 @@ import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessm
 import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
-import { getRegionFromProvinceCity } from './unifiedSearchEngine';
+import { getRegionFromProvinceCity, type VietnamRegion } from './unifiedSearchEngine';
 import {
   MBTI_PROFILES_CATALOG,
   CURATED_UNIVERSITY_PROGRAMS_2026,
@@ -2562,7 +2562,7 @@ export interface GeneratedUniversityRecommendation {
   code: string;
   name: string;
   city: string;
-  region: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+  region: VietnamRegion;
   tier: 'Mơ ước' | 'Vừa sức' | 'An toàn';
   benchmark: number;
   margin: number | null;
@@ -2736,7 +2736,7 @@ export async function requestGeminiUniversityRecommendations(params: {
     code: string;
     name: string;
     city: string;
-    region: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+    region: VietnamRegion;
     benchmark: number;
     estimatedTuitionMln: number;
     fitReason: string;
@@ -4105,7 +4105,7 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         if (!expectedSectors.includes(inst.primary_sector)) return false;
         if (filtered.some((f) => f.code === inst.institution_code)) return false;
         const r = getRegionFromProvinceCity(inst.verified_province_city);
-        return activeRegs.length === 0 || activeRegs.includes(r);
+        return activeRegs.length === 0 || (r !== 'UNKNOWN' && activeRegs.includes(r));
       })
       .slice(0, 4)
       .map((inst): CandidateSchoolSeed => {

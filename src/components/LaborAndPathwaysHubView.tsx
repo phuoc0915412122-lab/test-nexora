@@ -214,7 +214,7 @@ export const LaborAndPathwaysHubView: React.FC<LaborAndPathwaysHubViewProps> = (
                         key={c}
                         type="button"
                         onClick={() => onSelectCombo(c)}
-                        className="px-2.5 py-1 rounded-lg bg-[#181B25] hover:bg-[#C6F135] hover:text-black border border-slate-700 text-xs font-mono font-bold text-[#C6F135] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-[#162033] hover:bg-blue-600 border border-blue-500/35 text-xs font-mono font-bold text-blue-200 hover:text-white transition-colors cursor-pointer"
                       >
                         {c}
                       </button>

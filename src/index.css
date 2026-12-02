@@ -710,7 +710,20 @@ html.light [class*="bg-violet-950"] {
   border-color: #CBC0E6 !important;
 }
 
-html.light [class*="bg-[#C6F135]"] {
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+  animation: none !important;
+}
+
+html.light [class*="bg-sky-950"],
+html.light [class*="bg-sky-900"] {
+  background-color: #EBF4FA !important;
+  color: #0C4A6E !important;
+  border-color: #9BC4DF !important;
+}
+
+html.light [class*="bg-[#C6F135]"]:not([class*="hover:bg-[#C6F135]"]) {
   background-color: #8C5220 !important;
   color: #FFFFFF !important;
   border-color: #6F3F16 !important;
@@ -751,7 +764,10 @@ html.light [class*="text-[#60A5FA]"] {
 
 html.light [class*="text-cyan-200"],
 html.light [class*="text-cyan-300"],
-html.light [class*="text-cyan-400"] {
+html.light [class*="text-cyan-400"],
+html.light [class*="text-sky-200"],
+html.light [class*="text-sky-300"],
+html.light [class*="text-sky-400"] {
   color: #0E666B !important;
 }
 

@@ -95,7 +95,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ quốc tế và ngoại ngữ"
     ],
     "cutoff_2026_summary": "23-29,7",
-    "cutoff_2025_summary": "24-28,5"
+    "cutoff_2025_summary": "24-28,5",
+    "extraProvinces": [
+      "Quảng Ninh"
+    ]
   },
   {
     "institution_code": "QSB",
@@ -119,7 +122,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "official_name": "Trường Đại Học Y Hà Nội",
     "institution_status": "ACTIVE_INDEPENDENT",
     "verified_province_city": "Hà Nội",
-    "detailed_address_and_history": "Số 1 Tôn Thất Tùng, Đống Đa, Hà Nội (và Phân hiệu Thanh Hóa)",
+    "detailed_address_and_history": "Số 1 Tôn Thất Tùng, Đống Đa, Hà Nội (và Phân hiệu tại Đường Quang Trung, TP. Thanh Hóa)",
     "primary_sector": "Y_DUOC_SUC_KHOE",
     "official_scheme_or_cutoff_url": "https://tuyensinh.hmu.edu.vn/",
     "verification_status": "VERIFIED_OFFICIAL",
@@ -130,7 +133,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi ĐGNL ĐHSP Hà Nội"
     ],
     "cutoff_2026_summary": "17,75-28,5",
-    "cutoff_2025_summary": "17-28,7"
+    "cutoff_2025_summary": "17-28,7",
+    "extraProvinces": [
+      "Thanh Hóa"
+    ]
   },
   {
     "institution_code": "BVH",
@@ -166,7 +172,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả kỳ thi Đánh giá năng lực SPT (PT3)"
     ],
     "cutoff_2026_summary": "19-29",
-    "cutoff_2025_summary": "19-29,06"
+    "cutoff_2025_summary": "19-29,06",
+    "extraProvinces": [
+      "Hà Nam"
+    ]
   },
   {
     "institution_code": "TMU",
@@ -308,7 +317,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL / ĐGTD"
     ],
     "cutoff_2026_summary": "24.10 – 25.10 đ (THPT)",
-    "cutoff_2025_summary": "23,2-24,17"
+    "cutoff_2025_summary": "23,2-24,17",
+    "extraProvinces": [
+      "TP. Hồ Chí Minh"
+    ]
   },
   {
     "institution_code": "DCN",
@@ -359,7 +371,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp (PT 500)",
       "Xét điểm thi tốt nghiệp THPT"
     ],
-    "cutoff_2026_summary": "21.00 – 25.00 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 25.00 đ (THPT)",
+    "extraProvinces": [
+      "Quảng Ngãi"
+    ]
   },
   {
     "institution_code": "HPN",
@@ -415,7 +430,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức 2: Kết hợp chứng chỉ ngoại ngữ quốc tế với kết quả Bài thi đánh giá của Bộ Công an",
       "Phương thức 3: Kết hợp điểm thi tốt nghiệp THPT với kết quả Bài thi đánh giá của Bộ Công an (40% THPT + 60% BTBCA)"
     ],
-    "cutoff_2026_summary": "19,01-24,3",
+    "cutoff_2026_summary": "19,01 – 24,30 đ (Nam: 19,01–22,78 | Nữ: 23,10–24,30 · PT3)",
     "cutoff_2025_summary": "18,78-26,27"
   },
   {
@@ -484,14 +499,14 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế & Bài thi BCA (PT2)",
       "Xét tuyển kết hợp điểm thi THPT & Bài thi BCA (PT3)"
     ],
-    "cutoff_2026_summary": "21,61-24,42",
+    "cutoff_2026_summary": "21,61 – 24,42 đ (Nam: 21,61 | Nữ: 24,42 · PT3)",
     "cutoff_2025_summary": "18,67-26,01"
   },
   {
     "institution_code": "DKK",
     "official_name": "Trường Đại Học Kinh Tế Kỹ Thuật Công Nghiệp",
     "institution_status": "ACTIVE_INDEPENDENT",
-    "verified_province_city": "Hà Nội & Nam Định",
+    "verified_province_city": "Hà Nội",
     "detailed_address_and_history": "456 Minh Khai, Vĩnh Tuy, Hai Bà Trưng, Hà Nội",
     "primary_sector": "KY_THUAT_CONG_NGHE",
     "official_scheme_or_cutoff_url": "https://uneti.edu.vn",
@@ -503,7 +518,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL (HSA) và ĐGTD (TSA)"
     ],
     "cutoff_2026_summary": "20-24,5",
-    "cutoff_2025_summary": "19-25 (thi tốt nghiệp). 21,625-27,625 (học bạ). 66,25-81,25 (đánh giá năng lực). 46,25-57,5 (đánh giá tư duy)"
+    "cutoff_2025_summary": "19-25 (thi tốt nghiệp). 21,625-27,625 (học bạ). 66,25-81,25 (đánh giá năng lực). 46,25-57,5 (đánh giá tư duy)",
+    "extraProvinces": [
+      "Nam Định"
+    ]
   },
   {
     "institution_code": "DCT",
@@ -636,7 +654,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi THPT và bài thi Bộ Công an (Phương thức 3)",
       "Bài thi đánh giá của Bộ Công an"
     ],
-    "cutoff_2026_summary": "20,85-22,95",
+    "cutoff_2026_summary": "20,85 – 22,95 đ (Nam: 20,85 | Nữ: 22,95 · PT3)",
     "cutoff_2025_summary": "15,95-26,28"
   },
   {
@@ -745,7 +763,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ ngoại ngữ quốc tế và bài thi Bộ Công an",
       "Xét kết hợp điểm thi tốt nghiệp THPT và bài thi Bộ Công an"
     ],
-    "cutoff_2026_summary": "20,69-23,87",
+    "cutoff_2026_summary": "20,69 – 23,87 đ (Nam: 20,69 | Nữ: 23,87 · PT3)",
     "cutoff_2025_summary": "17,66-26,05"
   },
   {
@@ -947,7 +965,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi hoặc cộng điểm khuyến khích bằng CCQT"
     ],
     "cutoff_2026_summary": "20-25,95",
-    "cutoff_2025_summary": "19,75-25,55 (tổ hợp D01)"
+    "cutoff_2025_summary": "19,75-25,55 (tổ hợp D01)",
+    "extraProvinces": [
+      "Đắk Lắk"
+    ]
   },
   {
     "institution_code": "QHF",
@@ -1071,7 +1092,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT 2026",
       "Quy đổi / ưu tiên chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "extraProvinces": [
+      "Bắc Ninh"
+    ]
   },
   {
     "institution_code": "TCT",
@@ -1744,7 +1768,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn Năng khiếu"
     ],
     "cutoff_2026_summary": "16-24,52",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "extraProvinces": [
+      "Cần Thơ",
+      "Lâm Đồng"
+    ]
   },
   {
     "institution_code": "HCA",
@@ -1761,7 +1789,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức 2: Kết hợp chứng chỉ ngoại ngữ quốc tế với kết quả Bài thi đánh giá của Bộ Công an",
       "Phương thức 3: Kết hợp điểm thi tốt nghiệp THPT với kết quả Bài thi đánh giá của Bộ Công an"
     ],
-    "cutoff_2026_summary": "20,46-24,28",
+    "cutoff_2026_summary": "20,46 – 24,28 đ (Nam: 20,46 | Nữ: 24,28 · PT3)",
     "cutoff_2025_summary": "21,74-25,21"
   },
   {
@@ -3326,7 +3354,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi tốt nghiệp THPT và bài thi Bộ Công an (Phương thức 3)",
       "Sơ tuyển Công an nhân dân (Phía Bắc)"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "23,50 – 25,00 đ (PT3 CAND Phía Bắc)"
   },
   {
     "institution_code": "HCN",
@@ -3345,7 +3373,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi tốt nghiệp THPT và bài thi Bộ Công an (Phương thức 3)",
       "Sơ tuyển Công an nhân dân (Phía Nam)"
     ],
-    "cutoff_2026_summary": "21.00 – 24.00 đ (THPT)"
+    "cutoff_2026_summary": "18,52 (Nam) – 22,48 đ (Nữ · PT3 CAND Phía Nam)"
   },
   {
     "institution_code": "PBH",
@@ -3463,22 +3491,22 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "institution_code": "PCS",
     "official_name": "Học viện Phòng cháy chữa cháy (phía Nam)",
     "institution_status": "BRANCH_CAMPUS",
-    "verified_province_city": "TP. Hồ Chí Minh",
-    "detailed_address_and_history": "Xã An Phước, Long Thành, Đồng Nai / TP.HCM",
+    "verified_province_city": "Đồng Nai",
+    "detailed_address_and_history": "Xã An Phước, Long Thành, Đồng Nai (Cơ sở Phía Nam)",
     "primary_sector": "CONG_AN_QUAN_DOI",
     "official_scheme_or_cutoff_url": "https://daihocpccc.bca.gov.vn",
     "verification_status": "VERIFIED_OFFICIAL",
     "parent_code": "PCH",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
-      "Xét tuyển thẳng",
-      "Xét kết hợp chứng chỉ ngoại ngữ quốc tế & Bài thi ĐG Bộ Công an",
-      "Xét kết hợp điểm thi THPT & Bài thi ĐG Bộ Công an",
+      "Xét tuyển thẳng (PT1)",
+      "Xét kết hợp chứng chỉ ngoại ngữ quốc tế & Bài thi ĐG Bộ Công an (PT2)",
+      "Xét kết hợp điểm thi THPT & Bài thi ĐG Bộ Công an (PT3)",
       "Xét điểm thi tốt nghiệp THPT (Hệ dân sự)",
       "Xét học bạ THPT (Hệ dân sự)",
-      "Sơ tuyển & Bài thi đánh giá của Bộ Công an (tại TP.HCM)"
+      "Sơ tuyển & Bài thi đánh giá của Bộ Công an (tại Đồng Nai / Phía Nam)"
     ],
-    "cutoff_2026_summary": "21.00 – 24.00 đ (THPT)"
+    "cutoff_2026_summary": "15,00 (Dân sự) – 20,28 đ (Hệ CAND Phía Nam)"
   },
   {
     "institution_code": "PCH",
@@ -3496,7 +3524,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi THPT & Bài thi ĐG Bộ Công an (Phương thức 3)",
       "Sơ tuyển & Kỳ thi đánh giá của Bộ Công an (tại Hà Nội)"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "15,00 (Dân sự) – 21,48 đ (Hệ CAND Phía Bắc)"
   },
   {
     "institution_code": "NLN",
@@ -3790,7 +3818,13 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi V-SAT"
     ],
     "cutoff_2026_summary": "18.50 – 21.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "extraProvinces": [
+      "TP. Hồ Chí Minh",
+      "Đà Nẵng",
+      "Cần Thơ",
+      "Bình Định"
+    ]
   },
   {
     "institution_code": "DKB",
@@ -4500,7 +4534,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp / Quy đổi chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15.50 – 18.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "extraProvinces": [
+      "Hà Nội"
+    ]
   },
   {
     "institution_code": "DLA",
@@ -5260,20 +5297,21 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   },
   {
     "institution_code": "YHT",
-    "official_name": "Phân hiệu Đại học Y Hà Nội tại Thanh Hóa [Trùng YHB]",
-    "institution_status": "DUPLICATE_BRANCH_ROW",
+    "official_name": "Phân hiệu Đại học Y Hà Nội tại Thanh Hóa",
+    "institution_status": "BRANCH_CAMPUS",
     "verified_province_city": "Thanh Hóa",
-    "detailed_address_and_history": "Đường Quang Trung, TP. Thanh Hóa",
+    "detailed_address_and_history": "Đường Quang Trung, TP. Thanh Hóa (Phân hiệu của Trường ĐH Y Hà Nội — Trụ sở chính: Số 1 Tôn Thất Tùng, Đống Đa, Hà Nội)",
     "primary_sector": "Y_DUOC_SUC_KHOE",
     "official_scheme_or_cutoff_url": "https://hmu.edu.vn",
-    "verification_status": "FLAGGED_DUPLICATE_BRANCH_ROW",
+    "verification_status": "VERIFIED_OFFICIAL",
     "redirect_target_code": "YHB",
     "url_type": "OFFICIAL_PORTAL",
     "latest_admission_methods": [
       "Xét kết quả thi tốt nghiệp THPT",
       "Xét tuyển cộng điểm khuyến khích chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "21.50 – 26.50 đ (THPT)"
+    "cutoff_2026_summary": "21.50 – 26.50 đ (THPT)",
+    "parent_code": "YHB"
   },
   {
     "institution_code": "RMU",
@@ -5290,7 +5328,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học lực, tiếng Anh quốc tế và năng lực/Portfolio"
     ],
     "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
-    "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)"
+    "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
+    "extraProvinces": [
+      "Hà Nội"
+    ]
   },
   {
     "institution_code": "VIN",
@@ -5435,8 +5476,8 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     "institution_code": "DDA",
     "official_name": "Trường Đại Học Công Nghệ Đông Á",
     "institution_status": "ACTIVE_INDEPENDENT",
-    "verified_province_city": "Đà Nẵng & Bắc Ninh",
-    "detailed_address_and_history": "Tòa nhà Polyco, Trịnh Văn Bô, Nam Từ Liêm, Hà Nội & Bắc Ninh",
+    "verified_province_city": "Bắc Ninh",
+    "detailed_address_and_history": "Từ Sơn, Bắc Ninh & Tòa nhà Polyco, Trịnh Văn Bô, Nam Từ Liêm, Hà Nội",
     "primary_sector": "KY_THUAT_CONG_NGHE",
     "official_scheme_or_cutoff_url": "https://eaut.edu.vn",
     "verification_status": "VERIFIED_OFFICIAL",
@@ -5448,7 +5489,10 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi Đánh giá năng lực / Đánh giá tư duy"
     ],
     "cutoff_2026_summary": "18.00 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "extraProvinces": [
+      "Hà Nội"
+    ]
   },
   {
     "institution_code": "BUV",
@@ -5525,20 +5569,21 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
   }
 ];
 
-
 export const AUDITED_INSTITUTIONS_300: Institution[] = RAW_INSTITUTIONS_300.map(inst => ({
   ...inst,
   code: inst.institution_code
 }));
 
-const INSTITUTION_CODE_ALIASES: Record<string, string> = {
+export const INSTITUTION_CODE_ALIASES: Record<string, string> = {
   HMU: 'YHB',
+  YHN: 'YHB',
   UEH: 'KSA',
   TMA: 'TMU',
   DAV: 'HQT',
   DDC: 'DDS',
   NEU: 'KHA',
   HUST: 'BKA',
+  BKHN: 'BKA',
   FTU: 'NTH',
   FTU2: 'NTS',
   CTU: 'TCT',
@@ -5551,8 +5596,16 @@ const INSTITUTION_CODE_ALIASES: Record<string, string> = {
   PTIT: 'BVH',
   UET: 'QHI',
   UMP: 'YDS',
+  DHYD: 'YDS',
   HLU: 'LPH',
-  ULAW: 'LPS'
+  ULAW: 'LPS',
+  CSND: 'CSH',
+  HVCS: 'CSH',
+  DHCS: 'CSS',
+  ANND: 'ANH',
+  HVAN: 'ANH',
+  DHAN: 'ANS',
+  B06: 'AIS'
 };
 
 // Helper to lookup institution (resolves aliases & redirects cleanly)

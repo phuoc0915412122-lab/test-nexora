@@ -410,7 +410,7 @@
   "majorCatalogLevelIV": [
     {
       "codeTT09": "7480101",
-      "codeTT74": "748010",
+      "codeTT74": "480101",
       "name": "Khoa học máy tính",
       "sector": "CNTT_BAN_DAN_AI",
       "admissionsCombos": [
@@ -425,7 +425,7 @@
     },
     {
       "codeTT09": "7480201",
-      "codeTT74": "748020",
+      "codeTT74": "480201",
       "name": "Công nghệ thông tin",
       "sector": "CNTT_BAN_DAN_AI",
       "admissionsCombos": [
@@ -441,8 +441,76 @@
       ]
     },
     {
+      "codeTT09": "7480103",
+      "codeTT74": "480103",
+      "name": "Kỹ thuật phần mềm",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Kỹ sư Phát triển Phần mềm (Fullstack / Backend / Mobile)",
+        "Kiến trúc sư Hệ thống Phần mềm (Software Architect)",
+        "Kỹ sư Kiểm thử & Đảm bảo Chất lượng (QA / Automation Engineer)"
+      ]
+    },
+    {
+      "codeTT09": "7480107",
+      "codeTT74": "480107",
+      "name": "Trí tuệ nhân tạo",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Kỹ sư Học máy & AI Tạo sinh (ML / GenAI Engineer)",
+        "Kỹ sư Thị giác máy tính & NLP (Computer Vision / NLP)",
+        "Nhà nghiên cứu Khoa học Trí tuệ nhân tạo (AI Researcher)"
+      ]
+    },
+    {
+      "codeTT09": "7480109",
+      "codeTT74": "480109",
+      "name": "Khoa học dữ liệu",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Nhà khoa học Dữ liệu (Data Scientist)",
+        "Kỹ sư Đường ống & Nền tảng Dữ liệu (Data Engineer)",
+        "Chuyên gia Phân tích Kinh doanh & Dữ liệu lớn (BI / Analytics)"
+      ]
+    },
+    {
+      "codeTT09": "7460101",
+      "codeTT74": "460101",
+      "name": "Toán học",
+      "sector": "CNTT_BAN_DAN_AI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "D01",
+        "D07"
+      ],
+      "targetJobs": [
+        "Chuyên viên Phân tích Dữ liệu Định lượng (Quantitative Analyst)",
+        "Chuyên viên Định phí Bảo hiểm (Actuary)",
+        "Kỹ sư Mô hình Toán & Nghiên cứu Toán Ứng dụng"
+      ]
+    },
+    {
       "codeTT09": "7520208",
-      "codeTT74": "752024",
+      "codeTT74": "520208",
       "name": "Kỹ thuật vi mạch bán dẫn",
       "sector": "CNTT_BAN_DAN_AI",
       "admissionsCombos": [
@@ -457,7 +525,7 @@
     },
     {
       "codeTT09": "7520216",
-      "codeTT74": "752021",
+      "codeTT74": "520216",
       "name": "Kỹ thuật điều khiển và tự động hóa",
       "sector": "KY_THUAT_CONG_NGHE",
       "admissionsCombos": [
@@ -472,7 +540,7 @@
     },
     {
       "codeTT09": "7720101",
-      "codeTT74": "772010",
+      "codeTT74": "720101",
       "name": "Y khoa",
       "sector": "Y_DUOC_SUC_KHOE",
       "admissionsCombos": [
@@ -487,7 +555,7 @@
     },
     {
       "codeTT09": "7720201",
-      "codeTT74": "772020",
+      "codeTT74": "720201",
       "name": "Dược học",
       "sector": "Y_DUOC_SUC_KHOE",
       "admissionsCombos": [
@@ -502,7 +570,7 @@
     },
     {
       "codeTT09": "7720501",
-      "codeTT74": "772050",
+      "codeTT74": "720501",
       "name": "Răng - Hàm - Mặt",
       "sector": "Y_DUOC_SUC_KHOE",
       "admissionsCombos": [
@@ -516,7 +584,7 @@
     },
     {
       "codeTT09": "7340120",
-      "codeTT74": "734012",
+      "codeTT74": "340120",
       "name": "Kinh doanh quốc tế",
       "sector": "KINH_TE_QUAN_TRI",
       "admissionsCombos": [
@@ -533,7 +601,7 @@
     },
     {
       "codeTT09": "7340302",
-      "codeTT74": "734032",
+      "codeTT74": "340302",
       "name": "Kiểm toán",
       "sector": "KINH_TE_QUAN_TRI",
       "admissionsCombos": [
@@ -550,7 +618,7 @@
     },
     {
       "codeTT09": "7510605",
-      "codeTT74": "751065",
+      "codeTT74": "510605",
       "name": "Logistics và Quản lý chuỗi cung ứng",
       "sector": "KINH_TE_QUAN_TRI",
       "admissionsCombos": [
@@ -567,7 +635,7 @@
     },
     {
       "codeTT09": "7340115",
-      "codeTT74": "734011",
+      "codeTT74": "340115",
       "name": "Marketing",
       "sector": "KINH_TE_QUAN_TRI",
       "admissionsCombos": [
@@ -584,7 +652,7 @@
     },
     {
       "codeTT09": "7340122",
-      "codeTT74": "734012",
+      "codeTT74": "340122",
       "name": "Thương mại điện tử",
       "sector": "KINH_TE_QUAN_TRI",
       "admissionsCombos": [
@@ -600,7 +668,7 @@
     },
     {
       "codeTT09": "7140209",
-      "codeTT74": "714020",
+      "codeTT74": "140209",
       "name": "Sư phạm Toán học",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -615,7 +683,7 @@
     },
     {
       "codeTT09": "7140217",
-      "codeTT74": "714021",
+      "codeTT74": "140217",
       "name": "Sư phạm Ngữ văn",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -630,7 +698,7 @@
     },
     {
       "codeTT09": "7140218",
-      "codeTT74": "714021",
+      "codeTT74": "140218",
       "name": "Sư phạm Lịch sử",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -645,7 +713,7 @@
     },
     {
       "codeTT09": "7140219",
-      "codeTT74": "714021",
+      "codeTT74": "140219",
       "name": "Sư phạm Địa lý",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -660,7 +728,7 @@
     },
     {
       "codeTT09": "7140231",
-      "codeTT74": "714023",
+      "codeTT74": "140238",
       "name": "Sư phạm Tiếng Anh",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -675,7 +743,7 @@
     },
     {
       "codeTT09": "7320104",
-      "codeTT74": "732010",
+      "codeTT74": "320104",
       "name": "Truyền thông đa phương tiện",
       "sector": "XA_HOI_NHAN_VAN",
       "admissionsCombos": [
@@ -692,7 +760,7 @@
     },
     {
       "codeTT09": "7320101",
-      "codeTT74": "732010",
+      "codeTT74": "320101",
       "name": "Báo chí",
       "sector": "XA_HOI_NHAN_VAN",
       "admissionsCombos": [
@@ -708,7 +776,7 @@
     },
     {
       "codeTT09": "7320108",
-      "codeTT74": "732010",
+      "codeTT74": "320108",
       "name": "Quan hệ công chúng",
       "sector": "XA_HOI_NHAN_VAN",
       "admissionsCombos": [
@@ -724,7 +792,7 @@
     },
     {
       "codeTT09": "7220201",
-      "codeTT74": "722020",
+      "codeTT74": "220201",
       "name": "Ngôn ngữ Anh",
       "sector": "XA_HOI_NHAN_VAN",
       "admissionsCombos": [
@@ -740,7 +808,7 @@
     },
     {
       "codeTT09": "7310401",
-      "codeTT74": "731040",
+      "codeTT74": "310401",
       "name": "Tâm lý học",
       "sector": "XA_HOI_NHAN_VAN",
       "admissionsCombos": [
@@ -756,14 +824,13 @@
     },
     {
       "codeTT09": "7210403",
-      "codeTT74": "721040",
+      "codeTT74": "210403",
       "name": "Thiết kế đồ họa",
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
         "H00",
         "V00",
-        "D01",
-        "C00"
+        "D01"
       ],
       "targetJobs": [
         "Chuyên viên Thiết kế Đồ họa (Graphic Designer)",
@@ -773,7 +840,7 @@
     },
     {
       "codeTT09": "7380101",
-      "codeTT74": "738010",
+      "codeTT74": "380101",
       "name": "Luật",
       "sector": "LUAT_HANH_CHINH",
       "admissionsCombos": [
@@ -790,7 +857,7 @@
     },
     {
       "codeTT09": "7580101",
-      "codeTT74": "758010",
+      "codeTT74": "580101",
       "name": "Kiến trúc",
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
@@ -807,7 +874,7 @@
     },
     {
       "codeTT09": "7210404",
-      "codeTT74": "721040",
+      "codeTT74": "210404",
       "name": "Thiết kế thời trang",
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
@@ -824,7 +891,7 @@
     },
     {
       "codeTT09": "7210205",
-      "codeTT74": "721020",
+      "codeTT74": "210205",
       "name": "Thanh nhạc",
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
@@ -839,7 +906,7 @@
     },
     {
       "codeTT09": "7140220",
-      "codeTT74": "714022",
+      "codeTT74": "140220",
       "name": "Sư phạm Giáo dục Thể chất",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -854,13 +921,14 @@
     },
     {
       "codeTT09": "7810301",
-      "codeTT74": "781030",
+      "codeTT74": "810301",
       "name": "Quản lý Thể dục Thể thao",
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
         "T00",
-        "T01",
+        "A00",
         "A01",
+        "C00",
         "D01"
       ],
       "targetJobs": [
@@ -871,7 +939,7 @@
     },
     {
       "codeTT09": "7140201",
-      "codeTT74": "714020",
+      "codeTT74": "140201",
       "name": "Giáo dục Mầm non",
       "sector": "SU_PHAM_GIAO_DUC",
       "admissionsCombos": [
@@ -886,7 +954,7 @@
     },
     {
       "codeTT09": "7210208",
-      "codeTT74": "721028",
+      "codeTT74": "210208",
       "name": "Diễn viên sân khấu - điện ảnh",
       "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
       "admissionsCombos": [
@@ -897,6 +965,118 @@
         "Diễn viên điện ảnh - truyền hình",
         "Diễn viên kịch nói",
         "Người dẫn chương trình (MC) / Diễn giả"
+      ]
+    },
+    {
+      "codeTT09": "7210242",
+      "codeTT74": "210242",
+      "name": "Diễn viên múa",
+      "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+      "admissionsCombos": [
+        "S00",
+        "N00",
+        "R00"
+      ],
+      "targetJobs": [
+        "Diễn viên múa tại nhà hát & đoàn nghệ thuật chuyên nghiệp",
+        "Vũ công biểu diễn sân khấu, truyền hình & festival",
+        "Nghệ sĩ Đoàn Văn công Quân đội / Công an nhân dân"
+      ]
+    },
+    {
+      "codeTT09": "7210243",
+      "codeTT74": "210243",
+      "name": "Biên đạo múa",
+      "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+      "admissionsCombos": [
+        "S00",
+        "N00",
+        "R00"
+      ],
+      "targetJobs": [
+        "Biên đạo múa sân khấu, nhạc kịch & sự kiện văn hóa",
+        "Đạo diễn tiết mục vũ đạo truyền hình / MV / live concert",
+        "Giám đốc nghệ thuật biểu diễn hình thể"
+      ]
+    },
+    {
+      "codeTT09": "7210244",
+      "codeTT74": "210244",
+      "name": "Huấn luyện múa",
+      "sector": "KIEN_TRUC_NGHE_THUAT_TDTT",
+      "admissionsCombos": [
+        "S00",
+        "N00",
+        "R00"
+      ],
+      "targetJobs": [
+        "Giảng viên & Huấn luyện viên múa chuyên nghiệp",
+        "Giáo viên đào tạo vũ đạo tại học viện & trung tâm nghệ thuật",
+        "Chuyên viên huấn luyện hình thể nghệ sĩ"
+      ]
+    },
+    {
+      "codeTT09": "7860201",
+      "codeTT74": "860201",
+      "name": "Chỉ huy tham mưu Lục quân / Quân sự",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "C01"
+      ],
+      "targetJobs": [
+        "Sĩ quan chỉ huy tham mưu Lục quân",
+        "Sĩ quan huấn luyện & tác chiến quân sự",
+        "Cán bộ chỉ huy đơn vị thuộc Bộ Quốc phòng"
+      ]
+    },
+    {
+      "codeTT09": "7860101",
+      "codeTT74": "860101",
+      "name": "Nghiệp vụ An ninh / Cảnh sát (Khối CAND)",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A00",
+        "A01",
+        "C03",
+        "D01"
+      ],
+      "targetJobs": [
+        "Sĩ quan Trinh sát an ninh / Điều tra hình sự",
+        "Cán bộ quản lý nhà nước về an ninh trật tự",
+        "Sĩ quan tham mưu chỉ huy Công an nhân dân"
+      ]
+    },
+    {
+      "codeTT09": "7860104",
+      "codeTT74": "860104",
+      "name": "Điều tra hình sự",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A01",
+        "C03",
+        "D01"
+      ],
+      "targetJobs": [
+        "Điều tra viên Công an nhân dân",
+        "Cán bộ pháp chế & kỹ thuật hình sự",
+        "Sĩ quan phòng chống tội phạm"
+      ]
+    },
+    {
+      "codeTT09": "7860208",
+      "codeTT74": "860208",
+      "name": "Kỹ sư quân sự / Kỹ thuật vũ khí",
+      "sector": "CONG_AN_QUAN_DOI",
+      "admissionsCombos": [
+        "A00",
+        "A01"
+      ],
+      "targetJobs": [
+        "Kỹ sư chế tạo vũ khí & khí tài quân sự",
+        "Kỹ sư kỹ thuật công trình quốc phòng",
+        "Nghiên cứu viên công nghiệp quốc phòng"
       ]
     }
   ],
@@ -1456,6 +1636,58 @@
         "2024": 22.5,
         "2025": 23,
         "2026_est": 23.5
+      }
+    },
+    {
+      "code": "DSD",
+      "name": "Trường Đại học Sân khấu - Điện ảnh TP.HCM",
+      "city": "TP. Hồ Chí Minh",
+      "region": "NAM",
+      "tuitionRangeMln": [
+        18,
+        24
+      ],
+      "avgTuitionMln": 20,
+      "acceptedCombos": [
+        "S00",
+        "R00",
+        "N00"
+      ],
+      "topMajors": [
+        "Diễn viên sân khấu - điện ảnh",
+        "Biên đạo múa",
+        "Diễn viên múa"
+      ],
+      "benchmarks": {
+        "2024": 22.5,
+        "2025": 23,
+        "2026_est": 23.5
+      }
+    },
+    {
+      "code": "ZNH",
+      "name": "Trường Đại học Văn hóa Nghệ thuật Quân đội",
+      "city": "Hà Nội",
+      "region": "BAC",
+      "tuitionRangeMln": [
+        0,
+        18
+      ],
+      "avgTuitionMln": 0,
+      "isFreeTuition": true,
+      "acceptedCombos": [
+        "S00",
+        "N00"
+      ],
+      "topMajors": [
+        "Biên đạo múa",
+        "Huấn luyện múa",
+        "Biểu diễn nhạc cụ & Thanh nhạc"
+      ],
+      "benchmarks": {
+        "2024": 22,
+        "2025": 22.5,
+        "2026_est": 22.5
       }
     }
   ],

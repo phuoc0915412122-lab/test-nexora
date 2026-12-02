@@ -1419,7 +1419,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
       { label: 'Đăng ký ACT (act.org)', url: 'https://www.act.org/', kind: 'register' }
     ],
     infoLinks: [
-      { label: 'Thông tin SAT tại Việt Nam (IIG)', url: 'https://iigvietnam.com/', kind: 'info' }
+      { label: 'Thông tin SAT tại Việt Nam (IIG)', url: 'https://iigvietnam.com/vi', kind: 'info' }
     ],
     rounds: [
       {
@@ -1441,7 +1441,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
     regions: ['TOAN_QUOC', 'BAC', 'TRUNG', 'NAM'],
     regionLabel: 'Toàn quốc',
     formatAndScale: 'TOEFL iBT 120đ · TOEIC 990đ · PTE Academic 90đ',
-    officialPortal: 'https://iigvietnam.com/',
+    officialPortal: 'https://iigvietnam.com/vi',
     whatIsIt: 'Nhóm chứng chỉ năng lực tiếng Anh quốc tế thay thế hợp pháp cho IELTS trong quy chế nhiều trường đại học Việt Nam (đặc biệt HUST, ĐHQGHN, FTU, NEU, UEH chấp nhận TOEFL iBT 65–80+ hoặc PTE Academic 46–58+ quy đổi tương đương).',
     howToTake: [
       'TOEFL iBT / TOEIC (2 hoặc 4 kỹ năng): Đăng ký qua tài khoản IIG Việt Nam (iigvietnam.com) hoặc ETS, thi trên máy tính tại Test Center.',
@@ -1454,7 +1454,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
       'Đà Nẵng: IIG Đà Nẵng (19 Hoàng Văn Thụ) · TP.HCM: IIG TP.HCM (Tầng 1, Tháp 1 The Sun Avenue, Thủ Đức) & các trung tâm Pearson PTE đối tác.'
     ],
     registerLinks: [
-      { label: 'Đăng ký TOEFL / TOEIC tại IIG Việt Nam', url: 'https://iigvietnam.com/', kind: 'register' },
+      { label: 'Đăng ký TOEFL / TOEIC tại IIG Việt Nam', url: 'https://iigvietnam.com/vi', kind: 'register' },
       { label: 'Đăng ký PTE Academic (Pearson)', url: 'https://www.pearsonpte.com/', kind: 'register' }
     ],
     infoLinks: [
@@ -1495,11 +1495,14 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
     ],
     registerLinks: [
       { label: 'Đăng ký VSTEP (ĐH Ngoại ngữ ĐHQGHN)', url: 'https://vstep.vnu.edu.vn/', kind: 'register' },
-      { label: 'Cổng HSK chính thức (chinesetest.cn)', url: 'https://www.chinesetest.cn/', kind: 'register' }
+      { label: 'Đăng ký HSK (chinesetest.cn)', url: 'https://www.chinesetest.cn/', kind: 'register' },
+      { label: 'Đăng ký HSK tại Việt Nam (ĐH Hà Nội)', url: 'https://www.hanu.edu.vn/', kind: 'register' },
+      { label: 'Đăng ký JLPT tại Việt Nam (ULIS ĐHQGHN)', url: 'https://ulis.vnu.edu.vn/', kind: 'register' },
+      { label: 'Đăng ký TOPIK tại Việt Nam (IIG Việt Nam)', url: 'https://iigvietnam.com/vi', kind: 'register' }
     ],
     infoLinks: [
-      { label: 'Kỳ thi Nhật ngữ JLPT (jlpt.jp)', url: 'https://www.jlpt.jp/e/', kind: 'info' },
-      { label: 'Kỳ thi Hàn ngữ TOPIK (topik.go.kr)', url: 'https://www.topik.go.kr/', kind: 'info' }
+      { label: 'Trang thông tin JLPT chính thức (jlpt.jp)', url: 'https://www.jlpt.jp/', kind: 'info' },
+      { label: 'Trang thông tin TOPIK chính thức (topik.go.kr)', url: 'https://www.topik.go.kr/', kind: 'info' }
     ],
     rounds: [
       {

@@ -51,6 +51,7 @@ export interface Institution {
   parent_code?: string; // FK
   institution_status: InstitutionStatus;
   verified_province_city: string;
+  extraProvinces?: string[]; // Các tỉnh/thành có phân hiệu hoặc cơ sở đào tạo khác
   detailed_address_and_history: string;
   primary_sector: SectorGroup;
   official_scheme_or_cutoff_url: string;
@@ -183,6 +184,10 @@ export interface MajorMethodScoringRecord {
   audited_official_scale: 'THANG_30' | 'THANG_40' | 'THANG_100' | 'THANG_1200' | 'THANG_10';
   scale_max: number;
   audited_official_cutoff: number;
+  cutoff_male?: number;
+  cutoff_female?: number;
+  cand_region_scope?: string;
+  gender_note?: string;
   analytical_normalized_100: number; // Điểm quy đổi 0-100 để so sánh tham chiếu
   moet_quality_floor_30: number | null; // Sàn Bộ GD&ĐT (22.5, 21.0, 19.0, 15.0)
   bonus_and_priority_rule: string;
@@ -894,6 +899,24 @@ export const AUDITED_ELIGIBILITY_RULES: EligibilityRule[] = [
     prerequisite_condition: 'DNV sáp nhập vào HCH; LBS là mã trường Sĩ quan Lục quân 2 LBH; SPK đổi tên theo QĐ 2809/QĐ-TTg',
     tie_breaker_rule: 'Tự động hiển thị mã trường kế thừa hợp pháp trên hệ thống tuyển sinh',
     source_url: 'https://chinhphu.vn'
+  },
+  {
+    rule_id: 'RULE_CAND_PRELIMINARY_SCREENING',
+    scope: 'PROGRAM_GROUP',
+    rule_title: 'Sơ Tuyển, Giới Tính & Phân Vùng Tuyển Sinh CAND (Vùng 1–8)',
+    target_programs: 'ANH, ANS, CSH, CSS, HCA, HCB, HCN, PCH, PCS, AIS (B06)',
+    prerequisite_condition: 'Bắt buộc qua 5 vòng sơ tuyển tại Công an địa phương; phân vùng hộ khẩu Phía Bắc (từ TP. Huế trở ra: Vùng 1, 2, 3, 8 phía Bắc) / Phía Nam (từ Đà Nẵng trở vào: Vùng 4, 5, 6, 7, 8 phía Nam); tách chỉ tiêu và điểm chuẩn riêng Nam/Nữ (nữ thường 10% chỉ tiêu)',
+    tie_breaker_rule: 'Không qua sơ tuyển hoặc sai phân vùng tuyển sinh không đủ điều kiện dự thi Bài thi Bộ Công an',
+    source_url: 'https://bocongan.gov.vn/tuyen-sinh-2026'
+  },
+  {
+    rule_id: 'RULE_CAND_NV1_MANDATORY',
+    scope: 'PROGRAM_GROUP',
+    rule_title: 'Bắt Buộc Đặt Nguyện Vọng 1 (NV1) Khối Công An Nhân Dân',
+    target_programs: 'Tất cả trường/học viện Công an Nhân dân (hệ CAND)',
+    prerequisite_condition: 'Thí sinh đã qua sơ tuyển CAND bắt buộc phải đăng ký mã trường và ngành CAND tại Nguyện vọng 1 (NV1) trên Cổng xét tuyển Bộ GD&ĐT',
+    tie_breaker_rule: 'Nếu đặt ở NV2 trở xuống sẽ không được xét tuyển vào hệ CAND; khi tổng điểm gốc >= 22.50, áp dụng giảm dần [(30 - Tổng gốc)/7.5] × (ĐT + KV + Đth) cho cả điểm ưu tiên và điểm thưởng',
+    source_url: 'https://bocongan.gov.vn/tuyen-sinh-2026'
   }
 ];
 
@@ -948,17 +971,17 @@ export const AUDITED_SOURCE_REGISTRY: SourceRegistryItem[] = [
     document_title: 'Cơ sở dữ liệu điểm chuẩn & công thức tính 300 trường đại học năm 2026',
     direct_url: 'https://diemthi.tuyensinh247.com/diem-xet-tuyen.html',
     publication_date: '2026-04-10',
-    exact_evidence_supported: 'Dữ liệu phân hóa 300 trường và 2.561 bản ghi điểm chuẩn - ngành xét tuyển quy chuẩn.',
+    exact_evidence_supported: 'Dữ liệu phân hóa 300 trường và 4.260 bản ghi điểm chuẩn - ngành xét tuyển quy chuẩn.',
     verification_status: 'VERIFIED_SECONDARY_TUYENSINH247'
   },
   {
-    source_id: 'SRC_06_MOET_ND81_ND97_TUITION',
+    source_id: 'SRC_06_MOET_ND238_TUITION',
     tier: 'TIER_1_GOVERNMENT',
     issuing_organization: 'Chính phủ & Bộ Giáo dục và Đào tạo',
-    document_title: 'Nghị định 81/2021/NĐ-CP & Nghị định 97/2023/NĐ-CP về khung trần học phí GDĐH',
-    direct_url: 'https://vanban.chinhphu.vn/?pageid=27160&docid=209261',
-    publication_date: '2023-12-31',
-    exact_evidence_supported: 'Khung trần học phí đại học công lập chưa tự chủ và tự chủ năm học 2025-2026, 2026-2027 theo nhóm ngành.',
+    document_title: 'Nghị định 238/2025/NĐ-CP về cơ chế thu, quản lý học phí và chính sách miễn, giảm học phí GDĐH',
+    direct_url: 'https://vanban.chinhphu.vn/',
+    publication_date: '2025-09-03',
+    exact_evidence_supported: 'Khung trần học phí đại học công lập chưa tự chủ và tự chủ năm học 2025-2026, 2026-2027 theo nhóm ngành (thay thế Nghị định 81/2021 & 97/2023).',
     verification_status: 'VERIFIED_OFFICIAL'
   },
   {

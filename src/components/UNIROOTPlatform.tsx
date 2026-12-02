@@ -68,8 +68,16 @@ import {
 import { 
   ComprehensiveCandidateInput,
   executeAdmissionsCalculation,
-  EngineScoringBreakdown
+  EngineScoringBreakdown,
+  CAND_INSTITUTION_CODES,
+  normalizeCandInstitutionCode
 } from '../services/admissionsCalculationEngine';
+import {
+  validateScoreInput,
+  roundScore2,
+  deepMergeScoreMap
+} from '../utils/scoreUtils';
+import { AuditedAdmissionsSuite } from './AuditedAdmissionsSuite';
 import { formatFormulaDisplay } from '../utils/formulaFormatter';
 import { summarizeSchoolPrograms, type SchoolProgramSummary } from '../utils/schoolProgramStats';
 import {
@@ -105,11 +113,21 @@ import {
   POPULAR_LOCATIONS,
   VIETNAM_REGIONS,
   removeVietnameseTones,
+  normalizeProvinceKey,
   getRegionFromProvinceCity,
   ComboCategoryFilter,
   ComboSortOption,
   doesSubjectMatch
 } from '../services/unifiedSearchEngine';
+
+function useDebouncedValue<T>(value: T, delayMs = 150): T {
+  const [debounced, setDebounced] = useState<T>(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
 
 interface UNIROOTPlatformProps {
   onOpenAIChat: (query?: string) => void;
@@ -486,10 +504,11 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
 
         <aside
           aria-label="Danh mục chức năng chính"
-          className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14]/95 border-r border-[#1E2536] backdrop-blur-md transition-all duration-200 flex flex-col py-4 select-none ${
+          data-lenis-prevent="true"
+          className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14]/95 border-r border-[#1E2536] backdrop-blur-md transition-all duration-200 flex flex-col py-4 select-none overflow-y-auto overscroll-contain ${
             isSidebarOpen
-              ? 'fixed lg:sticky top-[70px] sm:top-[76px] left-0 z-40 h-[calc(100vh-70px)] sm:h-[calc(100vh-76px)] w-[272px] pr-3'
-              : 'hidden lg:flex lg:sticky lg:top-[76px] h-[calc(100vh-76px)] w-[68px] pr-2'
+              ? 'fixed lg:sticky top-[80px] sm:top-[88px] left-0 z-40 h-[calc(100vh-80px)] sm:h-[calc(100vh-88px)] w-[272px] pr-3'
+              : 'hidden lg:flex lg:sticky lg:top-[88px] h-[calc(100vh-88px)] w-[68px] pr-2'
           }`}
         >
           {/* Compose-style Primary CTA */}
@@ -511,7 +530,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           </div>
 
           {/* Gmail-style Horizontal Shelves (flush-left rounded-r-full pills) */}
-          <nav className="flex-1 overflow-y-auto space-y-1">
+          <nav data-lenis-prevent="true" className="flex-1 overflow-y-auto space-y-1">
             {GMAIL_SIDEBAR_SHELVES.map(({ id, num, label, Icon }) => {
               const isActive =
                 currentRoute === id ||
@@ -812,12 +831,12 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       </div>
 
       {/* 7. Technical Blueprint Footer */}
-      <footer className="mt-20 border-t border-[#262630] bg-[#0A0B0D] pt-10 pb-24 sm:pb-14 px-4 sm:px-6 pr-36 sm:pr-44 text-xs font-mono text-[#888888] relative z-20">
+      <footer className="mt-20 border-t border-[#262630] bg-[#0A0B0D] pt-10 pb-24 sm:pb-14 px-4 sm:px-6 pr-36 sm:pr-44 text-xs font-mono text-[#888888] relative z-30">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-white font-sans font-bold text-sm">
               <span>NEXORA</span>
-              <span className="text-[10px] text-[#C6F135] bg-[#C6F135]/15 px-1.5 py-0.2 font-mono">
+              <span className="text-[10px] font-bold text-[#0C0D0E] bg-[#C6F135] px-2 py-0.5 rounded font-mono">
                 VIỆT NAM {ACTIVE_SEASON_YEAR}
               </span>
             </div>
@@ -826,14 +845,14 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-6 text-[11px]">
-            <button onClick={() => navigateTo('nguon-du-lieu')} className="hover:text-[#C6F135] transition-colors cursor-pointer">
+          <div className="flex items-center gap-6 text-[11px] relative z-30">
+            <button type="button" onClick={() => navigateTo('nguon-du-lieu')} className="hover:text-[#C6F135] transition-colors cursor-pointer">
               {AUDITED_SOURCE_REGISTRY.length} Nguồn Pháp Lý
             </button>
-            <button onClick={() => navigateTo('tinh-diem')} className="hover:text-[#C6F135] transition-colors cursor-pointer">
+            <button type="button" onClick={() => navigateTo('tinh-diem')} className="hover:text-[#C6F135] transition-colors cursor-pointer font-semibold">
               Máy Tính Điểm
             </button>
-            <button onClick={() => navigateTo('so-sanh')} className="hover:text-[#C6F135] transition-colors cursor-pointer">
+            <button type="button" onClick={() => navigateTo('so-sanh')} className="hover:text-[#C6F135] transition-colors cursor-pointer">
               So Sánh Trường
             </button>
           </div>
@@ -910,6 +929,7 @@ const CombinationsCatalogView: React.FC<{
 }> = ({ onSelectCombo, onSelectSchool, onSelectMajor }) => {
   // Search state
   const [searchWord, setSearchWord] = useState('');
+  const debouncedSearchWord = useDebouncedValue(searchWord, 150);
   const [selectedLocation, setSelectedLocation] = useState<string>('Tất cả');
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
   const [subjectMatchMode, setSubjectMatchMode] = useState<'AND' | 'OR'>('AND');
@@ -928,35 +948,35 @@ const CombinationsCatalogView: React.FC<{
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [searchWord, selectedLocation, selectedSubjects, subjectMatchMode, selectedCategory, comboSortBy, activeTab]);
+  }, [debouncedSearchWord, selectedLocation, selectedSubjects, subjectMatchMode, selectedCategory, comboSortBy, activeTab]);
 
   // Execute unified searches
   const comboResults = useMemo(() => {
     return searchCombinations({
-      searchQuery: searchWord,
+      searchQuery: debouncedSearchWord,
       selectedSubjects,
       subjectMatchMode,
       location: selectedLocation,
       category: selectedCategory,
       sortBy: comboSortBy,
     });
-  }, [searchWord, selectedSubjects, subjectMatchMode, selectedLocation, selectedCategory, comboSortBy]);
+  }, [debouncedSearchWord, selectedSubjects, subjectMatchMode, selectedLocation, selectedCategory, comboSortBy]);
 
   const schoolResults = useMemo(() => {
     return searchInstitutions({
-      searchQuery: searchWord,
+      searchQuery: debouncedSearchWord,
       selectedSubjects,
       location: selectedLocation,
     });
-  }, [searchWord, selectedSubjects, selectedLocation]);
+  }, [debouncedSearchWord, selectedSubjects, selectedLocation]);
 
   const majorResults = useMemo(() => {
     return searchMajors({
-      searchQuery: searchWord,
+      searchQuery: debouncedSearchWord,
       selectedSubjects,
       location: selectedLocation,
     });
-  }, [searchWord, selectedSubjects, selectedLocation]);
+  }, [debouncedSearchWord, selectedSubjects, selectedLocation]);
 
   const toggleSubject = (sub: string) => {
     setSelectedSubjects(prev => 
@@ -1420,7 +1440,7 @@ const CombinationsCatalogView: React.FC<{
               <select
                 value={comboSortBy}
                 onChange={(e) => setComboSortBy(e.target.value as ComboSortOption)}
-                className="bg-[#181922] text-white border border-[#2E313D] rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none focus:border-[#3B82F6] cursor-pointer"
+                className="bg-[#181920] text-white border border-[#2c2d38] rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none focus:border-[#3B82F6] cursor-pointer"
               >
                 <option value="popular">Phổ biến nhất</option>
                 <option value="schools_desc">Nhiều trường xét tuyển nhất</option>
@@ -3505,12 +3525,33 @@ const UniversitiesListView: React.FC<{
   onSelectSchool: (code: string) => void;
 }> = ({ savedCodes, onToggleSave, onSelectSchool }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebouncedValue(searchTerm, 150);
   const [sectorFilter, setSectorFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [locationFilter, setLocationFilter] = useState('All');
   const [methodFilter, setMethodFilter] = useState('All');
   const [tuitionBandFilter, setTuitionBandFilter] = useState<'ALL' | 'FREE' | 'PUBLIC_AFFORDABLE' | 'AUTONOMOUS_INTL'>('ALL');
   const [visibleCount, setVisibleCount] = useState<number>(36);
+
+  const normalizeDisplayCity = (city?: string): string => {
+    const trimmed = (city || '').trim();
+    if (!trimmed) return '';
+    return normalizeProvinceKey(trimmed) === 'hue' ? 'TP. Huế' : trimmed;
+  };
+
+  const allProvinceOptions = useMemo(() => {
+    const mapByKey = new Map<string, string>();
+    for (const u of AUDITED_INSTITUTIONS_300) {
+      const list = [u.verified_province_city, ...(Array.isArray(u.extraProvinces) ? u.extraProvinces : [])];
+      for (const rawProv of list) {
+        const display = normalizeDisplayCity(rawProv);
+        const key = normalizeProvinceKey(display);
+        if (!display || !key) continue;
+        if (!mapByKey.has(key)) mapByKey.set(key, display);
+      }
+    }
+    return Array.from(mapByKey.values()).sort((a, b) => a.localeCompare(b, 'vi'));
+  }, []);
 
   const programSummaryBySchool = useMemo(() => {
     const grouped = new Map<string, MajorMethodScoringRecord[]>();
@@ -3532,15 +3573,21 @@ const UniversitiesListView: React.FC<{
 
   useEffect(() => {
     setVisibleCount(36);
-  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
+  }, [debouncedSearchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
 
   const filtered = useMemo(() => {
-    const q = removeVietnameseTones(searchTerm);
+    const q = removeVietnameseTones(debouncedSearchTerm);
     return AUDITED_INSTITUTIONS_300.filter(u => {
+      const allProvs = [u.verified_province_city, ...(Array.isArray(u.extraProvinces) ? u.extraProvinces : [])].filter(Boolean);
+      const allProvNorms = allProvs.map(p => removeVietnameseTones(p));
+      const allProvKeys = allProvs.map(p => normalizeProvinceKey(p)).filter(Boolean);
+      const qProvKey = normalizeProvinceKey(debouncedSearchTerm);
+
       const matchSearch = !q || 
         u.code.toLowerCase().includes(q) || 
         removeVietnameseTones(u.official_name).includes(q) || 
-        removeVietnameseTones(u.verified_province_city).includes(q) ||
+        allProvNorms.some(p => p.includes(q)) ||
+        (qProvKey !== '' && allProvKeys.some(pk => pk.includes(qProvKey))) ||
         (u.latest_admission_methods || []).some(m => removeVietnameseTones(m).includes(q));
       const matchSector = sectorFilter === 'All' || u.primary_sector === sectorFilter;
       const badgeInfo = resolveInstitutionCategoryBadge(u);
@@ -3560,17 +3607,14 @@ const UniversitiesListView: React.FC<{
 
       let matchLocation = true;
       if (locationFilter !== 'All') {
-        const uReg = getRegionFromProvinceCity(u.verified_province_city);
-        if (locationFilter === 'BAC') matchLocation = uReg === 'BAC';
-        else if (locationFilter === 'TRUNG') matchLocation = uReg === 'TRUNG';
-        else if (locationFilter === 'NAM') matchLocation = uReg === 'NAM' || uReg === 'DBSCL';
-        else if (locationFilter === 'DBSCL') matchLocation = uReg === 'DBSCL';
-        else if (locationFilter === 'TP. Huế') {
-          const normLoc = removeVietnameseTones(u.verified_province_city);
-          matchLocation = normLoc.includes('hue');
-        }
+        const allRegs = allProvs.map(p => getRegionFromProvinceCity(p)).filter(r => r !== 'UNKNOWN');
+        if (locationFilter === 'BAC') matchLocation = allRegs.includes('BAC');
+        else if (locationFilter === 'TRUNG') matchLocation = allRegs.includes('TRUNG');
+        else if (locationFilter === 'NAM') matchLocation = allRegs.includes('NAM') || allRegs.includes('DBSCL');
+        else if (locationFilter === 'DBSCL') matchLocation = allRegs.includes('DBSCL');
         else {
-          matchLocation = removeVietnameseTones(u.verified_province_city).includes(removeVietnameseTones(locationFilter));
+          const targetKey = normalizeProvinceKey(locationFilter);
+          matchLocation = targetKey !== '' && allProvKeys.some(pk => pk === targetKey || pk.includes(targetKey) || targetKey.includes(pk));
         }
       }
 
@@ -3592,7 +3636,7 @@ const UniversitiesListView: React.FC<{
       }
       return matchSearch && matchSector && matchStatus && matchLocation && matchMethod && matchTuitionBand;
     });
-  }, [searchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
+  }, [debouncedSearchTerm, sectorFilter, statusFilter, locationFilter, methodFilter, tuitionBandFilter]);
 
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-10 space-y-6 sm:space-y-8 font-mono text-xs min-w-0">
@@ -3671,18 +3715,38 @@ const UniversitiesListView: React.FC<{
           </select>
         </div>
 
-        {/* Location Quick Switcher Pills */}
+        {/* Location Quick Switcher Pills + All-Province Dropdown */}
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1e1f26] text-[11px]">
           <span className="text-[#888888] flex items-center gap-1 mr-1">
             <MapPin className="w-3 h-3 text-[#3B82F6]" />
             Địa điểm:
           </span>
-          {['All', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Cần Thơ', 'Hải Phòng', 'TP. Huế'].map(loc => (
+          {[
+            'All',
+            'Hà Nội',
+            'TP. Hồ Chí Minh',
+            'Đà Nẵng',
+            'Cần Thơ',
+            'Hải Phòng',
+            'TP. Huế',
+            'Thái Nguyên',
+            'Nghệ An',
+            'Bình Định',
+            'Khánh Hòa',
+            'Đắk Lắk',
+            'Đồng Nai',
+            'Bình Dương',
+            'Quảng Ninh',
+            'Thanh Hóa',
+            'Lâm Đồng',
+            'An Giang',
+            'Kiên Giang'
+          ].map(loc => (
             <button
               key={loc}
               type="button"
               onClick={() => setLocationFilter(loc)}
-              className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
                 locationFilter === loc
                   ? 'bg-[#2563EB] text-white font-bold'
                   : 'bg-[#181920] text-[#94A3B8] hover:text-white hover:bg-[#20222a]'
@@ -3691,6 +3755,19 @@ const UniversitiesListView: React.FC<{
               {loc === 'All' ? 'Toàn quốc' : loc}
             </button>
           ))}
+          <select
+            value={['BAC', 'TRUNG', 'NAM', 'DBSCL'].includes(locationFilter) ? 'All' : locationFilter}
+            onChange={(e) => setLocationFilter(e.target.value)}
+            aria-label="Chọn tất cả tỉnh thành có trường đại học"
+            className="bg-[#181920] text-white border border-[#2c2d38] rounded px-2 py-0.5 text-[11px] font-mono cursor-pointer focus:outline-none focus:border-[#3B82F6]"
+          >
+            <option value="All">Tất cả tỉnh/TP ({allProvinceOptions.length})...</option>
+            {allProvinceOptions.map(prov => (
+              <option key={prov} value={prov}>
+                {prov}
+              </option>
+            ))}
+          </select>
           <div className="h-3 w-px bg-[#262630] mx-1" />
           {[
             { id: 'BAC', label: 'Miền Bắc' },
@@ -3702,10 +3779,10 @@ const UniversitiesListView: React.FC<{
               key={reg.id}
               type="button"
               onClick={() => setLocationFilter(reg.id)}
-              className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded transition-colors cursor-pointer whitespace-nowrap ${
                 locationFilter === reg.id
                   ? 'bg-[#2563EB] text-white font-bold'
-                  : 'bg-[#181920] text-[#888888] hover:text-white hover:bg-[#20222a]'
+                  : 'bg-[#181920] text-[#94A3B8] hover:text-white hover:bg-[#20222a]'
               }`}
             >
               {reg.label}
@@ -3775,7 +3852,7 @@ const UniversitiesListView: React.FC<{
                     )}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-mono text-slate-400 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50">
+                    <span className="text-[10px] font-mono text-slate-300 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50 whitespace-nowrap shrink-0">
                       {resolveInstitutionCategoryBadge(uni).label}
                     </span>
                     <button
@@ -3799,9 +3876,9 @@ const UniversitiesListView: React.FC<{
                 {/* VỊ TRÍ ĐỊA ĐIỂM DỄ THẤY NỔI BẬT */}
                 <div className="flex items-center gap-1.5 text-xs font-mono text-[#93C5FD] bg-[#172033] border border-[#2B3B59] px-2.5 py-1 rounded-md font-semibold w-fit max-w-full">
                   <MapPin className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
-                  <span className="text-white font-bold truncate">{uni.verified_province_city || 'Toàn quốc'}</span>
+                  <span className="text-white font-bold truncate">{normalizeDisplayCity(uni.verified_province_city) || 'Chưa rõ'}</span>
                   <span className="text-slate-500">·</span>
-                  <span className="text-slate-300 font-normal shrink-0">{regionText}</span>
+                  <span className="text-slate-300 font-normal shrink-0">{region === 'UNKNOWN' ? 'Việt Nam' : regionText}</span>
                 </div>
 
                 {/* PHƯƠNG THỨC TUYỂN SINH MỚI NHẤT 2026 */}
@@ -3828,7 +3905,7 @@ const UniversitiesListView: React.FC<{
 
                 {/* HỌC PHÍ / CHI PHÍ DỰ KIẾN */}
                 <div className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center justify-between gap-2 ${tuitionInfo.color}`}>
-                  <span className="flex items-center gap-1 text-[11px] font-medium opacity-90 shrink-0">
+                  <span className="flex items-center gap-1 text-[11px] font-semibold shrink-0">
                     <DollarSign className="w-3.5 h-3.5 shrink-0" />
                     <span>Học phí:</span>
                   </span>
@@ -4177,6 +4254,14 @@ const UniversityProfileView: React.FC<{
             <div className="space-y-2.5 text-slate-100 text-xs leading-relaxed">
               <div>• <strong className="text-white">Cơ chế quản lý:</strong> {formatInstitutionStatus(school.institution_status)}</div>
               <div>• <strong className="text-white">Lĩnh vực thế mạnh:</strong> {formatSectorName(school.primary_sector)}</div>
+              {CAND_INSTITUTION_CODES.has(normalizeCandInstitutionCode(school.code)) && (
+                <div className="p-2.5 rounded-lg bg-amber-950/35 border border-amber-500/35 text-amber-200 space-y-1">
+                  <div className="font-bold text-amber-300">🛡️ Điều kiện bắt buộc khối Công an nhân dân (CAND):</div>
+                  <div>• Phải đạt <strong>Sơ tuyển CAND</strong> tại Công an địa phương trước kỳ thi.</div>
+                  <div>• Phải đặt <strong>Nguyện vọng 1 (NV1)</strong> vào trường CAND trên hệ thống Bộ GD&amp;ĐT.</div>
+                  <div>• Phân vùng tuyển sinh: <strong>Phía Bắc</strong> (từ TP. Huế trở ra) / <strong>Phía Nam</strong> (từ Đà Nẵng trở vào) theo Vùng 1–8; điểm chuẩn tách riêng <strong>Nam / Nữ</strong>.</div>
+                </div>
+              )}
               {(() => {
                 const OFFICIAL_ROOT_WEBSITES: Record<string, string> = {
                   KHA: 'https://neu.edu.vn',
@@ -4656,11 +4741,11 @@ const UniversityProfileView: React.FC<{
                   <span>Quy đổi &amp; Điểm cộng Chứng chỉ Ngoại ngữ (IELTS / SAT / TOEFL / HSK...)</span>
                 </h4>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${
-                  enrichedPolicy.language_cert_policy.accepts_ielts
+                  enrichedPolicy.language_cert_policy.accepts_ielts && enrichedPolicy.language_cert_policy.ielts_mode !== 'NOT_APPLICABLE'
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
                     : 'bg-slate-800 text-slate-300 border-slate-600'
                 }`}>
-                  {enrichedPolicy.language_cert_policy.accepts_ielts
+                  {enrichedPolicy.language_cert_policy.accepts_ielts && enrichedPolicy.language_cert_policy.ielts_mode !== 'NOT_APPLICABLE'
                     ? `Chấp nhận IELTS (${enrichedPolicy.language_cert_policy.ielts_mode})`
                     : 'Không áp dụng quy đổi IELTS'}
                 </span>
@@ -4719,19 +4804,51 @@ const UniversityProfileView: React.FC<{
         <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-4">
           <h3 className="font-bold text-white text-base font-sans">Điểm Chuẩn Lịch Sử Theo Thang Điểm Gốc</h3>
           <p className="text-xs text-slate-200">
-            Hệ thống phân tách chính xác điểm thang 30, thang 40 và thang 100 để tránh sai lệch thống kê.
+            Hệ thống phân tách chính xác điểm thang 30, thang 40, thang 100 và tách riêng Nam / Nữ (với khối CAND) để tránh sai lệch thống kê.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {schoolRecords.map(r => (
-              <div key={r.record_id} className="p-4 bg-[#141622] border border-[#262838] rounded-xl hover:border-[#383a4c] transition-colors">
-                <div className="text-white font-semibold text-xs truncate">{r.audited_major_name}</div>
-                <div className="flex items-center justify-between mt-2.5">
-                  <span className="text-xs text-slate-200 font-medium font-mono">Thang {r.scale_max || 30}đ</span>
-                  <span className="text-base font-bold text-[#C6F135] font-mono">{r.audited_official_cutoff}</span>
+          {schoolRecords.length === 0 ? (
+            <div className="p-6 text-center bg-[#141622] border border-[#262838] rounded-xl text-xs text-slate-300">
+              Chưa có điểm chuẩn xác thực chi tiết cho cơ sở này ({school.code}).
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {schoolRecords.map(r => (
+                <div key={r.record_id} className="p-4 bg-[#141622] border border-[#262838] rounded-xl hover:border-[#383a4c] transition-colors space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="text-white font-semibold text-xs leading-snug">{r.audited_major_name}</div>
+                    <span className="text-[10px] font-mono text-slate-400 shrink-0">{r.admissions_year || 2026}</span>
+                  </div>
+                  <div className="text-[10px] font-mono text-slate-400">
+                    {formatAdmissionMethod(r.method_id)} · {(r.subject_combinations || []).join(', ')}
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-[#222536]">
+                    <span className="text-xs text-slate-200 font-medium font-mono">Thang {r.scale_max || 30}đ</span>
+                    <span className="text-base font-bold text-[#C6F135] font-mono">
+                      {typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0
+                        ? r.audited_official_cutoff
+                        : 'Chưa có'}
+                    </span>
+                  </div>
+                  {(typeof r.cutoff_male === 'number' || typeof r.cutoff_female === 'number' || r.cand_region_scope) && (
+                    <div className="pt-1.5 border-t border-[#222536] space-y-1 text-[11px] font-mono">
+                      {(typeof r.cutoff_male === 'number' || typeof r.cutoff_female === 'number') && (
+                        <div className="flex items-center justify-between gap-2 text-cyan-300">
+                          {typeof r.cutoff_male === 'number' && <span>Nam: <strong>{r.cutoff_male}đ</strong></span>}
+                          {typeof r.cutoff_female === 'number' && <span className="text-pink-300">Nữ: <strong>{r.cutoff_female}đ</strong></span>}
+                        </div>
+                      )}
+                      {r.cand_region_scope && (
+                        <div className="text-[10px] text-amber-300">Phạm vi: {r.cand_region_scope}</div>
+                      )}
+                      {r.gender_note && (
+                        <div className="text-[10px] text-slate-400 leading-tight">{r.gender_note}</div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -4875,45 +4992,57 @@ const UniversityProfileView: React.FC<{
  */
 const CALCULATOR_STORAGE_KEY = 'nexora_calculator_state_v2';
 
-const DEFAULT_CANDIDATE_INPUT: ComprehensiveCandidateInput = {
-  thptScores: { 
-    math: 8.5, 
-    physics: 8.0, 
-    chemistry: 7.5, 
-    biology: 8.0, 
-    literature: 8.0, 
-    english: 8.5,
-    history: 7.5,
-    geography: 7.5,
-    civics: 8.0,
-    informatics: 9.0,
-    technology: 8.5
-  },
-  transcriptAvg6HK: { 
-    math: 8.8, 
-    physics: 8.5, 
-    chemistry: 8.5, 
-    overall10: 8.2, 
-    overall11: 8.5, 
-    overall12: 8.8 
-  },
-  ieltsScore: 0,
-  dgnlVact1200: 880,
-  dgnlHsa150: 105,
-  tsaBka100: 78.5,
-  btbca100: 75,
-  priorityRegionCode: 'KV2-NT',
-  priorityObjectCode: 'NONE',
-  rawIncentiveBonus: 0,
-  aspirationOrder: 1,
-  graduationYear: 2026,
-  admissionYear: 2026
-};
+function createEmptyCalculatorInput(): ComprehensiveCandidateInput {
+  return {
+    thptScores: {
+      math: null,
+      physics: null,
+      chemistry: null,
+      biology: null,
+      literature: null,
+      english: null,
+      history: null,
+      geography: null,
+      civics: null,
+      informatics: null,
+      technology: null
+    },
+    transcriptAvg6HK: {
+      math: null,
+      physics: null,
+      chemistry: null,
+      biology: null,
+      literature: null,
+      english: null,
+      overall10: null,
+      overall11: null,
+      overall12: null
+    },
+    ieltsScore: null,
+    dgnlVact1200: null,
+    dgnlHsa150: null,
+    tsaBka100: null,
+    btbca100: null,
+    artDrawing10: null,
+    performanceArt10: null,
+    sports10: null,
+    priorityRegionCode: 'KV3',
+    priorityObjectCode: 'NONE',
+    rawIncentiveBonus: 0,
+    aspirationOrder: 1,
+    graduationYear: 2026,
+    admissionYear: 2026,
+    gender: 'NAM',
+    candRegion: 'BAC',
+    passedCandPreliminary: true
+  };
+}
 
 const AdmissionCalculatorView: React.FC<{
   initialRecordId?: string;
   onSelectSchool: (code: string) => void;
 }> = ({ initialRecordId = DEFAULT_BKA_RECORD_ID, onSelectSchool }) => {
+  const [calculatorTab, setCalculatorTab] = useState<'quick' | 'audited'>('quick');
   const savedCalcState = useMemo(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -4940,18 +5069,39 @@ const AdmissionCalculatorView: React.FC<{
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
   const [subjectInputMode, setSubjectInputMode] = useState<'combo' | 'all'>('combo');
 
-  // Candidate Comprehensive Input State (Persisted across tab switches & reloads)
-  const [candidateInput, setCandidateInput] = useState<ComprehensiveCandidateInput>(() =>
-    savedCalcState?.candidateInput || DEFAULT_CANDIDATE_INPUT
-  );
-
-  const selectedRecord = useMemo(() => {
-    return AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.record_id === selectedRecordId) || AUDITED_MAJOR_METHOD_SCORING_DB[0];
-  }, [selectedRecordId]);
+  // Candidate Comprehensive Input State (starts clean null, persisted with 300ms debounce & deep-merge)
+  const [candidateInput, setCandidateInput] = useState<ComprehensiveCandidateInput>(() => {
+    const empty = createEmptyCalculatorInput();
+    const savedInput = savedCalcState?.candidateInput;
+    if (!savedInput || typeof savedInput !== 'object') return empty;
+    return {
+      ...empty,
+      ...savedInput,
+      thptScores: deepMergeScoreMap(empty.thptScores, savedInput.thptScores),
+      transcriptAvg6HK: deepMergeScoreMap(empty.transcriptAvg6HK, savedInput.transcriptAvg6HK),
+    };
+  });
+  const [calcDrafts, setCalcDrafts] = useState<Record<string, string>>({});
+  const [calcErrors, setCalcErrors] = useState<Record<string, string>>({});
+  const hasCalcErrors = Object.keys(calcErrors).length > 0;
 
   const [selectedUniCode, setSelectedUniCode] = useState<string>(() => {
-    return selectedRecord?.institution_code || 'BKA';
+    const rec = AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.record_id === selectedRecordId);
+    return rec?.institution_code || 'BKA';
   });
+
+  // Records for current selected university (NEVER fall back to another school's records)
+  const recordsOfSelectedUni = useMemo(() => {
+    return AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === selectedUniCode);
+  }, [selectedUniCode]);
+
+  const selectedRecord = useMemo(() => {
+    if (selectionMode === 'byMajorSearch') {
+      return AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.record_id === selectedRecordId) || null;
+    }
+    if (recordsOfSelectedUni.length === 0) return null;
+    return recordsOfSelectedUni.find(r => r.record_id === selectedRecordId) || recordsOfSelectedUni[0];
+  }, [selectionMode, selectedRecordId, recordsOfSelectedUni]);
 
   // Selected combination code for the active major
   const [selectedComboCode, setSelectedComboCode] = useState<string>(() => {
@@ -4959,7 +5109,7 @@ const AdmissionCalculatorView: React.FC<{
     return selectedRecord?.subject_combinations?.[0] || 'A00';
   });
 
-  // Sync university selector & combination when record changes (fixes [BKA] vs [SPH] desync)
+  // Sync university selector & combination when record changes
   useEffect(() => {
     if (!selectedRecord) return;
     setSelectedUniCode(selectedRecord.institution_code);
@@ -4971,34 +5121,18 @@ const AdmissionCalculatorView: React.FC<{
     }
   }, [selectedRecord]);
 
-  // Sync selectedComboCode when record changes
-  useEffect(() => {
-    if (selectedRecord.subject_combinations && selectedRecord.subject_combinations.length > 0) {
-      if (!selectedRecord.subject_combinations.includes(selectedComboCode)) {
-        setSelectedComboCode(selectedRecord.subject_combinations[0]);
-      }
-    }
-  }, [selectedRecordId]);
-
   // Filter 300 universities
   const filteredUniversities = useMemo(() => {
     if (!schoolSearchQuery) return AUDITED_INSTITUTIONS_300;
-    const q = schoolSearchQuery.toLowerCase().trim();
+    const q = removeVietnameseTones(schoolSearchQuery);
     return AUDITED_INSTITUTIONS_300.filter(u => 
       u.code.toLowerCase().includes(q) || 
-      u.official_name.toLowerCase().includes(q) ||
-      (u.verified_province_city && u.verified_province_city.toLowerCase().includes(q))
+      removeVietnameseTones(u.official_name).includes(q) ||
+      (u.verified_province_city && removeVietnameseTones(u.verified_province_city).includes(q))
     );
   }, [schoolSearchQuery]);
 
-  // Records for current selected university
-  const recordsOfSelectedUni = useMemo(() => {
-    const recs = AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === selectedUniCode);
-    if (recs.length > 0) return recs;
-    return AUDITED_MAJOR_METHOD_SCORING_DB.slice(0, 20);
-  }, [selectedUniCode]);
-
-  // Global search across all 7,110 records
+  // Global search across all scoring records
   const globalMatchingRecords = useMemo(() => {
     if (!majorSearchQuery) return [];
     const q = majorSearchQuery.toLowerCase().trim();
@@ -5010,11 +5144,15 @@ const AdmissionCalculatorView: React.FC<{
   }, [majorSearchQuery]);
 
   const currentUniInfo = useMemo(() => {
-    return AUDITED_INSTITUTIONS_300.find(u => u.code === selectedRecord.institution_code);
-  }, [selectedRecord]);
+    const code = selectedRecord?.institution_code || selectedUniCode;
+    return AUDITED_INSTITUTIONS_300.find(u => u.code === code);
+  }, [selectedRecord, selectedUniCode]);
 
   // Resolve major codes (TT 74 6-digit & TT 09 7-digit)
   const majorCodeDetails = useMemo(() => {
+    if (!selectedRecord) {
+      return { codeTT74: '—', codeTT09: '—', tuitionMln: 0, quota: 0, tieBreaker: 'Theo quy định Bộ GD&ĐT' };
+    }
     const foundProg = VERIFIED_PROGRAMS_DATABASE.find(p => 
       p.majorName.toLowerCase().includes(selectedRecord.audited_major_name.toLowerCase()) ||
       selectedRecord.audited_major_name.toLowerCase().includes(p.majorName.toLowerCase())
@@ -5113,14 +5251,14 @@ const AdmissionCalculatorView: React.FC<{
       else {
         field = index === 0 ? 'math' : index === 1 ? 'literature' : 'english';
       }
-      const val =
+      const val: number | null =
         field === 'artDrawing10'
-          ? (candidateInput.artDrawing10 ?? 8.0)
+          ? (candidateInput.artDrawing10 ?? null)
           : field === 'performanceArt10'
-            ? (candidateInput.performanceArt10 ?? 8.0)
+            ? (candidateInput.performanceArt10 ?? null)
             : field === 'sports10'
-              ? (candidateInput.sports10 ?? 8.0)
-              : (candidateInput.thptScores[field] ?? 8.0);
+              ? (candidateInput.sports10 ?? null)
+              : (candidateInput.thptScores[field] ?? null);
       return {
         field,
         name: subName,
@@ -5129,54 +5267,119 @@ const AdmissionCalculatorView: React.FC<{
     });
   }, [currentComboMeta, candidateInput.thptScores, candidateInput.artDrawing10, candidateInput.performanceArt10, candidateInput.sports10]);
 
-  const [comboSlotScores, setComboSlotScores] = useState<[number, number, number]>(() => {
+  const [comboSlotScores, setComboSlotScores] = useState<[number | null, number | null, number | null]>(() => {
     if (Array.isArray(savedCalcState?.comboSlotScores) && savedCalcState.comboSlotScores.length === 3) {
       return [
-        Number(savedCalcState.comboSlotScores[0]) || 8.0,
-        Number(savedCalcState.comboSlotScores[1]) || 8.0,
-        Number(savedCalcState.comboSlotScores[2]) || 8.0
+        typeof savedCalcState.comboSlotScores[0] === 'number' ? savedCalcState.comboSlotScores[0] : null,
+        typeof savedCalcState.comboSlotScores[1] === 'number' ? savedCalcState.comboSlotScores[1] : null,
+        typeof savedCalcState.comboSlotScores[2] === 'number' ? savedCalcState.comboSlotScores[2] : null
       ];
     }
     return [
-      resolvedComboSubjectList[0]?.score ?? 8.5,
-      resolvedComboSubjectList[1]?.score ?? 8.0,
-      resolvedComboSubjectList[2]?.score ?? 8.0
+      resolvedComboSubjectList[0]?.score ?? null,
+      resolvedComboSubjectList[1]?.score ?? null,
+      resolvedComboSubjectList[2]?.score ?? null
     ];
   });
 
-  // Reset slot tuple cleanly when user switches combination code (so newly selected combo pulls accurate subject scores)
+  // Sync slot tuple when user switches combination code
   const prevComboRef = useRef<string>(selectedComboCode);
   useEffect(() => {
     if (prevComboRef.current !== selectedComboCode) {
       prevComboRef.current = selectedComboCode;
       setComboSlotScores([
-        resolvedComboSubjectList[0]?.score ?? 8.0,
-        resolvedComboSubjectList[1]?.score ?? 8.0,
-        resolvedComboSubjectList[2]?.score ?? 8.0
+        resolvedComboSubjectList[0]?.score ?? null,
+        resolvedComboSubjectList[1]?.score ?? null,
+        resolvedComboSubjectList[2]?.score ?? null
       ]);
+      setCalcDrafts(prev => {
+        const next = { ...prev };
+        delete next['slot:0'];
+        delete next['slot:1'];
+        delete next['slot:2'];
+        return next;
+      });
     }
   }, [selectedComboCode, resolvedComboSubjectList]);
 
-  // Persist calculator state to localStorage
+  // Persist calculator state to localStorage (300ms debounce, deep-merge nested maps)
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(
-        CALCULATOR_STORAGE_KEY,
-        JSON.stringify({ selectedRecordId, selectedComboCode, candidateInput, comboSlotScores })
-      );
-    } catch {}
+    const timer = window.setTimeout(() => {
+      try {
+        const rawExisting = window.localStorage.getItem(CALCULATOR_STORAGE_KEY);
+        const existing = rawExisting ? JSON.parse(rawExisting) : {};
+        const safeExisting = existing && typeof existing === 'object' ? existing : {};
+        const prevInput = safeExisting.candidateInput || {};
+        const mergedCandidateInput = {
+          ...prevInput,
+          ...candidateInput,
+          thptScores: deepMergeScoreMap(prevInput.thptScores || {}, candidateInput.thptScores),
+          transcriptAvg6HK: deepMergeScoreMap(prevInput.transcriptAvg6HK || {}, candidateInput.transcriptAvg6HK),
+        };
+        window.localStorage.setItem(
+          CALCULATOR_STORAGE_KEY,
+          JSON.stringify({
+            ...safeExisting,
+            selectedRecordId,
+            selectedComboCode,
+            candidateInput: mergedCandidateInput,
+            comboSlotScores
+          })
+        );
+      } catch {}
+    }, 300);
+    return () => window.clearTimeout(timer);
   }, [selectedRecordId, selectedComboCode, candidateInput, comboSlotScores]);
+
+  const handleClearCalculatorScores = () => {
+    sfx.playUiClick();
+    setCandidateInput(createEmptyCalculatorInput());
+    setComboSlotScores([null, null, null]);
+    setCalcDrafts({});
+    setCalcErrors({});
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(CALCULATOR_STORAGE_KEY);
+      } catch {}
+    }
+  };
+
+  const handleCalcValidatedText = (
+    fieldKey: string,
+    rawVal: string,
+    min: number,
+    max: number,
+    label: string,
+    onCommit: (val: number | null) => void
+  ) => {
+    setCalcDrafts(prev => ({ ...prev, [fieldKey]: rawVal }));
+    const check = validateScoreInput(rawVal, min, max, label);
+    setCalcErrors(prev => {
+      const next = { ...prev };
+      if (check.error) next[fieldKey] = check.error;
+      else delete next[fieldKey];
+      return next;
+    });
+    if (check.isEmpty) {
+      onCommit(null);
+    } else if (check.isValid && check.value !== null) {
+      onCommit(roundScore2(check.value));
+    } else {
+      onCommit(null);
+    }
+  };
 
   // Execute mathematical scoring breakdown with exact 3 combo slot scores passed
   const effectiveCalculatorInput = useMemo<ComprehensiveCandidateInput>(() => {
-    if (subjectInputMode === 'combo') {
-      return { ...candidateInput, comboSubjectScores: comboSlotScores };
+    if (subjectInputMode === 'combo' && comboSlotScores.every(v => typeof v === 'number')) {
+      return { ...candidateInput, comboSubjectScores: comboSlotScores as [number, number, number] };
     }
     return { ...candidateInput, comboSubjectScores: undefined };
   }, [candidateInput, subjectInputMode, comboSlotScores]);
 
-  const result: EngineScoringBreakdown = useMemo(() => {
+  const result: EngineScoringBreakdown | null = useMemo(() => {
+    if (!selectedRecord || hasCalcErrors) return null;
     return executeAdmissionsCalculation(
       selectedRecord.formula_id,
       selectedRecord.institution_code,
@@ -5185,21 +5388,75 @@ const AdmissionCalculatorView: React.FC<{
       selectedRecord.scale_max,
       selectedComboCode
     );
-  }, [selectedRecord, effectiveCalculatorInput, selectedComboCode]);
+  }, [selectedRecord, effectiveCalculatorInput, selectedComboCode, hasCalcErrors]);
 
-  const isScale100Record = selectedRecord.scale_max === 100 || selectedRecord.audited_official_scale === 'THANG_100';
+  const isScale100Record = Boolean(
+    selectedRecord && (selectedRecord.scale_max === 100 || selectedRecord.audited_official_scale === 'THANG_100')
+  );
+  const isCandSelected = Boolean(
+    selectedRecord && CAND_INSTITUTION_CODES.has(normalizeCandInstitutionCode(selectedRecord.institution_code))
+  );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
-      {/* Page Title */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white">
-          Máy Tính Điểm Xét Tuyển 2026
-        </h1>
-        <p className="text-xs text-slate-300 mt-1">
-          Tự động tính theo tổ hợp môn, thang điểm chuẩn (30, 40, 100) và giảm trừ ưu tiên Thông tư 06/2026/TT-BGDĐT.
-        </p>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 font-mono text-xs">
+      {/* Page Title & Mode Switch */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white">
+            Máy Tính Điểm Xét Tuyển Đa Phương Thức {ACTIVE_SEASON_YEAR}
+          </h1>
+          <p className="text-xs text-slate-300 mt-1">
+            Hỗ trợ đầy đủ THPT, Học bạ, ĐGNL V-ACT / HSA, ĐGTD TSA, Bài thi Bộ Công an, quy đổi IELTS và giảm trừ ưu tiên Thông tư 06/2026/TT-BGDĐT.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex items-center bg-[#181920] border border-[#2c2d38] rounded-lg p-1 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setCalculatorTab('quick')}
+              className={`px-3 py-1.5 rounded cursor-pointer transition-colors ${
+                calculatorTab === 'quick' ? 'bg-[#2563EB] text-white font-bold' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              Máy Tính Đa Phương Thức
+            </button>
+            <button
+              type="button"
+              onClick={() => setCalculatorTab('audited')}
+              className={`px-3 py-1.5 rounded cursor-pointer transition-colors ${
+                calculatorTab === 'audited' ? 'bg-[#2563EB] text-white font-bold' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              Bộ Kiểm Toán 36 Công Thức &amp; NV
+            </button>
+          </div>
+          {calculatorTab === 'quick' && (
+            <button
+              type="button"
+              onClick={handleClearCalculatorScores}
+              className="px-3 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-200 font-bold text-[11px] cursor-pointer transition-colors"
+            >
+              🗑 Xóa điểm
+            </button>
+          )}
+        </div>
       </div>
+
+      {calculatorTab === 'audited' ? (
+        <AuditedAdmissionsSuite />
+      ) : (
+      <>
+      {hasCalcErrors && (
+        <div className="p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 space-y-1">
+          <div className="font-bold">⚠️ Có lỗi nhập điểm vượt biên — hệ thống tạm dừng tính điểm cho đến khi bạn sửa:</div>
+          <ul className="list-disc pl-5 space-y-0.5">
+            {Object.entries(calcErrors).slice(0, 5).map(([k, msg]) => (
+              <li key={k}>{msg}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Main Calculation Layout: Controls Left & Results Card Right */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -5261,15 +5518,20 @@ const AdmissionCalculatorView: React.FC<{
                     Ngành &amp; Phương thức tuyển sinh:
                   </label>
                   <select
-                    value={selectedRecordId}
+                    value={selectedRecord?.record_id || ''}
                     onChange={(e) => setSelectedRecordId(e.target.value)}
-                    className="w-full bg-[#181920] text-white border border-[#2c2d38] rounded-lg p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none truncate"
+                    disabled={recordsOfSelectedUni.length === 0}
+                    className="w-full bg-[#181920] text-white border border-[#2c2d38] rounded-lg p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none truncate disabled:opacity-60"
                   >
-                    {recordsOfSelectedUni.map(r => (
-                      <option key={r.record_id} value={r.record_id}>
-                        {r.audited_major_name} — {formatAdmissionMethod(r.method_id)} (Chuẩn: {r.audited_official_cutoff}đ)
-                      </option>
-                    ))}
+                    {recordsOfSelectedUni.length === 0 ? (
+                      <option value="">Chưa có điểm chuẩn xác thực cho cơ sở này</option>
+                    ) : (
+                      recordsOfSelectedUni.map(r => (
+                        <option key={r.record_id} value={r.record_id}>
+                          {r.audited_major_name} — {formatAdmissionMethod(r.method_id)} ({typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0 ? `Chuẩn: ${r.audited_official_cutoff}đ` : 'Chưa có điểm chuẩn'})
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
               </div>
@@ -5285,13 +5547,13 @@ const AdmissionCalculatorView: React.FC<{
                 />
                 {majorSearchQuery && (
                   <select
-                    value={selectedRecordId}
+                    value={selectedRecord?.record_id || ''}
                     onChange={(e) => setSelectedRecordId(e.target.value)}
                     className="w-full bg-[#181920] text-white border border-[#2c2d38] rounded-lg p-2 text-xs font-mono"
                   >
                     {globalMatchingRecords.slice(0, 50).map(r => (
                       <option key={r.record_id} value={r.record_id}>
-                        [{r.institution_code}] {r.audited_major_name} — {formatAdmissionMethod(r.method_id)} (Chuẩn: {r.audited_official_cutoff}đ)
+                        [{r.institution_code}] {r.audited_major_name} — {formatAdmissionMethod(r.method_id)} ({typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0 ? `Chuẩn: ${r.audited_official_cutoff}đ` : 'Chưa có điểm chuẩn'})
                       </option>
                     ))}
                   </select>
@@ -5300,6 +5562,12 @@ const AdmissionCalculatorView: React.FC<{
             )}
 
             {/* Selected Major Compact Pill Strip */}
+            {!selectedRecord ? (
+              <div className="p-3 bg-amber-950/35 border border-amber-500/40 rounded-lg text-xs text-amber-200">
+                Trường <strong>[{selectedUniCode}] {currentUniInfo?.official_name || selectedUniCode}</strong> hiện chưa có dữ liệu điểm chuẩn/ngành xác thực chi tiết (không sử dụng điểm chuẩn giả định).
+              </div>
+            ) : (
+            <>
             <div className="p-2.5 bg-[#0C0D10] border border-[#1e1f26] rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2">
                 <span className="text-[#60A5FA] font-bold">[{selectedRecord.institution_code}]</span>
@@ -5309,7 +5577,7 @@ const AdmissionCalculatorView: React.FC<{
               </div>
               <div className="flex items-center gap-3 text-[11px]">
                 <span className="text-slate-300">
-                  Điểm chuẩn 2026: <strong className="text-[#C6F135]">{selectedRecord.audited_official_cutoff}đ</strong>
+                  Điểm chuẩn 2026: <strong className="text-[#C6F135]">{typeof selectedRecord.audited_official_cutoff === 'number' && selectedRecord.audited_official_cutoff > 0 ? `${selectedRecord.audited_official_cutoff}đ` : 'Chưa có điểm chuẩn xác thực'}</strong>
                 </span>
                 <button
                   type="button"
@@ -5351,6 +5619,8 @@ const AdmissionCalculatorView: React.FC<{
                 })}
               </div>
             </div>
+            </>
+            )}
           </div>
 
           {/* Step 2: Input Scores */}
@@ -5382,83 +5652,113 @@ const AdmissionCalculatorView: React.FC<{
               </div>
             </div>
 
-            {/* SCALE 100 COMPONENTS INPUT (WHEN MAJOR IS SCALE 100, e.g. HCMUT, TSA BKA, etc.) */}
-            {isScale100Record && (
-              <div className="p-4 bg-[#10141d] border border-[#3B82F6]/30 space-y-3 rounded-xs">
-                <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#48E596]" />
-                    Thành Phần Xét Tuyển Thang 100 (ĐGNL 70% + THPT 20% + Học Bạ 10%)
-                  </span>
-                  <span className="text-[10px] font-mono text-amber-300 font-bold">Quy chế Thang 100</span>
-                </div>
+            {/* MULTI-METHOD COMPETENCY & TRANSCRIPT INPUTS (V-ACT, HSA, TSA, Bộ Công an, Học bạ 6HK) */}
+            <div className="p-3.5 bg-[#10141d] border border-[#3B82F6]/30 space-y-3 rounded-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-2">
+                <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#48E596]" />
+                  <span>Điểm Đa Phương Thức (Học bạ, ĐGNL V-ACT / HSA, ĐGTD TSA, Bài thi Bộ Công an)</span>
+                </span>
+                <span className="text-[10px] font-mono text-amber-300 font-bold">
+                  {isScale100Record ? 'Phương thức Thang 100' : 'Bổ sung theo phương thức bạn xét'}
+                </span>
+              </div>
 
-                {/* 1. DGNL 1200 */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-white">Điểm Đánh giá năng lực ĐHQG-HCM (70%):</span>
-                    <span className="font-mono font-bold text-[#48E596]">{candidateInput.dgnlVact1200} / 1200 điểm</span>
-                  </div>
+                  <label className="block text-[10px] text-slate-300 mb-1">V-ACT ĐHQG-HCM (0–1200)</label>
                   <input
-                    type="range"
-                    min="400"
-                    max="1200"
-                    step="5"
-                    value={candidateInput.dgnlVact1200 || 880}
-                    onChange={(e) => setCandidateInput(prev => ({ ...prev, dgnlVact1200: Number(e.target.value) }))}
-                    className="w-full accent-[#48E596] cursor-pointer"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0 - 1200"
+                    value={calcDrafts['method:vact'] ?? (candidateInput.dgnlVact1200 === null || candidateInput.dgnlVact1200 === undefined ? '' : String(candidateInput.dgnlVact1200))}
+                    onChange={(e) => handleCalcValidatedText('method:vact', e.target.value, 0, 1200, 'V-ACT', (val) => {
+                      setCandidateInput(prev => ({ ...prev, dgnlVact1200: val }));
+                    })}
+                    onBlur={() => !calcErrors['method:vact'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['method:vact']; return n; })}
+                    className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${calcErrors['method:vact'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'}`}
                   />
-                  <div className="flex justify-between text-[9px] text-[#888888]">
-                    <span>400đ</span>
-                    <span>Quy đổi: {(((candidateInput.dgnlVact1200 || 880) / 1200) * 70).toFixed(2)} / 70đ</span>
-                    <span>1200đ</span>
-                  </div>
+                  {calcErrors['method:vact'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['method:vact']}</span>}
                 </div>
 
-                {/* 2. TSA BKA 100 */}
-                <div className="pt-2 border-t border-white/[0.04]">
-                  <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-[#CCCCCC]">Điểm TSA Đánh giá tư duy ĐHBK Hà Nội (nếu xét):</span>
-                    <span className="font-mono font-bold text-blue-300">{candidateInput.tsaBka100 || 78.5} / 100 điểm</span>
-                  </div>
+                <div>
+                  <label className="block text-[10px] text-slate-300 mb-1">HSA ĐHQGHN (0–150)</label>
                   <input
-                    type="range"
-                    min="40"
-                    max="100"
-                    step="0.5"
-                    value={candidateInput.tsaBka100 || 78.5}
-                    onChange={(e) => setCandidateInput(prev => ({ ...prev, tsaBka100: Number(e.target.value) }))}
-                    className="w-full accent-[#3B82F6] cursor-pointer"
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0 - 150"
+                    value={calcDrafts['method:hsa'] ?? (candidateInput.dgnlHsa150 === null || candidateInput.dgnlHsa150 === undefined ? '' : String(candidateInput.dgnlHsa150))}
+                    onChange={(e) => handleCalcValidatedText('method:hsa', e.target.value, 0, 150, 'HSA', (val) => {
+                      setCandidateInput(prev => ({ ...prev, dgnlHsa150: val }));
+                    })}
+                    onBlur={() => !calcErrors['method:hsa'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['method:hsa']; return n; })}
+                    className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${calcErrors['method:hsa'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'}`}
                   />
+                  {calcErrors['method:hsa'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['method:hsa']}</span>}
                 </div>
 
-                {/* 3. Hoc ba 10% */}
-                <div className="pt-2 border-t border-white/[0.04]">
-                  <div className="flex justify-between text-[11px] mb-1">
-                    <span className="text-white">Điểm trung bình học bạ THPT 3 năm (10%):</span>
-                    <span className="font-mono font-bold text-amber-300">
-                      {(((candidateInput.transcriptAvg6HK.math || 8.8) + (candidateInput.transcriptAvg6HK.physics || 8.5) + (candidateInput.transcriptAvg6HK.chemistry || 8.5))).toFixed(1)} / 30 điểm
-                    </span>
-                  </div>
+                <div>
+                  <label className="block text-[10px] text-slate-300 mb-1">TSA Bách Khoa (0–100)</label>
                   <input
-                    type="range"
-                    min="18"
-                    max="30"
-                    step="0.25"
-                    value={((candidateInput.transcriptAvg6HK.math || 8.8) + (candidateInput.transcriptAvg6HK.physics || 8.5) + (candidateInput.transcriptAvg6HK.chemistry || 8.5))}
-                    onChange={(e) => {
-                      const total = Number(e.target.value);
-                      const each = total / 3;
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0 - 100"
+                    value={calcDrafts['method:tsa'] ?? (candidateInput.tsaBka100 === null || candidateInput.tsaBka100 === undefined ? '' : String(candidateInput.tsaBka100))}
+                    onChange={(e) => handleCalcValidatedText('method:tsa', e.target.value, 0, 100, 'TSA', (val) => {
+                      setCandidateInput(prev => ({ ...prev, tsaBka100: val }));
+                    })}
+                    onBlur={() => !calcErrors['method:tsa'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['method:tsa']; return n; })}
+                    className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${calcErrors['method:tsa'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'}`}
+                  />
+                  {calcErrors['method:tsa'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['method:tsa']}</span>}
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-slate-300 mb-1">Bài thi Bộ CA (0–100)</label>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0 - 100"
+                    value={calcDrafts['method:btbca'] ?? (candidateInput.btbca100 === null || candidateInput.btbca100 === undefined ? '' : String(candidateInput.btbca100))}
+                    onChange={(e) => handleCalcValidatedText('method:btbca', e.target.value, 0, 100, 'Bài thi Bộ Công an', (val) => {
+                      setCandidateInput(prev => ({ ...prev, btbca100: val }));
+                    })}
+                    onBlur={() => !calcErrors['method:btbca'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['method:btbca']; return n; })}
+                    className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${calcErrors['method:btbca'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'}`}
+                  />
+                  {calcErrors['method:btbca'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['method:btbca']}</span>}
+                </div>
+
+                <div>
+                  <label className="block text-[10px] text-slate-300 mb-1">TB Học bạ 6HK (0–10)</label>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="0 - 10"
+                    value={calcDrafts['method:hbAvg'] ?? (candidateInput.transcriptAvg6HK.overall12 === null || candidateInput.transcriptAvg6HK.overall12 === undefined ? '' : String(candidateInput.transcriptAvg6HK.overall12))}
+                    onChange={(e) => handleCalcValidatedText('method:hbAvg', e.target.value, 0, 10, 'TB Học bạ', (val) => {
                       setCandidateInput(prev => ({
                         ...prev,
-                        transcriptAvg6HK: { ...prev.transcriptAvg6HK, math: each, physics: each, chemistry: each }
+                        transcriptAvg6HK: {
+                          ...prev.transcriptAvg6HK,
+                          math: val,
+                          physics: val,
+                          chemistry: val,
+                          literature: val,
+                          english: val,
+                          overall10: val,
+                          overall11: val,
+                          overall12: val
+                        }
                       }));
-                    }}
-                    className="w-full accent-amber-400 cursor-pointer"
+                    })}
+                    onBlur={() => !calcErrors['method:hbAvg'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['method:hbAvg']; return n; })}
+                    className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${calcErrors['method:hbAvg'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'}`}
                   />
+                  {calcErrors['method:hbAvg'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['method:hbAvg']}</span>}
                 </div>
               </div>
-            )}
+            </div>
 
             {/* THPT SCORES: DYNAMIC TO SELECTED COMBINATION */}
             <div className="space-y-3">
@@ -5469,51 +5769,75 @@ const AdmissionCalculatorView: React.FC<{
                     : '11 Môn thi tốt nghiệp THPT:'}
                 </span>
                 <span className="text-[#C6F135] font-bold">
-                  Tổng 3 môn {selectedComboCode}: {(subjectInputMode === 'combo'
-                    ? (comboSlotScores[0] + comboSlotScores[1] + comboSlotScores[2])
-                    : resolvedComboSubjectList.reduce((acc, s) => acc + s.score, 0)
-                  ).toFixed(2)} / 30đ
+                  Tổng 3 môn {selectedComboCode}: {(() => {
+                    const activeVals = subjectInputMode === 'combo'
+                      ? comboSlotScores
+                      : resolvedComboSubjectList.map(s => s.score);
+                    const hasAll = activeVals.every(v => typeof v === 'number');
+                    if (!hasAll) return '--';
+                    return `${(activeVals as number[]).reduce((acc, v) => acc + v, 0).toFixed(2)} / 30đ`;
+                  })()}
                 </span>
               </div>
 
               {subjectInputMode === 'combo' ? (
-                /* Dynamic 3 Combo Subjects Inputs (per-slot decoupled so duplicate aptitude combos work independently) */
+                /* Dynamic 3 Combo Subjects Inputs (Vietnamese decimal normalized & validated) */
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {resolvedComboSubjectList.map((sub, idx) => (
-                    <div key={`${sub.name}-${idx}`}>
-                      <label className="block text-[#888888] text-[10px] mb-1">
-                        Môn {idx + 1}: <strong className="text-white">{sub.name}</strong>
-                      </label>
-                      <input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        max="10"
-                        value={comboSlotScores[idx] ?? sub.score}
-                        onChange={(e) => {
-                          const parsed = parseFloat(e.target.value);
-                          const val = Number.isFinite(parsed) ? Math.min(10, Math.max(0, parsed)) : 0;
-                          setComboSlotScores(prev => {
-                            const next: [number, number, number] = [prev[0], prev[1], prev[2]];
-                            next[idx] = val;
-                            return next;
-                          });
-                          setCandidateInput(prev => {
-                            if (sub.field === 'artDrawing10') return { ...prev, artDrawing10: val };
-                            if (sub.field === 'performanceArt10') return { ...prev, performanceArt10: val };
-                            if (sub.field === 'sports10') return { ...prev, sports10: val };
-                            return { ...prev, thptScores: { ...prev.thptScores, [sub.field]: val } };
-                          });
-                        }}
-                        className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
-                      />
-                    </div>
-                  ))}
+                  {resolvedComboSubjectList.map((sub, idx) => {
+                    const slotKey = `slot:${idx}`;
+                    const currentVal = comboSlotScores[idx] ?? sub.score;
+                    const displayStr = calcDrafts[slotKey] !== undefined
+                      ? calcDrafts[slotKey]
+                      : (currentVal === null || currentVal === undefined ? '' : String(currentVal));
+                    return (
+                      <div key={`${sub.name}-${idx}`}>
+                        <label className="block text-[#888888] text-[10px] mb-1">
+                          Môn {idx + 1}: <strong className="text-white">{sub.name}</strong>
+                        </label>
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          placeholder="0 - 10 (vd: 8,75)"
+                          value={displayStr}
+                          onChange={(e) => {
+                            handleCalcValidatedText(slotKey, e.target.value, 0, 10, sub.name, (val) => {
+                              setComboSlotScores(prev => {
+                                const next: [number | null, number | null, number | null] = [prev[0], prev[1], prev[2]];
+                                next[idx] = val;
+                                return next;
+                              });
+                              setCandidateInput(prev => {
+                                if (sub.field === 'artDrawing10') return { ...prev, artDrawing10: val };
+                                if (sub.field === 'performanceArt10') return { ...prev, performanceArt10: val };
+                                if (sub.field === 'sports10') return { ...prev, sports10: val };
+                                return { ...prev, thptScores: { ...prev.thptScores, [sub.field]: val } };
+                              });
+                            });
+                          }}
+                          onBlur={() => {
+                            if (!calcErrors[slotKey]) {
+                              setCalcDrafts(prev => {
+                                const n = { ...prev };
+                                delete n[slotKey];
+                                return n;
+                              });
+                            }
+                          }}
+                          className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${
+                            calcErrors[slotKey] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'
+                          }`}
+                        />
+                        {calcErrors[slotKey] && (
+                          <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors[slotKey]}</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 /* Full 11 High School Subjects Grid + Top-3 Optimal Combo Recommender */
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-56 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-64 overflow-y-auto pr-1">
                     {[
                       { field: 'math', label: 'Toán học' },
                       { field: 'physics', label: 'Vật lý' },
@@ -5530,6 +5854,11 @@ const AdmissionCalculatorView: React.FC<{
                       const isPartOfActiveCombo = currentComboMeta.subjects.some((s: string) =>
                         s.toLowerCase().includes(item.label.slice(0, 3).toLowerCase())
                       );
+                      const subKey = `sub:${item.field}`;
+                      const rawNum = candidateInput.thptScores[item.field as keyof typeof candidateInput.thptScores];
+                      const displayStr = calcDrafts[subKey] !== undefined
+                        ? calcDrafts[subKey]
+                        : (rawNum === null || rawNum === undefined ? '' : String(rawNum));
                       return (
                         <div
                           key={item.field}
@@ -5544,27 +5873,40 @@ const AdmissionCalculatorView: React.FC<{
                             )}
                           </div>
                           <input
-                            type="number"
-                            step="0.1"
-                            min="0"
-                            max="10"
-                            value={candidateInput.thptScores[item.field as keyof typeof candidateInput.thptScores] ?? 8.0}
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0 - 10"
+                            value={displayStr}
                             onChange={(e) => {
-                              const parsed = parseFloat(e.target.value);
-                              const val = Number.isFinite(parsed) ? Math.min(10, Math.max(0, parsed)) : 0;
-                              setCandidateInput(prev => ({
-                                ...prev,
-                                thptScores: { ...prev.thptScores, [item.field]: val }
-                              }));
+                              handleCalcValidatedText(subKey, e.target.value, 0, 10, item.label, (val) => {
+                                setCandidateInput(prev => ({
+                                  ...prev,
+                                  thptScores: { ...prev.thptScores, [item.field]: val }
+                                }));
+                              });
                             }}
-                            className="w-full bg-[#101115] text-white border border-[#2c2d38] px-2 py-1 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                            onBlur={() => {
+                              if (!calcErrors[subKey]) {
+                                setCalcDrafts(prev => {
+                                  const n = { ...prev };
+                                  delete n[subKey];
+                                  return n;
+                                });
+                              }
+                            }}
+                            className={`w-full bg-[#101115] text-white border px-2 py-1 text-xs font-mono focus:outline-none rounded ${
+                              calcErrors[subKey] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'
+                            }`}
                           />
+                          {calcErrors[subKey] && (
+                            <span className="text-[9px] text-rose-400 block mt-0.5 leading-tight">{calcErrors[subKey]}</span>
+                          )}
                         </div>
                       );
                     })}
                   </div>
 
-                  {/* Top 3 Highest-Scoring Combinations Recommended from 11 THPT Subjects */}
+                  {/* Top 3 Highest-Scoring Combinations Recommended from Entered THPT Subjects */}
                   {(() => {
                     const mapSubToKey = (s: string): keyof typeof candidateInput.thptScores | null => {
                       const l = s.toLowerCase();
@@ -5586,6 +5928,7 @@ const AdmissionCalculatorView: React.FC<{
                       .map((c): { code: string; subjects: string[]; total: number } | null => {
                         const keys = c.subjects.map(mapSubToKey);
                         if (keys.some(k => k === null)) return null;
+                        if (keys.some(k => typeof candidateInput.thptScores[k!] !== 'number')) return null;
                         const total = keys.reduce((acc, k) => acc + (candidateInput.thptScores[k!] ?? 0), 0);
                         return { code: c.code, subjects: [...c.subjects], total: Math.round(total * 100) / 100 };
                       })
@@ -5599,7 +5942,7 @@ const AdmissionCalculatorView: React.FC<{
                         <div className="flex items-center justify-between text-[11px] font-mono">
                           <span className="text-[#93C5FD] font-bold flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-[#C6F135]" />
-                            Top 3 tổ hợp tối ưu từ bảng điểm 11 môn:
+                            Top 3 tổ hợp tối ưu từ các môn đã nhập:
                           </span>
                           <span className="text-[10px] text-slate-400">Bấm để áp dụng nhanh</span>
                         </div>
@@ -5635,44 +5978,52 @@ const AdmissionCalculatorView: React.FC<{
               )}
             </div>
 
-            {/* IELTS, Incentive, Priority Controls */}
+            {/* IELTS, Incentive, Priority & CAND Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#22232a]">
               <div>
-                <label className="block text-[#888888] text-[10px] mb-1">Chứng chỉ IELTS (nếu có):</label>
+                <label className="block text-[#888888] text-[10px] mb-1">Chứng chỉ IELTS (0–9.0):</label>
                 <input
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  max="9.0"
-                  value={candidateInput.ieltsScore}
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="vd: 6,5"
+                  value={calcDrafts['ielts'] ?? (candidateInput.ieltsScore === null || candidateInput.ieltsScore === undefined ? '' : String(candidateInput.ieltsScore))}
                   onChange={(e) => {
-                    const val = parseFloat(e.target.value) || 0;
-                    setCandidateInput(prev => ({
-                      ...prev,
-                      ieltsScore: Math.max(0, Math.min(9.0, val))
-                    }));
+                    handleCalcValidatedText('ielts', e.target.value, 0, 9.0, 'IELTS', (val) => {
+                      setCandidateInput(prev => ({ ...prev, ieltsScore: val }));
+                    });
                   }}
-                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                  onBlur={() => !calcErrors['ielts'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['ielts']; return n; })}
+                  className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${
+                    calcErrors['ielts'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'
+                  }`}
                 />
+                {calcErrors['ielts'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['ielts']}</span>}
               </div>
               <div>
                 <label className="block text-[#888888] text-[10px] mb-1">Điểm cộng / Khuyến khích (0 – 3.0đ):</label>
                 <input
-                  type="number"
-                  step="0.25"
-                  min="0"
-                  max="3.0"
-                  value={candidateInput.rawIncentiveBonus}
-                  onChange={(e) => setCandidateInput(prev => ({ ...prev, rawIncentiveBonus: Math.max(0, Math.min(3.0, parseFloat(e.target.value) || 0)) }))}
-                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="0 - 3,0"
+                  value={calcDrafts['bonus'] ?? (candidateInput.rawIncentiveBonus === undefined ? '' : String(candidateInput.rawIncentiveBonus))}
+                  onChange={(e) => {
+                    handleCalcValidatedText('bonus', e.target.value, 0, 3.0, 'Điểm khuyến khích', (val) => {
+                      setCandidateInput(prev => ({ ...prev, rawIncentiveBonus: val ?? 0 }));
+                    });
+                  }}
+                  onBlur={() => !calcErrors['bonus'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['bonus']; return n; })}
+                  className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${
+                    calcErrors['bonus'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'
+                  }`}
                 />
+                {calcErrors['bonus'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['bonus']}</span>}
               </div>
               <div>
                 <label className="block text-[#888888] text-[10px] mb-1">Khu vực ưu tiên:</label>
                 <select
                   value={candidateInput.priorityRegionCode}
                   onChange={(e) => setCandidateInput(prev => ({ ...prev, priorityRegionCode: e.target.value as any }))}
-                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono"
+                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono rounded"
                 >
                   <option value="KV1">KV1 (+0.75đ quy 30 / +2.5đ quy 100)</option>
                   <option value="KV2-NT">KV2-NT (+0.50đ quy 30 / +1.67đ quy 100)</option>
@@ -5685,29 +6036,65 @@ const AdmissionCalculatorView: React.FC<{
                 <select
                   value={candidateInput.priorityObjectCode}
                   onChange={(e) => setCandidateInput(prev => ({ ...prev, priorityObjectCode: e.target.value as any }))}
-                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono"
+                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono rounded"
                 >
                   <option value="NONE">Không có (0.00)</option>
                   <option value="DT_01">ĐT 01 - 04 (+2.0đ quy 30 / +6.67đ quy 100)</option>
                   <option value="DT_05">ĐT 05 - 07 (+1.0đ quy 30 / +3.33đ quy 100)</option>
                 </select>
               </div>
-              <div className="sm:col-span-2">
+              <div>
                 <label className="block text-[#888888] text-[10px] mb-1">
-                  Thứ tự Nguyện vọng (Tối đa 15 NV; Sư phạm xét NV1–NV5 theo TT 06/2026):
+                  Thứ tự Nguyện vọng (1–20):
                 </label>
                 <input
-                  type="number"
-                  min="1"
-                  max="20"
-                  step="1"
-                  value={candidateInput.aspirationOrder}
+                  type="text"
+                  inputMode="numeric"
+                  value={calcDrafts['nv'] ?? String(candidateInput.aspirationOrder)}
                   onChange={(e) => {
-                    const parsed = parseInt(e.target.value, 10);
-                    setCandidateInput(prev => ({ ...prev, aspirationOrder: Number.isFinite(parsed) ? Math.max(1, parsed) : 1 }));
+                    handleCalcValidatedText('nv', e.target.value, 1, 20, 'Thứ tự NV', (val) => {
+                      setCandidateInput(prev => ({ ...prev, aspirationOrder: val !== null ? Math.round(val) : 1 }));
+                    });
                   }}
-                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono focus:border-[#C6F135] focus:outline-none"
+                  onBlur={() => !calcErrors['nv'] && setCalcDrafts(prev => { const n = { ...prev }; delete n['nv']; return n; })}
+                  className={`w-full bg-[#181920] text-white border p-2 text-xs font-mono focus:outline-none rounded ${
+                    calcErrors['nv'] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'
+                  }`}
                 />
+                {calcErrors['nv'] && <span className="text-[10px] text-rose-400 block mt-0.5">{calcErrors['nv']}</span>}
+              </div>
+              <div>
+                <label className="block text-[#888888] text-[10px] mb-1">Giới tính (xét khối CAND):</label>
+                <select
+                  value={candidateInput.gender || 'NAM'}
+                  onChange={(e) => setCandidateInput(prev => ({ ...prev, gender: e.target.value as 'NAM' | 'NU' }))}
+                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono rounded"
+                >
+                  <option value="NAM">Nam</option>
+                  <option value="NU">Nữ</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[#888888] text-[10px] mb-1">Phân vùng CAND (Vùng 1–8):</label>
+                <select
+                  value={candidateInput.candRegion || 'BAC'}
+                  onChange={(e) => setCandidateInput(prev => ({ ...prev, candRegion: e.target.value as 'BAC' | 'NAM' }))}
+                  className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono rounded"
+                >
+                  <option value="BAC">Phía Bắc (Huế trở ra)</option>
+                  <option value="NAM">Phía Nam (Đà Nẵng trở vào)</option>
+                </select>
+              </div>
+              <div className="flex items-end pb-1">
+                <label className="flex items-center gap-2 text-[11px] text-slate-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={candidateInput.passedCandPreliminary !== false}
+                    onChange={(e) => setCandidateInput(prev => ({ ...prev, passedCandPreliminary: e.target.checked }))}
+                    className="w-4 h-4 accent-[#C6F135]"
+                  />
+                  <span>Đạt Sơ tuyển CAND</span>
+                </label>
               </div>
             </div>
           </div>
@@ -5719,29 +6106,46 @@ const AdmissionCalculatorView: React.FC<{
             <div className="flex items-center justify-between text-xs font-mono text-slate-200 border-b border-[#262630] pb-2">
               <span className="font-bold">KẾT QUẢ TÍNH TOÁN</span>
               <span className="text-[#C6F135] font-bold">
-                {isScale100Record ? 'THANG 100 ĐIỂM' : selectedRecord.scale_max ? `THANG ${selectedRecord.scale_max} ĐIỂM` : 'THANG 30 ĐIỂM'}
+                {isScale100Record ? 'THANG 100 ĐIỂM' : selectedRecord?.scale_max ? `THANG ${selectedRecord.scale_max} ĐIỂM` : 'THANG 30 ĐIỂM'}
               </span>
             </div>
 
-            {/* Big Score Box */}
-            {(() => {
-              const finalScore = result?.officialAdmissionsScore ?? result?.finalOfficialScore ?? 0;
-              const rawScoreVal = result?.rawScore ?? 0;
-              const bonusVal = result?.bonusEffective ?? 0;
-              const priorityVal = result?.effectivePriority ?? result?.priorityEffective ?? 0;
-              const cutoffVal = selectedRecord?.audited_official_cutoff ?? 0;
-              const diff = Number((finalScore - cutoffVal).toFixed(2));
-              const effectiveScaleMax = isScale100Record ? 100 : (result?.scaleMax ?? selectedRecord.scale_max ?? 30);
+            {hasCalcErrors ? (
+              <div className="p-4 bg-rose-950/50 border border-rose-500/40 rounded-lg text-xs text-rose-200 space-y-1 text-center">
+                <div className="font-bold">⛔ Chặn tính điểm do có ô nhập vượt biên</div>
+                <div className="text-[11px] text-rose-300">Vui lòng sửa giá trị báo đỏ ở bảng bên trái để xem kết quả.</div>
+              </div>
+            ) : !selectedRecord || !result ? (
+              <div className="p-4 bg-[#0C0D0E] border border-[#262630] rounded-lg text-xs text-amber-300 text-center">
+                Chưa có bản ghi điểm chuẩn xác thực cho cơ sở này.
+              </div>
+            ) : (() => {
+              const isCalculated = Boolean(result.isCalculated && result.hasRequiredInputs);
+              const finalScore = result.officialAdmissionsScore ?? 0;
+              const rawScoreVal = result.rawScore ?? 0;
+              const bonusVal = result.bonusEffective ?? 0;
+              const priorityVal = result.effectivePriority ?? 0;
+              const hasVerifiedCutoff = typeof selectedRecord.audited_official_cutoff === 'number' && selectedRecord.audited_official_cutoff > 0;
+              const cutoffVal = hasVerifiedCutoff ? selectedRecord.audited_official_cutoff : null;
+              const diff = cutoffVal !== null && isCalculated ? Number((finalScore - cutoffVal).toFixed(2)) : null;
+              const effectiveScaleMax = isScale100Record ? 100 : (result.scaleMax ?? selectedRecord.scale_max ?? 30);
 
               return (
                 <>
+                  {!isCalculated && (
+                    <div className="p-3 bg-amber-950/35 border border-amber-500/40 rounded-lg text-[11px] text-amber-200 space-y-1">
+                      <div className="font-bold">Chưa nhập điểm cho phương thức này</div>
+                      <div className="text-amber-300/90">Cần bổ sung: {result.missingInputs.join(', ') || 'điểm thành phần'}.</div>
+                    </div>
+                  )}
+
                   <div className="text-center py-3 bg-[#0C0D0E] border border-[#262630] rounded-lg">
                     <div className="text-xs text-slate-200 uppercase font-bold">Điểm Xét Tuyển Chính Thức</div>
                     <div className="text-4xl font-bold font-mono text-[#C6F135] mt-1">
-                      {finalScore.toFixed(2)}
+                      {isCalculated ? finalScore.toFixed(2) : '--'}
                     </div>
                     <div className="text-xs text-slate-200 mt-1 font-medium">
-                      Thang điểm: <strong className="text-white">{effectiveScaleMax} điểm</strong> {isScale100Record ? '(ĐGNL + THPT + Học bạ)' : ''}
+                      Thang điểm: <strong className="text-white">{effectiveScaleMax} điểm</strong> {isScale100Record ? '(Thang 100 quy đổi)' : ''}
                     </div>
                   </div>
 
@@ -5749,41 +6153,63 @@ const AdmissionCalculatorView: React.FC<{
                   <div className="space-y-2 text-xs font-mono">
                     <div className="flex justify-between p-2 bg-[#181920] rounded">
                       <span className="text-slate-200 font-medium">
-                        {isScale100Record ? 'Điểm thành phần (70% ĐGNL + 20% THPT + 10% HB):' : `Điểm nền tổ hợp ${selectedComboCode}:`}
+                        {isScale100Record ? 'Điểm nền phương thức:' : `Điểm nền tổ hợp ${selectedComboCode}:`}
                       </span>
-                      <span className="text-white font-bold">{rawScoreVal.toFixed(2)}</span>
+                      <span className="text-white font-bold">{isCalculated ? rawScoreVal.toFixed(2) : '--'}</span>
                     </div>
                     <div className="flex justify-between p-2 bg-[#181920] rounded">
                       <span className="text-slate-200 font-medium">Điểm thưởng / CCNN:</span>
-                      <span className="text-[#C6F135] font-bold">+{bonusVal.toFixed(2)}</span>
+                      <span className="text-[#C6F135] font-bold">{isCalculated ? `+${bonusVal.toFixed(2)}` : '--'}</span>
                     </div>
                     <div className="flex justify-between p-2 bg-[#181920] rounded">
                       <span className="text-slate-200 font-medium">Ưu tiên thực nhận (Sau giảm dần):</span>
-                      <span className="text-cyan-300 font-bold">+{priorityVal.toFixed(3)}</span>
+                      <span className="text-cyan-300 font-bold">{isCalculated ? `+${priorityVal.toFixed(3)}` : '--'}</span>
                     </div>
-                    {(rawScoreVal + bonusVal) >= (effectiveScaleMax === 100 ? 75.0 : effectiveScaleMax === 40 ? 30.0 : effectiveScaleMax === 1200 ? 900.0 : 22.5) && (
+                    {isCalculated && (rawScoreVal + bonusVal) >= (effectiveScaleMax === 100 ? 75.0 : effectiveScaleMax === 40 ? 30.0 : effectiveScaleMax === 1200 ? 900.0 : 22.5) && (
                       <div className="text-xs text-amber-300 p-2 bg-amber-500/10 border border-amber-500/20 rounded flex items-center gap-1 font-medium">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                        <span>Kích hoạt giảm trừ lũy tiến ưu tiên theo Thông tư 06</span>
+                        <span>
+                          {isCandSelected
+                            ? 'Áp dụng công thức CAND: giảm trừ [(30 − Tổng)/7.5] × (ĐT + KV + Đth)'
+                            : 'Kích hoạt giảm trừ lũy tiến ưu tiên theo Thông tư 06'}
+                        </span>
+                      </div>
+                    )}
+                    {result.notes.length > 0 && (
+                      <div className="p-2 bg-[#10141d] border border-[#22283a] rounded text-[10px] text-slate-300 space-y-1">
+                        {result.notes.slice(0, 3).map((n, idx) => (
+                          <div key={idx}>• {n}</div>
+                        ))}
                       </div>
                     )}
                   </div>
 
                   {/* Step 6: Historical Cutoff Comparison */}
                   <div className="p-3 bg-[#0C0D0E] border border-[#262630] rounded-lg space-y-2 text-xs font-mono">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-slate-200 font-semibold">Điểm chuẩn 2026:</span>
-                      <span className="text-white font-bold">{cutoffVal} điểm</span>
+                      <span className="text-white font-bold text-right">
+                        {cutoffVal !== null ? `${cutoffVal} điểm` : 'Chưa có điểm chuẩn xác thực'}
+                      </span>
                     </div>
+                    {isCandSelected && (typeof selectedRecord.cutoff_male === 'number' || typeof selectedRecord.cutoff_female === 'number') && (
+                      <div className="flex items-center justify-between text-[11px] text-cyan-300">
+                        <span>Nam: <strong>{selectedRecord.cutoff_male ?? '--'}đ</strong></span>
+                        <span className="text-pink-300">Nữ: <strong>{selectedRecord.cutoff_female ?? '--'}đ</strong></span>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between">
                       <span className="text-slate-200 font-semibold">Chênh lệch:</span>
-                      <span className={`font-bold ${diff >= 0 ? 'text-[#C6F135]' : 'text-[#EF4444]'}`}>
-                        {diff >= 0 ? '+' : ''}
-                        {diff.toFixed(2)} điểm
+                      <span className={`font-bold ${diff === null ? 'text-slate-400' : diff >= 0 ? 'text-[#C6F135]' : 'text-[#EF4444]'}`}>
+                        {diff === null ? '--' : `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} điểm`}
                       </span>
                     </div>
                     <div className="pt-2 border-t border-[#1e1f26] text-center">
-                      {diff >= 0 ? (
+                      {cutoffVal === null ? (
+                        <span className="text-slate-300 font-bold">Chưa có điểm chuẩn xác thực</span>
+                      ) : !isCalculated ? (
+                        <span className="text-amber-300 font-bold">Chưa nhập đủ điểm để đối chiếu</span>
+                      ) : diff !== null && diff >= 0 ? (
                         <span className="text-[#C6F135] font-bold">✓ ĐẠT ĐIỂM CHUẨN DỰ KIẾN</span>
                       ) : (
                         <span className="text-[#EF4444] font-bold">⚠ CHƯA ĐẠT ĐIỂM CHUẨN</span>
@@ -5795,11 +6221,13 @@ const AdmissionCalculatorView: React.FC<{
             })()}
 
             <div className="text-[11px] text-slate-400 text-center pt-1 border-t border-[#20222c]">
-              Điểm sàn TT06: Không môn &le; 1.0đ &middot; Đã tính giảm trừ ưu tiên
+              Điểm sàn TT06: Không môn &le; 1.0đ &middot; Tự động lưu nháp &middot; Giảm trừ từ 22.5đ
             </div>
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

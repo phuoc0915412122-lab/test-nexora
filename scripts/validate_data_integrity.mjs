@@ -978,6 +978,138 @@ try {
     } else {
       ok(`#79 check passes: all ${distinctTitles.size}/11 audited majors resolve to distinct accurate career prospects`);
     }
+    // =========================================================================
+    // #80 REGRESSION GUARDS: Score Utils, Search & Region, CAND, Multi-Campus, UI
+    // =========================================================================
+    const scoreUtilsBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/utils/scoreUtils.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const scoreMod = await import('data:text/javascript;base64,' + Buffer.from(scoreUtilsBundle.outputFiles[0].text).toString('base64'));
+    const parsed875 = scoreMod.parseVietnameseScore('8,75');
+    const negCheck = scoreMod.validateScoreInput('-5', 0, 10, 'Toán');
+    const overCheck = scoreMod.validateScoreInput('35', 0, 30, 'Tổng');
+    if (parsed875 !== 8.75 || scoreMod.clampScore(-5, 0, 10) !== 0 || scoreMod.clampScore(12, 0, 10) !== 10 || negCheck.isValid !== false || overCheck.isValid !== false) {
+      fail(`#80 regression: scoreUtils failed Vietnamese decimal/clamping/validation checks (8,75=${parsed875})`);
+    } else {
+      ok('#80 check passes: scoreUtils parses "8,75" -> 8.75 & blocks negative/overflow inputs');
+    }
+
+    const searchBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/services/unifiedSearchEngine.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const searchMod = await import('data:text/javascript;base64,' + Buffer.from(searchBundle.outputFiles[0].text).toString('base64'));
+
+    const north10 = ['Lào Cai', 'Sơn La', 'Điện Biên', 'Lai Châu', 'Yên Bái', 'Hòa Bình', 'Hà Giang', 'Cao Bằng', 'Bắc Kạn', 'Bắc Giang'];
+    const failedNorth = north10.filter(p => searchMod.getRegionFromProvinceCity(p) !== 'BAC');
+    if (failedNorth.length > 0 || searchMod.getRegionFromProvinceCity('') !== 'UNKNOWN') {
+      fail(`#80 regression: Northern province region mapping failed (${failedNorth.join(', ')})`);
+    } else {
+      ok('#80 check passes: all 10 Northern mountainous/midland provinces map to BAC & empty maps to UNKNOWN');
+    }
+
+    if (searchMod.extractSubjectTokensFromQuery('Miền Trung tâm').includes('tieng_trung')) {
+      fail('#80 regression: "Miền Trung" falsely triggered tieng_trung token');
+    } else {
+      ok('#80 check passes: "Miền Trung" does not trigger tieng_trung subject token');
+    }
+
+    const bkhnHits = searchMod.searchInstitutions({ searchQuery: 'BKHN' }).map(s => s.code);
+    const csndHits = searchMod.searchInstitutions({ searchQuery: 'CSND' }).map(s => s.code);
+    const anndHits = searchMod.searchInstitutions({ searchQuery: 'ANND' }).map(s => s.code);
+    const congAnHits = searchMod.searchInstitutions({ searchQuery: 'công an' }).map(s => s.code);
+    const yKhoaHits = searchMod.searchInstitutions({ searchQuery: 'y khoa' }).map(s => s.code);
+    const canThoHits = searchMod.searchInstitutions({ location: 'Cần Thơ' }).map(s => s.code);
+    if (
+      !bkhnHits.includes('BKA') ||
+      !csndHits.includes('CSH') ||
+      !anndHits.includes('ANH') ||
+      !congAnHits.includes('CSH') ||
+      !['YHB', 'YDS', 'YCT', 'DHY'].every(c => yKhoaHits.includes(c)) ||
+      !canThoHits.includes('FPT') ||
+      !canThoHits.includes('KTS')
+    ) {
+      fail(`#80 regression: institution alias/sector/campus search failed (BKHN=${bkhnHits}, CSND=${csndHits}, CanTho=${canThoHits.includes('FPT')}/${canThoHits.includes('KTS')})`);
+    } else {
+      ok('#80 check passes: BKHN/CSND/ANND/công an/y khoa & Cần Thơ (FPT+KTS) search checks pass');
+    }
+
+    const engineBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/services/admissionsCalculationEngine.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const engineMod = await import('data:text/javascript;base64,' + Buffer.from(engineBundle.outputFiles[0].text).toString('base64'));
+    if (!engineMod.CAND_INSTITUTION_CODES.has('HCB') || !engineMod.CAND_INSTITUTION_CODES.has('AIS')) {
+      fail('#80 regression: HCB or AIS missing from CAND_INSTITUTION_CODES');
+    } else {
+      const emptyCalc = engineMod.executeAdmissionsCalculation('F01_THPT_111_30', 'BKA', {
+        thptScores: { math: null, physics: null, chemistry: null },
+        transcriptAvg6HK: {},
+        priorityRegionCode: 'KV3',
+        priorityObjectCode: 'NONE',
+        rawIncentiveBonus: 0,
+        aspirationOrder: 1,
+        graduationYear: 2026,
+        admissionYear: 2026,
+      }, 'THANG_30', 30, 'A00');
+      const candCalc = engineMod.executeAdmissionsCalculation('F13_BCA_PT3_30', 'CSH', {
+        thptScores: { math: 8.5, literature: 8.0, english: 8.5 },
+        transcriptAvg6HK: {},
+        btbca100: 75,
+        priorityRegionCode: 'KV1',
+        priorityObjectCode: 'NONE',
+        rawIncentiveBonus: 1.0,
+        aspirationOrder: 1,
+        graduationYear: 2026,
+        admissionYear: 2026,
+        gender: 'NAM',
+        candRegion: 'BAC',
+        passedCandPreliminary: true,
+      }, 'THANG_30', 30, 'CA2');
+      // Verify F13 raw = 25*0.4 + 22.5*0.6 = 10 + 13.5 = 23.5; coeff = (30 - 23.5)/7.5 = 0.8667; (0.75 + 1.0)*0.8667 = 1.5167 => 25.02
+      if (emptyCalc.isCalculated !== false || emptyCalc.hasRequiredInputs !== false || !candCalc.isCalculated || candCalc.rawScore !== 23.5 || Math.abs(candCalc.officialAdmissionsScore - 25.02) > 0.02) {
+        fail(`#80 regression: emptyCalc or CAND F13 calculation mismatch (emptyCalc=${emptyCalc.isCalculated}, candScore=${candCalc.officialAdmissionsScore})`);
+      } else {
+        ok(`#80 check passes: null inputs block fake calculation & CAND HCB/AIS + F13 dual priority/bonus reduction exact (${candCalc.officialAdmissionsScore})`);
+      }
+    }
+
+    const inst80 = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/audited_dist/02_institutions.json'), 'utf8'));
+    const inst80Data = JSON.parse(fs.readFileSync(path.join(nxRoot, 'data/audited_dist/02_institutions.json'), 'utf8'));
+    const yhtRec = inst80.find(i => i.institution_code === 'YHT');
+    const pcsRec = inst80.find(i => i.institution_code === 'PCS');
+    const suiteSrc = fs.readFileSync(path.join(nxRoot, 'src/components/AuditedAdmissionsSuite.tsx'), 'utf8');
+    const paletteExists = fs.existsSync(path.join(nxRoot, 'docs/NEXORA_COLOR_PALETTES.md'));
+    if (
+      inst80.length !== 300 ||
+      inst80Data.length !== 300 ||
+      /Trùng YHB/.test(JSON.stringify(inst80)) ||
+      yhtRec?.institution_status !== 'BRANCH_CAMPUS' ||
+      pcsRec?.verified_province_city !== 'Đồng Nai' ||
+      policies300['RHM'] ||
+      !policies300['VIN'] ||
+      policies300['ANH']?.language_cert_policy?.ielts_mode === 'NOT_APPLICABLE' ||
+      suiteSrc.includes('_GEN_PT100') ||
+      suiteSrc.includes('24.50') ||
+      !paletteExists
+    ) {
+      fail('#80 regression: YHT/PCS/VIN/RHM/ANH policy or 24.50/palette check failed');
+    } else {
+      ok('#80 check passes: 300 institutions synced, zero [Trùng YHB], PCS=Đồng Nai, VIN policy active, zero fake 24.50, NEXORA_COLOR_PALETTES.md ready');
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

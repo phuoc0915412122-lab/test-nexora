@@ -5,13 +5,10 @@
  */
 
 import { VERIFIED_COMBINATIONS_219, VerifiedCombination } from '../data/verifiedAdmissionDatabase';
-import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
+import { AUDITED_INSTITUTIONS_300, INSTITUTION_CODE_ALIASES } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
 import { normalizeProgramKey } from '../utils/schoolProgramStats';
 
-// =========================================================================
-// 1. VIETNAMESE ACCENT NORMALIZATION HELPER
-// =========================================================================
 // =========================================================================
 // 1. VIETNAMESE ACCENT & SUBJECT NORMALIZATION HELPERS
 // =========================================================================
@@ -22,6 +19,8 @@ export function removeVietnameseTones(str: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
     .replace(/Đ/g, 'D')
+    .replace(/[-–—/,]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .toLowerCase()
     .trim();
 }
@@ -148,7 +147,7 @@ export function extractSubjectTokensFromQuery(queryStr: string): CanonicalSubjec
     { canonical: 'tieng_anh', pattern: /\b(tieng anh|anh)\b/ },
     { canonical: 'tieng_nga', pattern: /\b(tieng nga|nga)\b/ },
     { canonical: 'tieng_phap', pattern: /\b(tieng phap|phap)\b/ },
-    { canonical: 'tieng_trung', pattern: /\b(tieng trung|trung)\b/ },
+    { canonical: 'tieng_trung', pattern: /\b(tieng trung)\b/ },
     { canonical: 'tieng_duc', pattern: /\b(tieng duc|duc)\b/ },
     { canonical: 'tieng_nhat', pattern: /\b(tieng nhat|nhat)\b/ },
     { canonical: 'dia_ly', pattern: /\b(dia ly|dia li|dia)\b/ },
@@ -224,67 +223,233 @@ export const HIGH_SCHOOL_SUBJECTS = [
 export type HighSchoolSubject = (typeof HIGH_SCHOOL_SUBJECTS)[number];
 
 // =========================================================================
-// 3. REGION DETECTOR FROM PROVINCE / CITY
+// 3. REGION DETECTOR FROM PROVINCE / CITY (EXPLICIT 63-PROVINCE TABLE)
 // =========================================================================
-export function getRegionFromProvinceCity(cityStr?: string): 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL' {
-  const c = removeVietnameseTones(cityStr || '');
-  if (
-    c.includes('ha noi') || c.includes('hai phong') || c.includes('thai nguyen') || 
-    c.includes('quang ninh') || c.includes('bac ninh') || c.includes('phu tho') || 
-    c.includes('vinh phuc') || c.includes('hung yen') || c.includes('nam dinh') || 
-    c.includes('hai duong') || c.includes('thai binh') || c.includes('ha nam') || 
-    c.includes('ninh binh') || c.includes('lang son') || c.includes('tuyen quang')
-  ) {
-    return 'BAC';
-  }
+export type VietnamRegion = 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL' | 'UNKNOWN';
 
-  if (
-    c.includes('da nang') || c.includes('hue') || c.includes('quang nam') || 
-    c.includes('quang ngai') || c.includes('kon tum') || c.includes('dak nong') ||
-    c.includes('nghe an') || c.includes('thanh hoa') || c.includes('ha tinh') || 
-    c.includes('quang binh') || c.includes('quang tri') || c.includes('binh dinh') || 
-    c.includes('khanh hoa') || c.includes('nha trang') || c.includes('phu yen') || 
-    c.includes('binh thuan') || c.includes('ninh thuan') ||
-    c.includes('gia lai') || c.includes('dak lak') || c.includes('lam dong') || c.includes('da lat')
-  ) {
-    return 'TRUNG';
-  }
-
-  if (
-    c.includes('can tho') || c.includes('tien giang') || c.includes('an giang') || 
-    c.includes('vinh long') || c.includes('dong thap') || c.includes('hau giang') || 
-    c.includes('soc trang') || c.includes('bac lieu') || c.includes('ca mau') || 
-    c.includes('kien giang') || c.includes('ben tre') || c.includes('tra vinh')
-  ) {
-    return 'DBSCL';
-  }
-
-  return 'NAM';
+export function normalizeProvinceKey(cityStr?: string): string {
+  if (!cityStr) return '';
+  let norm = removeVietnameseTones(cityStr).replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+  if (!norm) return '';
+  norm = norm.replace(/^(tp|tinh|thanh pho)\s+/i, '').trim();
+  const aliasMap: Record<string, string> = {
+    'thua thien hue': 'hue',
+    'tp hue': 'hue',
+    'tphcm': 'ho chi minh',
+    'hcm': 'ho chi minh',
+    'sai gon': 'ho chi minh',
+    'vung tau': 'ba ria vung tau',
+    'ba ria': 'ba ria vung tau',
+    'nha trang': 'khanh hoa',
+    'da lat': 'lam dong',
+    'quy nhon': 'binh dinh',
+    'buon ma thuot': 'dak lak',
+    'pleiku': 'gia lai',
+    'tp vinh': 'nghe an',
+    'ha long': 'quang ninh',
+    'toan quoc': '',
+  };
+  return aliasMap[norm] !== undefined ? aliasMap[norm] : norm;
 }
 
-// Precompute index of combinations accepted by each institution
+export const PROVINCE_TO_REGION: Record<string, Exclude<VietnamRegion, 'UNKNOWN'>> = {
+  // Miền Bắc (25 tỉnh/thành — bao gồm đủ 10 tỉnh vùng núi & trung du phía Bắc)
+  'ha noi': 'BAC',
+  'hai phong': 'BAC',
+  'quang ninh': 'BAC',
+  'bac giang': 'BAC',
+  'bac kan': 'BAC',
+  'bac ninh': 'BAC',
+  'cao bang': 'BAC',
+  'dien bien': 'BAC',
+  'ha giang': 'BAC',
+  'ha nam': 'BAC',
+  'hai duong': 'BAC',
+  'hoa binh': 'BAC',
+  'hung yen': 'BAC',
+  'lai chau': 'BAC',
+  'lang son': 'BAC',
+  'lao cai': 'BAC',
+  'nam dinh': 'BAC',
+  'ninh binh': 'BAC',
+  'phu tho': 'BAC',
+  'son la': 'BAC',
+  'thai binh': 'BAC',
+  'thai nguyen': 'BAC',
+  'tuyen quang': 'BAC',
+  'vinh phuc': 'BAC',
+  'yen bai': 'BAC',
+
+  // Miền Trung & Tây Nguyên (19 tỉnh/thành)
+  'thanh hoa': 'TRUNG',
+  'nghe an': 'TRUNG',
+  'ha tinh': 'TRUNG',
+  'quang binh': 'TRUNG',
+  'quang tri': 'TRUNG',
+  'hue': 'TRUNG',
+  'da nang': 'TRUNG',
+  'quang nam': 'TRUNG',
+  'quang ngai': 'TRUNG',
+  'binh dinh': 'TRUNG',
+  'phu yen': 'TRUNG',
+  'khanh hoa': 'TRUNG',
+  'ninh thuan': 'TRUNG',
+  'binh thuan': 'TRUNG',
+  'kon tum': 'TRUNG',
+  'gia lai': 'TRUNG',
+  'dak lak': 'TRUNG',
+  'dak nong': 'TRUNG',
+  'lam dong': 'TRUNG',
+
+  // Đông Nam Bộ / Miền Nam (6 tỉnh/thành)
+  'ho chi minh': 'NAM',
+  'ba ria vung tau': 'NAM',
+  'binh duong': 'NAM',
+  'binh phuoc': 'NAM',
+  'dong nai': 'NAM',
+  'tay ninh': 'NAM',
+
+  // Đồng bằng Sông Cửu Long (13 tỉnh/thành)
+  'can tho': 'DBSCL',
+  'long an': 'DBSCL',
+  'tien giang': 'DBSCL',
+  'ben tre': 'DBSCL',
+  'tra vinh': 'DBSCL',
+  'vinh long': 'DBSCL',
+  'dong thap': 'DBSCL',
+  'an giang': 'DBSCL',
+  'kien giang': 'DBSCL',
+  'hau giang': 'DBSCL',
+  'soc trang': 'DBSCL',
+  'bac lieu': 'DBSCL',
+  'ca mau': 'DBSCL',
+};
+
+export function getRegionFromProvinceCity(cityStr?: string): VietnamRegion {
+  const key = normalizeProvinceKey(cityStr);
+  if (!key) return 'UNKNOWN';
+  if (PROVINCE_TO_REGION[key]) {
+    return PROVINCE_TO_REGION[key];
+  }
+  for (const [provinceKey, region] of Object.entries(PROVINCE_TO_REGION)) {
+    if (key.includes(provinceKey)) {
+      return region;
+    }
+  }
+  return 'UNKNOWN';
+}
+
+// Precompute fast O(1) lookup maps once at module initialization
+const institutionByCodeMap = new Map<string, (typeof AUDITED_INSTITUTIONS_300)[number]>();
+const comboMetaByCodeMap = new Map<string, VerifiedCombination>();
+const reverseAliasesByCodeMap = new Map<string, string[]>();
+
+AUDITED_INSTITUTIONS_300.forEach(inst => {
+  institutionByCodeMap.set(inst.code.toUpperCase(), inst);
+});
+
+VERIFIED_COMBINATIONS_219.forEach(combo => {
+  comboMetaByCodeMap.set(combo.code.toUpperCase(), combo);
+});
+
+Object.entries(INSTITUTION_CODE_ALIASES || {}).forEach(([alias, canonical]) => {
+  const upperCanonical = canonical.toUpperCase();
+  const list = reverseAliasesByCodeMap.get(upperCanonical) || [];
+  list.push(alias.toLowerCase());
+  reverseAliasesByCodeMap.set(upperCanonical, list);
+});
+
+const SECTOR_SEARCH_KEYWORDS: Record<string, string> = {
+  CONG_AN_QUAN_DOI: 'cong an canh sat an ninh quoc phong quan doi cand bca',
+  Y_DUOC_SUC_KHOE: 'y khoa y duoc bac si dieu duong rang ham mat suc khoe',
+  CNTT_BAN_DAN_AI: 'cong nghe thong tin cntt it tri tue nhan tao ai ban dan',
+  KY_THUAT_CONG_NGHE: 'ky thuat cong nghe co khi dien tu tu dong hoa xay dung',
+  KINH_TE_QUAN_TRI: 'kinh te tai chinh ngan hang ke toan quan tri kinh doanh thuong mai',
+  LUAT_HANH_CHINH: 'luat hanh chinh tu phap phap ly',
+  SU_PHAM_GIAO_DUC: 'su pham giao duc giao vien giang day',
+  XA_HOI_NHAN_VAN: 'xa hoi nhan van ngoai ngu bao chi du lich',
+  KIEN_TRUC_MY_THUAT: 'kien truc my thuat thiet ke nghe thuat',
+  NONG_LAM_NGU_SINH_HOC: 'nong lam thuy san sinh hoc thu y moi truong',
+};
+
+const CAND_SEARCH_CODES = new Set(['CSH', 'CSS', 'ANH', 'ANS', 'HCA', 'HCB', 'HCN', 'PCH', 'PCS', 'AIS', 'T04', 'T05']);
+
+// Precompute index of combinations & major names accepted by each institution
 const comboInstitutionsMap = new Map<string, Set<string>>();
+const institutionCombosMap = new Map<string, string[]>();
+const institutionMajorNamesMap = new Map<string, Set<string>>();
+const institutionProgramIdsMap = new Map<string, Set<string>>();
+
 AUDITED_MAJOR_METHOD_SCORING_DB.forEach(rec => {
+  const instCode = rec.institution_code;
+  if (!institutionMajorNamesMap.has(instCode)) {
+    institutionMajorNamesMap.set(instCode, new Set());
+  }
+  if (rec.audited_major_name) {
+    institutionMajorNamesMap.get(instCode)!.add(rec.audited_major_name);
+  }
+  if (!institutionProgramIdsMap.has(instCode)) {
+    institutionProgramIdsMap.set(instCode, new Set());
+  }
+  institutionProgramIdsMap.get(instCode)!.add(rec.program_id || rec.audited_major_name);
+
   if (Array.isArray(rec.subject_combinations)) {
     rec.subject_combinations.forEach(c => {
       const upper = c.trim().toUpperCase();
       if (!comboInstitutionsMap.has(upper)) {
         comboInstitutionsMap.set(upper, new Set());
       }
-      comboInstitutionsMap.get(upper)!.add(rec.institution_code);
+      comboInstitutionsMap.get(upper)!.add(instCode);
+
+      const list = institutionCombosMap.get(instCode) || [];
+      if (!list.includes(upper)) {
+        list.push(upper);
+        institutionCombosMap.set(instCode, list);
+      }
     });
   }
 });
 
-// Map of institution code to its city and region
-const institutionLocationMap = new Map<string, { city: string; region: string }>();
+export interface InstitutionLocationEntry {
+  city: string;
+  region: VietnamRegion;
+  allProvinces: string[];
+  allProvinceKeys: string[];
+  allRegions: VietnamRegion[];
+}
+
+// Map of institution code to its cities and regions (supports multi-campus extraProvinces)
+const institutionLocationMap = new Map<string, InstitutionLocationEntry>();
 AUDITED_INSTITUTIONS_300.forEach(inst => {
-  const city = inst.verified_province_city || 'Hà Nội';
+  const primaryCity = (inst.verified_province_city || '').trim();
+  const extraList = Array.isArray(inst.extraProvinces) ? inst.extraProvinces : [];
+  const allProvinces = [primaryCity, ...extraList].filter(Boolean);
+  const allProvinceKeys = allProvinces.map(p => normalizeProvinceKey(p)).filter(Boolean);
+  const allRegions = allProvinces.map(p => getRegionFromProvinceCity(p)).filter(r => r !== 'UNKNOWN');
   institutionLocationMap.set(inst.code, {
-    city,
-    region: getRegionFromProvinceCity(city),
+    city: primaryCity,
+    region: getRegionFromProvinceCity(primaryCity),
+    allProvinces,
+    allProvinceKeys,
+    allRegions,
   });
 });
+
+export function matchesLocationFilter(loc: InstitutionLocationEntry | undefined, location?: string): boolean {
+  if (!location || location === 'Tất cả' || location === 'ALL') return true;
+  if (!loc) return false;
+  if (location === 'BAC' || location === 'TRUNG' || location === 'NAM' || location === 'DBSCL') {
+    if (loc.allRegions.length === 0) return false;
+    if (location === 'NAM') {
+      return loc.allRegions.some(r => r === 'NAM' || r === 'DBSCL');
+    }
+    return loc.allRegions.some(r => r === location);
+  }
+
+  const targetKey = normalizeProvinceKey(location);
+  if (!targetKey) return false;
+  return loc.allProvinceKeys.some(pk => pk !== '' && (pk === targetKey || pk.includes(targetKey) || targetKey.includes(pk)));
+}
 
 // =========================================================================
 // 4. UNIFIED SEARCH INTERFACES & PRE-INDEXED CACHE
@@ -315,7 +480,7 @@ export interface SchoolSearchResult {
   code: string;
   officialName: string;
   city: string;
-  region: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+  region: VietnamRegion;
   primarySector: string;
   matchingCombos: string[];
   totalMajors: number;
@@ -387,13 +552,13 @@ const PREINDEXED_COMBOS: PreindexedComboItem[] = VERIFIED_COMBINATIONS_219.map(c
   const instCodes = Array.from(countByInst.keys());
   const matchingSchools = instCodes
     .map(code => {
-      const inst = AUDITED_INSTITUTIONS_300.find(i => i.code === code);
+      const inst = institutionByCodeMap.get(code.toUpperCase());
       if (!inst) return null;
       const sectorRank = preferredSectors.indexOf(inst.primary_sector);
       return {
         code: inst.code,
         name: inst.official_name,
-        city: inst.verified_province_city || 'Việt Nam',
+        city: inst.verified_province_city || '',
         _sectorPriority: sectorRank >= 0 ? preferredSectors.length - sectorRank : 0,
         _maxCutoff: maxCutoffByInst.get(code) || 0,
         _count: countByInst.get(code) || 0
@@ -459,17 +624,7 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
   };
 
   const matchesSelectedLocation = (instCode: string): boolean => {
-    const loc = institutionLocationMap.get(instCode);
-    if (!loc) return false;
-    const cityNorm = removeVietnameseTones(loc.city);
-    return (
-      cityNorm.includes(normLocation) ||
-      normLocation.includes(cityNorm) ||
-      loc.region === location ||
-      (location === 'BAC' && loc.region === 'BAC') ||
-      (location === 'NAM' && (loc.region === 'NAM' || loc.region === 'DBSCL')) ||
-      (location === 'TRUNG' && loc.region === 'TRUNG')
-    );
+    return matchesLocationFilter(institutionLocationMap.get(instCode), location);
   };
 
   const filtered: ScoredCombo[] = [];
@@ -582,8 +737,100 @@ export function searchCombinations(params: SearchFilterParams): ComboSearchResul
   }));
 }
 
+interface PreindexedInstitutionItem {
+  inst: (typeof AUDITED_INSTITUTIONS_300)[number];
+  codeLower: string;
+  aliasesNorm: string[];
+  normName: string;
+  normAddr: string;
+  majorsNormList: string[];
+  sectorKeywordsNorm: string;
+  loc: InstitutionLocationEntry | undefined;
+  sampleCombos: string[];
+  totalMajors: number;
+}
+
+const PREINDEXED_INSTITUTIONS: PreindexedInstitutionItem[] = AUDITED_INSTITUTIONS_300.map(inst => {
+  const upperCode = inst.code.toUpperCase();
+  const aliasesNorm = reverseAliasesByCodeMap.get(upperCode) || [];
+  const majorSet = institutionMajorNamesMap.get(inst.code) || new Set<string>();
+  const majorsNormList = Array.from(majorSet).map(m => removeVietnameseTones(m));
+  const sectorBase = SECTOR_SEARCH_KEYWORDS[inst.primary_sector] || '';
+  const candExtra = CAND_SEARCH_CODES.has(upperCode) ? 'cong an canh sat an ninh cand bca' : '';
+  const sectorKeywordsNorm = [sectorBase, candExtra, removeVietnameseTones(inst.primary_sector.replace(/_/g, ' '))].filter(Boolean).join(' ');
+  const sampleCombos = (institutionCombosMap.get(inst.code) || []).slice(0, 5);
+  const totalMajors = (institutionProgramIdsMap.get(inst.code) || new Set<string>()).size;
+
+  return {
+    inst,
+    codeLower: inst.code.toLowerCase(),
+    aliasesNorm,
+    normName: removeVietnameseTones(inst.official_name),
+    normAddr: removeVietnameseTones(inst.detailed_address_and_history || ''),
+    majorsNormList,
+    sectorKeywordsNorm,
+    loc: institutionLocationMap.get(inst.code),
+    sampleCombos,
+    totalMajors,
+  };
+});
+
+interface PreindexedMajorItem {
+  result: MajorSearchResult;
+  majorNorm: string;
+  instNorm: string;
+  codeLower: string;
+  aliasesNorm: string[];
+  loc: InstitutionLocationEntry | undefined;
+  comboSubjectsNorm: string[];
+}
+
+const PREINDEXED_MAJORS: PreindexedMajorItem[] = (() => {
+  const items: PreindexedMajorItem[] = [];
+  const seenMajors = new Set<string>();
+
+  for (const rec of AUDITED_MAJOR_METHOD_SCORING_DB) {
+    const uniqueKey = `${rec.institution_code}:${rec.audited_major_name}`;
+    if (seenMajors.has(uniqueKey)) continue;
+    seenMajors.add(uniqueKey);
+
+    const upperCode = rec.institution_code.toUpperCase();
+    const inst = institutionByCodeMap.get(upperCode);
+    const city = inst?.verified_province_city || '';
+    const combos = rec.subject_combinations || ['A00', 'A01'];
+
+    const comboSubjectSet = new Set<string>();
+    for (const comboCode of combos) {
+      const cMeta = comboMetaByCodeMap.get(comboCode.trim().toUpperCase());
+      if (cMeta) {
+        for (const s of cMeta.subjects) {
+          comboSubjectSet.add(removeVietnameseTones(s));
+        }
+      }
+    }
+
+    items.push({
+      result: {
+        majorName: rec.audited_major_name,
+        institutionCode: rec.institution_code,
+        institutionName: inst?.official_name || rec.institution_code,
+        city,
+        combinations: combos,
+        scale: rec.audited_official_scale || 'THANG_30',
+      },
+      majorNorm: removeVietnameseTones(rec.audited_major_name),
+      instNorm: removeVietnameseTones(inst?.official_name || ''),
+      codeLower: rec.institution_code.toLowerCase(),
+      aliasesNorm: reverseAliasesByCodeMap.get(upperCode) || [],
+      loc: institutionLocationMap.get(rec.institution_code),
+      comboSubjectsNorm: Array.from(comboSubjectSet),
+    });
+  }
+  return items;
+})();
+
 /**
- * 2. SEARCH UNIVERSITIES (Theo Tên trường × Theo Địa điểm × Theo Môn tuyển)
+ * 2. SEARCH UNIVERSITIES (Theo Tên/Mã/Alias/Ngành × Theo Địa điểm × Theo Môn tuyển)
  */
 export function searchInstitutions(params: SearchFilterParams): SchoolSearchResult[] {
   const {
@@ -595,7 +842,6 @@ export function searchInstitutions(params: SearchFilterParams): SchoolSearchResu
 
   const rawQuery = searchQuery.trim();
   const normQuery = removeVietnameseTones(rawQuery);
-  const normLocation = removeVietnameseTones(location);
   const isAllLocation = !location || location === 'Tất cả' || location === 'ALL';
 
   // Map of institutions that offer the selected subjects
@@ -611,65 +857,51 @@ export function searchInstitutions(params: SearchFilterParams): SchoolSearchResu
     });
   }
 
-  return AUDITED_INSTITUTIONS_300.filter(inst => {
+  const results: SchoolSearchResult[] = [];
+  for (const entry of PREINDEXED_INSTITUTIONS) {
+    const { inst, codeLower, aliasesNorm, normName, normAddr, majorsNormList, sectorKeywordsNorm, loc, sampleCombos, totalMajors } = entry;
+
     // A. Lọc theo Sector
     if (sector !== 'ALL' && inst.primary_sector !== sector) {
-      return false;
+      continue;
     }
 
-    // B. Lọc theo Địa điểm
-    if (!isAllLocation) {
-      const cityNorm = removeVietnameseTones(inst.verified_province_city || '');
-      const region = getRegionFromProvinceCity(inst.verified_province_city);
-      const matchesCity = cityNorm.includes(normLocation) || normLocation.includes(cityNorm);
-      const matchesRegion = region === location || 
-        (location === 'BAC' && region === 'BAC') ||
-        (location === 'NAM' && (region === 'NAM' || region === 'DBSCL')) ||
-        (location === 'TRUNG' && region === 'TRUNG');
-      if (!matchesCity && !matchesRegion) return false;
+    // B. Lọc theo Địa điểm (tỉnh/thành, extraProvinces, TP. Huế/Thừa Thiên Huế, miền)
+    if (!isAllLocation && !matchesLocationFilter(loc, location)) {
+      continue;
     }
 
     // C. Lọc theo Môn học tuyển sinh
     if (validInstForSubjects && !validInstForSubjects.has(inst.code)) {
-      return false;
+      continue;
     }
 
-    // D. Lọc theo Tên / Mã trường
+    // D. Lọc theo Tên / Mã / Alias / Tên ngành / Từ khóa nhóm ngành
     if (normQuery) {
-      const codeMatch = inst.code.toLowerCase().includes(normQuery);
-      const nameMatch = removeVietnameseTones(inst.official_name).includes(normQuery);
-      const addrMatch = removeVietnameseTones(inst.detailed_address_and_history || '').includes(normQuery);
-      if (!codeMatch && !nameMatch && !addrMatch) return false;
+      const codeMatch = codeLower.includes(normQuery);
+      const aliasMatch = aliasesNorm.some(a => a === normQuery || a.includes(normQuery));
+      const nameMatch = normName.includes(normQuery);
+      const addrMatch = normAddr.includes(normQuery);
+      const majorMatch = majorsNormList.some(m => m.includes(normQuery));
+      const sectorMatch = sectorKeywordsNorm.includes(normQuery);
+      if (!codeMatch && !aliasMatch && !nameMatch && !addrMatch && !majorMatch && !sectorMatch) {
+        continue;
+      }
     }
 
-    return true;
-  }).map(inst => {
-    const region = getRegionFromProvinceCity(inst.verified_province_city);
-    // Find sample combos for this university
-    const combosForSchool: string[] = [];
-    comboInstitutionsMap.forEach((instSet, comboCode) => {
-      if (instSet.has(inst.code) && combosForSchool.length < 5) {
-        combosForSchool.push(comboCode);
-      }
-    });
-
-    const realMajorsSet = new Set(
-      AUDITED_MAJOR_METHOD_SCORING_DB
-        .filter(r => r.institution_code === inst.code)
-        .map(r => r.program_id || r.audited_major_name)
-    );
-
-    return {
+    results.push({
       code: inst.code,
       officialName: inst.official_name,
-      city: inst.verified_province_city || 'Hà Nội',
-      region,
+      city: inst.verified_province_city || '',
+      region: loc?.region || 'UNKNOWN',
       primarySector: inst.primary_sector,
-      matchingCombos: combosForSchool,
-      totalMajors: realMajorsSet.size,
+      matchingCombos: sampleCombos,
+      totalMajors,
       officialUrl: inst.official_scheme_or_cutoff_url,
-    };
-  });
+    });
+  }
+
+  return results;
 }
 
 /**
@@ -683,61 +915,38 @@ export function searchMajors(params: SearchFilterParams): MajorSearchResult[] {
   } = params;
 
   const normQuery = removeVietnameseTones(searchQuery);
-  const normLocation = removeVietnameseTones(location);
+  const normSelectedSubjects = selectedSubjects.map(s => removeVietnameseTones(s));
   const isAllLocation = !location || location === 'Tất cả' || location === 'ALL';
 
   const results: MajorSearchResult[] = [];
-  const seenMajors = new Set<string>();
-
-  for (const rec of AUDITED_MAJOR_METHOD_SCORING_DB) {
-    const inst = AUDITED_INSTITUTIONS_300.find(i => i.code === rec.institution_code);
-    const city = inst?.verified_province_city || 'Toàn quốc';
-
+  for (const item of PREINDEXED_MAJORS) {
     // A. Lọc theo Địa điểm
-    if (!isAllLocation) {
-      const cityNorm = removeVietnameseTones(city);
-      const region = getRegionFromProvinceCity(city);
-      const matchesCity = cityNorm.includes(normLocation) || normLocation.includes(cityNorm);
-      const matchesRegion = region === location;
-      if (!matchesCity && !matchesRegion) continue;
+    if (!isAllLocation && !matchesLocationFilter(item.loc, location)) {
+      continue;
     }
 
     // B. Lọc theo Môn
-    if (selectedSubjects.length > 0 && Array.isArray(rec.subject_combinations)) {
-      const hasComboMatch = rec.subject_combinations.some(comboCode => {
-        const cMeta = VERIFIED_COMBINATIONS_219.find(c => c.code === comboCode);
-        if (!cMeta) return false;
-        const cSubsNorm = cMeta.subjects.map(s => removeVietnameseTones(s));
-        return selectedSubjects.some(sel => {
-          const normSel = removeVietnameseTones(sel);
-          return cSubsNorm.some(cs => cs.includes(normSel));
-        });
-      });
+    if (normSelectedSubjects.length > 0) {
+      const hasComboMatch = normSelectedSubjects.some(normSel =>
+        item.comboSubjectsNorm.some(cs => cs.includes(normSel))
+      );
       if (!hasComboMatch) continue;
     }
 
-    // C. Lọc theo Tên ngành
+    // C. Lọc theo Tên ngành / Trường / Mã / Alias
     if (normQuery) {
-      const majorNorm = removeVietnameseTones(rec.audited_major_name);
-      const instNorm = removeVietnameseTones(inst?.official_name || '');
-      const codeNorm = rec.institution_code.toLowerCase();
-      if (!majorNorm.includes(normQuery) && !instNorm.includes(normQuery) && !codeNorm.includes(normQuery)) {
+      const aliasMatch = item.aliasesNorm.some(a => a === normQuery || a.includes(normQuery));
+      if (
+        !item.majorNorm.includes(normQuery) &&
+        !item.instNorm.includes(normQuery) &&
+        !item.codeLower.includes(normQuery) &&
+        !aliasMatch
+      ) {
         continue;
       }
     }
 
-    const uniqueKey = `${rec.institution_code}:${rec.audited_major_name}`;
-    if (seenMajors.has(uniqueKey)) continue;
-    seenMajors.add(uniqueKey);
-
-    results.push({
-      majorName: rec.audited_major_name,
-      institutionCode: rec.institution_code,
-      institutionName: inst?.official_name || rec.institution_code,
-      city,
-      combinations: rec.subject_combinations || ['A00', 'A01'],
-      scale: rec.audited_official_scale || 'THANG_30',
-    });
+    results.push(item.result);
   }
 
   return results;
