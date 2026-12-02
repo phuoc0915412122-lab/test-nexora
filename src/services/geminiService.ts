@@ -13,7 +13,7 @@ import { correlateRiasecProfiles, correlationToSimilarityIndex } from './assessm
 import { COMBINATION_SUBJECTS_MAP } from './counselorBackend';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
 import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringDatabase';
-import { getRegionFromProvinceCity, type VietnamRegion } from './unifiedSearchEngine';
+import { getRegionFromProvinceCity, normalizeProvinceKey, type VietnamRegion } from './unifiedSearchEngine';
 import {
   MBTI_PROFILES_CATALOG,
   CURATED_UNIVERSITY_PROGRAMS_2026,
@@ -2584,6 +2584,7 @@ export async function requestGeminiUniversityRecommendations(params: {
   candidateScore?: number;
   region?: string;
   selectedRegions?: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>;
+  selectedProvince?: string;
   maxTuition?: number;
   careerInterests?: string;
   careerStrengths?: string;
@@ -2595,6 +2596,7 @@ export async function requestGeminiUniversityRecommendations(params: {
 }): Promise<{
   success: boolean;
   schools: GeneratedUniversityRecommendation[];
+  nationwideCount?: number;
   headline?: string;
   summary?: string;
   error?: string;
@@ -2617,9 +2619,18 @@ export async function requestGeminiUniversityRecommendations(params: {
   const multiRegions = params.selectedRegions && params.selectedRegions.length > 0
     ? params.selectedRegions
     : (params.region && params.region !== 'ALL' ? [params.region as any] : []);
-  const regionLabel = multiRegions.length > 0
-    ? multiRegions.map(r => regionMap[r] || r).join(' hoặc ')
-    : (regionMap[params.region || 'ALL'] || 'Toàn quốc');
+  const selectedProvinceRaw = String(params.selectedProvince || '').trim();
+  const selectedProvinceNorm =
+    selectedProvinceRaw &&
+    selectedProvinceRaw.toUpperCase() !== 'ALL' &&
+    !selectedProvinceRaw.startsWith('REGION:')
+      ? normalizeProvinceKey(selectedProvinceRaw)
+      : '';
+  const regionLabel = selectedProvinceNorm
+    ? selectedProvinceRaw
+    : multiRegions.length > 0 && multiRegions.length < 4
+      ? multiRegions.map(r => regionMap[r] || r).join(' hoặc ')
+      : (regionMap[params.region || 'ALL'] || 'Toàn quốc');
 
   const comboUpper = (params.comboCode || '').trim().toUpperCase();
   const majorLower = (params.majorName || '').toLowerCase();
@@ -2835,11 +2846,46 @@ export async function requestGeminiUniversityRecommendations(params: {
 
   const exactSeeds = sortSeedsByRelevance(buildSeedsFromDbRecords(exactComboDbRecords, true));
   const anyComboSeeds = sortSeedsByRelevance(buildSeedsFromDbRecords(allMajorDbRecords, false));
-  const matchesSelectedRegions = (r: string) =>
-    multiRegions.length > 0 ? multiRegions.includes(r as any) : (reg === 'ALL' || r === reg);
 
-  const regionExactSeeds = exactSeeds.filter((s) => matchesSelectedRegions(s.region));
-  const regionAnySeeds = anyComboSeeds.filter((s) => matchesSelectedRegions(s.region));
+  const isLocationRestricted =
+    Boolean(selectedProvinceNorm) ||
+    (multiRegions.length > 0 && multiRegions.length < 4) ||
+    reg !== 'ALL';
+
+  const matchesSelectedLocation = (instCode: string, city: string, region: string): boolean => {
+    const inst = institutionMap.get(String(instCode || '').toUpperCase().trim());
+    const allProvs = [
+      city,
+      inst?.verified_province_city,
+      ...(Array.isArray(inst?.extraProvinces) ? inst.extraProvinces : [])
+    ].filter(Boolean) as string[];
+
+    if (selectedProvinceNorm) {
+      const provKeys = allProvs.map((p) => normalizeProvinceKey(p)).filter(Boolean);
+      return provKeys.some(
+        (pk) => pk === selectedProvinceNorm || pk.includes(selectedProvinceNorm) || selectedProvinceNorm.includes(pk)
+      );
+    }
+
+    if (multiRegions.length > 0 && multiRegions.length < 4) {
+      const instRegs = allProvs
+        .map((p) => getRegionFromProvinceCity(p))
+        .filter((r) => r !== 'UNKNOWN');
+      if (instRegs.length > 0) {
+        return instRegs.some((r) => multiRegions.includes(r as any));
+      }
+      return multiRegions.includes(region as any);
+    }
+
+    if (reg !== 'ALL') {
+      return region === reg;
+    }
+
+    return true;
+  };
+
+  const locationExactSeeds = exactSeeds.filter((s) => matchesSelectedLocation(s.code, s.city, s.region));
+  const locationAnySeeds = anyComboSeeds.filter((s) => matchesSelectedLocation(s.code, s.city, s.region));
 
   const verifiedList: CandidateSchoolSeed[] = [];
   const addedCodes = new Set<string>();
@@ -2852,15 +2898,31 @@ export async function requestGeminiUniversityRecommendations(params: {
     }
   };
 
-  if (regionExactSeeds.length > 0) {
-    pushSeeds(regionExactSeeds);
-    if (verifiedList.length < 3) pushSeeds(regionAnySeeds);
-  } else if (regionAnySeeds.length > 0) {
-    pushSeeds(regionAnySeeds);
-  } else if (exactSeeds.length > 0) {
-    pushSeeds(exactSeeds);
-  } else {
-    pushSeeds(anyComboSeeds);
+  if (locationExactSeeds.length > 0) {
+    pushSeeds(locationExactSeeds);
+    if (verifiedList.length < 3) pushSeeds(locationAnySeeds);
+  } else if (locationAnySeeds.length > 0) {
+    pushSeeds(locationAnySeeds);
+  } else if (!isLocationRestricted) {
+    if (exactSeeds.length > 0) {
+      pushSeeds(exactSeeds);
+    } else {
+      pushSeeds(anyComboSeeds);
+    }
+  }
+
+  // Strictly respect chosen province/region: if 0 verified schools in that location offer this major,
+  // return an honest empty list immediately (saving AI tokens & avoiding silent off-location results).
+  if (isLocationRestricted && verifiedList.length === 0 && (exactSeeds.length > 0 || anyComboSeeds.length > 0)) {
+    const nationwideCount = exactSeeds.length || anyComboSeeds.length;
+    return {
+      success: true,
+      schools: [],
+      nationwideCount,
+      modelUsed: 'Hệ thống Đối chiếu CSDL 300 Trường (Kiểm chứng Bộ GD&ĐT)',
+      headline: `Chưa có trường đào tạo ngành ${params.majorName} tại ${regionLabel}`,
+      summary: `Trong CSDL 300 trường đại học, hiện chưa có cơ sở nào tại ${regionLabel} đào tạo ngành ${params.majorName}${comboUpper ? ` (tổ hợp ${comboUpper})` : ''}. Cả nước hiện có ${nationwideCount} trường đào tạo ngành này — bạn có thể chuyển địa điểm sang Cả nước để xem đầy đủ.`
+    };
   }
 
   const verifiedMajorSchoolMap = new Map<string, CandidateSchoolSeed>(
@@ -3000,15 +3062,7 @@ BỘ HƯỚNG DẪN PHÂN LOẠI TRƯỜNG BẮT BUỘC:
             : (Array.isArray(s.questionsToVerify) && s.questionsToVerify[0] ? String(s.questionsToVerify[0]) : undefined))
         };
       })
-      .filter((item) => {
-        if (multiRegions.length > 0) {
-          return multiRegions.includes(item.region);
-        }
-        if (reg !== 'ALL') {
-          return item.region === reg;
-        }
-        return true;
-      });
+      .filter((item) => matchesSelectedLocation(item.code, item.city, item.region));
 
     if (verifiedMajorSchoolMap.size > 0) {
       const seen = new Set(mapped.map((x) => x.code));
@@ -4074,15 +4128,11 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
   }
   const combinedSeeds = [...mergedCandidatesMap.values()];
 
-  // Filter seeds based on user criteria (supports single or multi-region selection like TP.HCM + Cần Thơ):
-  // Strictly respect the chosen region(s); never inject schools from outside the selected region(s)!
-  let filtered = multiRegions.length > 0
-    ? combinedSeeds.filter(s => multiRegions.includes(s.region))
-    : (reg === 'ALL' ? combinedSeeds : combinedSeeds.filter(s => s.region === reg));
+  // Filter seeds based on user criteria: strictly respect chosen province or region(s).
+  let filtered = combinedSeeds.filter(s => matchesSelectedLocation(s.code, s.city, s.region));
 
-  // If strict region filter has fewer than 3 schools in domainSeeds, supplement ONLY from compatible AUDITED_INSTITUTIONS_300 within the SAME selected region(s)
+  // If strict location filter has fewer than 3 schools in domainSeeds, supplement ONLY from compatible AUDITED_INSTITUTIONS_300 within the SAME selected location
   if (filtered.length < 3) {
-    const activeRegs = multiRegions.length > 0 ? multiRegions : (reg !== 'ALL' ? [reg as any] : []);
     const expectedSectors = isHealth
       ? ['Y_DUOC_SUC_KHOE']
       : isLaw
@@ -4104,8 +4154,11 @@ Nhiệm vụ: Phân tích ngành học và tổ hợp của thí sinh để đ�
         if (!isCompatibleSchoolForRequest(inst.institution_code, inst.official_name)) return false;
         if (!expectedSectors.includes(inst.primary_sector)) return false;
         if (filtered.some((f) => f.code === inst.institution_code)) return false;
-        const r = getRegionFromProvinceCity(inst.verified_province_city);
-        return activeRegs.length === 0 || (r !== 'UNKNOWN' && activeRegs.includes(r));
+        return matchesSelectedLocation(
+          inst.institution_code,
+          inst.verified_province_city,
+          getRegionFromProvinceCity(inst.verified_province_city)
+        );
       })
       .slice(0, 4)
       .map((inst): CandidateSchoolSeed => {

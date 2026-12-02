@@ -1145,11 +1145,26 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   };
 
   // AI Generation for Step 3 University Recommendations
-  const handleRunAIUniversityRecommendation = async () => {
+  const handleRunAIUniversityRecommendation = async (locationOverride?: string) => {
     if (!currentMajor) return;
     sfx.playActionStart();
     setIsAnalyzingSchoolsWithAI(true);
     setAnalysisError(null);
+
+    const effectiveLocation = locationOverride ?? selectedLocationFilter;
+    const effectiveIsAll = effectiveLocation === 'ALL';
+    const effectiveRegions: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'> = effectiveIsAll
+      ? [...ALL_REGIONS]
+      : effectiveLocation.startsWith('REGION:')
+        ? [effectiveLocation.replace('REGION:', '') as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL']
+        : (() => {
+            const r = getRegionFromProvinceCity(effectiveLocation);
+            return r !== 'UNKNOWN' ? [r] : [...ALL_REGIONS];
+          })();
+    const effectiveProvince =
+      !effectiveIsAll && !effectiveLocation.startsWith('REGION:')
+        ? effectiveLocation
+        : undefined;
 
     const chosenCombo = selectedComboCode || gradebookSummary.primaryComboCode || (topCombo?.hasSubjectScores ? topCombo.code : (currentMajor.admissionsCombos?.[0] || 'A01'));
     const selectedEvaluation = evaluatedCombos.find((combo: any) => combo.code === chosenCombo);
@@ -1174,8 +1189,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         majorCode: currentMajor.codeTT09,
         comboCode: chosenCombo,
         candidateScore: candScore,
-        region: isAllRegionsSelected ? 'ALL' : (selectedRegions.length === 1 ? selectedRegions[0] : targetRegionFilter),
-        selectedRegions,
+        region: effectiveIsAll ? 'ALL' : (effectiveRegions.length === 1 ? effectiveRegions[0] : targetRegionFilter),
+        selectedRegions: effectiveRegions,
+        selectedProvince: effectiveProvince,
         maxTuition: maxTuition ?? 400,
         careerInterests: careerInterests,
         careerStrengths: careerStrengths,
@@ -1192,15 +1208,17 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       );
       setSchoolsUsedRealAI(usedRealAI);
 
-      if (res.success && res.schools && res.schools.length > 0) {
+      if (res.success && Array.isArray(res.schools)) {
         setAiGeneratedSchools(res.schools);
         setAiSchoolSummary(res.summary || res.headline || null);
         setVisibleSchoolLimit(9);
         setSchoolTierFilter('ALL');
         setHasGeneratedSchools(true);
         setShowSuggestedSchools(true);
-        sfx.playActionSuccess();
+        if (res.schools.length > 0) sfx.playActionSuccess();
       } else {
+        setAiGeneratedSchools([]);
+        setAiSchoolSummary(res.summary || res.headline || null);
         setVisibleSchoolLimit(9);
         setSchoolTierFilter('ALL');
         setHasGeneratedSchools(true);
@@ -4141,7 +4159,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               <button
                 type="button"
                 disabled={isAnalyzingSchoolsWithAI}
-                onClick={handleRunAIUniversityRecommendation}
+                onClick={() => { void handleRunAIUniversityRecommendation(); }}
                 className="min-h-12 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white hover:bg-blue-500 shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
               >
                 {isAnalyzingSchoolsWithAI ? (
@@ -4375,10 +4393,14 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   <div className="rounded-xl border border-amber-500/35 bg-amber-950/20 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="text-sm text-amber-100 space-y-1">
                       <p className="font-bold text-amber-300">
-                        Chưa tìm thấy trường phù hợp trong bộ lọc khu vực / mức học phí hiện tại.
+                        {aiGeneratedSchools.length === 0
+                          ? `Chưa có trường đào tạo ngành ${currentMajor?.name} tại ${regionSummaryLabel}.`
+                          : 'Chưa tìm thấy trường phù hợp trong bộ lọc phân tầng / mức học phí hiện tại.'}
                       </p>
                       <p className="text-xs text-slate-300">
-                        Hãy đặt lại bộ lọc về Cả nước &amp; Tất cả mức học phí để xem đầy đủ danh sách trường xét tuyển.
+                        {aiGeneratedSchools.length === 0 && aiSchoolSummary
+                          ? aiSchoolSummary
+                          : 'Hãy đặt lại bộ lọc về Cả nước & Tất cả mức học phí để xem đầy đủ danh sách trường xét tuyển.'}
                       </p>
                     </div>
                     <button
@@ -4389,11 +4411,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         setSelectedLocationFilter('ALL');
                         setSelectedRegions(['BAC', 'TRUNG', 'NAM', 'DBSCL']);
                         setMaxTuition(400);
+                        setSchoolTierFilter('ALL');
+                        void handleRunAIUniversityRecommendation('ALL');
                       }}
                       className="shrink-0 min-h-[40px] px-4 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-xs font-bold text-amber-200 cursor-pointer flex items-center gap-1.5"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Đặt lại bộ lọc khu vực &amp; học phí</span>
+                      <span>Mở rộng ra Cả nước &amp; Gợi ý lại</span>
                     </button>
                   </div>
                 )}
