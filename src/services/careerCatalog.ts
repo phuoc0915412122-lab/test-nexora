@@ -135,6 +135,7 @@ const CANONICAL_NAME_BY_CODE: Record<string, string> = {
   '7620201': 'Lâm nghiệp',
   '7620301': 'Nuôi trồng thủy sản',
   '7540101': 'Công nghệ thực phẩm',
+  '7420101': 'Sinh học',
   '7420201': 'Công nghệ sinh học',
   '7850101': 'Quản lý tài nguyên và môi trường',
 };
@@ -250,6 +251,7 @@ function resolveStandard7DigitMajorCode(majorName: string, _sector?: string): st
     [['nong hoc', 'khoa hoc cay trong'], '7620109'],
     [['chan nuoi'], '7620105'],
     [['cong nghe sinh hoc'], '7420201'],
+    [['sinh hoc'], '7420101'],
     [['xay dung'], '7580201'],
     [['moi truong'], '7850101'],
   ];

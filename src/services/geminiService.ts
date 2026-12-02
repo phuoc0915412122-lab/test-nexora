@@ -1601,6 +1601,13 @@ export async function requestGeminiDossierDiagnosis(params: {
   error?: string;
   modelUsed?: string;
 }> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      success: false,
+      error: 'Thiết bị đang ngoại tuyến (Offline). Đã chuyển tức thì sang bộ phân tích dự phòng cục bộ.'
+    };
+  }
+
   const apiKey = (params.customApiKey && params.customApiKey.trim()) || getStoredApiKey();
 
   // Combine scores
@@ -4203,6 +4210,14 @@ export async function requestDeepSeekFullPanoramaReport(params: {
 }): Promise<FuturePanoramaReport> {
   // 1. Khởi tạo khung báo cáo chuẩn xác từ kho dữ liệu đã tổ chức
   const baseReport = buildStructuredFuturePanorama(params);
+
+  // Short-circuit immediately when offline to avoid 14s timeout stalls
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      ...baseReport,
+      generatedBy: 'Bộ phân tích Ngoại tuyến (Offline Fallback · Dữ liệu Kiểm toán Cục bộ)'
+    };
+  }
 
   // 2. Nếu có DeepSeek API Key trên trình duyệt -> gọi thẳng; nếu không -> thử gọi proxy server (/api/ai/counselor/chat dùng APIKDS)
   const deepseekKey = getStoredDeepSeekKey();

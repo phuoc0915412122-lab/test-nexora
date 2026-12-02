@@ -1400,7 +1400,7 @@ export function buildStructuredFuturePanorama(params: {
   const mbti: MBTIProfileMeta = hasMbti
     ? MBTI_PROFILES_CATALOG[mbtiKey]
     : {
-        code: 'Chưa đo',
+        code: '',
         title: 'Chưa xác định nhóm tính cách MBTI (Khuyến nghị làm 12 câu MBTI)',
         archetype: 'Hồ sơ mở · Linh hoạt định vị vai trò theo sở thích và năng lực thực tế',
         summary: 'Chưa có kết quả MBTI chính thức. Em có thể làm nhanh bài trắc nghiệm 12 câu MBTI để hệ thống gợi ý vai trò nghề nghiệp phù hợp tính cách.',
@@ -1432,8 +1432,8 @@ export function buildStructuredFuturePanorama(params: {
   ].sort((a, b) => b.score - a.score);
 
   const canonicalHollandCode = hasRiasecInput
-    ? (hollandItems.filter(x => x.score > 0).slice(0, 3).map(x => x.code).join('') || 'Chưa đo')
-    : 'Chưa đo';
+    ? (hollandItems.filter(x => x.score > 0).slice(0, 3).map(x => x.code).join('') || 'Cân bằng')
+    : 'Chưa làm bài trắc nghiệm Holland';
   const hollandBreakdown = hollandItems.map(item => {
     let comment = !hasRiasecInput
       ? 'Chưa có dữ liệu — hãy làm bài trắc nghiệm Holland hoặc nhập điểm (0–100)'
@@ -1509,52 +1509,56 @@ export function buildStructuredFuturePanorama(params: {
   const strengthClause = rawStrength
     ? `phù hợp phát triển thế mạnh "${rawStrength}"`
     : `phù hợp lộ trình phát triển năng lực theo kết quả học tập hiện tại`;
+  const mbtiDisplayPhrase = mbti.code ? `nhóm tính cách ${mbti.code}` : 'chưa thực hiện trắc nghiệm MBTI';
+  const hollandDisplayPhrase = hasRiasecInput ? `mật mã Holland ${canonicalHollandCode}` : 'chưa thực hiện trắc nghiệm Holland';
+  const mbtiShortTag = mbti.code || 'Mở rộng';
+
   const synthesisInsight = activeMajorName
-    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbti.code} và Holland ${canonicalHollandCode} ${strengthClause}.`
-    : `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); tính cách ${mbti.code} ${strengthClause}.`;
+    ? `Định hướng trọng tâm ngành ${activeMajorName} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}${params.chosenSchoolName ? ` · Mục tiêu: ${params.chosenSchoolName}` : ''}); hồ sơ ${mbtiDisplayPhrase} và ${hollandDisplayPhrase} ${strengthClause}.`
+    : `Khớp nhóm ngành ${domainLabel} (${effectiveComboCode || 'Tổ hợp mở'}${effectiveScore > 0 ? ` · ${effectiveScore}/30` : ''}); ${mbtiDisplayPhrase} ${strengthClause}.`;
 
   const domainMajorGroupsMap: Record<CuratedUniversityProgram['domain'], MajorPriorityGroup[]> = {
     BUSINESS_ECONOMICS: [
       { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & nhu cầu cao nhất)', badgeColor: 'blue', majors: ['Kiểm toán', 'Tài chính - Ngân hàng', 'Kinh doanh quốc tế'], whyFit: `Phù hợp định hướng "${passion}" và nền tảng ${effectiveComboCode}.` },
       { priorityLabel: 'Ưu tiên 2 (Phân tích & Kinh tế số)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu trong Kinh tế', 'Công nghệ tài chính (Fintech)', 'Thương mại điện tử'], whyFit: `Kết hợp tư duy phân tích định lượng và xu hướng chuyển đổi số tài chính.` },
       { priorityLabel: 'Ưu tiên 3 (Chuỗi cung ứng & Quản trị)', badgeColor: 'amber', majors: ['Logistics & Quản lý chuỗi cung ứng', 'Quản trị kinh doanh', 'Marketing'], whyFit: `Mở rộng cơ hội việc làm tại các tập đoàn đa quốc gia và doanh nghiệp xuất nhập khẩu.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Kinh tế`, badgeColor: 'purple', majors: ['Tư vấn Tài chính & Phân tích Nghiệp vụ (Financial BA)', 'Quản trị Nhân sự & Truyền thông Doanh nghiệp'], whyFit: `Phát huy bản năng tổ chức và kết nối đội nhóm đặc trưng của ${mbti.code}.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Kinh tế`, badgeColor: 'purple', majors: ['Tư vấn Tài chính & Phân tích Nghiệp vụ (Financial BA)', 'Quản trị Nhân sự & Truyền thông Doanh nghiệp'], whyFit: mbti.code ? `Phát huy bản năng tổ chức và kết nối đội nhóm đặc trưng của ${mbti.code}.` : `Gợi ý lộ trình quản trị và phân tích linh hoạt khi chưa cố định mã MBTI.` }
     ],
     MEDICAL_PHARMA: [
       { priorityLabel: 'Ưu tiên 1 (Lâm sàng & Điều trị)', badgeColor: 'blue', majors: ['Y khoa', 'Răng Hàm Mặt', 'Y học cổ truyền'], whyFit: `Định hướng nghề nghiệp chuyên sâu chăm sóc sức khỏe bền vững.` },
       { priorityLabel: 'Ưu tiên 2 (Dược phẩm & Xét nghiệm)', badgeColor: 'emerald', majors: ['Dược học', 'Kỹ thuật xét nghiệm y học', 'Kỹ thuật hình ảnh y học'], whyFit: `Phát huy thế mạnh Hóa – Sinh và tính cẩn trọng, chuẩn xác cao.` },
       { priorityLabel: 'Ưu tiên 3 (Chăm sóc & Y tế dự phòng)', badgeColor: 'amber', majors: ['Điều dưỡng', 'Dinh dưỡng', 'Y tế công cộng'], whyFit: `Điểm chuẩn mềm hơn nhưng nhu cầu tuyển dụng bệnh viện trong và ngoài nước rất cao.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Y tế`, badgeColor: 'purple', majors: ['Bác sĩ tư vấn / Quản trị Bệnh viện', 'Điều dưỡng trưởng & Chăm sóc cộng đồng'], whyFit: `Kết hợp sự tận tâm, thấu cảm con người của ${mbti.code} với chuyên môn y khoa.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Y tế`, badgeColor: 'purple', majors: ['Bác sĩ tư vấn / Quản trị Bệnh viện', 'Điều dưỡng trưởng & Chăm sóc cộng đồng'], whyFit: mbti.code ? `Kết hợp sự tận tâm, thấu cảm con người của ${mbti.code} với chuyên môn y khoa.` : `Phát huy sự tận tâm và cẩn trọng trong môi trường chăm sóc sức khỏe.` }
     ],
     LAW_SOCIAL_MEDIA: [
       { priorityLabel: 'Ưu tiên 1 (Pháp lý & Kinh doanh)', badgeColor: 'blue', majors: ['Luật kinh tế', 'Luật thương mại quốc tế', 'Luật học'], whyFit: `Khớp tư duy lập luận chặt chẽ và hiểu biết xã hội.` },
       { priorityLabel: 'Ưu tiên 2 (Đối ngoại & Truyền thông)', badgeColor: 'emerald', majors: ['Quan hệ quốc tế', 'Truyền thông đa phương tiện', 'Báo chí'], whyFit: `Phát huy khả năng ngôn ngữ, ngoại giao và kể chuyện truyền thông.` },
       { priorityLabel: 'Ưu tiên 3 (Tâm lý & Quản trị nhân lực)', badgeColor: 'amber', majors: ['Tâm lý học', 'Quan hệ công chúng (PR)', 'Quản trị nhân lực'], whyFit: `Gắn liền tương tác con người và quản trị tổ chức hiện đại.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Xã hội`, badgeColor: 'purple', majors: ['Chuyên viên Pháp chế & Tuân thủ Doanh nghiệp', 'Trưởng nhóm Truyền thông / Thương hiệu'], whyFit: `Tối ưu khả năng kết nối và đàm phán của ${mbti.code}.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Xã hội`, badgeColor: 'purple', majors: ['Chuyên viên Pháp chế & Tuân thủ Doanh nghiệp', 'Trưởng nhóm Truyền thông / Thương hiệu'], whyFit: mbti.code ? `Tối ưu khả năng kết nối và đàm phán của ${mbti.code}.` : `Phù hợp vai trò pháp chế, đàm phán và truyền thông đa phương tiện.` }
     ],
     PEDAGOGY: [
       { priorityLabel: 'Ưu tiên 1 (Sư phạm trọng điểm - Miễn học phí NĐ116)', badgeColor: 'blue', majors: ['Sư phạm Toán học', 'Sư phạm Tiếng Anh', 'Sư phạm Ngữ văn'], whyFit: `Miễn 100% học phí + hỗ trợ 3,63 triệu/tháng, đầu ra ổn định.` },
       { priorityLabel: 'Ưu tiên 2 (Giáo dục nền tảng & Công nghệ)', badgeColor: 'emerald', majors: ['Sư phạm Tin học', 'Giáo dục Tiểu học', 'Giáo dục Mầm non'], whyFit: `Nhu cầu giáo viên GDPT 2018 rất cao trên toàn quốc.` },
       { priorityLabel: 'Ưu tiên 3 (Ngôn ngữ & Đào tạo doanh nghiệp)', badgeColor: 'amber', majors: ['Ngôn ngữ Anh', 'Ngôn ngữ Trung / Nhật / Hàn', 'Công nghệ giáo dục'], whyFit: `Linh hoạt làm việc tại trường học, trung tâm hoặc doanh nghiệp FDI.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Giáo dục`, badgeColor: 'purple', majors: ['Giảng dạy song ngữ & Cố vấn học tập', 'Thiết kế chương trình đào tạo (L&D)'], whyFit: `Khớp năng lực dẫn dắt, khích lệ người khác của ${mbti.code}.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Giáo dục`, badgeColor: 'purple', majors: ['Giảng dạy song ngữ & Cố vấn học tập', 'Thiết kế chương trình đào tạo (L&D)'], whyFit: mbti.code ? `Khớp năng lực dẫn dắt, khích lệ người khác của ${mbti.code}.` : `Phù hợp công tác giảng dạy, cố vấn học tập và thiết kế đào tạo.` }
     ],
     ENGINEERING_SEMI: [
       { priorityLabel: 'Ưu tiên 1 (Công nghệ phần cứng mũi nhọn)', badgeColor: 'blue', majors: ['Thiết kế Vi mạch Bán dẫn', 'Kỹ thuật Điều khiển & Tự động hóa', 'Cơ điện tử'], whyFit: `Làn sóng đầu tư bán dẫn & tự động hóa công nghiệp giai đoạn 2026–2035.` },
       { priorityLabel: 'Ưu tiên 2 (Cơ khí & Di chuyển xanh)', badgeColor: 'emerald', majors: ['Công nghệ Kỹ thuật Ô tô', 'Kỹ thuật Cơ khí', 'Kỹ thuật Hàng không'], whyFit: `Phát huy tư duy vật lý thực nghiệm và thiên hướng kỹ thuật thực hành.` },
       { priorityLabel: 'Ưu tiên 3 (Hạ tầng & Năng lượng)', badgeColor: 'amber', majors: ['Kỹ thuật Điện', 'Kỹ thuật Xây dựng', 'Quản lý Công nghiệp'], whyFit: `Nền tảng vững chắc cho các dự án hạ tầng và khu công nghiệp.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Kỹ thuật`, badgeColor: 'purple', majors: ['Quản lý Sản xuất / QA Engineer', 'Kỹ sư Giải pháp Kỹ thuật (Sales Engineer)'], whyFit: `Cầu nối giữa xưởng/phòng lab kỹ thuật với khách hàng doanh nghiệp.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Kỹ thuật`, badgeColor: 'purple', majors: ['Quản lý Sản xuất / QA Engineer', 'Kỹ sư Giải pháp Kỹ thuật (Sales Engineer)'], whyFit: `Cầu nối giữa xưởng/phòng lab kỹ thuật với khách hàng doanh nghiệp.` }
     ],
     ARTS_ARCHITECTURE: [
       { priorityLabel: 'Ưu tiên 1 (Không gian & Thiết kế số)', badgeColor: 'blue', majors: ['Kiến trúc', 'Thiết kế đồ họa', 'Thiết kế nội thất'], whyFit: `Phát huy óc thẩm mỹ và sáng tạo thị giác.` },
       { priorityLabel: 'Ưu tiên 2 (Truyền thông & Sản phẩm số)', badgeColor: 'emerald', majors: ['Thiết kế UI/UX & Mỹ thuật số', 'Truyền thông đa phương tiện'], whyFit: `Ứng dụng công nghệ vào thiết kế trải nghiệm người dùng hiện đại.` },
       { priorityLabel: 'Ưu tiên 3 (Quy hoạch & Công nghiệp)', badgeColor: 'amber', majors: ['Thiết kế công nghiệp', 'Quy hoạch vùng và đô thị'], whyFit: `Kết hợp nghệ thuật với kỹ thuật bền vững.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Sáng tạo`, badgeColor: 'purple', majors: ['Art Director / Product Designer', 'Quản lý Dự án Sáng tạo'], whyFit: `Giúp kết nối khách hàng với đội ngũ thiết kế.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Sáng tạo`, badgeColor: 'purple', majors: ['Art Director / Product Designer', 'Quản lý Dự án Sáng tạo'], whyFit: `Giúp kết nối khách hàng với đội ngũ thiết kế.` }
     ],
     IT_CS_AI: [
-      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", mật mã ${canonicalHollandCode} và nền tảng ${effectiveComboCode}.` },
+      { priorityLabel: 'Ưu tiên 1 (Khớp đam mê & học lực nhất)', badgeColor: 'blue', majors: ['Khoa học máy tính', 'Công nghệ thông tin', 'Kỹ thuật phần mềm'], whyFit: `Khớp trực tiếp định hướng "${passion}", ${hollandDisplayPhrase} và nền tảng ${effectiveComboCode}.` },
       { priorityLabel: 'Ưu tiên 2 (Mũi nhọn nghiên cứu & logic)', badgeColor: 'emerald', majors: ['Khoa học dữ liệu', 'Trí tuệ nhân tạo (AI)', 'An toàn thông tin'], whyFit: `Phát huy tối đa chỉ số Nghiên cứu (I = ${iScore}) và thế mạnh "${strength}".` },
       { priorityLabel: 'Ưu tiên 3 (Kỹ thuật hệ thống & Phần cứng)', badgeColor: 'amber', majors: ['Hệ thống thông tin', 'Kỹ thuật máy tính', 'Thiết kế vi mạch bán dẫn'], whyFit: `Phù hợp chỉ số Kỹ thuật (R = ${rScore}) cùng nền tảng Toán - Lý/Tin.` },
-      { priorityLabel: `Giao thoa tính cách ${mbti.code} × Công nghệ`, badgeColor: 'purple', majors: ['Hệ thống thông tin quản lý (MIS / Business Analyst)', 'Thương mại điện tử & Công nghệ số'], whyFit: `Cầu nối giữa nền tảng kỹ thuật máy tính với con người và doanh nghiệp theo thế mạnh ${mbti.code}.` }
+      { priorityLabel: `Giao thoa tính cách ${mbtiShortTag} × Công nghệ`, badgeColor: 'purple', majors: ['Hệ thống thông tin quản lý (MIS / Business Analyst)', 'Thương mại điện tử & Công nghệ số'], whyFit: mbti.code ? `Cầu nối giữa nền tảng kỹ thuật máy tính với con người và doanh nghiệp theo thế mạnh ${mbti.code}.` : `Kết nối nền tảng kỹ thuật phần mềm với phân tích nghiệp vụ doanh nghiệp.` }
     ]
   };
 
@@ -2577,6 +2581,8 @@ export const MBTI_ASSESSMENT_QUESTIONS_12: MbtiAssessmentQuestion[] = [
 
 export function evaluateMbtiAssessment(answers: Record<number, 'A' | 'B'>): {
   code: string;
+  isComplete: boolean;
+  answeredAxesCount: number;
   axesSummary: Array<{
     axisId: 'EI' | 'SN' | 'TF' | 'JP';
     winnerCode: string;
@@ -2601,6 +2607,17 @@ export function evaluateMbtiAssessment(answers: Record<number, 'A' | 'B'>): {
     else if (ans === 'B') counts[q.optionB.pole]++;
   }
 
+  let answeredAxesCount = 0;
+  for (const [cA, cB] of [
+    ['E', 'I'],
+    ['S', 'N'],
+    ['T', 'F'],
+    ['J', 'P']
+  ] as const) {
+    if (counts[cA] + counts[cB] > 0) answeredAxesCount += 1;
+  }
+  const isComplete = answeredAxesCount === 4;
+
   const computeAxis = (
     axisId: 'EI' | 'SN' | 'TF' | 'JP',
     cA: 'E' | 'S' | 'T' | 'J',
@@ -2608,10 +2625,11 @@ export function evaluateMbtiAssessment(answers: Record<number, 'A' | 'B'>): {
   ) => {
     const a = counts[cA];
     const b = counts[cB];
+    const hasVotes = a + b > 0;
     const total = a + b || 1;
-    const pA = Math.round((a / total) * 100);
-    const pB = 100 - pA;
-    const winnerCode = a >= b ? cA : cB;
+    const pA = hasVotes ? Math.round((a / total) * 100) : 50;
+    const pB = hasVotes ? 100 - pA : 50;
+    const winnerCode = !hasVotes ? '?' : a >= b ? cA : cB;
     return { axisId, winnerCode, percentA: pA, percentB: pB };
   };
 
@@ -2621,7 +2639,9 @@ export function evaluateMbtiAssessment(answers: Record<number, 'A' | 'B'>): {
   const jp = computeAxis('JP', 'J', 'P');
 
   return {
-    code: `${ei.winnerCode}${sn.winnerCode}${tf.winnerCode}${jp.winnerCode}`,
+    code: isComplete ? `${ei.winnerCode}${sn.winnerCode}${tf.winnerCode}${jp.winnerCode}` : 'CHUA_DU',
+    isComplete,
+    answeredAxesCount,
     axesSummary: [ei, sn, tf, jp]
   };
 }

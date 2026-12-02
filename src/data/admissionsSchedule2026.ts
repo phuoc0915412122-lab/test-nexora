@@ -43,6 +43,7 @@ export interface ExamRound2026 {
 
 export interface SeparateExam {
   id: string;
+  examCategory: 'SEPARATE_EXAM' | 'CERTIFICATE';
   code: string;
   name: string;
   organizer: string;
@@ -77,7 +78,8 @@ const SEPARATE_EXAMS_REGISTER_LINKS: ScheduleLinkItem[] = [
   { label: 'Đăng ký HSA (ĐHQG-HN)', url: 'https://hsa.edu.vn', kind: 'register' },
   { label: 'Đăng ký TSA (ĐHBK Hà Nội)', url: 'https://tsa.hust.edu.vn', kind: 'register' },
   { label: 'Đăng ký SPT (ĐHSP Hà Nội)', url: 'https://register.hnue.edu.vn', kind: 'register' },
-  { label: 'Đăng ký H-SCA (ĐHSP TP.HCM)', url: 'https://dgnl.hcmue.edu.vn', kind: 'register' },
+  { label: 'Đăng ký H-SCA (ĐHSP TP.HCM)', url: 'https://nk.hcmue.edu.vn/', kind: 'register' },
+  { label: 'Đăng ký SP2E (ĐHSP Hà Nội 2)', url: 'https://tuyensinh.hpu2.edu.vn/', kind: 'register' },
   { label: 'Đăng ký V-SAT (ĐH Cần Thơ)', url: 'https://tuyensinh.ctu.edu.vn', kind: 'register' },
   { label: 'Đăng ký V-SAT (ĐH Mở TP.HCM)', url: 'https://vsat.ou.edu.vn', kind: 'register' }
 ];
@@ -86,7 +88,8 @@ const SEPARATE_EXAMS_INFO_LINKS: ScheduleLinkItem[] = [
   { label: 'Thông tin V-ACT (ĐHQG-HCM)', url: 'https://cete.vnuhcm.edu.vn', kind: 'info' },
   { label: 'Thông tin HSA (Khảo thí VNU)', url: 'https://khaothi.vnu.edu.vn', kind: 'info' },
   { label: 'Thông tin TSA (Tuyển sinh HUST)', url: 'https://ts.hust.edu.vn', kind: 'info' },
-  { label: 'Thông tin H-SCA (ĐHSP TP.HCM)', url: 'https://hsca.edu.vn', kind: 'info' }
+  { label: 'Thông tin Tuyển sinh ĐHSP TP.HCM', url: 'https://tuyensinh.hcmue.edu.vn/', kind: 'info' },
+  { label: 'Thông tin H-SCA (hsca.edu.vn)', url: 'https://hsca.edu.vn', kind: 'info' }
 ];
 
 export const ADMISSIONS_TIMELINE_2027: AdmissionsMilestone[] = [
@@ -479,13 +482,13 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
       ],
       whereDetailed: 'Tại trụ sở Công an xã, phường, thị trấn nơi thí sinh đăng ký hộ khẩu thường trú (trước ngày 15/04/2026).',
       registerLinks: [
-        { label: 'Cổng Thông tin Bộ Công An', url: 'https://bocongan.gov.vn', kind: 'info' },
         { label: 'HV An ninh nhân dân', url: 'https://hvannd.edu.vn', kind: 'register' },
         { label: 'HV Cảnh sát nhân dân', url: 'https://hvcsnd.edu.vn', kind: 'register' },
         { label: 'ĐH An ninh nhân dân', url: 'https://dhannd.bocongan.gov.vn', kind: 'register' }
       ],
       infoLinks: [
-        { label: 'HV Chính trị CAND', url: 'https://hvctcand.bocongan.gov.vn', kind: 'info' }
+        { label: 'HV Chính trị CAND', url: 'https://hvctcand.bocongan.gov.vn', kind: 'info' },
+        { label: 'ĐH Cảnh sát nhân dân', url: 'https://pup.edu.vn', kind: 'info' }
       ]
     }
   },
@@ -653,8 +656,8 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
         { label: 'ĐH An ninh nhân dân', url: 'https://dhannd.bocongan.gov.vn', kind: 'register' }
       ],
       infoLinks: [
-        { label: 'Cổng Thông tin Bộ Công An', url: 'https://bocongan.gov.vn', kind: 'info' },
-        { label: 'HV Chính trị CAND', url: 'https://hvctcand.bocongan.gov.vn', kind: 'info' }
+        { label: 'HV Chính trị CAND', url: 'https://hvctcand.bocongan.gov.vn', kind: 'info' },
+        { label: 'ĐH Cảnh sát nhân dân', url: 'https://pup.edu.vn', kind: 'info' }
       ]
     }
   },
@@ -879,6 +882,7 @@ export const ADMISSIONS_TIMELINE_2026: AdmissionsMilestone[] = [
 export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   {
     id: 'exam-vact',
+    examCategory: 'SEPARATE_EXAM',
     code: 'V-ACT (ĐHQG-HCM)',
     name: 'Kỳ thi Đánh giá năng lực ĐHQG TP.HCM',
     organizer: 'Đại học Quốc gia TP.HCM',
@@ -925,6 +929,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   },
   {
     id: 'exam-hsa',
+    examCategory: 'SEPARATE_EXAM',
     code: 'HSA (ĐHQG-HN)',
     name: 'Kỳ thi Đánh giá năng lực ĐHQG Hà Nội',
     organizer: 'Viện Đào tạo số và Khảo thí – ĐHQG Hà Nội',
@@ -964,6 +969,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   },
   {
     id: 'exam-tsa',
+    examCategory: 'SEPARATE_EXAM',
     code: 'TSA (ĐHBK Hà Nội)',
     name: 'Kỳ thi Đánh giá tư duy ĐH Bách khoa Hà Nội',
     organizer: 'Đại học Bách khoa Hà Nội (HUST)',
@@ -1018,6 +1024,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   },
   {
     id: 'exam-vsat',
+    examCategory: 'SEPARATE_EXAM',
     code: 'V-SAT',
     name: 'Kỳ thi Đánh giá đầu vào Đại học trên máy tính (V-SAT)',
     organizer: 'Trung tâm Khảo thí Quốc gia (Bộ GD&ĐT) & Liên minh các trường ĐH',
@@ -1069,6 +1076,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   },
   {
     id: 'exam-spt',
+    examCategory: 'SEPARATE_EXAM',
     code: 'SPT (ĐHSP Hà Nội)',
     name: 'Kỳ thi Đánh giá năng lực ĐH Sư phạm Hà Nội',
     organizer: 'Trường ĐH Sư phạm Hà Nội (HNUE)',
@@ -1113,13 +1121,14 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   },
   {
     id: 'exam-hsca',
+    examCategory: 'SEPARATE_EXAM',
     code: 'H-SCA (ĐHSP TP.HCM)',
     name: 'Kỳ thi Đánh giá năng lực chuyên biệt ĐH Sư phạm TP.HCM',
     organizer: 'Trường ĐH Sư phạm TP.HCM (HCMUE)',
     regions: ['NAM', 'TRUNG'],
     regionLabel: 'Miền Nam & Miền Trung – Tây Nguyên',
     formatAndScale: 'Thi trên máy tính 6 môn chuyên biệt · Thang 10đ/môn',
-    officialPortal: 'https://dgnl.hcmue.edu.vn',
+    officialPortal: 'https://nk.hcmue.edu.vn/',
     whatIsIt: 'Kỳ thi Đánh giá năng lực chuyên biệt (H-SCA) của Trường ĐH Sư phạm TP.HCM, chia thành các bài thi riêng chuyên sâu theo từng môn để tuyển sinh chuẩn xác năng lực đặc thù cho ngành Sư phạm, Ngôn ngữ và KHTN phía Nam.',
     howToTake: [
       'Thi trực tiếp trên máy tính với 6 bài thi độc lập theo môn: Toán học, Vật lý, Hóa học, Sinh học, Ngữ văn và Tiếng Anh (thang điểm 10/môn).',
@@ -1132,7 +1141,8 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
       'Miền Trung – Tây Nguyên & ĐBSCL: Trường ĐH Sư phạm (ĐH Đà Nẵng), Trường ĐH Tây Nguyên (Đắk Lắk) và điểm phối hợp tại Tây Ninh / Long An.'
     ],
     registerLinks: [
-      { label: 'Cổng đăng ký H-SCA (dgnl.hcmue.edu.vn)', url: 'https://dgnl.hcmue.edu.vn', kind: 'register' }
+      { label: 'Cổng ĐGNL Chuyên biệt (nk.hcmue.edu.vn)', url: 'https://nk.hcmue.edu.vn/', kind: 'register' },
+      { label: 'Tuyển sinh ĐHSP TP.HCM (tuyensinh.hcmue.edu.vn)', url: 'https://tuyensinh.hcmue.edu.vn/', kind: 'register' }
     ],
     infoLinks: [
       { label: 'Trang thông tin H-SCA (hsca.edu.vn)', url: 'https://hsca.edu.vn', kind: 'info' }
@@ -1164,6 +1174,7 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
   },
   {
     id: 'exam-bca',
+    examCategory: 'SEPARATE_EXAM',
     code: 'Đánh giá Bộ Công An',
     name: 'Kỳ thi Đánh giá tuyển sinh Công an nhân dân (CA1–CA4)',
     organizer: 'Bộ Công An & các Học viện/Trường CAND',
@@ -1196,8 +1207,8 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
       { label: 'Tuyển sinh ĐH An ninh nhân dân', url: 'https://dhannd.bocongan.gov.vn', kind: 'register' }
     ],
     infoLinks: [
-      { label: 'Cổng Thông tin Bộ Công An', url: 'https://bocongan.gov.vn', kind: 'info' },
-      { label: 'HV Chính trị CAND', url: 'https://hvctcand.bocongan.gov.vn', kind: 'info' }
+      { label: 'HV Chính trị CAND', url: 'https://hvctcand.bocongan.gov.vn', kind: 'info' },
+      { label: 'ĐH Cảnh sát nhân dân', url: 'https://pup.edu.vn', kind: 'info' }
     ],
     rounds: [
       {
@@ -1209,6 +1220,297 @@ export const SEPARATE_EXAMS_LIST: SeparateExam[] = [
       }
     ],
     keyTips: 'Bắt buộc qua vòng sơ tuyển lý lịch, học lực (Khá trở lên, môn tổ hợp >= 7.0) & sức khỏe tại Công an địa phương trước ngày 15/04.'
+  },
+  {
+    id: 'exam-sp2e',
+    examCategory: 'SEPARATE_EXAM',
+    code: 'SP2E (ĐHSP Hà Nội 2)',
+    name: 'Kỳ thi Độc lập ĐH Sư phạm Hà Nội 2 (SP2E)',
+    organizer: 'Trường ĐH Sư phạm Hà Nội 2 (HPU2)',
+    regions: ['BAC', 'TRUNG'],
+    regionLabel: 'Miền Bắc & Bắc Trung Bộ',
+    formatAndScale: '9 môn độc lập (máy tính & giấy) theo GDPT 2018 · Thang 10đ/môn',
+    officialPortal: 'https://tuyensinh.hpu2.edu.vn/',
+    whatIsIt: 'Kỳ thi Độc lập SP2E do Trường ĐH Sư phạm Hà Nội 2 chủ trì tổ chức nhằm đánh giá năng lực học tập đại học theo 9 môn GDPT 2018, xét tuyển vào HPU2 cùng nhiều trường Sư phạm & Đại học liên kết.',
+    howToTake: [
+      'Gồm 9 bài thi độc lập: Toán, Ngữ văn, Tiếng Anh, Lịch sử, Địa lý, Vật lý, Hóa học, Sinh học và Giáo dục Kinh tế & Pháp luật.',
+      'Thí sinh chỉ chọn thi đúng các môn trong tổ hợp ngành xét tuyển (thi trắc nghiệm trên máy hoặc kết hợp tự luận đối với Ngữ văn).',
+      'Trọng tâm kiến thức Chương trình GDPT 2018 (lớp 12 chiếm đa số), đánh giá năng lực giải quyết vấn đề và tư duy sư phạm.'
+    ],
+    feeInfo: '250.000 đồng / môn thi (nộp lệ phí trực tuyến qua cổng tuyển sinh HPU2 theo thông báo từng đợt).',
+    detailedVenues: [
+      'Điểm thi chính: Trường ĐH Sư phạm Hà Nội 2 (Số 32 Nguyễn Văn Linh, phường Xuân Hòa, TP. Phúc Yên, Phú Thọ / cụm Vĩnh Phúc cũ).',
+      'Một số điểm thi phối hợp tại các trường THPT/ĐH khu vực Trung du – miền núi phía Bắc khi mở cụm.'
+    ],
+    registerLinks: [
+      { label: 'Cổng Tuyển sinh HPU2 (tuyensinh.hpu2.edu.vn)', url: 'https://tuyensinh.hpu2.edu.vn/', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Trang chủ ĐHSP Hà Nội 2 (hpu2.edu.vn)', url: 'https://hpu2.edu.vn/', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: 'Đợt thi chính thức',
+        registerWindow: 'Tháng 03 – 04 hằng năm',
+        examDate: 'Tháng 05 (trước kỳ thi THPT)',
+        resultDate: 'Trước 15/06',
+        locations: 'Trường ĐH Sư phạm Hà Nội 2 (Xuân Hòa, Phúc Yên) và các điểm phối hợp.'
+      }
+    ],
+    keyTips: 'Lựa chọn chiến lược cho thí sinh Sư phạm phía Bắc nếu muốn thi thêm kỳ thi độc lập ngoài SPT của HNUE.'
+  },
+  {
+    id: 'exam-nangkhieu',
+    examCategory: 'SEPARATE_EXAM',
+    code: 'Năng khiếu (V/H/M/N/T)',
+    name: 'Kỳ thi Năng khiếu (Kiến trúc, Mỹ thuật, Âm nhạc, Sư phạm Mầm non, TDTT)',
+    organizer: 'ĐH Kiến trúc, ĐH Mỹ thuật, Học viện Âm nhạc, ĐHSP & ĐH TDTT',
+    regions: ['TOAN_QUOC', 'BAC', 'TRUNG', 'NAM'],
+    regionLabel: 'Toàn quốc (tại từng trường có ngành Năng khiếu)',
+    formatAndScale: 'Thực hành vẽ tĩnh vật/trang trí màu/nhạc/đọc diễn cảm/thể lực · Thang 10đ',
+    officialPortal: 'https://tuyensinh.uah.edu.vn/',
+    portalLinks: [
+      { label: 'ĐH Kiến trúc TP.HCM', url: 'https://tuyensinh.uah.edu.vn/' },
+      { label: 'ĐH Kiến trúc Hà Nội', url: 'https://hau.edu.vn/' },
+      { label: 'HV Âm nhạc QGVN', url: 'https://vnam.edu.vn/' },
+      { label: 'ĐH Sư phạm TDTT TP.HCM', url: 'https://upes.edu.vn/' }
+    ],
+    whatIsIt: 'Nhóm kỳ thi đánh giá năng khiếu bắt buộc đối với các tổ hợp V00–V02, H00–H02 (Vẽ mỹ thuật/Bố cục màu), M00–M09 (Hát, Kể chuyện, Đọc diễn cảm cho Sư phạm Mầm non), N00–N02 (Thanh nhạc/Nhạc cụ), S00 (Sân khấu Điện ảnh) và T00–T07 (Thể dục Thể thao).',
+    howToTake: [
+      'Đăng ký dự thi năng khiếu RIÊNG trên cổng của từng trường đại học mục tiêu (song song với việc đăng ký nguyện vọng trên cổng Bộ GD&ĐT).',
+      'Khối V / H: Thi thực hành vẽ đầu tượng thạch cao, tĩnh vật chì hoặc trang trí màu trong 180–240 phút; chuẩn bị bảng vẽ, màu bột/gouache, bút chì.',
+      'Khối M (Mầm non): Thi hát một bài tự chọn + đọc diễn cảm / kể chuyện; Khối T (TDTT): Thi bật xa, chạy cự ly ngắn, dẻo/gập thân tùy trường.',
+      'Lưu ý quy tắc công nhận điểm năng khiếu chéo: chỉ một số cụm trường liên kết công nhận điểm năng khiếu của nhau.'
+    ],
+    feeInfo: '300.000 – 600.000 đồng / hồ sơ hoặc đợt thi tùy trường tổ chức.',
+    detailedVenues: [
+      'Hà Nội & miền Bắc: ĐH Kiến trúc Hà Nội (Hà Đông), ĐH Mỹ thuật Công nghiệp, ĐH Mỹ thuật Việt Nam, ĐH Sư phạm Hà Nội, ĐH TDTT Bắc Ninh, ĐH Sân khấu – Điện ảnh Hà Nội.',
+      'Miền Trung: ĐH Nghệ thuật / ĐHSP (ĐH Huế), ĐH Kiến trúc Đà Nẵng.',
+      'TP.HCM & miền Nam: ĐH Kiến trúc TP.HCM (Q.3 & Cần Thơ/Đà Lạt), ĐH Mỹ thuật TP.HCM (Bình Thạnh), Nhạc viện TP.HCM, ĐH Sư phạm TP.HCM, ĐH Sư phạm TDTT TP.HCM.'
+    ],
+    registerLinks: [
+      { label: 'Năng khiếu ĐH Kiến trúc TP.HCM (UAH)', url: 'https://tuyensinh.uah.edu.vn/', kind: 'register' },
+      { label: 'Tuyển sinh ĐH Kiến trúc Hà Nội (HAU)', url: 'https://hau.edu.vn/', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Học viện Âm nhạc QGVN', url: 'https://vnam.edu.vn/', kind: 'info' },
+      { label: 'ĐH Sư phạm TDTT TP.HCM', url: 'https://upes.edu.vn/', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: 'Đợt thi chính thức',
+        registerWindow: 'Tháng 04 – 06 (theo lịch riêng từng trường)',
+        examDate: 'Tháng 06 – đầu tháng 07 (sau hoặc xen kẽ thi THPT)',
+        resultDate: 'Trước hạn điều chỉnh nguyện vọng Bộ GD&ĐT',
+        locations: 'Trực tiếp tại cơ sở trường tổ chức thi năng khiếu (hoặc quay video đối với 1 số phần theo thông báo trường).'
+      }
+    ],
+    keyTips: 'Phải kiểm tra kỹ xem trường mục tiêu có công nhận kết quả năng khiếu từ trường khác hay bắt buộc thi trực tiếp tại trường đó.'
+  },
+  {
+    id: 'exam-quandoi',
+    examCategory: 'SEPARATE_EXAM',
+    code: 'Tuyển sinh Quân đội',
+    name: 'Kỳ thi Sơ tuyển & Đánh giá năng lực Tuyển sinh Quân sự',
+    organizer: 'Ban Tuyển sinh Quân sự Bộ Quốc phòng (17–20 Học viện/Trường Sĩ quan)',
+    regions: ['TOAN_QUOC', 'BAC', 'TRUNG', 'NAM'],
+    regionLabel: 'Toàn quốc (sơ tuyển Ban CHQS địa phương)',
+    formatAndScale: 'Sơ tuyển sức khỏe/chính trị + ĐGNL riêng Quân đội / Điểm THPT / ĐGNL ĐHQG',
+    officialPortal: 'https://tuyensinhquocphong.edu.vn/',
+    portalLinks: [
+      { label: 'Ban TSQS Bộ Quốc phòng', url: 'https://tuyensinhquocphong.edu.vn/' },
+      { label: 'HV Kỹ thuật Quân sự', url: 'https://hvktqs.edu.vn/' },
+      { label: 'Học viện Quân y', url: 'https://hocvienquany.vn/' }
+    ],
+    whatIsIt: 'Hệ thống tuyển sinh đào tạo sĩ quan đại học, cao đẳng quân sự do Ban Tuyển sinh Quân sự (Bộ Quốc phòng) điều hành. Thí sinh được miễn 100% học phí, hưởng phụ cấp quân hàm và bố trí công tác sau tốt nghiệp.',
+    howToTake: [
+      'Bước 1 (Bắt buộc): Trực tiếp làm hồ sơ sơ tuyển & khám sức khỏe quân sự tại Ban Chỉ huy Quân sự (CHQS) cấp huyện/quận nơi thường trú (15/03 – 20/05).',
+      'Bước 2 (Nguyện vọng 1): Nếu dự tuyển vào hệ đào tạo sĩ quan quân sự, thí sinh bắt buộc đặt nguyện vọng vào trường Quân đội ở Nguyện vọng 1 (nguyện vọng cao nhất) trên cổng Bộ GD&ĐT.',
+      'Bước 3 (Thi lấy điểm xét tuyển): Thi tốt nghiệp THPT, ĐGNL VNU-HN/VNU-HCM, hoặc bài thi đánh giá năng lực tuyển sinh quân sự trên máy tính theo đề án từng năm của Bộ Quốc phòng.'
+    ],
+    feeInfo: 'Không thu học phí trong thời gian đào tạo tại trường Quân đội; lệ phí sơ tuyển nộp theo quy định tại Ban CHQS địa phương.',
+    detailedVenues: [
+      'Sơ tuyển & Khám sức khỏe: Ban CHQS quận/huyện/thị xã nơi thí sinh đăng ký thường trú.',
+      'Các Học viện/Trường tiêu biểu phía Bắc: HV Kỹ thuật Quân sự, HV Quân y, HV Hậu cần, HV Khoa học Quân sự, HV Biên phòng, HV Phòng không – Không quân, Trường Sĩ quan Chính trị, Sĩ quan Lục quân 1.',
+      'Các trường phía Nam: Trường Sĩ quan Lục quân 2 (Đồng Nai), HV Hải quân (Khánh Hòa), Trường Sĩ quan Không quân, Trường Sĩ quan Thông tin.'
+    ],
+    registerLinks: [
+      { label: 'Cổng Ban TSQS Bộ Quốc phòng', url: 'https://tuyensinhquocphong.edu.vn/', kind: 'register' },
+      { label: 'Tuyển sinh HV Kỹ thuật Quân sự', url: 'https://hvktqs.edu.vn/', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Cổng Thông tin Bộ Quốc phòng', url: 'https://bqp.vn/', kind: 'info' },
+      { label: 'Tuyển sinh Học viện Quân y', url: 'https://hocvienquany.vn/', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: 'Vòng Sơ tuyển & Xét tuyển chính thức',
+        registerWindow: 'Sơ tuyển Ban CHQS địa phương: 15/03 – 20/05',
+        examDate: 'Khám sức khỏe đợt 1 (04) & đợt 2 (05) · Thi THPT / ĐGNL theo lịch chung',
+        resultDate: 'Theo lịch lọc ảo chung Bộ GD&ĐT (tháng 08)',
+        locations: 'Ban CHQS quận/huyện trên 34 tỉnh/thành; nhập học tại 17+ Học viện & Trường Sĩ quan.'
+      }
+    ],
+    keyTips: 'Lưu ý tiêu chuẩn thị lực, chiều cao, cân nặng (từng nhóm kỹ thuật/hậu cần được cận nhẹ <= 3 đi-ốp; sĩ quan chỉ huy thường không tuyển cận).'
+  },
+  {
+    id: 'cert-ielts',
+    examCategory: 'CERTIFICATE',
+    code: 'IELTS Academic',
+    name: 'Chứng chỉ Tiếng Anh Quốc tế IELTS Academic (IDP & British Council)',
+    organizer: 'IDP Education Vietnam & Hội đồng Anh (British Council)',
+    regions: ['TOAN_QUOC', 'BAC', 'TRUNG', 'NAM'],
+    regionLabel: 'Toàn quốc (IDP & British Council)',
+    formatAndScale: '4 kỹ năng (Listening, Reading, Writing, Speaking) · Thang 1.0 – 9.0',
+    officialPortal: 'https://ielts.idp.com/vietnam',
+    whatIsIt: 'Chứng chỉ tiếng Anh học thuật phổ biến nhất tại Việt Nam để cộng điểm ưu tiên hoặc quy đổi điểm môn Tiếng Anh (thường nhận từ IELTS 5.0 – 6.5+, có hiệu lực 2 năm kể từ ngày cấp). Theo Thông tư 06/2026/TT-BGDĐT, điểm quy đổi chứng chỉ được kiểm soát theo quy chế từng trường.',
+    howToTake: [
+      'Đăng ký dự thi trực tuyến với CCCD/Hộ chiếu còn hạn qua IDP Vietnam hoặc British Council Vietnam.',
+      'Chọn hình thức thi trên máy tính (IELTS on Computer — có kết quả sau 1–5 ngày, mở lịch gần như hằng ngày) hoặc thi trên giấy (có kết quả sau 13 ngày).',
+      'Sau khi nhận TRF điện tử/bản cứng, tải minh chứng lên cổng xác thực riêng của các trường đại học trước hạn quy định (thường cuối tháng 06).'
+    ],
+    feeInfo: '4.664.000 đồng / lượt thi (IDP & British Council áp dụng đồng mức thuế GTGT 8% theo thông báo hiện hành; thi lại 1 kỹ năng OSR khoảng 2.940.000đ).',
+    detailedVenues: [
+      'Hà Nội: Văn phòng IDP (15–17 Ngọc Khánh, 28 Phan Bội Châu…) & Hội đồng Anh (20 Thụy Khuê…).',
+      'TP.HCM: IDP Hai Bà Trưng / Nguyễn Thị Thập / Cộng Hòa & British Council (285 Cách Mạng Tháng Tám, 195 Điện Biên Phủ…).',
+      'Đà Nẵng, Hải Phòng, Nghệ An, Huế, Cần Thơ, Nha Trang, Bình Dương, Đồng Nai, Thái Nguyên… tại các điểm thi liên kết được Bộ GD&ĐT cấp phép.'
+    ],
+    registerLinks: [
+      { label: 'Đăng ký thi IELTS tại IDP Vietnam', url: 'https://ielts.idp.com/vietnam', kind: 'register' },
+      { label: 'Đăng ký IELTS tại British Council', url: 'https://www.britishcouncil.vn/thi/ielts', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Trang chủ IELTS chính thức', url: 'https://ielts.org/', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: 'Thi trên máy tính (hằng tuần)',
+        registerWindow: 'Mở quanh năm (nên hoàn thành trước 15/06)',
+        examDate: 'Liên tục nhiều ngày/tuần · Kết quả 1–5 ngày',
+        resultDate: '1–5 ngày (Computer) · 13 ngày (Paper)',
+        locations: 'Hệ thống phòng thi chuẩn IDP & British Council trên toàn quốc.'
+      }
+    ],
+    keyTips: 'Để kịp hạn nộp minh chứng đại học tháng 06, nên thi IELTS muộn nhất vào tuần 1–2 tháng 05 để phòng trường hợp cần thi lại One Skill Retake.'
+  },
+  {
+    id: 'cert-sat-act',
+    examCategory: 'CERTIFICATE',
+    code: 'SAT / ACT',
+    name: 'Chứng chỉ Chuẩn hóa Quốc tế SAT & ACT (College Board / ACT)',
+    organizer: 'College Board (SAT) & ACT, Inc. / IIG Việt Nam',
+    regions: ['TOAN_QUOC', 'BAC', 'NAM'],
+    regionLabel: 'Toàn quốc (Digital SAT qua app Bluebook)',
+    formatAndScale: 'Digital SAT 1.600đ (2h14m) · ACT 36đ (Reading/Math/Science)',
+    officialPortal: 'https://satsuite.collegeboard.org/sat',
+    whatIsIt: 'Hai bài thi chuẩn hóa đánh giá năng lực tư duy Toán và Đọc – Viết học thuật chuẩn Hoa Kỳ. Nhiều trường top đầu Việt Nam (FTU, NEU, HUST, Bách khoa HCM, Kinh tế QG…) xét tuyển kết hợp từ mức SAT >= 1130–1400+ hoặc ACT >= 25–30+.',
+    howToTake: [
+      'Tạo tài khoản College Board (mySAT) hoặc MyACT và đăng ký chỗ thi sớm 2–3 tháng vì suất thi ở Hà Nội & TP.HCM hết rất nhanh.',
+      'Digital SAT thi hoàn toàn trên máy tính cá nhân (cài ứng dụng Bluebook trước ngày thi) gồm 2 phần Reading & Writing (64 phút) và Math (70 phút), cấu trúc thích ứng theo năng lực.',
+      'Khi gửi điểm chính thức (Score Send) về trường đại học tại Việt Nam, lưu giữ bản PDF Score Report có mã xác thực.'
+    ],
+    feeInfo: 'SAT quốc tế: ~$111 USD (~2,8–2,9 triệu đồng/lượt) · ACT quốc tế: ~$181,5 USD.',
+    detailedVenues: [
+      'Hà Nội: Các điểm thi trường quốc tế & đối tác College Board được cấp phép (IIG, UNIS, Concordia, Wellspring, TH School…).',
+      'TP.HCM & Đà Nẵng: Điểm thi đối tác IIG / trường quốc tế Q.2, Q.7, Bình Thạnh, Hải Châu (địa chỉ cụ thể trên Admission Ticket).'
+    ],
+    registerLinks: [
+      { label: 'Đăng ký Digital SAT (College Board)', url: 'https://satsuite.collegeboard.org/sat', kind: 'register' },
+      { label: 'Đăng ký ACT (act.org)', url: 'https://www.act.org/', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Thông tin SAT tại Việt Nam (IIG)', url: 'https://iigvietnam.com/', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: '7–8 kỳ thi cố định trong năm',
+        registerWindow: 'Đóng cổng đăng ký ~2–3 tuần trước ngày thi',
+        examDate: 'Tháng 03, 05, 06, 08, 10, 11, 12',
+        resultDate: 'Sau thi ~10–14 ngày',
+        locations: 'Hà Nội, Hải Phòng, Đà Nẵng, TP.HCM theo danh sách Test Center của College Board / ACT.'
+      }
+    ],
+    keyTips: 'Với mùa tuyển sinh tháng 06, kỳ thi tháng 03 hoặc tháng 05 là hai đợt chốt điểm an toàn nhất để kịp thời hạn xác thực hồ sơ trường ĐH.'
+  },
+  {
+    id: 'cert-toefl-toeic-pte',
+    examCategory: 'CERTIFICATE',
+    code: 'TOEFL iBT / TOEIC / PTE',
+    name: 'Chứng chỉ Quốc tế TOEFL iBT, TOEIC (ETS) & PTE Academic (Pearson)',
+    organizer: 'ETS / IIG Việt Nam & Pearson PTE',
+    regions: ['TOAN_QUOC', 'BAC', 'TRUNG', 'NAM'],
+    regionLabel: 'Toàn quốc',
+    formatAndScale: 'TOEFL iBT 120đ · TOEIC 990đ · PTE Academic 90đ',
+    officialPortal: 'https://iigvietnam.com/',
+    whatIsIt: 'Nhóm chứng chỉ năng lực tiếng Anh quốc tế thay thế hợp pháp cho IELTS trong quy chế nhiều trường đại học Việt Nam (đặc biệt HUST, ĐHQGHN, FTU, NEU, UEH chấp nhận TOEFL iBT 65–80+ hoặc PTE Academic 46–58+ quy đổi tương đương).',
+    howToTake: [
+      'TOEFL iBT / TOEIC (2 hoặc 4 kỹ năng): Đăng ký qua tài khoản IIG Việt Nam (iigvietnam.com) hoặc ETS, thi trên máy tính tại Test Center.',
+      'PTE Academic: Đăng ký qua tài khoản myPTE (pearsonpte.com), thi 100% trên máy tính (~2 giờ, chấm bằng AI khách quan, trả kết quả rất nhanh trong 48 giờ).',
+      'Kiểm tra bảng quy đổi của từng trường mục tiêu trước khi thi (nhiều trường công lập chỉ nhận TOEFL iBT hoặc IELTS, chưa nhận TOEIC cho đầu vào).'
+    ],
+    feeInfo: 'TOEFL iBT (~4.750.000đ) · PTE Academic (~$185 USD) · TOEIC 2 kỹ năng (~1.500.000đ) / 4 kỹ năng (~2.800.000đ).',
+    detailedVenues: [
+      'Hà Nội: Văn phòng IIG Việt Nam (75 Giang Văn Minh / Trung Yên Plaza) & điểm thi Pearson VUE.',
+      'Đà Nẵng: IIG Đà Nẵng (19 Hoàng Văn Thụ) · TP.HCM: IIG TP.HCM (Tầng 1, Tháp 1 The Sun Avenue, Thủ Đức) & các trung tâm Pearson PTE đối tác.'
+    ],
+    registerLinks: [
+      { label: 'Đăng ký TOEFL / TOEIC tại IIG Việt Nam', url: 'https://iigvietnam.com/', kind: 'register' },
+      { label: 'Đăng ký PTE Academic (Pearson)', url: 'https://www.pearsonpte.com/', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Cổng chính thức ETS TOEFL', url: 'https://www.ets.org/toefl', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: 'Thi định kỳ quanh năm',
+        registerWindow: 'Mở quanh năm (nên thi trước tháng 06)',
+        examDate: 'Nhiều ngày trong tuần/tháng',
+        resultDate: 'PTE: 2 ngày · TOEFL iBT: 4–8 ngày · TOEIC: 5–7 ngày',
+        locations: 'Các điểm thi ủy quyền IIG Việt Nam & Pearson VUE tại Hà Nội, Hải Phòng, Đà Nẵng, TP.HCM, Cần Thơ.'
+      }
+    ],
+    keyTips: 'PTE Academic phù hợp thí sinh cần lấy điểm gấp (48h có kết quả), nhưng nhớ rà kỹ trường mục tiêu có chấp nhận PTE trong danh mục quy đổi hay không.'
+  },
+  {
+    id: 'cert-vstep-lang2',
+    examCategory: 'CERTIFICATE',
+    code: 'VSTEP & Ngoại ngữ 2 (HSK/JLPT/TOPIK)',
+    name: 'Chứng chỉ VSTEP B1–C1 (KNLNN 6 bậc) & Ngoại ngữ 2 (HSK, JLPT, TOPIK, DELF, Goethe)',
+    organizer: 'Các trường ĐH được Bộ GD&ĐT cấp phép VSTEP & Viện Khảo thí Ngoại ngữ',
+    regions: ['TOAN_QUOC', 'BAC', 'TRUNG', 'NAM'],
+    regionLabel: 'Toàn quốc',
+    formatAndScale: 'VSTEP Bậc 3–5 (B1–C1) · HSK 3–6 · JLPT N3–N1 · TOPIK II · DELF B1–B2',
+    officialPortal: 'https://vstep.vnu.edu.vn/',
+    whatIsIt: 'VSTEP là chứng chỉ Tiếng Anh theo Khung năng lực ngoại ngữ 6 bậc dùng cho Việt Nam (lệ phí dễ tiếp cận ~1,8 triệu/lượt), còn HSK (Trung), JLPT (Nhật), TOPIK (Hàn), DELF/TCF (Pháp), Goethe-Zertifikat (Đức) dùng xét tuyển thẳng/quy đổi tổ hợp D02–D06 và khối ngành Ngôn ngữ.',
+    howToTake: [
+      'VSTEP: Đăng ký trực tiếp tại 30+ trường ĐH được Bộ GD&ĐT cho phép tổ chức (ĐH Ngoại ngữ ĐHQGHN, ĐHSP Hà Nội, ĐH Bách khoa Hà Nội, ĐHSP TP.HCM, ĐH Văn Lang, ĐH Cần Thơ…), thi 4 kỹ năng trên máy.',
+      'JLPT (N1–N5): Tổ chức cố định 2 đợt/năm (Chủ nhật đầu tháng 07 & tháng 12) -> đợt tháng 07 thường công bố điểm cuối tháng 08 (muộn cho xét ĐH cùng năm, nên thi từ tháng 12 năm lớp 11/12).',
+      'HSK (hệ thống HSKK kèm theo), TOPIK: Đăng ký tại các điểm thi Viện Khổng Tử ĐH Hà Nội / ĐHSP TP.HCM / ĐH Thành Đông / IIG (TOPIK).'
+    ],
+    feeInfo: 'VSTEP: 1.500.000 – 1.800.000đ/lượt · HSK+HSKK: ~1.100.000–1.500.000đ · JLPT: ~620.000đ · TOPIK: ~550.000–770.000đ.',
+    detailedVenues: [
+      'VSTEP Hà Nội & Bắc: ĐH Ngoại ngữ ĐHQGHN (vstep.vnu.edu.vn), ĐH Hà Nội, ĐHSP Hà Nội, ĐHBK Hà Nội, ĐH Thái Nguyên.',
+      'VSTEP Trung & Nam: ĐH Ngoại ngữ Huế, ĐH Ngoại ngữ Đà Nẵng, ĐHSP TP.HCM, ĐH Sài Gòn, ĐH Ngân hàng TP.HCM, ĐH Cần Thơ, ĐH Trà Vinh.',
+      'Ngoại ngữ 2 (HSK/JLPT/TOPIK): ĐH Hà Nội, ĐH Ngoại ngữ ĐHQGHN, ĐH KHXH&NV TP.HCM, Trường Việt Hàn / Trung tâm Ngoại ngữ – Tin học Sở GD&ĐT.'
+    ],
+    registerLinks: [
+      { label: 'Đăng ký VSTEP (ĐH Ngoại ngữ ĐHQGHN)', url: 'https://vstep.vnu.edu.vn/', kind: 'register' },
+      { label: 'Cổng HSK chính thức (chinesetest.cn)', url: 'https://www.chinesetest.cn/', kind: 'register' }
+    ],
+    infoLinks: [
+      { label: 'Kỳ thi Nhật ngữ JLPT (jlpt.jp)', url: 'https://www.jlpt.jp/e/', kind: 'info' },
+      { label: 'Kỳ thi Hàn ngữ TOPIK (topik.go.kr)', url: 'https://www.topik.go.kr/', kind: 'info' }
+    ],
+    rounds: [
+      {
+        roundName: 'Đợt thi định kỳ theo ngôn ngữ',
+        registerWindow: 'VSTEP mở hàng tháng · JLPT/HSK/TOPIK đóng trước 2–3 tháng',
+        examDate: 'VSTEP: Hàng tháng · HSK/TOPIK: Nhiều đợt/năm · JLPT: Tháng 12 & 07',
+        resultDate: 'VSTEP: 5–10 ngày · HSK/TOPIK: 3–5 tuần · JLPT: ~7–8 tuần',
+        locations: 'Trường đại học chủ trì khảo thí được Bộ GD&ĐT hoặc tổ chức khảo thí quốc tế ủy quyền.'
+      }
+    ],
+    keyTips: 'Nhắc thí sinh JLPT: Nếu dùng JLPT xét tuyển đại học tháng 06–07, bắt buộc thi đợt tháng 12 năm trước vì đợt tháng 07 năm xét tuyển không kịp trả bằng.'
   }
 ];
 

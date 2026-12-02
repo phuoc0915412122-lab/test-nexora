@@ -475,7 +475,7 @@ const FLAGSHIP_CAMPUS_LIFE_PROFILES: Record<string, FlagshipCampusLifeSeed> = {
       }
     ],
     semesterBillingOverview:
-      'Khác đa số trường công, ĐH FPT chia **9 học kỳ chuyên ngành** (3 kỳ/năm) + các mức tiếng Anh dự bị. Học phí mỗi kỳ chuyên ngành khoảng 28,7–33,6 triệu/kỳ (tương đương ~86–100 triệu/năm nếu học 3 kỳ).',
+      'Khác đa số trường công, ĐH FPT chia 9 học kỳ chuyên ngành (3 kỳ/năm) + các mức tiếng Anh dự bị. Học phí mỗi kỳ chuyên ngành khoảng 28,7–33,6 triệu/kỳ (tương đương ~86–100 triệu/năm nếu học 3 kỳ).',
     livingCostHint: 'KTX ngay trong campus (đặc biệt Hòa Lạc / Thủ Đức / Đà Nẵng): khoảng 4,5 – 7,5 triệu đồng/tháng.'
   },
   TCT: {
@@ -939,9 +939,12 @@ function getSectorTemplate(sector: SectorGroup, school: Institution, policy?: In
           tag: 'Thử thách'
         }
       ],
-      semesterBillingOverview: isPrivate
-        ? 'Thu 2 học kỳ/năm (hoặc 3 kỳ tùy trường tư). Khối Y khoa/Răng Hàm Mặt tư thục thường cao từ 60–180 triệu/năm (~30–90 triệu/kỳ); Dược/Điều dưỡng khoảng 32–55 triệu/năm (~16–27,5 triệu/kỳ).'
-        : 'Thu 2 học kỳ chính/năm theo tín chỉ. Trường công lập khối sức khỏe thường từ 21–56 triệu/năm (~10,5–28 triệu/kỳ) tùy Y khoa, Dược học hay Điều dưỡng.',
+      semesterBillingOverview:
+        school.code === 'YQH' || nameLower.includes('quân y') || nameLower.includes('công an')
+          ? 'Miễn 100% học phí hệ đào tạo Quân sự + cấp quân trang, ăn ở & phụ cấp hàng tháng theo chế độ Bộ Quốc phòng (hệ Dân sự nếu mở thu theo khung trường công lập Y Dược).'
+          : isPrivate
+            ? 'Thu 2 học kỳ/năm (hoặc 3 kỳ tùy trường tư). Khối Y khoa/Răng Hàm Mặt tư thục thường cao từ 60–180 triệu/năm (~30–90 triệu/kỳ); Dược/Điều dưỡng khoảng 32–55 triệu/năm (~16–27,5 triệu/kỳ).'
+            : 'Thu 2 học kỳ chính/năm theo tín chỉ. Trường công lập khối sức khỏe thường từ 21–56 triệu/năm (~10,5–28 triệu/kỳ) tùy Y khoa, Dược học hay Điều dưỡng.',
       livingCostHint: `Chi phí trọ và sinh hoạt gần khu bệnh viện tại ${province}: khoảng 3,2 – 6,5 triệu đồng/tháng.`
     };
   }

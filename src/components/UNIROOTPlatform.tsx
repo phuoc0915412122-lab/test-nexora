@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { sfx } from '../services/soundEffects';
+import { ACTIVE_SEASON_YEAR } from '../config/systemVersion';
 import { 
   Search, 
   Layers, 
@@ -487,7 +488,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           aria-label="Danh mục chức năng chính"
           className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14]/95 border-r border-[#1E2536] backdrop-blur-md transition-all duration-200 flex flex-col py-4 select-none ${
             isSidebarOpen
-              ? 'fixed lg:sticky top-[70px] sm:top-[76px] left-0 z-40 h-[calc(100vh-70px)] sm:h-[calc(100vh-76px)] w-[256px] pr-3'
+              ? 'fixed lg:sticky top-[70px] sm:top-[76px] left-0 z-40 h-[calc(100vh-70px)] sm:h-[calc(100vh-76px)] w-[272px] pr-3'
               : 'hidden lg:flex lg:sticky lg:top-[76px] h-[calc(100vh-76px)] w-[68px] pr-2'
           }`}
         >
@@ -817,7 +818,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
             <div className="flex items-center gap-2 text-white font-sans font-bold text-sm">
               <span>NEXORA</span>
               <span className="text-[10px] text-[#C6F135] bg-[#C6F135]/15 px-1.5 py-0.2 font-mono">
-                VIỆT NAM 2026
+                VIỆT NAM {ACTIVE_SEASON_YEAR}
               </span>
             </div>
             <p className="text-[11px] text-[#777777] max-w-xl">
@@ -862,7 +863,7 @@ const HomeView: React.FC<{
         <div className="rounded-xl border border-[#242C3F] bg-[#0B0F17]/90 px-4 py-4 sm:px-6 sm:py-5">
           <div className="space-y-1.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#60A5FA]">
-              <span>NEXORA 2026</span>
+              <span>NEXORA {ACTIVE_SEASON_YEAR}</span>
               <span>·</span>
               <span>{stats.totalSchools} TRƯỜNG ĐẠI HỌC</span>
               <span>·</span>
@@ -983,7 +984,7 @@ const CombinationsCatalogView: React.FC<{
       {/* Page Header: Simple Clean Title with Small Subheading Badge */}
       <div className="border-b border-[#262630] pb-4">
         <div className="flex items-center gap-2 text-[10px] sm:text-[11px] font-mono text-[#888888] mb-1.5 tracking-wider">
-          <span className="text-[#3B82F6] font-bold">HỆ THỐNG TRA CỨU TUYỂN SINH 2026</span>
+          <span className="text-[#3B82F6] font-bold">HỆ THỐNG TRA CỨU TUYỂN SINH {ACTIVE_SEASON_YEAR}</span>
           <span className="text-[#444450]">·</span>
           <span>300 ĐẠI HỌC</span>
           <span className="text-[#444450]">·</span>
@@ -3243,8 +3244,9 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
   const city = (uni?.verified_province_city || '').toLowerCase();
 
   const PRIVATE_OR_INTL_CODES = new Set([
-    'BUV', 'RMU', 'VIN', 'FUV', 'FPT', 'UEF', 'HSU', 'HIU',
-    'DTH', 'DVL', 'DKC', 'NTT', 'PKA', 'DTU', 'DNC'
+    'BUV', 'RMU', 'VIN', 'VUN', 'FUV', 'FPT', 'UEF', 'HSU', 'HIU',
+    'DTH', 'DVL', 'DKC', 'NTT', 'PKA', 'DTU', 'DNC', 'DNU', 'DDT',
+    'EAU', 'DPX', 'DBH', 'DVB', 'DVP', 'DCQ', 'UMT', 'DHV', 'NTU'
   ]);
   const isPrivateOrIntl =
     PRIVATE_OR_INTL_CODES.has(code) ||
@@ -3288,9 +3290,9 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
       clcDesc: '41 – 68 triệu đồng / năm học (Chương trình Tiên tiến, POHE, Chất lượng cao & Phân tích kinh doanh).'
     },
     NTH: {
-      shortRange: '28 – 32 triệu/năm (CLC 50 – 88 tr)',
-      standardDesc: '28 – 32 triệu đồng / năm học (Chương trình tiêu chuẩn ĐH Ngoại thương).',
-      clcDesc: '50 – 70 triệu đồng / năm (Chất lượng cao); 77 – 88 triệu/năm (Chương trình Tiên tiến).'
+      shortRange: '25 – 28 triệu/năm (CLC 45 – 88 tr)',
+      standardDesc: '25 – 28 triệu đồng / năm học (Chương trình tiêu chuẩn ĐH Ngoại thương).',
+      clcDesc: '45 – 70 triệu đồng / năm (Chất lượng cao); 77 – 88 triệu/năm (Chương trình Tiên tiến).'
     },
     BKA: {
       shortRange: '28 – 40 triệu/năm (ELITECH / Tiếng Anh 35 – 68 tr)',
@@ -3391,7 +3393,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
     return {
       shortRange: 'Miễn 100% học phí (NĐ 116 + 3,63tr/th)',
       standardDesc: 'Miễn 100% học phí và cấp bù 3,63 triệu/tháng cho ngành Sư phạm (Nghị định 116/2020/NĐ-CP).',
-      clcDesc: 'Ngành ngoài sư phạm áp dụng mức 16 – 24 triệu/năm theo khung trần Nghị định 81 & 97.',
+      clcDesc: 'Ngành ngoài sư phạm áp dụng mức 16 – 24 triệu/năm theo khung trần Nghị định 238/2025/NĐ-CP.',
       livingCostDesc,
       isSpecial: true,
       isPrivateOrIntl: false,
@@ -3455,7 +3457,7 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
   }
   return {
     shortRange: '20 – 36 triệu/năm',
-    standardDesc: '20 – 34 triệu đồng / năm học (Chương trình chuẩn công lập theo Nghị định 81 & 97).',
+    standardDesc: '20 – 34 triệu đồng / năm học (Chương trình chuẩn công lập theo Nghị định 238/2025/NĐ-CP).',
     clcDesc: '36 – 55 triệu đồng / năm học (Chương trình Chất lượng cao hoặc tăng cường ngoại ngữ).',
     livingCostDesc,
     isSpecial: false,
@@ -3468,6 +3470,30 @@ function getVerifiedSchoolTuitionProfile(uni: any): {
 function getSchoolTuitionEstimate(uni: any): { text: string; isSpecial: boolean; color: string } {
   const profile = getVerifiedSchoolTuitionProfile(uni);
   return { text: profile.shortRange, isSpecial: profile.isSpecial, color: profile.color };
+}
+
+// Unified ownership & status badge resolver for university cards & filters
+function resolveInstitutionCategoryBadge(uni: any): {
+  categoryKey: 'PUBLIC' | 'PRIVATE' | 'MILITARY_POLICE' | 'BRANCH_CAMPUS' | 'MERGED_HISTORICAL';
+  label: string;
+} {
+  if (uni?.institution_status === 'MERGED_HISTORICAL') {
+    return { categoryKey: 'MERGED_HISTORICAL', label: 'Đã sáp nhập' };
+  }
+  if (uni?.institution_status === 'BRANCH_CAMPUS') {
+    return { categoryKey: 'BRANCH_CAMPUS', label: 'Phân hiệu' };
+  }
+  const code = String(uni?.code || uni?.institution_code || '').toUpperCase();
+  if (uni?.primary_sector === 'CONG_AN_QUAN_DOI') {
+    return { categoryKey: 'MILITARY_POLICE', label: 'Quân đội / Công an' };
+  }
+  if (getVerifiedSchoolTuitionProfile(uni).isPrivateOrIntl) {
+    return { categoryKey: 'PRIVATE', label: 'Tư thục / Quốc tế' };
+  }
+  if (/^(QH|QS)/.test(code) || /thành viên đhqg/i.test(String(uni?.official_name || ''))) {
+    return { categoryKey: 'PUBLIC', label: 'Thành viên ĐHQG' };
+  }
+  return { categoryKey: 'PUBLIC', label: 'Công lập' };
 }
 
 /**
@@ -3517,7 +3543,11 @@ const UniversitiesListView: React.FC<{
         removeVietnameseTones(u.verified_province_city).includes(q) ||
         (u.latest_admission_methods || []).some(m => removeVietnameseTones(m).includes(q));
       const matchSector = sectorFilter === 'All' || u.primary_sector === sectorFilter;
-      const matchStatus = statusFilter === 'All' || u.institution_status === statusFilter;
+      const badgeInfo = resolveInstitutionCategoryBadge(u);
+      const matchStatus =
+        statusFilter === 'All' ||
+        u.institution_status === statusFilter ||
+        badgeInfo.categoryKey === statusFilter;
       
       let matchMethod = true;
       if (methodFilter !== 'All') {
@@ -3535,6 +3565,10 @@ const UniversitiesListView: React.FC<{
         else if (locationFilter === 'TRUNG') matchLocation = uReg === 'TRUNG';
         else if (locationFilter === 'NAM') matchLocation = uReg === 'NAM' || uReg === 'DBSCL';
         else if (locationFilter === 'DBSCL') matchLocation = uReg === 'DBSCL';
+        else if (locationFilter === 'TP. Huế') {
+          const normLoc = removeVietnameseTones(u.verified_province_city);
+          matchLocation = normLoc.includes('hue');
+        }
         else {
           matchLocation = removeVietnameseTones(u.verified_province_city).includes(removeVietnameseTones(locationFilter));
         }
@@ -3625,11 +3659,13 @@ const UniversitiesListView: React.FC<{
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Lọc theo trạng thái cơ sở đào tạo"
+            aria-label="Lọc theo loại hình & trạng thái trường"
             className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto rounded-lg"
           >
-            <option value="All">Tất cả trạng thái</option>
-            <option value="ACTIVE_INDEPENDENT">Độc lập tuyển sinh</option>
+            <option value="All">Tất cả loại hình &amp; trạng thái</option>
+            <option value="PUBLIC">Trường Công lập / ĐHQG</option>
+            <option value="PRIVATE">Trường Tư thục / Quốc tế</option>
+            <option value="MILITARY_POLICE">Trường Quân đội / Công an</option>
             <option value="BRANCH_CAMPUS">Phân hiệu tỉnh</option>
             <option value="MERGED_HISTORICAL">Đã sáp nhập</option>
           </select>
@@ -3641,7 +3677,7 @@ const UniversitiesListView: React.FC<{
             <MapPin className="w-3 h-3 text-[#3B82F6]" />
             Địa điểm:
           </span>
-          {['All', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Cần Thơ', 'Hải Phòng', 'Thừa Thiên Huế'].map(loc => (
+          {['All', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Cần Thơ', 'Hải Phòng', 'TP. Huế'].map(loc => (
             <button
               key={loc}
               type="button"
@@ -3740,7 +3776,7 @@ const UniversitiesListView: React.FC<{
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-mono text-slate-400 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50">
-                      {uni.institution_status === 'ACTIVE_INDEPENDENT' ? 'Độc lập' : 'Phân hiệu'}
+                      {resolveInstitutionCategoryBadge(uni).label}
                     </span>
                     <button
                       type="button"
@@ -4113,7 +4149,7 @@ const UniversityProfileView: React.FC<{
             { id: 'cutoffs', label: '4. Điểm chuẩn' },
             { id: 'tuition', label: '5. Học phí' },
             { id: 'campuses', label: '6. Cơ sở đào tạo' },
-            { id: 'campus_life', label: '7. Đời sống, Thử thách & Video' }
+            { id: 'campus_life', label: '7. Đời sống & Video' }
           ].map(tab => (
             <button
               key={tab.id}
@@ -4502,7 +4538,12 @@ const UniversityProfileView: React.FC<{
                           {formatAdmissionMethod(r.method_id)}
                         </td>
                         <td className="py-3 px-4 text-right font-bold text-[#C6F135] font-mono text-sm">
-                          {formatCutoffScore(r.audited_official_cutoff, r.audited_official_scale)}
+                          <div className="inline-flex flex-col items-end gap-0.5">
+                            <span>{formatCutoffScore(r.audited_official_cutoff, r.audited_official_scale)}</span>
+                            <span className="text-[10px] font-mono text-slate-400 font-normal">
+                              Thang {r.scale_max || 30}
+                            </span>
+                          </div>
                         </td>
                         <td className="py-3 px-4 text-right">
                           <div className="flex items-center justify-end gap-2">
@@ -4781,6 +4822,16 @@ const UniversityProfileView: React.FC<{
             { label: 'Phân hiệu TP.HCM', address: 'Lô E2a-7, Đường D1, Khu CNC, P. Long Thạnh Mỹ, TP. Thủ Đức, TP.HCM' },
             { label: 'Phân hiệu Đà Nẵng', address: 'Khu đô thị công nghệ FPT, P. Hòa Hải, Q. Ngũ Hành Sơn, TP. Đà Nẵng' },
             { label: 'Phân hiệu Cần Thơ & Quy Nhơn', address: 'Số 600 Nguyễn Văn Cừ nối dài (Cần Thơ) & Khu ĐTM An Phú Thịnh (Bình Định)' }
+          ],
+          YHB: [
+            { label: 'Phân hiệu ĐH Y Hà Nội tại Thanh Hóa', address: 'Đường Quang Trung 3, P. Đông Vệ, TP. Thanh Hóa, tỉnh Thanh Hóa' }
+          ],
+          SPH: [
+            { label: 'Phân hiệu ĐH Sư phạm Hà Nội tại Hà Nam', address: 'Khu Đại học Nam Cao, TP. Phủ Lý, tỉnh Hà Nam (Ninh Bình mới)' }
+          ],
+          NTH: [
+            { label: 'Cơ sở II (TP.HCM - NTS)', address: 'Số 15 đường D5, P.25, Q. Bình Thạnh, TP. Hồ Chí Minh' },
+            { label: 'Cơ sở Quảng Ninh', address: 'Số 260 Bạch Đằng, P. Nam Khê, TP. Uông Bí, tỉnh Quảng Ninh' }
           ]
         };
         const extraCampuses = MULTI_CAMPUS_EXTRA_LOCATIONS[resolvedSchoolCode] || [];
@@ -5996,7 +6047,7 @@ const CampusMapView: React.FC<{
           <span className="text-[#C6F135]">TRỤ SỞ VS PHÂN HIỆU</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold font-sans text-white">
-          Bản Đồ Địa Điểm Cơ Sở Đào Tạo 2026
+          Bản Đồ Địa Điểm Cơ Sở Đào Tạo {ACTIVE_SEASON_YEAR}
         </h1>
         <p className="text-xs sm:text-sm text-[#999999] mt-1 max-w-2xl">
           Tránh nhầm lẫn giữa địa chỉ đăng ký pháp lý và địa chỉ học tập thực tế của từng ngành (ví dụ: UTH cơ sở Vũng Tàu, ĐH Y Hà Nội phân hiệu Thanh Hóa...).
@@ -6132,12 +6183,21 @@ const ComparisonAndPlanningView: React.FC<{
                 {savedUnis.map(u => {
                   const recs = AUDITED_MAJOR_METHOD_SCORING_DB.filter(r => r.institution_code === u.code && typeof r.audited_official_cutoff === 'number' && r.audited_official_cutoff > 0);
                   const scores30 = recs.filter(r => !r.scale_max || r.scale_max === 30).map(r => r.audited_official_cutoff);
-                  const rangeStr = scores30.length > 0
+                  const minMax30 = scores30.length > 0
                     ? `${Math.min(...scores30).toFixed(2)} – ${Math.max(...scores30).toFixed(2)} / 30đ`
-                    : (recs[0] ? `${recs[0].audited_official_cutoff} (Thang ${recs[0].scale_max || 30})` : 'Theo đề án 2026');
+                    : (recs[0] ? `${recs[0].audited_official_cutoff} (Thang ${recs[0].scale_max || 30})` : `Theo đề án ${ACTIVE_SEASON_YEAR}`);
+                  const summaryStr = String(u.cutoff_2026_summary || '').trim();
+                  const showBoth = summaryStr && !/Chưa có trên bảng/i.test(summaryStr);
                   return (
                     <td key={u.code} className="py-2.5 px-3 text-[#C6F135] font-bold">
-                      {rangeStr}
+                      {showBoth ? (
+                        <div className="space-y-0.5">
+                          <div>{summaryStr}</div>
+                          <div className="text-[10px] font-normal text-slate-400">CSDL ngành: {minMax30}</div>
+                        </div>
+                      ) : (
+                        minMax30
+                      )}
                     </td>
                   );
                 })}

@@ -36,7 +36,7 @@ export default function App() {
     <ThemeProvider>
       <UserJourneyProvider>
         <SmoothScroll>
-          <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#07080B] text-[#EAEAE3] flex flex-col relative selection:bg-[#C6F135] selection:text-[#0C0D0E]">
+          <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col relative selection:bg-[var(--selection-bg)] selection:text-[var(--selection-text)]">
             {/* Hardware-accelerated GPU Backdrop Layer (Pier Gorelli Dot & Linear Grid) - Live HMR Active */}
             <div className="blueprint-fixed-backdrop" aria-hidden="true" />
 

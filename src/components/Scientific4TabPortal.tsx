@@ -2724,7 +2724,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                               const nextAns = { ...mbtiQuizAnswers, [q.id]: choice };
                               setMbtiQuizAnswers(nextAns);
                               const evaluated = evaluateMbtiAssessment(nextAns);
-                              setMbtiType(evaluated.code);
+                              setMbtiType(evaluated.isComplete ? evaluated.code : '');
                               setPanoramaReport(null);
                               setHasAnalyzedMajor(false);
                             };
@@ -2786,7 +2786,12 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       </label>
                     )}
 
-                    {/* Giải thích trực tiếp kết quả MBTI hiện tại */}
+                    {/* Giải thích trực tiếp kết quả MBTI hiện tại hoặc trạng thái đang trả lời dở */}
+                    {mbtiInputMode === 'quiz' && Object.keys(mbtiQuizAnswers).length > 0 && !MBTI_PROFILES_CATALOG[mbtiType] && (
+                      <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 text-xs sm:text-sm text-amber-200">
+                        Đang đo MBTI ({Object.keys(mbtiQuizAnswers).length}/12 câu · {evaluateMbtiAssessment(mbtiQuizAnswers).answeredAxesCount}/4 trục E/I, S/N, T/F, J/P). Trả lời ít nhất 1 câu ở mỗi trục để chốt mã 4 chữ chính xác — hệ thống sẽ không gán vội mã ESTJ mặc định.
+                      </div>
+                    )}
                     {MBTI_PROFILES_CATALOG[mbtiType] && (
                       <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 text-xs sm:text-sm text-slate-200 space-y-1">
                         <div className="font-bold text-amber-300">

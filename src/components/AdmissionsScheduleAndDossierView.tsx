@@ -139,6 +139,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
   const [expandedMilestoneIds, setExpandedMilestoneIds] = useState<Record<string, boolean>>({});
   const [expandedExamIds, setExpandedExamIds] = useState<Record<string, boolean>>({});
   const [examRegionFilter, setExamRegionFilter] = useState<'ALL' | ExamRegion>('ALL');
+  const [examCategoryFilter, setExamCategoryFilter] = useState<'ALL' | 'SEPARATE_EXAM' | 'CERTIFICATE'>('ALL');
 
   const toggleMilestoneDetail = (id: string) => {
     setExpandedMilestoneIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -188,6 +189,8 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
   const filteredExams = useMemo(() => {
     const q = examSearch.trim().toLowerCase();
     return getSeparateExamsByYear(activeYear).filter((exam) => {
+      const matchCat = examCategoryFilter === 'ALL' || exam.examCategory === examCategoryFilter;
+      if (!matchCat) return false;
       const matchRegion =
         examRegionFilter === 'ALL' ||
         exam.regions.includes(examRegionFilter) ||
@@ -201,7 +204,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
         exam.rounds.some((r) => r.locations.toLowerCase().includes(q))
       );
     });
-  }, [activeYear, examRegionFilter, examSearch]);
+  }, [activeYear, examCategoryFilter, examRegionFilter, examSearch]);
 
   const visibleDossierItems = useMemo(() => {
     return DOSSIER_CHECKLIST_ITEMS.filter((item) => {
@@ -306,7 +309,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
               Lịch Tuyển Sinh {activeYear}, Hồ Sơ &amp; Kỳ Thi ĐGNL / V-SAT
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl">
-              Theo dõi mốc nộp hồ sơ Bộ GD&amp;ĐT (Thông tư 06/2026/TT-BGDĐT — tối đa 15 NV, Sư phạm xét NV 1–5), checklist giấy tờ cá nhân hóa và lịch + địa điểm 7 kỳ thi riêng (V-ACT, HSA, TSA, V-SAT, SPT, H-SCA, Bộ Công An).
+              Theo dõi mốc nộp hồ sơ Bộ GD&amp;ĐT (Thông tư 06/2026/TT-BGDĐT — tối đa 15 NV, Sư phạm xét NV 1–5), checklist giấy tờ cá nhân hóa và lịch + địa điểm 10 kỳ thi riêng &amp; 4 nhóm chứng chỉ quốc tế (V-ACT, HSA, TSA, V-SAT, SPT, SP2E, H-SCA, Năng khiếu, Quân đội, Công An, IELTS/SAT/TOEFL/VSTEP).
             </p>
           </div>
           <div className="rounded-2xl bg-[#12192B] border border-emerald-500/40 px-4 py-3 text-right shrink-0">
@@ -342,7 +345,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
             }`}
           >
             <MapPin className="w-4 h-4" />
-            <span>2. Lịch &amp; Địa Điểm Thi ĐGNL / V-SAT ({getSeparateExamsByYear(activeYear).length} kỳ thi)</span>
+            <span>2. Kỳ Thi Riêng &amp; Chứng Chỉ ({getSeparateExamsByYear(activeYear).length})</span>
           </button>
 
           <button
@@ -560,7 +563,29 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
       {activeSection === 'exams' && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <div className="flex flex-wrap gap-1.5 mr-2 pr-2 border-r border-slate-700/80">
+                {(
+                  [
+                    { id: 'ALL', label: 'Tất cả (14)' },
+                    { id: 'SEPARATE_EXAM', label: 'Kỳ thi riêng (10)' },
+                    { id: 'CERTIFICATE', label: 'Chứng chỉ quốc tế (4)' }
+                  ] as const
+                ).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setExamCategoryFilter(cat.id)}
+                    className={`px-3 py-1.5 rounded-full font-mono font-bold border transition-colors cursor-pointer ${
+                      examCategoryFilter === cat.id
+                        ? 'bg-emerald-950 text-emerald-300 border-emerald-400/60'
+                        : 'bg-[#121723] text-slate-400 border-slate-700 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
               {(
                 [
                   { id: 'ALL', label: 'Tất cả khu vực' },

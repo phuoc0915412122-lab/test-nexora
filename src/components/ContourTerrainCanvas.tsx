@@ -201,7 +201,9 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         return;
       }
 
-      // 1. Subtle ambient radial blue illumination behind main elevation clusters
+      const isLightTheme = document.documentElement.classList.contains('light');
+
+      // 1. Subtle ambient illumination behind main elevation clusters
       const radGrad1 = ctx.createRadialGradient(
         width * 0.28,
         height * 0.24,
@@ -210,9 +212,15 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         height * 0.24,
         width * 0.42
       );
-      radGrad1.addColorStop(0, 'rgba(37, 99, 235, 0.09)');
-      radGrad1.addColorStop(0.5, 'rgba(29, 78, 216, 0.03)');
-      radGrad1.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      if (isLightTheme) {
+        radGrad1.addColorStop(0, 'rgba(140, 82, 32, 0.08)');
+        radGrad1.addColorStop(0.5, 'rgba(180, 128, 78, 0.03)');
+        radGrad1.addColorStop(1, 'rgba(246, 239, 226, 0)');
+      } else {
+        radGrad1.addColorStop(0, 'rgba(37, 99, 235, 0.09)');
+        radGrad1.addColorStop(0.5, 'rgba(29, 78, 216, 0.03)');
+        radGrad1.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      }
       ctx.fillStyle = radGrad1;
       ctx.fillRect(0, 0, width, height);
 
@@ -224,8 +232,13 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         height * 0.26,
         width * 0.35
       );
-      radGrad2.addColorStop(0, 'rgba(59, 130, 246, 0.06)');
-      radGrad2.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      if (isLightTheme) {
+        radGrad2.addColorStop(0, 'rgba(120, 82, 48, 0.05)');
+        radGrad2.addColorStop(1, 'rgba(246, 239, 226, 0)');
+      } else {
+        radGrad2.addColorStop(0, 'rgba(59, 130, 246, 0.06)');
+        radGrad2.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      }
       ctx.fillStyle = radGrad2;
       ctx.fillRect(0, 0, width, height);
 
@@ -418,25 +431,25 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         }
       }
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+      ctx.strokeStyle = isLightTheme ? 'rgba(110, 78, 48, 0.08)' : 'rgba(255, 255, 255, 0.11)';
       ctx.lineWidth = 0.75;
       ctx.stroke(pathBase);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+      ctx.strokeStyle = isLightTheme ? 'rgba(110, 78, 48, 0.14)' : 'rgba(255, 255, 255, 0.20)';
       ctx.lineWidth = 0.85;
       ctx.stroke(pathUpperSlope);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.strokeStyle = isLightTheme ? 'rgba(100, 68, 38, 0.22)' : 'rgba(255, 255, 255, 0.32)';
       ctx.lineWidth = 1.1;
       ctx.stroke(pathMajorIndex);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+      ctx.strokeStyle = isLightTheme ? 'rgba(92, 58, 28, 0.32)' : 'rgba(255, 255, 255, 0.48)';
       ctx.lineWidth = 1.35;
       ctx.stroke(pathSummit);
 
       // 4. Minimalist Technical HUD Coordinate Crosshairs (hidden on narrow mobile viewports)
       if (!mobile && !prefersReducedMotion) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.strokeStyle = isLightTheme ? 'rgba(100, 68, 38, 0.11)' : 'rgba(255, 255, 255, 0.12)';
         ctx.lineWidth = 0.75;
         ctx.beginPath();
         ctx.moveTo(0, curY);
@@ -446,7 +459,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         ctx.stroke();
 
         const tickSpacing = 96;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.strokeStyle = isLightTheme ? 'rgba(100, 68, 38, 0.18)' : 'rgba(255, 255, 255, 0.18)';
         ctx.beginPath();
         for (let tx = 0; tx < width; tx += tickSpacing) {
           if (Math.abs(tx - curX) > 12) {
@@ -463,13 +476,13 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         ctx.stroke();
 
         // 7x7 square coordinate marker & minimal floating coordinate readout
-        ctx.fillStyle = '#818CF8';
+        ctx.fillStyle = isLightTheme ? '#8C5220' : '#818CF8';
         ctx.fillRect(curX - 3.5, curY - 3.5, 7, 7);
 
         const xStr = String(Math.max(0, Math.round(curX))).padStart(4, '0');
         const yStr = String(Math.max(0, Math.round(curY))).padStart(4, '0');
         ctx.font = '10px "Space Mono", ui-monospace, monospace';
-        ctx.fillStyle = 'rgba(228, 228, 231, 0.88)';
+        ctx.fillStyle = isLightTheme ? 'rgba(62, 47, 35, 0.78)' : 'rgba(228, 228, 231, 0.88)';
         ctx.textBaseline = 'alphabetic';
         ctx.fillText(`X ${xStr} · Y ${yStr}`, curX + 10, curY + 14);
       }

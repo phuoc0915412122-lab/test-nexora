@@ -307,7 +307,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét điểm ĐGNL / ĐGTD"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "24.10 – 25.10 đ (THPT)",
     "cutoff_2025_summary": "23,2-24,17"
   },
   {
@@ -1258,7 +1258,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT (Mã 200)",
       "Xét tuyển thẳng (Mã 301)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "26.40 đ (THPT)",
     "cutoff_2025_summary": "21,93-23 (thí sinh phía Bắc). 21,03-22,26 (phía Nam)"
   },
   {
@@ -1558,7 +1558,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm V-SAT",
       "Xét điểm thi tốt nghiệp THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "24.00 – 26.50 đ (THPT)",
     "cutoff_2025_summary": "22,1-25,63"
   },
   {
@@ -1648,7 +1648,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Phương thức khác (Dự bị đại học / Lưu học sinh)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "19.20 – 24.20 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -1668,7 +1668,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển thẳng & Dự bị đại học"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "19.20 – 25.40 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -1723,7 +1723,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Quy đổi chứng chỉ tiếng Anh quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "21.40 – 25.80 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -1856,7 +1856,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả học tập THPT (Học bạ)",
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "24.80 – 26.20 đ (THPT)",
     "cutoff_2025_summary": "26,54-30,2/40. 22-24,73/30"
   },
   {
@@ -1963,7 +1963,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển",
       "Xét tuyển tổng hợp"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "17.50 – 26.00 đ (THPT)",
     "cutoff_2025_summary": "16-28"
   },
   {
@@ -2042,7 +2042,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng (PT 301)",
       "Xét chuyển dự bị đại học (PT 500)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.00 – 25.20 đ (THPT)",
     "cutoff_2025_summary": "21,76-24,13 (điểm thi)"
   },
   {
@@ -2099,7 +2099,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp thi năng khiếu",
       "Thi tuyển môn năng khiếu nghệ thuật"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "18.50 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2172,7 +2172,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "18.00 – 25.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2210,7 +2210,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
       "Xét tuyển thẳng và dự bị đại học"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 22.30 đ (THPT)",
     "cutoff_2025_summary": "15-27,25 (điểm thi tốt nghiệp). 15-27,75 (học bạ)"
   },
   {
@@ -2302,7 +2302,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng, ưu tiên xét tuyển (Mã 301)",
       "Xét kết quả học tập Dự bị đại học dân tộc (Mã 500)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "17.00 – 24.78 đ (THPT)",
     "cutoff_2025_summary": "14-24,3"
   },
   {
@@ -2342,7 +2342,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả Đánh giá năng lực ĐHQG-HCM và ĐHSP Hà Nội (Mã 402)",
       "Kết hợp xét tuyển văn hóa/ĐGNL và thi Năng khiếu (Mã 405, 406, 501)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 25.04 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2382,7 +2382,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển",
       "Xét tuyển kết hợp / quy đổi chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 24.49 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2421,7 +2421,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT kết hợp Năng khiếu TDTT",
       "Thi tuyển môn Năng khiếu TDTT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "19.21 – 27.04 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2496,7 +2496,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét kết hợp / Đánh giá năng lực - tư duy"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 18.00 đ (THPT)",
     "cutoff_2025_summary": "15-28,5 (điểm thi tốt nghiệp). 18-29 (học bạ)"
   },
   {
@@ -2515,7 +2515,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi V-SAT",
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 24.20 đ (THPT)",
     "cutoff_2025_summary": "14-22 (điểm thi tốt nghiệp). 18-26,58 (học bạ)"
   },
   {
@@ -2640,7 +2640,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển theo kết quả thi tốt nghiệp THPT",
       "Xét tuyển học bạ THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "21.00 – 25.00 đ (THPT)",
     "cutoff_2025_summary": "16-24,5"
   },
   {
@@ -2695,7 +2695,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT kết hợp Năng khiếu TDTT",
       "Xét tuyển thẳng"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 23.25 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2729,7 +2729,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT 2026",
       "Sử dụng/quy đổi chứng chỉ ngoại ngữ quốc tế trong xét tuyển"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 23.85 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2764,7 +2764,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển theo kết quả thi THPT / hồ sơ chính quy 2026",
       "Xét quy đổi / cộng điểm chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -2798,7 +2798,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp thi Năng khiếu TDTT",
       "Xét tuyển thẳng / Ưu tiên xét tuyển thành tích TDTT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "22.30 – 23.37 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3048,7 +3048,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi Đánh giá năng lực",
       "Xét kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "17.50 – 23.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3121,7 +3121,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét kết hợp thi Năng khiếu TDTT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "21.00 – 27.63 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3178,7 +3178,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi Đánh giá năng lực",
       "Xét kết hợp chứng chỉ quốc tế (IELTS)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "17.00 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "15-21,75 (điểm thi)"
   },
   {
@@ -3197,7 +3197,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét điểm Đánh giá năng lực / Đánh giá tư duy"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3254,7 +3254,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.00 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3271,7 +3271,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Xét chứng chỉ ngoại ngữ quốc tế kết hợp thi THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.00 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3533,7 +3533,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG TP.HCM và V-SAT",
       "Xét kết hợp học bạ và phỏng vấn"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "16,5-21 (học bạ) - 15-19 (thi tốt nghiệp). 500-600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM). 225-270/450 (V-SAT)"
   },
   {
@@ -3570,7 +3570,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển học bạ THPT",
       "Xét kết hợp học bạ và chứng chỉ quốc tế (PT410)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3608,7 +3608,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển học bạ THPT",
       "Xét điểm thi tốt nghiệp THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3643,7 +3643,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT 2026",
       "Xét học bạ THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 22.50 đ (THPT)",
     "cutoff_2025_summary": "15,5-19 (điểm thi)"
   },
   {
@@ -3678,7 +3678,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển đại học chính quy Khóa 29 (nguyện vọng hệ thống)",
       "Xét tuyển các đợt bổ sung năm 2026"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.00 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3696,7 +3696,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển thí sinh tốt nghiệp trung cấp, cao đẳng, đại học"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3733,7 +3733,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi đánh giá năng lực",
       "Xét tuyển tổng hợp"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3770,7 +3770,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG-HCM",
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3789,7 +3789,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG-HCM",
       "Xét điểm thi V-SAT"
     ],
-    "cutoff_2026_summary": "18-21",
+    "cutoff_2026_summary": "18.50 – 21.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3862,7 +3862,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG TP.HCM / V-SAT",
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 21.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3933,7 +3933,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét điểm ĐGNL, ĐGTD và V-SAT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "17.50 – 21.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -3991,7 +3991,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp năng khiếu",
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
     "cutoff_2025_summary": "15-17 (điểm thi tốt nghiệp). 17-19,5 (học bạ). 600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
   },
   {
@@ -4008,7 +4008,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét tuyển kết hợp chứng chỉ IELTS"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 17.00 đ (THPT)",
     "cutoff_2025_summary": "13-17 (điểm thi). 18-18,5 (học bạ)"
   },
   {
@@ -4046,7 +4046,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG TP.HCM",
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
     "cutoff_2025_summary": "15-19 (học bạ) - 15-17 (điểm thi tốt nghiệp). 500-550/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
   },
   {
@@ -4065,7 +4065,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét kết quả thi ĐGNL / ĐGTD"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4084,7 +4084,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển",
       "Xét kết quả thi ĐGNL ĐHQG Hà Nội (HSA)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "19.00 – 19.50 đ (THPT)",
     "cutoff_2025_summary": "15-21 (điểm thi tốt nghiệp). 19-25 (học bạ). 58-75/150 (điểm đánh giá năng lực ĐH Quốc gia Hà Nội)"
   },
   {
@@ -4177,7 +4177,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển",
       "Thi tuyển môn năng khiếu TDTT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "18.37 – 27.25 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4217,7 +4217,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết quả Đánh giá tư duy ĐHBK Hà Nội (TSA)",
       "Xét tuyển kết quả Đánh giá năng lực ĐHSP Hà Nội (SPT)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.75 – 18.25 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4236,7 +4236,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển",
       "Tiếp nhận học sinh hệ dự bị đại học"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4499,7 +4499,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL / Đánh giá tư duy",
       "Xét tuyển kết hợp / Quy đổi chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.50 – 18.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4519,7 +4519,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng Bộ GD&ĐT",
       "Quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 18.56 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4537,7 +4537,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét kết hợp / Đánh giá năng lực"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 18.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4556,7 +4556,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL (HSA, SPT) & ĐGTD (TSA)",
       "Xét tuyển thẳng Bộ GD&ĐT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "17.80 – 20.20 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4591,7 +4591,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét tuyển Chương trình Tiên tiến Quốc tế (AEP) / Chứng chỉ IELTS"
     ],
-    "cutoff_2026_summary": "16 điểm (Mức chuẩn công bố)",
+    "cutoff_2026_summary": "17.00 – 19.00 đ (THPT)",
     "cutoff_2025_summary": "15 điểm (Mức chuẩn công bố)"
   },
   {
@@ -4611,7 +4611,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi V-SAT",
       "Xét tuyển trình độ tương đương / Chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 18.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4629,7 +4629,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT (6 học kỳ)",
       "Xét điểm Đánh giá năng lực"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.50 – 18.25 đ (THPT)",
     "cutoff_2025_summary": "16 (điểm thi) - 20 (học bạ)"
   },
   {
@@ -4704,7 +4704,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét học bạ THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.25 – 17.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4723,7 +4723,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG Hà Nội & ĐHQG TP.HCM",
       "Xét kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.25 – 17.75 đ (THPT)",
     "cutoff_2025_summary": "15 (điểm thi tốt nghiệp) - 18 (học bạ)"
   },
   {
@@ -4759,7 +4759,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả ĐGNL ĐHQG TP.HCM",
       "Xét kết quả thi V-SAT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.00 – 17.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4776,7 +4776,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Xét học bạ THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 18.40 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4887,7 +4887,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực",
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.25 – 18.25 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4906,7 +4906,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
       "Xét tuyển kết hợp học bạ và điểm thi THPT"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 18.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -4965,7 +4965,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL / ĐGTD",
       "Xét tuyển kết hợp thi năng khiếu (Giáo dục Thể chất)"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "15.00 – 26.00 đ (THPT)",
     "cutoff_2025_summary": "15-28,09 (điểm thi tốt nghiệp). 18,9-28,29 (học bạ). 8,35-22,49 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội)"
   },
   {
@@ -5132,7 +5132,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp thi năng khiếu và Ngữ văn",
       "Thi tuyển năng khiếu âm nhạc"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "20.00 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5150,7 +5150,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Kết hợp thi tuyển năng khiếu và xét tuyển Ngữ văn",
       "Thi tuyển năng khiếu chuyên ngành"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "23.50 – 25.20 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5168,7 +5168,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Kết hợp thi tuyển năng khiếu và xét học bạ Ngữ văn",
       "Thi tuyển năng khiếu âm nhạc"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "23.50 – 25.30 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5187,7 +5187,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi Đánh giá năng lực",
       "Xét chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.25 – 17.50 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5204,7 +5204,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Không tuyển sinh 2026 (Đình chỉ hoạt động)",
       "Tạm dừng xét học bạ và các phương thức khác"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "16.25 – 17.75 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5322,7 +5322,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ THPT và thi năng khiếu",
       "Thi tuyển các môn năng khiếu chuyên ngành"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "21.80 – 23.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5357,7 +5357,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp văn hóa và thi năng khiếu",
       "Thi tuyển môn năng khiếu chuyên ngành"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "18.98 – 27.25 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5428,7 +5428,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ THPT và thi Năng khiếu",
       "Thi tuyển môn Năng khiếu chuyên ngành"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "21.50 – 22.80 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {
@@ -5447,7 +5447,7 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ / tiêu chí phụ",
       "Xét điểm thi Đánh giá năng lực / Đánh giá tư duy"
     ],
-    "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "18.00 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
   },
   {

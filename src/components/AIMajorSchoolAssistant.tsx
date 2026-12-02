@@ -76,6 +76,22 @@ export const AIMajorSchoolAssistant: React.FC<AIMajorSchoolAssistantProps> = ({
           { label: '🏛️ Trường chuyên ngành tại Hà Nội / TP.HCM', prompt: 'Gợi ý các trường đại học nghệ thuật, sân khấu uy tín tại Hà Nội và TP.HCM tuyển tổ hợp này' },
         ];
       }
+      if (/^(V0|H0)/.test(upperId)) {
+        return [
+          { label: '🏛️ Kiến trúc & Quy hoạch đô thị', prompt: 'Gợi ý các ngành Kiến trúc, Quy hoạch vùng và đô thị xét tổ hợp này' },
+          { label: '🎨 Thiết kế Đồ họa / Nội thất / Thời trang', prompt: 'Tìm ngành Thiết kế đồ họa, Thiết kế nội thất, Mỹ thuật công nghiệp xét tổ hợp này' },
+          { label: '🎯 Điểm chuẩn 20 – 25đ', prompt: 'Gợi ý các ngành khối Kiến trúc - Mỹ thuật xét tổ hợp này có điểm chuẩn từ 20 đến 25 điểm' },
+          { label: '🏫 ĐH Kiến trúc / Mỹ thuật uy tín', prompt: 'Gợi ý các trường Đại học Kiến trúc, Mỹ thuật hoặc Sư phạm Kỹ thuật uy tín tuyển tổ hợp này' },
+        ];
+      }
+      if (/^(M0|T0)/.test(upperId)) {
+        return [
+          { label: '🎓 Sư phạm Mầm non / Thể dục Thể thao', prompt: 'Gợi ý các ngành Sư phạm Mầm non, Giáo dục Thể chất hoặc Huấn luyện thể thao xét tổ hợp này' },
+          { label: '🎯 Ngưỡng điểm chuẩn 18 – 24đ', prompt: 'Gợi ý các ngành xét tổ hợp năng khiếu này có điểm chuẩn từ 18 đến 24 điểm' },
+          { label: '🏫 Các trường ĐH Sư phạm & TDTT', prompt: 'Gợi ý các trường Sư phạm hoặc TDTT tuyển sinh bằng tổ hợp này' },
+          { label: '⚖️ Quy tắc thi & nhân hệ số năng khiếu', prompt: 'Hướng dẫn chọn trường có điểm sàn và cách tính điểm môn năng khiếu cho tổ hợp này' },
+        ];
+      }
       return [
         { label: '🎯 Điểm chuẩn 21 – 24.5đ', prompt: 'Gợi ý các ngành xét tổ hợp này có điểm chuẩn an toàn từ 21 đến 24.5 điểm' },
         { label: '🌍 Cơ hội làm việc quốc tế', prompt: 'Tìm ngành có cơ hội làm việc quốc tế, đối ngoại hoặc giao thương toàn cầu' },

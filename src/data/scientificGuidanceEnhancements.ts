@@ -272,44 +272,44 @@ export interface RegionalLaborHighlight {
 
 export const REGIONAL_LABOR_HIGHLIGHTS: RegionalLaborHighlight[] = [
   {
-    regionName: 'Đồng bằng sông Hồng (Hà Nội – Hải Phòng – Bắc Ninh)',
-    keyProvinces: 'Hà Nội, Hải Phòng, Bắc Ninh, Quảng Ninh, Hưng Yên',
+    regionName: 'Đồng bằng sông Hồng (Hà Nội – Hải Phòng – Bắc Ninh – Hưng Yên)',
+    keyProvinces: 'Hà Nội, Hải Phòng (Hải Phòng + Hải Dương), Bắc Ninh (Bắc Ninh + Bắc Giang), Quảng Ninh, Hưng Yên (Hưng Yên + Thái Bình), Ninh Bình',
     prioritySectors: ['CNTT & Bán dẫn', 'Điện tử – Logistics cảng biển', 'Tài chính – Hành chính – Y tế tuyến TW'],
     localCareerExamples: 'Kỹ sư thiết kế mạch/FDI, chuyên viên Logistics cảng Lạch Huyện, bác sĩ/dược sĩ, chuyên viên kiểm toán – ngân hàng.',
     majorKeywords: ['Công nghệ thông tin', 'Logistics', 'Kế toán']
   },
   {
-    regionName: 'Đông Nam Bộ (TP.HCM – Bình Dương – Đồng Nai)',
-    keyProvinces: 'TP.HCM, Bình Dương, Đồng Nai, Bà Rịa – Vũng Tàu, Tây Ninh',
-    prioritySectors: ['Phần mềm – Thương mại điện tử', 'Cơ khí Tự động hóa KCN', 'Dịch vụ Cảng & Tài chính'],
+    regionName: 'Đông Nam Bộ (TP.HCM mở rộng – Đồng Nai – Tây Ninh)',
+    keyProvinces: 'TP.HCM (TP.HCM + Bình Dương + Bà Rịa – Vũng Tàu), Đồng Nai (Đồng Nai + Bình Phước), Tây Ninh (Tây Ninh + Long An)',
+    prioritySectors: ['Phần mềm – Thương mại điện tử', 'Cơ khí Tự động hóa KCN', 'Dịch vụ Cảng nước sâu Cái Mép – Tài chính'],
     localCareerExamples: 'Lập trình viên AI/Cloud, kỹ sư tự động hóa nhà máy thông minh, chuyên viên xuất nhập khẩu, marketing số.',
     majorKeywords: ['Kỹ thuật phần mềm', 'Tự động hóa', 'Marketing']
   },
   {
-    regionName: 'Đồng bằng sông Cửu Long (Cần Thơ & các tỉnh Tây Nam Bộ)',
-    keyProvinces: 'Cần Thơ, An Giang, Đồng Tháp, Vĩnh Long, Kiên Giang, Sóc Trăng, Trà Vinh',
+    regionName: 'Đồng bằng sông Cửu Long (Cần Thơ – Vĩnh Long – An Giang – Cà Mau)',
+    keyProvinces: 'TP. Cần Thơ (Cần Thơ + Hậu Giang + Sóc Trăng), Vĩnh Long (Vĩnh Long + Trà Vinh + Bến Tre), An Giang (An Giang + Kiên Giang), Đồng Tháp, Cà Mau',
     prioritySectors: ['Nông nghiệp & Thủy sản công nghệ cao', 'Chế biến thực phẩm xuất khẩu', 'Y tế – Sư phạm – Du lịch sinh thái'],
     localCareerExamples: 'Kỹ sư nuôi trồng thủy sản sạch, kỹ sư chế biến nông sản, giáo viên địa phương (NĐ 116), bác sĩ đa khoa tuyến tỉnh.',
     majorKeywords: ['Công nghệ thực phẩm', 'Thú y', 'Sư phạm']
   },
   {
     regionName: 'Bắc Trung Bộ & Duyên hải Miền Trung (Đà Nẵng – Huế – Nghệ An)',
-    keyProvinces: 'Đà Nẵng, Thừa Thiên Huế, Nghệ An, Thanh Hóa, Khánh Hòa, Quảng Ngãi',
+    keyProvinces: 'Đà Nẵng (Đà Nẵng + Quảng Nam), TP. Huế, Nghệ An, Thanh Hóa, Khánh Hòa (Khánh Hòa + Ninh Thuận), Quảng Ngãi (Quảng Ngãi + Kon Tum)',
     prioritySectors: ['Công nghệ thông tin & Vi mạch', 'Du lịch biển – Di sản', 'Cơ khí – Lọc hóa dầu – Kinh tế biển'],
     localCareerExamples: 'Kỹ sư phần mềm tại khu CNTT tập trung Đà Nẵng, quản trị khách sạn resort, kỹ sư công nghệ hóa dầu/cơ khí.',
     majorKeywords: ['Công nghệ thông tin', 'Quản trị khách sạn', 'Kỹ thuật hóa học']
   },
   {
     regionName: 'Trung du & Miền núi phía Bắc',
-    keyProvinces: 'Thái Nguyên, Phú Thọ, Lào Cai, Điện Biên, Sơn La, Hà Giang',
+    keyProvinces: 'Thái Nguyên (Thái Nguyên + Bắc Kạn), Phú Thọ (Phú Thọ + Vĩnh Phúc + Hòa Bình), Lào Cai (Lào Cai + Yên Bái), Tuyên Quang (Tuyên Quang + Hà Giang), Điện Biên, Sơn La',
     prioritySectors: ['Điện tử công nghiệp & Năng lượng', 'Giáo dục – Y tế tuyến cơ sở', 'Nông lâm nghiệp & Du lịch cộng đồng'],
     localCareerExamples: 'Kỹ sư sản xuất khu công nghiệp Thái Nguyên, giáo viên mầm non/tiểu học/THPT, bác sĩ/điều dưỡng, quản lý du lịch bản địa.',
     majorKeywords: ['Sư phạm', 'Điều dưỡng', 'Du lịch']
   },
   {
-    regionName: 'Tây Nguyên',
-    keyProvinces: 'Đắk Lắk, Lâm Đồng, Gia Lai, Kon Tum, Đắk Nông',
-    prioritySectors: ['Nông – Lâm nghiệp công nghệ cao (cà phê, sầu riêng, hoa)', 'Năng lượng tái tạo', 'Du lịch cao nguyên – Giáo dục'],
+    regionName: 'Tây Nguyên & Nam Trung Bộ mở rộng',
+    keyProvinces: 'Đắk Lắk (Đắk Lắk + Phú Yên), Lâm Đồng (Lâm Đồng + Đắk Nông + Bình Thuận), Gia Lai (Gia Lai + Bình Định)',
+    prioritySectors: ['Nông – Lâm nghiệp công nghệ cao (cà phê, sầu riêng, hoa)', 'Năng lượng tái tạo & Kinh tế biển', 'Du lịch cao nguyên – Giáo dục'],
     localCareerExamples: 'Kỹ sư nông học & chuỗi cung ứng nông sản sạch, kỹ sư điện gió/mặt trời, giáo viên, hướng dẫn viên du lịch sinh thái.',
     majorKeywords: ['Nông học', 'Kỹ thuật điện', 'Sư phạm']
   }

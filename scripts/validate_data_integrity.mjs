@@ -908,6 +908,76 @@ try {
     } else {
       ok(`#78 check passes: all ${allMilestones.length} timeline milestones & ${schedMod.SEPARATE_EXAMS_LIST.length} separate exams contain verified details & https links`);
     }
+
+    // #79 Regression Checks: Safe links, 14 exams/certs, FPT/YHB/SPH policies, zero-variance cutoffs, 9/12+Bio/Food prospects, partial MBTI, NĐ 238
+    const schedSrc = fs.readFileSync(path.join(nxRoot, 'src/data/admissionsSchedule2026.ts'), 'utf8');
+    if (schedSrc.includes('dgnl.hcmue.edu.vn') || schedMod.SEPARATE_EXAMS_LIST.length < 14) {
+      fail(`#79 regression: unsafe dgnl.hcmue.edu.vn found or <14 exams (${schedMod.SEPARATE_EXAMS_LIST.length})`);
+    } else {
+      ok(`#79 check passes: zero dgnl.hcmue.edu.vn & ${schedMod.SEPARATE_EXAMS_LIST.length} exams/certificates active`);
+    }
+
+    const policies300 = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/audited_dist/15_institution_policies_300.json'), 'utf8'));
+    const fptPolText = JSON.stringify(policies300['FPT'] || {});
+    if (/uef\.edu\.vn|\bUEF\b/.test(fptPolText) || !policies300['YHB']?.language_cert_policy?.ielts_table?.length || !policies300['SPH']?.language_cert_policy?.ielts_table?.length) {
+      fail('#79 regression: FPT policy still references UEF or YHB/SPH ielts_table empty');
+    } else {
+      ok('#79 check passes: FPT policy clean & YHB/SPH IELTS tables populated');
+    }
+
+    const campusSrc = fs.readFileSync(path.join(nxRoot, 'src/data/schoolCampusLifeProfiles.ts'), 'utf8');
+    if (uniPlatformFile.includes('Nghị định 81') || campusSrc.includes('**9 học kỳ')) {
+      fail('#79 regression: stale Nghị định 81 or raw **9 học kỳ markdown still present');
+    } else {
+      ok('#79 check passes: Nghị định 238/2025/NĐ-CP active & raw markdown stripped');
+    }
+
+    const db79 = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/audited_dist/05_major_method_scoring.json'), 'utf8'));
+    const yctRec = db79.find(r => r.record_id === 'YCT_7520212_PT100');
+    const zeroVarSchools = [];
+    const bySchool30 = new Map();
+    for (const r of db79) {
+      if (r.audited_official_scale !== 'THANG_30') continue;
+      if (!bySchool30.has(r.institution_code)) bySchool30.set(r.institution_code, []);
+      bySchool30.get(r.institution_code).push(r.audited_official_cutoff);
+    }
+    for (const [code, vals] of bySchool30.entries()) {
+      if (vals.length >= 5 && new Set(vals).size <= 1) zeroVarSchools.push(code);
+    }
+    if ((yctRec?.subject_combinations || []).includes('X06') || zeroVarSchools.length > 0) {
+      fail(`#79 regression: YCT_7520212 has X06 or zero-variance schools exist (${zeroVarSchools.join(',')})`);
+    } else {
+      ok('#79 check passes: YCT_7520212 cleaned & 0 schools with >=5 THANG_30 records have zero cutoff variance');
+    }
+
+    const cat79Bundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/data/structuredAdmissionsCatalog.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const cat79Mod = await import('data:text/javascript;base64,' + Buffer.from(cat79Bundle.outputFiles[0].text).toString('base64'));
+    const partialMbti = cat79Mod.evaluateMbtiAssessment({ 1: 'A' });
+    if (partialMbti.isComplete !== false || partialMbti.code === 'ESTJ') {
+      fail(`#79 regression: partial 1/12 MBTI defaulted to ${partialMbti.code}`);
+    } else {
+      ok('#79 check passes: partial 1/12 MBTI stays incomplete instead of defaulting to ESTJ');
+    }
+
+    const sectorMap = {};
+    for (const m of ['Logistics', 'Luật kinh tế', 'Marketing', 'Kế toán', 'Kỹ thuật ô tô', 'Kỹ thuật điện', 'Dược học', 'Y khoa', 'Sư phạm Toán học', 'Sinh học', 'Công nghệ thực phẩm']) {
+      sectorMap[m] = prospectMod.resolveAuditedCareerProspects(m, 'TEST');
+    }
+    const distinctTitles = new Set(Object.values(sectorMap).map(x => x.sectorTitle));
+    const bioJobs = sectorMap['Sinh học'].directlyRelatedJobs.join(' ');
+    const foodJobs = sectorMap['Công nghệ thực phẩm'].directlyRelatedJobs.join(' ');
+    if (distinctTitles.size < 11 || /R&D Materials|vật liệu mới/i.test(bioJobs) || /Bác sĩ Thú y/i.test(foodJobs)) {
+      fail(`#79 regression: prospect differentiation check failed (distinct=${distinctTitles.size}, bio=${bioJobs}, food=${foodJobs})`);
+    } else {
+      ok(`#79 check passes: all ${distinctTitles.size}/11 audited majors resolve to distinct accurate career prospects`);
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

@@ -40,6 +40,7 @@ import { AUDITED_MAJOR_METHOD_SCORING_DB } from '../data/auditedMajorScoringData
 import { VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import { sfx } from '../services/soundEffects';
 import { useUserJourney } from '../context/UserJourneyContext';
+import { ACTIVE_SEASON_YEAR } from '../config/systemVersion';
 
 function normalizeViText(input: string): string {
   return input
@@ -128,14 +129,10 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
     setTargetScore: syncJourneyScore
   } = useUserJourney();
 
-  // Saved dossier persistent state (Restores on F5 / tab reload + hydrates from Dossier Workspace)
+  // Start fresh on load/F5 (matching #77 blank-on-load policy); sync live within session via UserJourneyContext
   const [profile, setProfile] = useState<SavedDossierProfile>(() => {
     try {
-      const saved = localStorage.getItem('nexora_copilot_profile');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object') return hydrateDossierSnapshot(parsed);
-      }
+      localStorage.removeItem('nexora_copilot_profile');
     } catch {}
     return hydrateDossierSnapshot(INITIAL_PROFILE);
   });
@@ -161,11 +158,7 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
   // Chat message thread (Restores on F5 / tab reload)
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
-      const saved = localStorage.getItem('nexora_copilot_chat_history');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      localStorage.removeItem('nexora_copilot_chat_history');
     } catch {}
     return [];
   });
@@ -219,21 +212,7 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [isOpen, onClose]);
 
-  // Persist messages to localStorage on every change
-  useEffect(() => {
-    if (messages.length > 0) {
-      try {
-        localStorage.setItem('nexora_copilot_chat_history', JSON.stringify(messages));
-      } catch {}
-    }
-  }, [messages]);
-
-  // Persist dossier profile to localStorage on every change
-  useEffect(() => {
-    try {
-      localStorage.setItem('nexora_copilot_profile', JSON.stringify(profile));
-    } catch {}
-  }, [profile]);
+  // Keep session clean on reload (do not re-persist cross-reload stale chat/profile keys)
 
   // Initialize dialog when opened & handle incoming initialQuery once per distinct prompt
   useEffect(() => {
@@ -263,7 +242,7 @@ export const AICareerCopilot: React.FC<AICareerCopilotProps> = ({
     const initialText = `💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
 Chào bạn! Trạng thái hồ sơ được ghim trực tiếp ở thanh trên. Mình đồng hành gọn qua **4 bước**:
 • **Bước 1:** Chọn Khối ngành (*Tự nhiên / Xã hội / Khai phóng & Nghệ thuật* hoặc *Công an*).
-• **Bước 2–4:** Chọn Tổ hợp + Điểm dự kiến → Việc làm mục tiêu → Đối chiếu danh sách trường 2026 phù hợp nhất.
+• **Bước 2–4:** Chọn Tổ hợp + Điểm dự kiến → Việc làm mục tiêu → Đối chiếu danh sách trường ${ACTIVE_SEASON_YEAR} phù hợp nhất.
 
 👉 **[CÂU HỎI TIẾP THEO]**
 Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ hợp nào chưa?`;
@@ -509,7 +488,7 @@ Bạn muốn chốt tìm hiểu ngành nào trong 2 hướng trên để chuyể
 
       return `💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
 • Đã lưu **${prof.combo}**${prof.score ? ` · **${prof.score}đ**` : ''} cho ngành **${prof.major}**.
-• Đối chiếu CSDL 2026: ${schoolHitsText}.
+• Đối chiếu CSDL ${ACTIVE_SEASON_YEAR}: ${schoolHitsText}.
 
 👉 **[CÂU HỎI TIẾP THEO]**
 Sau khi tốt nghiệp ngành ${prof.major}, bạn nhắm tới vị trí việc làm cụ thể nào?`;
@@ -526,7 +505,7 @@ Bạn muốn xuất phân tích 3 tầng trường (Thử sức – Vừa sức 
 
     return `💬 **[PHÂN TÍCH & ĐỀ XUẤT HIỆN TẠI]**
 • **Độ khớp Ngành ⟷ Tổ hợp ⟷ Việc làm:** ${prof.major} · ${prof.combo}${prof.score ? ` (${prof.score}đ)` : ''} → **${prof.targetJob}**.
-${matchedSchoolsByProfile.length > 0 ? `• **Trường đề xuất thực tế 2026:** ${matchedSchoolsByProfile.map((r) => `[${r.institution_code}] ${r.audited_major_name}: ${r.audited_official_cutoff}/${r.scale_max}`).join(' · ')}.` : '• Đã hoàn tất 4 bước đối chiếu hồ sơ; bạn có thể chuyển sang tab Hồ sơ 4 bước để xuất lộ trình chi tiết 1 trang.'}
+${matchedSchoolsByProfile.length > 0 ? `• **Trường đề xuất thực tế ${ACTIVE_SEASON_YEAR}:** ${matchedSchoolsByProfile.map((r) => `[${r.institution_code}] ${r.audited_major_name}: ${r.audited_official_cutoff}/${r.scale_max}`).join(' · ')}.` : '• Đã hoàn tất 4 bước đối chiếu hồ sơ; bạn có thể chuyển sang tab Hồ sơ 4 bước để xuất lộ trình chi tiết 1 trang.'}
 
 👉 **[CÂU HỎI TIẾP THEO]**
 Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, hay kiểm tra học phí và hồ sơ nộp của các trường này?`;
@@ -650,7 +629,8 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
 
   // Lightweight inline Markdown parser (**bold**, *italic*, `code`, bullet lists)
   const renderInlineMarkdown = (line: string): React.ReactNode[] => {
-    const tokens = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+    const cleanLine = (line.match(/\*\*/g)?.length || 0) % 2 === 1 ? line.replace(/\*\*/g, '') : line;
+    const tokens = cleanLine.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
     return tokens.map((tok, i) => {
       if (tok.startsWith('**') && tok.endsWith('**') && tok.length > 4) {
         return (
@@ -673,7 +653,7 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
           </code>
         );
       }
-      return <React.Fragment key={i}>{tok}</React.Fragment>;
+      return <React.Fragment key={i}>{tok.replace(/\*\*/g, '')}</React.Fragment>;
     });
   };
 
@@ -734,7 +714,7 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-white text-base tracking-tight">
-                  Tham Vấn Tuyển Sinh &amp; Hướng Nghiệp 2026
+                  Tham Vấn Tuyển Sinh &amp; Hướng Nghiệp {ACTIVE_SEASON_YEAR}
                 </h3>
                 <span className="text-[10px] font-mono bg-blue-950 text-blue-300 px-2 py-0.5 rounded border border-blue-500/30 font-semibold">
                   Quy Trình 4 Bước
@@ -911,7 +891,7 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
                   </div>
 
                   <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 border-t border-slate-800/80 pt-2">
-                    <span>Hệ thống Tư vấn Tuyển sinh 2026</span>
+                    <span>Hệ thống Tư vấn Tuyển sinh {ACTIVE_SEASON_YEAR}</span>
                     <span>{msg.timestamp}</span>
                   </div>
                 </div>
@@ -1156,7 +1136,7 @@ Bạn muốn thử đổi sang tổ hợp khác để so sánh cơ hội đỗ, 
                   onClick={() => handleSend('Hãy xuất chi tiết danh sách trường khả thi theo điểm của tôi')}
                   className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                 >
-                  Xuất danh sách trường 2026
+                  Xuất danh sách trường {ACTIVE_SEASON_YEAR}
                 </button>
                 <button
                   type="button"
