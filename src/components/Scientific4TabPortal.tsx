@@ -46,7 +46,7 @@ import {
 
 import seedData from '../data/seed_data.json';
 import { AUDITED_INSTITUTIONS_300 } from '../data/auditedInstitutionsData';
-import { getRegionFromProvinceCity } from '../services/unifiedSearchEngine';
+import { getRegionFromProvinceCity, normalizeProvinceKey } from '../services/unifiedSearchEngine';
 import {
   CAREER_CATALOG,
   getMajorAdmissionRecords,
@@ -334,6 +334,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [aptitudeScoreDrafts, setAptitudeScoreDrafts] = useState<Record<string, string>>({});
   const [scoreValidationErrors, setScoreValidationErrors] = useState<Record<string, string>>({});
   const [selectedRegions, setSelectedRegions] = useState<Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'>>([]);
+  const [selectedLocationFilter, setSelectedLocationFilter] = useState<string>('ALL');
   const [panoramaReport, setPanoramaReport] = useState<FuturePanoramaReport | null>(null);
   const [isGeneratingPanorama, setIsGeneratingPanorama] = useState(false);
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
@@ -983,7 +984,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     setElectiveSubjects(['physics', 'english']);
     setSemesterGradebook(createEmptySemesterGradebook());
     setMaxTuition(null);
-    setSelectedRegions(['NAM', 'DBSCL']);
+    setSelectedRegions([]);
+    setSelectedLocationFilter('ALL');
+    setTargetRegionFilter('ALL');
     setPriorityRegion('KV3');
     setPriorityObject('DT_0');
     setExpectedScoreInput('');
@@ -1080,33 +1083,62 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   };
 
   const ALL_REGIONS = ['BAC', 'TRUNG', 'NAM', 'DBSCL'] as const;
-  const isAllRegionsSelected = selectedRegions.length === 0 || ALL_REGIONS.every((r) => selectedRegions.includes(r));
-  const regionSummaryLabel = selectedRegions.length === 0
-    ? 'Chưa chọn khu vực (Toàn quốc)'
-    : isAllRegionsSelected
-      ? 'Cả nước (Toàn quốc)'
-      : selectedRegions
-          .map((r) => (r === 'NAM' ? 'TP.HCM' : r === 'DBSCL' ? 'Cần Thơ' : r === 'BAC' ? 'Hà Nội' : 'Đà Nẵng / Huế'))
-          .join(' + ');
+  const allProvinceLocationOptions = useMemo(() => {
+    const countByKey = new Map<string, { label: string; count: number }>();
+    for (const inst of AUDITED_INSTITUTIONS_300) {
+      const seenKeysForInst = new Set<string>();
+      const rawList = [inst.verified_province_city, ...(Array.isArray(inst.extraProvinces) ? inst.extraProvinces : [])];
+      for (const rawProv of rawList) {
+        const trimmed = String(rawProv || '').trim();
+        if (!trimmed) continue;
+        const key = normalizeProvinceKey(trimmed);
+        if (!key || seenKeysForInst.has(key)) continue;
+        seenKeysForInst.add(key);
+        const display = key === 'hue' ? 'TP. Huế' : trimmed;
+        const existing = countByKey.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          countByKey.set(key, { label: display, count: 1 });
+        }
+      }
+    }
+    return Array.from(countByKey.values()).sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+  }, []);
 
-  const selectAllRegions = () => {
-    sfx.playUiClick();
-    setSelectedRegions([...ALL_REGIONS]);
-    setTargetRegionFilter('ALL');
-    setSelectedSchoolCode(null);
-    setPanoramaReport(null);
-    setHasGeneratedSchools(false);
-  };
+  const isAllRegionsSelected =
+    selectedLocationFilter === 'ALL' &&
+    (selectedRegions.length === 0 || ALL_REGIONS.every((r) => selectedRegions.includes(r)));
 
-  const toggleRegionSelection = (reg: 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL') => {
+  const regionSummaryLabel = (() => {
+    if (selectedLocationFilter === 'ALL') return 'Cả nước (Toàn quốc)';
+    if (selectedLocationFilter === 'REGION:BAC') return 'Miền Bắc';
+    if (selectedLocationFilter === 'REGION:TRUNG') return 'Miền Trung & Tây Nguyên';
+    if (selectedLocationFilter === 'REGION:NAM') return 'Miền Nam (Đông Nam Bộ)';
+    if (selectedLocationFilter === 'REGION:DBSCL') return 'Đồng bằng sông Cửu Long';
+    return selectedLocationFilter;
+  })();
+
+  const handleLocationFilterChange = (value: string) => {
     sfx.playUiClick();
-    const next: Array<'BAC' | 'TRUNG' | 'NAM' | 'DBSCL'> = isAllRegionsSelected
-      ? [reg]
-      : selectedRegions.includes(reg)
-        ? (selectedRegions.length > 1 ? selectedRegions.filter((r) => r !== reg) : [reg])
-        : [...selectedRegions, reg];
-    setSelectedRegions(next);
-    setTargetRegionFilter(next.length === ALL_REGIONS.length || next.length !== 1 ? 'ALL' : next[0]);
+    setSelectedLocationFilter(value);
+    if (value === 'ALL') {
+      setSelectedRegions([...ALL_REGIONS]);
+      setTargetRegionFilter('ALL');
+    } else if (value.startsWith('REGION:')) {
+      const reg = value.replace('REGION:', '') as 'BAC' | 'TRUNG' | 'NAM' | 'DBSCL';
+      setSelectedRegions([reg]);
+      setTargetRegionFilter(reg);
+    } else {
+      const derivedReg = getRegionFromProvinceCity(value);
+      if (derivedReg !== 'UNKNOWN') {
+        setSelectedRegions([derivedReg]);
+        setTargetRegionFilter(derivedReg);
+      } else {
+        setSelectedRegions([...ALL_REGIONS]);
+        setTargetRegionFilter('ALL');
+      }
+    }
     setSelectedSchoolCode(null);
     setPanoramaReport(null);
     setHasGeneratedSchools(false);
@@ -1476,7 +1508,21 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     const avoidMedByWeakness = /(sợ máu|không chịu được máu|sợ bệnh viện)/.test(weaknessNorm);
     const visibleInstitutions = AUDITED_INSTITUTIONS_300.filter((institution) => {
       if (avoidMedByWeakness && institution.primary_sector === 'Y_DUOC_SUC_KHOE') return false;
-      if (!isAllRegionsSelected && selectedRegions.length > 0) {
+      if (selectedLocationFilter !== 'ALL') {
+        if (selectedLocationFilter.startsWith('REGION:')) {
+          const targetReg = selectedLocationFilter.replace('REGION:', '');
+          const allProvs = [institution.verified_province_city, ...(Array.isArray(institution.extraProvinces) ? institution.extraProvinces : [])].filter(Boolean);
+          const instRegs = allProvs.map((p) => getRegionFromProvinceCity(p)).filter((r) => r !== 'UNKNOWN');
+          if (!instRegs.includes(targetReg as any)) return false;
+        } else {
+          const targetProvKey = normalizeProvinceKey(selectedLocationFilter);
+          const allProvs = [institution.verified_province_city, ...(Array.isArray(institution.extraProvinces) ? institution.extraProvinces : [])].filter(Boolean);
+          const instProvKeys = allProvs.map((p) => normalizeProvinceKey(p)).filter(Boolean);
+          if (!targetProvKey || !instProvKeys.some((pk) => pk === targetProvKey || pk.includes(targetProvKey) || targetProvKey.includes(pk))) {
+            return false;
+          }
+        }
+      } else if (!isAllRegionsSelected && selectedRegions.length > 0) {
         const instRegion = getRegionFromProvinceCity(institution.verified_province_city);
         if (!selectedRegions.includes(instRegion as any)) return false;
       }
@@ -1585,7 +1631,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       matchingSchoolCount: matchedByCode.size,
       tuitionBenchmark
     };
-  }, [currentMajor, selectedComboCode, topCombo, evaluatedCombos, expectedScoreInput, selectedRegions, isAllRegionsSelected, schoolSearchQuery, schoolMatchFilter, maxTuition]);
+  }, [currentMajor, selectedComboCode, topCombo, evaluatedCombos, expectedScoreInput, selectedRegions, selectedLocationFilter, isAllRegionsSelected, schoolSearchQuery, schoolMatchFilter, maxTuition]);
 
   const suggestedSchoolCandidates = useMemo(
     () => stratifiedSchools.schools.filter((school) => school.hasMajorData).slice(0, 5),
@@ -3994,31 +4040,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           </div>
 
 
-          {/* Practical Constraints after Combination Selection: Student Name, Tuition Budget & Multi-Region Selection */}
-          <div className="p-4 rounded-2xl bg-[#0E1117] border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <span className="text-xs font-mono text-cyan-400 font-bold uppercase block">
-                THÔNG TIN HỒ SƠ CÁ NHÂN HÓA BÁO CÁO (SAU KHI CHỌN TỔ HỢP)
-              </span>
-              <span className="text-sm text-slate-300">
-                Nhập họ tên học sinh, ngân sách gia đình và địa điểm học dự kiến để AI phân tầng trường &amp; xuất Báo cáo Bức tranh Toàn cảnh.
-              </span>
-            </div>
-            <label className="flex items-center gap-2 text-sm font-bold text-white">
-              <span className="text-xs font-mono text-slate-300 whitespace-nowrap">Họ và tên học sinh:</span>
-              <input
-                type="text"
-                value={studentName}
-                onChange={(e) => {
-                  setStudentName(e.target.value);
-                  setPanoramaReport(null);
-                }}
-                placeholder="Ví dụ: Nguyễn Minh Anh"
-                className="w-56 h-10 rounded-xl bg-[#141923] border border-cyan-500/40 px-3 text-sm font-bold text-white focus:outline-none focus:border-cyan-400"
-              />
-            </label>
-          </div>
-
+          {/* Practical Constraints after Combination Selection: Tuition Budget & Nationwide Location Picker */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* 1. Ngân sách học phí (Mở rộng 0 - 500 triệu/năm) */}
             <div className="p-5 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-3">
@@ -4065,53 +4087,42 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
               </p>
             </div>
 
-            {/* 2. Địa chỉ / Vùng miền mong muốn (Hỗ trợ chọn "Cả nước" hoặc kết hợp nhiều khu vực) */}
-            <div className="p-5 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                <span className="font-bold text-sm text-white">Địa Điểm Học Dự Kiến:</span>
-                <span className="text-xs font-mono text-cyan-300 font-bold">
-                  {regionSummaryLabel}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs sm:text-sm font-mono">
-                <button
-                  type="button"
-                  onClick={selectAllRegions}
-                  aria-pressed={isAllRegionsSelected}
-                  className={`col-span-2 sm:col-span-1 min-h-11 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
-                    isAllRegionsSelected
-                      ? 'bg-cyan-600 border-cyan-400 text-white font-bold shadow-sm'
-                      : 'bg-[#141923] border-slate-700 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {isAllRegionsSelected ? '✓ ' : ''}🌏 Cả nước
-                </button>
-                {[
-                  { id: 'DBSCL' as const, label: 'Cần Thơ' },
-                  { id: 'NAM' as const, label: 'TP.HCM' },
-                  { id: 'BAC' as const, label: 'Hà Nội' },
-                  { id: 'TRUNG' as const, label: 'Đà Nẵng / Huế' }
-                ].map((r) => {
-                  const isActive = !isAllRegionsSelected && selectedRegions.includes(r.id);
-                  return (
-                    <button
-                      key={r.id}
-                      type="button"
-                      onClick={() => toggleRegionSelection(r.id)}
-                      aria-pressed={isActive}
-                      className={`min-h-11 px-2 rounded-lg border text-center transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-blue-600 border-blue-400 text-white font-bold'
-                          : 'bg-[#141923] border-slate-700 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      {isActive ? '✓ ' : ''}{r.label}
-                    </button>
-                  );
-                })}
+            {/* 2. Địa điểm học dự kiến (Danh sách đầy đủ vùng miền & tỉnh/thành phố cả nước) */}
+            <div className="p-5 rounded-2xl bg-[#0E1117] border border-slate-800 space-y-3 flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                  <span className="font-bold text-sm text-white">Địa Điểm Học Dự Kiến:</span>
+                  <span className="text-xs font-mono text-cyan-300 font-bold">
+                    {regionSummaryLabel}
+                  </span>
+                </div>
+                <label className="block space-y-1.5">
+                  <span className="sr-only">Chọn địa điểm học dự kiến trong cả nước</span>
+                  <select
+                    value={selectedLocationFilter}
+                    onChange={(e) => handleLocationFilterChange(e.target.value)}
+                    aria-label="Chọn địa điểm học dự kiến trong cả nước"
+                    className="w-full min-h-11 rounded-xl bg-[#141923] border border-slate-700 hover:border-cyan-500/60 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm font-semibold text-white cursor-pointer transition-colors"
+                  >
+                    <option value="ALL">Cả nước (Toàn quốc — {AUDITED_INSTITUTIONS_300.length} trường)</option>
+                    <optgroup label="Theo vùng miền">
+                      <option value="REGION:BAC">Miền Bắc</option>
+                      <option value="REGION:TRUNG">Miền Trung &amp; Tây Nguyên</option>
+                      <option value="REGION:NAM">Miền Nam (Đông Nam Bộ)</option>
+                      <option value="REGION:DBSCL">Đồng bằng sông Cửu Long (ĐBSCL)</option>
+                    </optgroup>
+                    <optgroup label={`Theo tỉnh / thành phố (${allProvinceLocationOptions.length} địa phương)`}>
+                      {allProvinceLocationOptions.map((prov) => (
+                        <option key={prov.label} value={prov.label}>
+                          {prov.label} ({prov.count} trường)
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </label>
               </div>
               <p className="text-xs text-slate-400">
-                Chọn <strong>Cả nước</strong> để lọc toàn quốc hoặc chọn riêng từng khu vực (ví dụ: <strong>Cần Thơ + TP.HCM</strong>).
+                Chọn <strong>Cả nước</strong>, theo vùng miền hoặc chọn trực tiếp một tỉnh/thành phố bất kỳ để lọc đúng các trường đại học tại địa phương đó.
               </p>
             </div>
           </div>
@@ -4375,6 +4386,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                       onClick={() => {
                         sfx.playUiSelect();
                         setTargetRegionFilter('ALL');
+                        setSelectedLocationFilter('ALL');
                         setSelectedRegions(['BAC', 'TRUNG', 'NAM', 'DBSCL']);
                         setMaxTuition(400);
                       }}
