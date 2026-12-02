@@ -138,7 +138,7 @@ export const MajorQuickDetailModal: React.FC<MajorQuickDetailModalProps> = ({
               {record.formula_expression && (
                 <div>
                   • <strong className="text-white">Biểu thức tính điểm:</strong>{' '}
-                  <code className="text-cyan-300 font-bold px-1.5 py-0.5 bg-black/60 rounded border border-cyan-500/20">
+                  <code className="text-cyan-300 font-bold px-1.5 py-0.5 bg-[#121722] rounded border border-cyan-500/20">
                     {formatFormulaDisplay(record.formula_expression)}
                   </code>
                 </div>
@@ -175,7 +175,7 @@ export const MajorQuickDetailModal: React.FC<MajorQuickDetailModalProps> = ({
 
                 {/* Salary benchmark preview */}
                 {prospect.salaryRange && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-black/40 border border-emerald-500/20 text-[11px] font-mono">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-lg bg-[#141A26] border border-emerald-500/20 text-[11px] font-mono">
                     <div>
                       <span className="text-slate-400 block text-[10px]">Mới ra trường (0–1 năm):</span>
                       <strong className="text-emerald-300 font-bold">{prospect.salaryRange.fresher}</strong>

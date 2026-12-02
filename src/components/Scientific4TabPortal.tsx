@@ -52,8 +52,11 @@ import {
   getSectorTuitionBenchmark,
   getTargetJobsForMajor,
   normalizeRecordCutoffToScale30,
-  estimateSchoolProgramTuitionMln
+  estimateSchoolProgramTuitionMln,
+  resolveCatalogMajorByKey,
+  getSelectableMajorKey
 } from '../services/careerCatalog';
+import { MajorPixelReveal } from './MajorPixelReveal';
 import { resolveAuditedCareerProspects } from '../services/careerProspectsService';
 import { RiasecAssessment } from './RiasecAssessment';
 import { HollandHexagonRadar, formatCanonicalHollandCode } from './HollandHexagonRadar';
@@ -334,6 +337,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   const [isGeneratingPanorama, setIsGeneratingPanorama] = useState(false);
   const [majorSearchQuery, setMajorSearchQuery] = useState('');
   const [aiGeneratedMajors, setAiGeneratedMajors] = useState<AIGeneratedMajorRecommendation[]>([]);
+  const [majorRevealWave, setMajorRevealWave] = useState<number>(0);
   const [diagnosisUsedRealAI, setDiagnosisUsedRealAI] = useState(false);
   const [schoolsUsedRealAI, setSchoolsUsedRealAI] = useState(false);
   type Step1NodeKey =
@@ -378,6 +382,15 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // STEP 4 STATE: JOB TARGET & DOMINO EFFECT
   // =========================================================================
   const [targetJob, setTargetJob] = useState<string>('');
+
+  const triggerBackWithShutter = (label: string, action: () => void) => {
+    sfx.playUiClick();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('nexora_shutter_back', { detail: { label, action } }));
+      return;
+    }
+    action();
+  };
 
   const handleSelectMajor = (code: string, nextTab: ScientificTabKey = 'tab-combo') => {
     setSelectedMajorCode(code);
@@ -441,21 +454,36 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
   // Keep the catalog for matching and later steps; do not render the full catalog here.
   const catalog = CAREER_CATALOG;
 
-  // Current chosen major object
+  // Current chosen major object (resolved deterministically by unique ID, official 7-digit code, or exact name)
   const currentMajor = useMemo(() => {
     if (!selectedMajorCode) return null;
-    const fromCatalog = catalog.find(m => m.codeTT09 === selectedMajorCode || m.id === selectedMajorCode || m.name.toLowerCase() === selectedMajorCode.toLowerCase());
+    const fromCatalog = resolveCatalogMajorByKey(selectedMajorCode, catalog);
     if (fromCatalog) return fromCatalog;
-    const fromAI = aiGeneratedMajors.find(m => m.codeTT09 === selectedMajorCode || m.id === selectedMajorCode || m.name.toLowerCase() === selectedMajorCode.toLowerCase());
+
+    const cleanKey = selectedMajorCode.trim();
+    const isOfficial7 = /^\d{7}$/.test(cleanKey);
+    const fold = (v: string) =>
+      String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+    const normKey = fold(cleanKey);
+
+    const fromAI = aiGeneratedMajors.find((m) =>
+      m.id === cleanKey ||
+      fold(m.name) === normKey ||
+      (isOfficial7 && m.codeTT09 === cleanKey)
+    );
     if (fromAI) {
+      const prospect = resolveAuditedCareerProspects(fromAI.name, 'NX_PORTAL');
+      const hasRealCode = /^\d{7}$/.test(String(fromAI.codeTT09 || ''));
       return {
-        id: fromAI.id || fromAI.codeTT09 || 'AI-MAJOR',
-        codeTT09: fromAI.codeTT09 || '7480101',
+        id: getSelectableMajorKey(fromAI) || 'AI-MAJOR',
+        codeTT09: hasRealCode ? fromAI.codeTT09 : 'Đang cập nhật',
         name: fromAI.name,
-        sector: 'CNTT_BAN_DAN_AI',
-        isOfficialCode: true,
+        sector: 'NGANH_KHAC',
+        isOfficialCode: hasRealCode,
         admissionsCombos: fromAI.suitableCombos && fromAI.suitableCombos.length > 0 ? fromAI.suitableCombos : ['A00', 'A01', 'D01'],
-        targetJobs: ['Kỹ sư phần mềm / AI', 'Kỹ sư hệ thống', 'Chuyên viên phân tích dữ liệu'],
+        targetJobs: prospect.directlyRelatedJobs.length > 0
+          ? prospect.directlyRelatedJobs
+          : ['Chuyên viên theo chuyên ngành đào tạo'],
         institutionCodes: [],
         programCount: 1,
         admissionRecordCount: 1
@@ -1219,18 +1247,20 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           const cleanId = String(r.id || '').replace('major_', '').trim();
           const rawCode = String(r.codeTT09 || '').trim();
           const matchingSeed =
-            catalogList.find((c: any) =>
-              (rawCode && c.codeTT09 === rawCode) ||
-              (cleanId && c.codeTT09 === cleanId) ||
-              c.name.toLowerCase() === cleanLower
-            ) ||
+            resolveCatalogMajorByKey(rawCode, catalogList) ||
+            resolveCatalogMajorByKey(cleanId, catalogList) ||
+            resolveCatalogMajorByKey(cleanName, catalogList) ||
             catalogList.find((c: any) =>
               cleanLower.length >= 4 &&
               (cleanLower.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(cleanLower)) &&
               !(cleanLower === 'toán học' && c.name.toLowerCase().includes('sư phạm'))
             );
-          const resolvedCodeRaw = /^\d{7}$/.test(rawCode) ? rawCode : (matchingSeed ? matchingSeed.codeTT09 : cleanId);
-          const codeTT09 = /^\d{7}$/.test(resolvedCodeRaw) ? resolvedCodeRaw : '7480101';
+          const resolvedCodeRaw = /^\d{7}$/.test(rawCode)
+            ? rawCode
+            : (matchingSeed && /^\d{7}$/.test(String(matchingSeed.codeTT09 || ''))
+                ? matchingSeed.codeTT09
+                : cleanId);
+          const codeTT09 = /^\d{7}$/.test(resolvedCodeRaw) ? resolvedCodeRaw : 'Đang cập nhật';
           const rawCombos = Array.isArray(r.suitableCombos) && r.suitableCombos.length > 0
             ? r.suitableCombos
             : (matchingSeed?.admissionsCombos || ['A00', 'A01', 'D01']);
@@ -1253,8 +1283,12 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           const riasecMatch = typeof r.riasecMatch === 'number' ? r.riasecMatch : (idx < 3 ? 92 : 86);
           const academicMatch = typeof r.academicMatch === 'number' ? r.academicMatch : (idx < 3 ? 98 : 92);
 
+          const stableId = matchingSeed
+            ? getSelectableMajorKey(matchingSeed)
+            : (isValidOfficialCode ? codeTT09 : (cleanName || r.id || `AI-REC-${idx + 1}`));
+
           return {
-            id: matchingSeed?.codeTT09 ? `major_${matchingSeed.codeTT09}` : (r.id || `major_${codeTT09}`),
+            id: stableId,
             name: cleanName || matchingSeed?.name || 'Ngành đào tạo',
             codeTT09,
             reason: fixEnglishCaps(r.reason || 'Ngành học có độ tương thích cao với thế mạnh năng lực và định hướng của bạn.'),
@@ -1269,16 +1303,19 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         });
         setAiGeneratedMajors(normalized);
         setHasAnalyzedMajor(true);
+        setMajorRevealWave((w) => w + 1);
         try {
           sfx.playActionSuccess();
         } catch {}
       } else {
         setHasAnalyzedMajor(true);
+        setMajorRevealWave((w) => w + 1);
       }
     } catch (err: any) {
       console.error('Lỗi khi phân tích hồ sơ qua AI:', err);
       setAnalysisError('Chưa thể kết nối dịch vụ AI lúc này. Bạn có thể bấm thử lại hoặc xem gợi ý từ CSDL chuẩn hóa bên dưới.');
       setHasAnalyzedMajor(true);
+      setMajorRevealWave((w) => w + 1);
     } finally {
       setIsAnalyzingWithGemini(false);
     }
@@ -1541,18 +1578,6 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     return () => window.cancelAnimationFrame(frame);
   }, [activeTab, selectedSchoolCode]);
 
-  const lastAutoSchoolKeyRef = useRef<string>('');
-  useEffect(() => {
-    if (activeTab !== 'tab-university' || !currentMajor || isAnalyzingSchoolsWithAI || hasGeneratedSchools) return;
-    const chosenCombo = selectedComboCode || gradebookSummary.primaryComboCode || (topCombo?.hasSubjectScores ? topCombo.code : (currentMajor.admissionsCombos?.[0] || ''));
-    const regionKey = isAllRegionsSelected ? 'ALL' : [...selectedRegions].sort().join(',');
-    const nextKey = `${currentMajor.name}::${chosenCombo}::${regionKey}`;
-    if (lastAutoSchoolKeyRef.current !== nextKey) {
-      lastAutoSchoolKeyRef.current = nextKey;
-      void handleRunAIUniversityRecommendation();
-    }
-  }, [activeTab, currentMajor, selectedComboCode, selectedRegions, isAllRegionsSelected, hasGeneratedSchools, isAnalyzingSchoolsWithAI]);
-
   // Reset entire session
   const handleResetAll = () => {
     sfx.playUiClick();
@@ -1679,6 +1704,9 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                         onClick={() => {
                           sfx.playUiClick();
                           setStep1Node(item.target);
+                          if (item.target === 'diagnose-card') {
+                            setMajorRevealWave((w) => w + 1);
+                          }
                         }}
                         className={`px-3 py-1.5 rounded-lg border font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                           item.active
@@ -2186,10 +2214,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => {
-                          sfx.playUiClick();
-                          setStep1Node('scores-pick');
-                        }}
+                        onClick={() => triggerBackWithShutter('Chọn Điểm Số', () => setStep1Node('scores-pick'))}
                         className="px-4 py-2 rounded-xl border border-slate-700 hover:border-slate-500 bg-[#141923] text-xs font-semibold text-slate-300 hover:text-white cursor-pointer"
                       >
                         ← Quay lại Điểm số
@@ -2274,7 +2299,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                   key={m.id || m.codeTT09}
                                   onMouseDown={(e) => {
                                     e.preventDefault();
-                                    handleSelectMajor(m.codeTT09, 'tab-combo');
+                                    handleSelectMajor(getSelectableMajorKey(m), 'tab-combo');
                                   }}
                                   className="p-2.5 rounded-lg bg-[#141923] hover:bg-blue-900/30 border border-slate-800 hover:border-blue-500/50 flex items-center justify-between gap-2 cursor-pointer transition-colors"
                                 >
@@ -2317,7 +2342,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                             ? 'Tiềm năng cao'
                             : 'Phù hợp tiềm năng';
                           return {
-                            id: m.codeTT09,
+                            id: getSelectableMajorKey(m) || m.name,
                             name: m.name,
                             codeTT09: m.codeTT09,
                             reason: m.fitReason || 'Ngành đào tạo phù hợp với thế mạnh học tập cá nhân.',
@@ -2334,10 +2359,10 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                           const pool = (() => {
                             if (aiGeneratedMajors.length === 0) return [...rankedFallbackMajors];
                             const seen = new Set(
-                              aiGeneratedMajors.map((m) => (m.codeTT09 || m.name || '').toLowerCase().trim())
+                              aiGeneratedMajors.map((m) => (m.id || m.name || '').toLowerCase().trim())
                             );
                             const extras = rankedFallbackMajors.filter(
-                              (m) => !seen.has((m.codeTT09 || m.name || '').toLowerCase().trim())
+                              (m) => !seen.has((m.id || m.name || '').toLowerCase().trim())
                             );
                             return [...aiGeneratedMajors, ...extras];
                           })();
@@ -2373,9 +2398,16 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                 : 'bg-purple-950/70 border-purple-500/50 text-purple-300';
                               const riasecScore = typeof major.riasecMatch === 'number' ? major.riasecMatch : 0;
                               const academicScore = typeof major.academicMatch === 'number' ? major.academicMatch : 0;
+                              const selectableKey = getSelectableMajorKey(major);
 
                               return (
-                                <div key={major.codeTT09 || major.id || index} className="rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
+                                <MajorPixelReveal
+                                  key={selectableKey || major.name || index}
+                                  revealKey={`${majorRevealWave}-${selectableKey || major.name || index}`}
+                                  cardIndex={index}
+                                  className="rounded-xl flex flex-col justify-between"
+                                >
+                                <div className="h-full rounded-xl border border-slate-700 bg-[#141923] p-4 space-y-3 flex flex-col justify-between hover:border-blue-500/50 transition-colors">
                                   <div className="space-y-2.5">
                                     <div className="flex items-center justify-between gap-2">
                                       <span className="text-xs font-bold text-blue-300 font-mono">Gợi ý {index + 1}</span>
@@ -2461,12 +2493,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
 
                                   <button
                                     type="button"
-                                    onClick={() => handleSelectMajor(major.codeTT09 || major.id, 'tab-combo')}
+                                    onClick={() => handleSelectMajor(getSelectableMajorKey(major), 'tab-combo')}
                                     className="min-h-11 w-full rounded-lg bg-blue-600 px-4 text-base font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer mt-3 flex items-center justify-center gap-1.5 shadow-md"
                                   >
                                     <span>Chọn ngành này →</span>
                                   </button>
                                 </div>
+                                </MajorPixelReveal>
                               );
                             })}
                           </div>
@@ -2486,10 +2519,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
                     <button
                       type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('holland-pick');
-                      }}
+                      onClick={() => triggerBackWithShutter('Chọn Lá Bài Holland', () => setStep1Node('holland-pick'))}
                       className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <span>← Đổi lá bài Holland</span>
@@ -2706,10 +2736,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
                     <button
                       type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('mbti-pick');
-                      }}
+                      onClick={() => triggerBackWithShutter('Chọn Lá Bài MBTI', () => setStep1Node('mbti-pick'))}
                       className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <span>← Đổi lá bài MBTI</span>
@@ -2826,17 +2853,16 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                                       key={pole.code}
                                       type="button"
                                       onClick={() => selectLetter(pole.code)}
-                                      className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer space-y-1 ${
+                                      className={`px-3 py-3 rounded-lg border text-left transition-all cursor-pointer ${
                                         active
                                           ? 'bg-amber-950/60 border-amber-400 text-white ring-1 ring-amber-400/50'
                                           : 'bg-[#121722] border-slate-800 text-slate-300 hover:border-slate-600'
                                       }`}
                                     >
-                                      <div className="text-xs font-bold text-amber-300 flex items-center justify-between">
+                                      <div className="text-xs font-bold text-amber-300 flex items-center justify-between gap-2">
                                         <span>{pole.name}</span>
                                         {active && <span>✓</span>}
                                       </div>
-                                      <p className="text-[11px] text-slate-300 leading-snug">{pole.desc}</p>
                                     </button>
                                   );
                                 })}
@@ -2949,10 +2975,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
                       <button
                         type="button"
-                        onClick={() => {
-                          sfx.playUiClick();
-                          setStep1Node('mbti-pick');
-                        }}
+                        onClick={() => triggerBackWithShutter('Chọn Lá Bài MBTI', () => setStep1Node('mbti-pick'))}
                         className="px-5 py-2.5 rounded-xl border border-slate-700 hover:border-slate-500 bg-[#141923] text-sm font-semibold text-slate-200 transition-colors cursor-pointer"
                       >
                         ← Đổi lá bài MBTI
@@ -2980,10 +3003,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
                     <button
                       type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('mbti-pick');
-                      }}
+                      onClick={() => triggerBackWithShutter('Chọn MBTI', () => setStep1Node('mbti-pick'))}
                       className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <span>← Quay lại Chọn MBTI</span>
@@ -3154,10 +3174,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                   <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
                     <button
                       type="button"
-                      onClick={() => {
-                        sfx.playUiClick();
-                        setStep1Node('scores-pick');
-                      }}
+                      onClick={() => triggerBackWithShutter('Chọn Lá Bài Điểm Số', () => setStep1Node('scores-pick'))}
                       className="px-4 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
                     >
                       <span>← Đổi lá bài Điểm số</span>
@@ -3612,7 +3629,20 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
           )}
         </section>
       )}
-      {activeTab === 'tab-combo' && (
+      {activeTab === 'tab-combo' && !currentMajor && (
+        <section ref={activeSelectionRef} className="rounded-2xl border border-amber-500/35 bg-[#0E1117] p-6 text-center space-y-3 scroll-mt-28">
+          <p className="text-base font-bold text-white">Chưa xác định được ngành học đang xét.</p>
+          <p className="text-sm text-slate-300">Vui lòng quay lại Bước 1 để chọn hoặc tra cứu lại ngành đào tạo.</p>
+          <button
+            type="button"
+            onClick={() => triggerBackWithShutter('Chọn Ngành Học', () => setActiveTab('tab-major'))}
+            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold cursor-pointer"
+          >
+            ← Quay lại chọn ngành
+          </button>
+        </section>
+      )}
+      {activeTab === 'tab-combo' && currentMajor && (
         <section ref={activeSelectionRef} className="space-y-5 scroll-mt-28">
           {/* Header Info */}
           <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 flex items-center justify-between">
@@ -3622,7 +3652,12 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => setActiveTab('tab-major')}
+              onClick={() =>
+                triggerBackWithShutter('Chọn Ngành Học', () => {
+                  setActiveTab('tab-major');
+                  setMajorRevealWave((w) => w + 1);
+                })
+              }
               className="text-sm text-slate-400 hover:text-white underline cursor-pointer"
             >
               ← Đổi ngành khác
@@ -3793,7 +3828,20 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
       {/* =========================================================================
           BƯỚC 3: CHỌN TRƯỜNG ĐẠI HỌC (KINH PHÍ NĐ 238 + ĐỊA CHỈ + PHÂN TẦNG)
           ========================================================================= */}
-      {activeTab === 'tab-university' && (
+      {activeTab === 'tab-university' && !currentMajor && (
+        <section ref={activeSelectionRef} className="rounded-2xl border border-amber-500/35 bg-[#0E1117] p-6 text-center space-y-3 scroll-mt-28">
+          <p className="text-base font-bold text-white">Chưa có thông tin ngành để đối chiếu trường.</p>
+          <p className="text-sm text-slate-300">Hãy chọn ngành học và tổ hợp trước khi tìm trường đại học phù hợp.</p>
+          <button
+            type="button"
+            onClick={() => triggerBackWithShutter('Chọn Ngành Học', () => setActiveTab('tab-major'))}
+            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold cursor-pointer"
+          >
+            ← Quay lại chọn ngành
+          </button>
+        </section>
+      )}
+      {activeTab === 'tab-university' && currentMajor && (
         <section ref={activeSelectionRef} className="space-y-5 scroll-mt-28">
           {/* Header Info */}
           <div className="p-4 rounded-xl bg-blue-950/30 border border-blue-500/30 flex items-center justify-between">
@@ -3805,7 +3853,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
             </div>
             <button
               type="button"
-              onClick={() => setActiveTab('tab-combo')}
+              onClick={() => triggerBackWithShutter('Chọn Tổ Hợp', () => setActiveTab('tab-combo'))}
               className="text-sm text-slate-400 hover:text-white underline cursor-pointer"
             >
               ← Đổi tổ hợp khác
@@ -3955,16 +4003,41 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
                 {isAnalyzingSchoolsWithAI ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin text-white" />
-                    <span>Đang kết nối AI phân tích trường...</span>
+                    <span>Đang phân tích trường...</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4 text-white" />
-                    <span>{hasGeneratedSchools ? 'Gợi ý lại trường' : 'Gợi ý trường bằng AI'}</span>
+                    <span>{hasGeneratedSchools ? 'Gợi ý lại trường' : 'Gợi ý trường'}</span>
                   </>
                 )}
               </button>
             </div>
+
+            {!hasGeneratedSchools && !isAnalyzingSchoolsWithAI && (
+              <div className="rounded-xl border border-dashed border-slate-700 bg-[#141923]/75 p-4 text-sm text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span>
+                  Chọn ngân sách học phí và khu vực học dự kiến ở trên, sau đó bấm nút <strong className="text-blue-300">Gợi ý trường</strong> để hệ thống đối chiếu danh sách trường cho ngành <strong className="text-white">{currentMajor?.name}</strong>.
+                </span>
+              </div>
+            )}
+
+            {isAnalyzingSchoolsWithAI && !hasGeneratedSchools && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1" aria-busy="true" aria-label="Đang tải danh sách gợi ý trường">
+                {[0, 1, 2].map((sk) => (
+                  <div key={sk} className="rounded-xl border border-slate-800 bg-[#141923] p-4 space-y-3 animate-pulse">
+                    <div className="flex justify-between">
+                      <span className="h-4 w-16 rounded bg-slate-800" />
+                      <span className="h-4 w-24 rounded bg-slate-800" />
+                    </div>
+                    <div className="h-5 w-3/4 rounded bg-slate-800" />
+                    <div className="h-3 w-full rounded bg-slate-800" />
+                    <div className="h-3 w-2/3 rounded bg-slate-800" />
+                    <div className="h-9 w-full rounded-lg bg-slate-800 mt-2" />
+                  </div>
+                ))}
+              </div>
+            )}
 
             {hasGeneratedSchools && (() => {
               const filteredAiSchools = aiGeneratedSchools.filter((s) => {
@@ -4541,13 +4614,13 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
             onOpenAIChat={onOpenAIChat}
             onRefreshWithDeepSeek={handleRefreshPanoramaWithDeepSeek}
             onSelectMajorByName={(mName) => {
-              const matched = catalog.find(
+              const matched = resolveCatalogMajorByKey(mName, catalog) || catalog.find(
                 (c) =>
                   c.name.toLowerCase() === mName.toLowerCase() ||
                   c.name.toLowerCase().includes(mName.toLowerCase()) ||
                   mName.toLowerCase().includes(c.name.toLowerCase())
               );
-              handleSelectMajor(matched ? matched.codeTT09 : mName, 'tab-combo');
+              handleSelectMajor(matched ? getSelectableMajorKey(matched) : mName, 'tab-combo');
             }}
             onSelectSchoolByCode={(sCode) => {
               setSelectedSchoolCode(sCode);

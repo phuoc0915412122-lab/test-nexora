@@ -94,23 +94,7 @@ html {
       linear-gradient(rgba(93, 76, 62, 0.04) 1px, transparent 1px);
   }
 
-  /* Momentum Scrolling with Lenis */
-  html.lenis, html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-  .lenis.lenis-scrolling iframe {
-    pointer-events: none;
-  }
-
+  /* Native browser smooth scroll without overflow lock */
   html,
   body {
     max-width: 100%;
@@ -140,17 +124,6 @@ html {
     background-size: 100% 100%, 100% 100%, 24px 24px, 96px 96px, 96px 96px;
     will-change: transform;
     transform: translateZ(0);
-  }
-
-  /* Lenis smooth scroll standard styling */
-  html.lenis, html.lenis body {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
   }
 
   ::-webkit-scrollbar {
@@ -539,9 +512,100 @@ html.dark [class*="border-white/"] {
   grid-template-rows: auto 1fr auto;
   padding: 1.5rem 2rem;
   pointer-events: none;
-  transition: clip-path 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+  transition: clip-path 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: clip-path;
   transform: translateZ(0);
+}
+
+html.light .pt-shutter {
+  background: #F4ECDF;
+  color: #2B2118;
+}
+
+html.light .pt-shutter .pt__cols span {
+  border-right-color: rgba(93, 76, 62, 0.12);
+}
+
+html.light .pt-shutter .pt__guide {
+  background: rgba(93, 76, 62, 0.14);
+}
+
+html.light .pt-shutter .pt__box {
+  background: rgba(250, 245, 236, 0.92);
+  border-color: #CBB69A;
+}
+
+html.light .pt-shutter .pt__to {
+  color: #2B2118;
+}
+
+html.light .pt-shutter .pt__count {
+  color: #8C5220;
+}
+
+html.light .pt-shutter .monogram__n,
+html.light .pt-shutter .monogram__x,
+html.light .pt-shutter .monogram__r {
+  stroke: #2B2118;
+}
+
+/* Pixel-Matrix Dissolve Reveal Animation for Major Recommendation Cards */
+@keyframes nxPixelDissolve {
+  0% {
+    opacity: 0.96;
+    transform: scale(1);
+  }
+  38% {
+    opacity: 0.92;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+}
+
+.nx-pixel-cell {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  animation: nxPixelDissolve 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: opacity, transform;
+}
+
+.nx-pixel-cell--base {
+  background: rgba(37, 99, 235, 0.85);
+}
+
+.nx-pixel-cell--mid {
+  background: rgba(56, 189, 248, 0.82);
+}
+
+.nx-pixel-cell--accent {
+  background: rgba(96, 165, 250, 0.95);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+}
+
+html.light .nx-pixel-cell--base {
+  background: rgba(37, 99, 235, 0.72);
+}
+
+html.light .nx-pixel-cell--mid {
+  background: rgba(140, 82, 32, 0.68);
+}
+
+html.light .nx-pixel-cell--accent {
+  background: rgba(59, 130, 246, 0.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-shutter {
+    transition: none !important;
+  }
+  .nx-pixel-cell {
+    animation: none !important;
+    opacity: 0 !important;
+  }
 }
 
 .pt-shutter.is-closed {
@@ -831,6 +895,15 @@ html.light .nexora-gmail-sidebar nav button[aria-current="page"] {
   background-color: #E2D0B6 !important;
   color: #6F3F16 !important;
   border-color: #C7AD8B !important;
+}
+
+html.light :not(.fixed)[class*="bg-black/30"],
+html.light :not(.fixed)[class*="bg-black/40"],
+html.light :not(.fixed)[class*="bg-black/50"],
+html.light :not(.fixed)[class*="bg-black/60"] {
+  background-color: #EFE5D4 !important;
+  color: #2B2118 !important;
+  border-color: #D8C8B0 !important;
 }
 
 .no-scrollbar::-webkit-scrollbar {

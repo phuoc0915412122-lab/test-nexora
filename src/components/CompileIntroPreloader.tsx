@@ -43,6 +43,14 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
+  const applyPlaybackSpeed = useCallback((vid: HTMLVideoElement | null) => {
+    if (!vid) return;
+    try {
+      vid.defaultPlaybackRate = 2.0;
+      vid.playbackRate = 2.0;
+    } catch {}
+  }, []);
+
   const triggerLift = useCallback(() => {
     if (liftedRef.current) return;
     liftedRef.current = true;
@@ -57,7 +65,7 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
     liftTimerRef.current = window.setTimeout(() => {
       setIsHidden(true);
       onCompleteRef.current?.();
-    }, 680);
+    }, 340);
   }, []);
 
   // Re-open if forceShow toggles to true
@@ -86,12 +94,14 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
     if (vid) {
       vid.currentTime = 0;
       vid.muted = isMuted;
+      applyPlaybackSpeed(vid);
       const playPromise = vid.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
           // Ensure muted retry if unmuted playback was blocked
           vid.muted = true;
           setIsMuted(true);
+          applyPlaybackSpeed(vid);
           vid.play().catch(() => {});
         });
       }
@@ -105,24 +115,24 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
 
-    // Safety fallback: if video never starts playing after 3.5s or exceeds 18s, lift cleanly
+    // Safety fallback at 2x speed: if video stalls after 1.8s or exceeds 9s, lift cleanly
     const stallTimer = window.setTimeout(() => {
       const current = videoRef.current;
       if (current && current.currentTime < 0.05 && current.readyState < 2) {
         triggerLift();
       }
-    }, 3500);
+    }, 1800);
 
     const maxDurationTimer = window.setTimeout(() => {
       triggerLift();
-    }, 18000);
+    }, 9000);
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.clearTimeout(stallTimer);
       window.clearTimeout(maxDurationTimer);
     };
-  }, [isHidden, triggerLift]);
+  }, [isHidden, triggerLift, applyPlaybackSpeed]);
 
   useEffect(() => {
     return () => {
@@ -147,7 +157,7 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
   return (
     <div
       data-showreel-intro="true"
-      className={`fixed inset-0 z-[99999999] bg-[#07080B] overflow-hidden flex items-center justify-center transition-[clip-path] duration-700 ease-[cubic-bezier(0.77,0,0.175,1)] ${
+      className={`fixed inset-0 z-[99999999] bg-[#07080B] overflow-hidden flex items-center justify-center transition-[clip-path] duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] ${
         isLifting ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
       style={{
@@ -164,6 +174,9 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
         muted={isMuted}
         playsInline
         preload="auto"
+        onLoadedMetadata={(e) => applyPlaybackSpeed(e.currentTarget)}
+        onCanPlay={(e) => applyPlaybackSpeed(e.currentTarget)}
+        onPlay={(e) => applyPlaybackSpeed(e.currentTarget)}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (v.duration && Number.isFinite(v.duration)) {

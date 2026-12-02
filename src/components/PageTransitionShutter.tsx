@@ -7,11 +7,16 @@ interface PageTransitionShutterProps {
   onAnimationComplete?: () => void;
 }
 
+function isReducedMotionPreferred(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
  * Pier Gorelli Authentic Page Transition (div.pt — Monogram Sheet & View Transitions)
- * Pha 1 (0s -> 0.45s): Quét màn trập che trang cũ, kéo 4 cột lưới, trượt .pt__stage, vẽ monogram + hiện tên trang đích
+ * Pha 1 (0s -> 0.24s): Quét màn trập che trang cũ, kéo 4 cột lưới, trượt .pt__stage, vẽ monogram + hiện tên trang đích
  * Midpoint: Hoán đổi nội dung route
- * Pha 2 (0.45s -> 0.9s): Rút màn trập lên để lộ trang mới
+ * Pha 2 (0.24s -> 0.54s): Rút màn trập lên để lộ trang mới
  */
 export const PageTransitionShutter: React.FC<PageTransitionShutterProps> = ({
   isActive,
@@ -24,20 +29,25 @@ export const PageTransitionShutter: React.FC<PageTransitionShutterProps> = ({
 
   useEffect(() => {
     if (isActive && phase === 'idle') {
+      if (isReducedMotionPreferred()) {
+        onAnimationMidpoint?.();
+        onAnimationComplete?.();
+        return;
+      }
       setDisplayLabel(targetLabel);
       setPhase('closing');
 
-      // Midpoint: swap DOM when shutter is fully closed
+      // Midpoint: swap DOM cleanly once shutter covers viewport
       const midTimer = setTimeout(() => {
         if (onAnimationMidpoint) onAnimationMidpoint();
         setPhase('opening');
-      }, 450);
+      }, 240);
 
-      // Complete: hide shutter
+      // Complete: lift shutter & unmount
       const completeTimer = setTimeout(() => {
         setPhase('idle');
         if (onAnimationComplete) onAnimationComplete();
-      }, 950);
+      }, 540);
 
       return () => {
         clearTimeout(midTimer);
@@ -66,7 +76,7 @@ export const PageTransitionShutter: React.FC<PageTransitionShutterProps> = ({
       {/* Top Meta Note */}
       <div className="preloader__meta note relative z-20">
         <span className="text-zinc-400">Plotting route</span>
-        <span className="text-[var(--accent,#C6F135)]">rev. 2026</span>
+        <span className="text-[var(--accent,#C6F135)]">rev. 2027</span>
       </div>
 
       {/* Center Stage & Monogram Bounding Box */}

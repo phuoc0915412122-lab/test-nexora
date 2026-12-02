@@ -239,6 +239,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   const [isPageTransitionActive, setIsPageTransitionActive] = useState<boolean>(false);
   const [transitionTargetLabel, setTransitionTargetLabel] = useState<string>('');
   const [pendingRoute, setPendingRoute] = useState<{ route: ViewRoute; param?: string } | null>(null);
+  const pendingCallbackRef = useRef<(() => void) | null>(null);
 
   // Blueprint features & Gmail-style left navigation shelf
   const [isGridActive, setIsGridActive] = useState<boolean>(false);
@@ -320,9 +321,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     return ROUTE_LABELS[route] || route.toUpperCase();
   };
 
-  // Instant responsive navigation with URL hash sync (zero blocking shutter delay)
-  const navigateTo = (route: ViewRoute, param?: string) => {
-    if (route === currentRoute && !param) return;
+  const applyRouteState = (route: ViewRoute, param?: string) => {
     if (route === 'to-hop-detail' && param) {
       setSelectedComboId(param.toUpperCase());
     } else if (route === 'truong-detail' && param) {
@@ -338,8 +337,6 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       setSelectedMajorCode(param);
     }
     setCurrentRoute(route);
-    setPendingRoute(null);
-    setIsPageTransitionActive(false);
     if (typeof window !== 'undefined') {
       const nextHash = buildHashUrlForRoute(
         route,
@@ -356,52 +353,68 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       }
     }
     window.scrollTo({ top: 0, behavior: 'instant' });
-    (window as any).__lenis?.scrollTo?.(0, { immediate: true });
-    (window as any).__lenis?.resize?.();
+  };
+
+  // Navigate with Monogram Shutter wipe (instant fallback when reduced-motion or rapid consecutive clicks)
+  const navigateTo = (route: ViewRoute, param?: string) => {
+    if (route === currentRoute && !param) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion || isPageTransitionActive) {
+      pendingCallbackRef.current = null;
+      setPendingRoute(null);
+      setIsPageTransitionActive(false);
+      applyRouteState(route, param);
+      return;
+    }
+    pendingCallbackRef.current = null;
+    setPendingRoute({ route, param });
+    setTransitionTargetLabel(getRouteTransitionLabel(route, param));
+    setIsPageTransitionActive(true);
   };
 
   const handleTransitionMidpoint = () => {
+    if (pendingCallbackRef.current) {
+      const cb = pendingCallbackRef.current;
+      pendingCallbackRef.current = null;
+      setPendingRoute(null);
+      cb();
+      return;
+    }
     if (!pendingRoute) return;
     const { route, param } = pendingRoute;
-    if (route === 'to-hop-detail' && param) {
-      setSelectedComboId(param.toUpperCase());
-    } else if (route === 'truong-detail' && param) {
-      if (param.includes(':')) {
-        const [code, ...majorParts] = param.split(':');
-        setSelectedSchoolCode(code.toUpperCase());
-        setFocusedMajorSearch(majorParts.join(':'));
-      } else {
-        setSelectedSchoolCode(param.toUpperCase());
-        setFocusedMajorSearch('');
-      }
-    } else if (route === 'nganh-detail' && param) {
-      setSelectedMajorCode(param);
-    }
-    setCurrentRoute(route);
-    if (typeof window !== 'undefined') {
-      const nextHash = buildHashUrlForRoute(
-        route,
-        {
-          comboId: selectedComboId,
-          schoolCode: selectedSchoolCode,
-          focusedMajor: focusedMajorSearch,
-          majorCode: selectedMajorCode
-        },
-        param
-      );
-      if (window.location.hash !== nextHash) {
-        window.history.pushState(null, '', nextHash);
-      }
-    }
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    (window as any).__lenis?.scrollTo?.(0, { immediate: true });
-    (window as any).__lenis?.resize?.();
+    setPendingRoute(null);
+    applyRouteState(route, param);
   };
 
   const handleTransitionComplete = () => {
     setIsPageTransitionActive(false);
     setPendingRoute(null);
+    pendingCallbackRef.current = null;
   };
+
+  useEffect(() => {
+    const handleShutterBack = (e: Event) => {
+      const detail = (e as CustomEvent<{ label?: string; action?: () => void }>).detail;
+      if (!detail?.action) return;
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion || isPageTransitionActive) {
+        detail.action();
+        return;
+      }
+      pendingCallbackRef.current = detail.action;
+      setPendingRoute(null);
+      setTransitionTargetLabel(detail.label || 'Quay lại');
+      setIsPageTransitionActive(true);
+    };
+    window.addEventListener('nexora_shutter_back', handleShutterBack);
+    return () => window.removeEventListener('nexora_shutter_back', handleShutterBack);
+  }, [isPageTransitionActive]);
 
   // Listen to visual novel guide choice events:
   // When user selects "Có" (already has a direction), navigate to "to-hop" (Tra Cứu Tổ Hợp)
@@ -879,7 +892,7 @@ const HomeView: React.FC<{
   return (
     <div className="space-y-6 pb-16">
       <header className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
-        <div className="rounded-xl border border-[#242C3F] bg-[#0B0F17]/90 px-4 py-4 sm:px-6 sm:py-5">
+        <div className="px-1 py-1 sm:py-2">
           <div className="space-y-1.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#60A5FA]">
               <span>NEXORA {ACTIVE_SEASON_YEAR}</span>
@@ -1104,20 +1117,7 @@ const CombinationsCatalogView: React.FC<{
             )}
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
-              <span className="text-slate-400 font-mono shrink-0">Tìm nhanh:</span>
-              {['A00', 'D01', 'C00', 'CA2', 'Toán Lý Anh', 'Tin học', 'Công nghệ thông tin', 'Sư phạm', 'Kinh tế'].map(chip => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => setSearchWord(chip)}
-                  className="px-2 py-0.5 rounded-md bg-[#181A24] hover:bg-[#2563EB] border border-[#2c3142] text-slate-200 hover:text-white whitespace-nowrap cursor-pointer transition-colors"
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
+          <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2 text-[11px]">
             <span className="font-mono text-slate-400 shrink-0">
               Khớp: <strong className="text-white">{comboResults.length}</strong> tổ hợp · <strong className="text-cyan-300">{schoolResults.length}</strong> trường · <strong className="text-[#C6F135]">{majorResults.length}</strong> ngành
             </span>
@@ -5170,13 +5170,14 @@ const AdmissionCalculatorView: React.FC<{
     const matchedCatalog = CAREER_CATALOG.find(c =>
       name.includes(c.name.toLowerCase()) || c.name.toLowerCase().includes(name.split('(')[0].trim())
     );
-    const matchedTt74 = matchedCatalog
+    const hasOfficial09 = Boolean(matchedCatalog?.codeTT09 && /^\d{7}$/.test(matchedCatalog.codeTT09));
+    const matchedTt74 = hasOfficial09 && matchedCatalog
       ? TT74_LEGAL_MAPPINGS.find(m => m.oldCode7 === matchedCatalog.codeTT09)
       : TT74_LEGAL_MAPPINGS.find(m =>
           name.includes(m.oldName.toLowerCase()) || name.includes(m.newName.toLowerCase())
         );
-    if (matchedCatalog || matchedTt74) {
-      const code09 = matchedCatalog?.codeTT09 || matchedTt74?.oldCode7 || '7480101';
+    if ((matchedCatalog && hasOfficial09) || matchedTt74) {
+      const code09 = (hasOfficial09 ? matchedCatalog?.codeTT09 : undefined) || matchedTt74?.oldCode7 || '7480101';
       const code74 = matchedCatalog?.codeTT74 || matchedTt74?.newCode6 || code09.slice(1);
       return {
         codeTT74: code74,

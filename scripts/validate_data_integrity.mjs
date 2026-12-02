@@ -1110,6 +1110,61 @@ try {
     } else {
       ok('#80 check passes: 300 institutions synced, zero [Trùng YHB], PCS=Đồng Nai, VIN policy active, zero fake 24.50, NEXORA_COLOR_PALETTES.md ready');
     }
+
+    // #81 runtime & UI regression checks
+    const catalogBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/services/careerCatalog.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const catalogMod = await import('data:text/javascript;base64,' + Buffer.from(catalogBundle.outputFiles[0].text).toString('base64'));
+    const spAmNhac = catalogMod.resolveCatalogMajorByKey('Sư phạm Âm nhạc');
+    const spAmNhacByCode = catalogMod.resolveCatalogMajorByKey('7140221');
+    const unmappedSample = catalogMod.CAREER_CATALOG.find(m => m.codeTT09 === 'Đang cập nhật' && m.name !== 'An toàn không gian mạng (Dân sự)');
+    const unmappedKey = unmappedSample ? catalogMod.getSelectableMajorKey(unmappedSample) : '';
+    const resolvedUnmapped = unmappedKey ? catalogMod.resolveCatalogMajorByKey(unmappedKey) : null;
+    const placeholderRejected = catalogMod.resolveCatalogMajorByKey('Đang cập nhật');
+
+    if (
+      !spAmNhac ||
+      spAmNhac.name !== 'Sư phạm Âm nhạc' ||
+      !spAmNhacByCode ||
+      spAmNhacByCode.name !== 'Sư phạm Âm nhạc' ||
+      (unmappedSample && resolvedUnmapped?.name !== unmappedSample.name) ||
+      placeholderRejected !== null
+    ) {
+      fail(`#81 regression: major lookup collision check failed (spAmNhac=${spAmNhac?.name}, unmapped=${resolvedUnmapped?.name}, placeholder=${placeholderRejected?.name})`);
+    } else {
+      ok(`#81 check passes: Sư phạm Âm nhạc (7140221) & unmapped majors (${unmappedSample?.name || 'OK'}) resolve deterministically without jumping to An toàn không gian mạng`);
+    }
+
+    const portal81Src = fs.readFileSync(path.join(nxRoot, 'src/components/Scientific4TabPortal.tsx'), 'utf8');
+    const uniroot81Src = fs.readFileSync(path.join(nxRoot, 'src/components/UNIROOTPlatform.tsx'), 'utf8');
+    const intro81Src = fs.readFileSync(path.join(nxRoot, 'src/components/CompileIntroPreloader.tsx'), 'utf8');
+    const smooth81Src = fs.readFileSync(path.join(nxRoot, 'src/components/SmoothScroll.tsx'), 'utf8');
+    const modal81Src = fs.readFileSync(path.join(nxRoot, 'src/components/MajorQuickDetailModal.tsx'), 'utf8');
+    const pixelRevealExists = fs.existsSync(path.join(nxRoot, 'src/components/MajorPixelReveal.tsx'));
+
+    if (
+      portal81Src.includes('{pole.desc}') ||
+      portal81Src.includes('lastAutoSchoolKeyRef') ||
+      uniroot81Src.includes('Tìm nhanh:') ||
+      uniroot81Src.includes('rounded-xl border border-[#242C3F] bg-[#0B0F17]/90') ||
+      !intro81Src.includes('playbackRate = 2.0') ||
+      smooth81Src.includes('new Lenis(') ||
+      modal81Src.includes('bg-black/60') ||
+      modal81Src.includes('bg-black/40') ||
+      !pixelRevealExists ||
+      !portal81Src.includes('MajorPixelReveal') ||
+      !uniroot81Src.includes('nexora_shutter_back')
+    ) {
+      fail('#81 regression: UI/animation/scroll/button gating check failed');
+    } else {
+      ok('#81 check passes: MBTI titles only, clean banner & combos bar, Light modal contrast, manual Gợi ý trường button, intro 2x, native scroll, PixelReveal & Shutter Back wired');
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

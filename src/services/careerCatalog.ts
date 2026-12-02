@@ -112,6 +112,8 @@ const CANONICAL_NAME_BY_CODE: Record<string, string> = {
   '7140218': 'Sư phạm Lịch sử',
   '7140219': 'Sư phạm Địa lý',
   '7140220': 'Sư phạm Giáo dục Thể chất',
+  '7140221': 'Sư phạm Âm nhạc',
+  '7140222': 'Sư phạm Mỹ thuật',
   '7140231': 'Sư phạm Tiếng Anh',
   '7140246': 'Giáo dục công dân / Pháp luật',
   '7220201': 'Ngôn ngữ Anh',
@@ -155,6 +157,8 @@ function resolveStandard7DigitMajorCode(majorName: string, _sector?: string): st
     [['su pham lich su', 'su pham su'], '7140218'],
     [['su pham dia ly', 'su pham dia'], '7140219'],
     [['su pham giao duc the chat', 'giao duc the chat'], '7140220'],
+    [['su pham am nhac', 'giao duc am nhac'], '7140221'],
+    [['su pham my thuat', 'su pham mi thuat', 'giao duc my thuat'], '7140222'],
     [['giao duc tieu hoc'], '7140202'],
     [['giao duc mam non', 'su pham mam non'], '7140201'],
   ];
@@ -648,6 +652,61 @@ for (const major of catalogByCanonicalKey.values()) {
 
 export const CAREER_CATALOG: CareerCatalogEntry[] = [...catalogByCanonicalKey.values()]
   .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+const NON_UNIQUE_PLACEHOLDER_KEYS = new Set([
+  'dang cap nhat',
+  'chinh thuc',
+  'khong co ma',
+  'ai-major',
+  'na',
+  'n a',
+]);
+
+export function getSelectableMajorKey(major: {
+  id?: string | null;
+  codeTT09?: string | null;
+  name?: string | null;
+} | null | undefined): string {
+  if (!major) return '';
+  const id = String(major.id || '').trim();
+  const code = String(major.codeTT09 || '').trim();
+  const name = String(major.name || '').trim();
+  if (id && !NON_UNIQUE_PLACEHOLDER_KEYS.has(normalizeName(id)) && id !== 'major_Đang cập nhật') {
+    return id;
+  }
+  if (/^\d{7}$/.test(code)) {
+    return code;
+  }
+  return name;
+}
+
+export function resolveCatalogMajorByKey(
+  selectedKey: string | null | undefined,
+  catalogList: CareerCatalogEntry[] = CAREER_CATALOG
+): CareerCatalogEntry | null {
+  const key = String(selectedKey || '').trim();
+  if (!key) return null;
+  const normKey = normalizeName(key);
+  if (!normKey || NON_UNIQUE_PLACEHOLDER_KEYS.has(normKey)) return null;
+
+  // 1. Unique internal catalog ID first (handles all UNMAPPED-* entries safely)
+  const byId = catalogList.find((m) => m.id === key);
+  if (byId) return byId;
+
+  // 2. Official 7-digit TT09 / 6-digit TT74 code only (never match placeholder strings)
+  if (/^\d{6,7}$/.test(key)) {
+    const byCode = catalogList.find((m) => m.codeTT09 === key || m.codeTT74 === key);
+    if (byCode) return byCode;
+  }
+
+  // 3. Exact normalized major name
+  const byExactName = catalogList.find((m) => normalizeName(m.name) === normKey);
+  if (byExactName) return byExactName;
+
+  // 4. Parenthetical base name match when unambiguous
+  const stripParens = (v: string) => normalizeName(v.replace(/\s*\([^)]*\)/g, ' '));
+  return catalogList.find((m) => stripParens(m.name) === stripParens(key)) || null;
+}
 
 /**
  * Resolve occupation options from the selected major, including direct seed
