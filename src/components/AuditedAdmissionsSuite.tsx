@@ -233,6 +233,12 @@ function createEmptyCandidateProfile(): ComprehensiveCandidateInput {
       biology: null,
       literature: null,
       english: null,
+      russian: null,
+      french: null,
+      chinese: null,
+      german: null,
+      japanese: null,
+      korean: null,
       history: null,
       geography: null,
       civics: null,
@@ -246,6 +252,17 @@ function createEmptyCandidateProfile(): ComprehensiveCandidateInput {
       biology: null,
       literature: null,
       english: null,
+      russian: null,
+      french: null,
+      chinese: null,
+      german: null,
+      japanese: null,
+      korean: null,
+      history: null,
+      geography: null,
+      civics: null,
+      informatics: null,
+      technology: null,
       overall10: null,
       overall11: null,
       overall12: null
@@ -283,6 +300,8 @@ function createEmptyCandidateProfile(): ComprehensiveCandidateInput {
 
 export const AuditedAdmissionsSuite: React.FC = () => {
   const [activeModule, setActiveModule] = useState<AuditedSuiteModule>('calculator');
+  const [showOtherLangsThpt, setShowOtherLangsThpt] = useState(false);
+  const [showOtherLangsHb, setShowOtherLangsHb] = useState(false);
 
   // ===========================================================================
   // MODULE 1: COMPREHENSIVE CANDIDATE PROFILE STATE
@@ -843,6 +862,46 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                   </div>
                 ))}
               </div>
+
+              <div className="rounded-xl border border-[#262630] bg-[#121217] p-2.5 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowOtherLangsThpt((prev) => !prev)}
+                  className="w-full flex items-center justify-between text-[11px] font-bold text-cyan-300 cursor-pointer"
+                >
+                  <span>Ngoại ngữ khác (Trung, Nhật, Hàn, Pháp, Nga, Đức)</span>
+                  <span>{showOtherLangsThpt ? 'Thu gọn ▲' : 'Mở rộng 6 môn ▼'}</span>
+                </button>
+                {showOtherLangsThpt && (
+                  <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
+                    {[
+                      { key: 'chinese', label: 'Tiếng Trung (N4)' },
+                      { key: 'japanese', label: 'Tiếng Nhật (N6)' },
+                      { key: 'korean', label: 'Tiếng Hàn (N7)' },
+                      { key: 'french', label: 'Tiếng Pháp (N3)' },
+                      { key: 'russian', label: 'Tiếng Nga (N2)' },
+                      { key: 'german', label: 'Tiếng Đức (N5)' },
+                    ].map((item) => (
+                      <div key={item.key} className="bg-[#16161D] p-2 rounded-lg border border-[#262630]">
+                        <div className="text-zinc-400 text-[10px] mb-1">{item.label}</div>
+                        {renderValidatedInput(
+                          `thpt:${item.key}`,
+                          profile.thptScores[item.key as keyof typeof profile.thptScores],
+                          0,
+                          10,
+                          item.label,
+                          '0 - 10',
+                          (val) => setProfile(prev => ({
+                            ...prev,
+                            thptScores: { ...prev.thptScores, [item.key]: val }
+                          })),
+                          'w-full bg-[#1c1c24] border border-[#333344] rounded px-2 py-1 text-xs font-mono font-bold text-white focus:outline-none focus:border-blue-500'
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Column 2: Điểm Học bạ 6 Học kỳ & Đánh giá năng lực */}
@@ -1071,8 +1130,8 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                             )}
                           </div>
                         </div>
-                        <div className="bg-[#16161D] p-2.5 rounded-lg border border-[#262630] sm:col-span-2">
-                          <div className="text-zinc-400 text-[11px] mb-1.5">Học bạ 6HK theo môn (cho PT200 / F28 / F29 / F30)</div>
+                        <div className="bg-[#16161D] p-2.5 rounded-lg border border-[#262630] sm:col-span-2 space-y-2">
+                          <div className="text-zinc-400 text-[11px]">Học bạ 6HK theo môn (cho PT200 / F28 / F29 / F30)</div>
                           <div className="grid grid-cols-3 gap-1.5">
                             {([
                               { key: 'math', label: 'Toán' },
@@ -1099,6 +1158,42 @@ export const AuditedAdmissionsSuite: React.FC = () => {
                               </div>
                             ))}
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowOtherLangsHb((prev) => !prev)}
+                            className="w-full flex items-center justify-between text-[11px] font-bold text-cyan-300 pt-1 cursor-pointer"
+                          >
+                            <span>Ngoại ngữ khác (Trung, Nhật, Hàn, Pháp, Nga, Đức)</span>
+                            <span>{showOtherLangsHb ? 'Thu gọn ▲' : 'Mở rộng 6 môn ▼'}</span>
+                          </button>
+                          {showOtherLangsHb && (
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {([
+                                { key: 'chinese', label: 'Trung' },
+                                { key: 'japanese', label: 'Nhật' },
+                                { key: 'korean', label: 'Hàn' },
+                                { key: 'french', label: 'Pháp' },
+                                { key: 'russian', label: 'Nga' },
+                                { key: 'german', label: 'Đức' },
+                              ] as const).map((sub) => (
+                                <div key={sub.key}>
+                                  {renderValidatedInput(
+                                    `hb:${sub.key}`,
+                                    profile.transcriptAvg6HK[sub.key],
+                                    0,
+                                    10,
+                                    `HB Tiếng ${sub.label}`,
+                                    `HB ${sub.label}`,
+                                    (val) => setProfile(prev => ({
+                                      ...prev,
+                                      transcriptAvg6HK: { ...prev.transcriptAvg6HK, [sub.key]: val }
+                                    })),
+                                    'w-full bg-[#1c1c24] border border-[#333344] rounded px-1.5 py-1 text-xs font-mono font-bold text-white focus:outline-none focus:border-blue-500'
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

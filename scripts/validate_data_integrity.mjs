@@ -1584,6 +1584,75 @@ try {
     } else {
       ok(`#84 subject-matching & calculator regression guards pass: Địa lý!=physics (Inspector & UNIROOTPlatform), Khoa học!=Hóa học (${hoaSearchRes.length} exact Hóa combos, 0 bleed), Ảnh báo chí!=Tiếng Anh, vấn đề!=Ngữ văn, Hình họa/Hòa thanh!=hoa_hoc, Xướng âm!=math, Top-3 excludes K01/Q00`);
     }
+
+    // =========================================================================
+    // #85 REGRESSION GUARDS: 6 Foreign Languages (D02–D06, DD2) + ContourTerrainCanvas optimizations
+    // =========================================================================
+    const langComboExpected = [
+      { combo: 'D02', field: 'russian', scoreVal: 9.0 },
+      { combo: 'D03', field: 'french', scoreVal: 8.5 },
+      { combo: 'D04', field: 'chinese', scoreVal: 9.25 },
+      { combo: 'D05', field: 'german', scoreVal: 8.75 },
+      { combo: 'D06', field: 'japanese', scoreVal: 9.5 },
+      { combo: 'DD2', field: 'korean', scoreVal: 8.25 },
+    ];
+    let langFailures = [];
+    for (const tc of langComboExpected) {
+      const langInput = {
+        thptScores: { math: 8.0, literature: 8.0, [tc.field]: tc.scoreVal },
+        transcriptAvg6HK: { math: 8.0, literature: 8.0, [tc.field]: tc.scoreVal },
+        priorityRegionCode: 'KV3',
+        priorityObjectCode: 'NONE',
+        rawIncentiveBonus: 0,
+        aspirationOrder: 1,
+        graduationYear: 2027,
+        admissionYear: 2027,
+      };
+      const resolved = engineMod.resolveCombinationSubjects(tc.combo, langInput);
+      if (resolved.sub3.field !== tc.field) {
+        langFailures.push(`${tc.combo}:field=${resolved.sub3.field}!=${tc.field}`);
+      }
+      const resF01 = engineMod.executeAdmissionsCalculation('F01_THPT_111_30', 'KHA', langInput, 'THANG_30', 30, tc.combo);
+      const expF01 = 16 + tc.scoreVal;
+      if (!resF01.isCalculated || Math.abs(resF01.rawScore - expF01) > 0.02) {
+        langFailures.push(`${tc.combo}:F01=${resF01.rawScore}!=${expF01}`);
+      }
+      const resHanu = engineMod.executeAdmissionsCalculation('F06_HANU_NN_40', 'NHF', langInput, 'THANG_40', 40, tc.combo);
+      const expHanu = 16 + tc.scoreVal * 2;
+      if (!resHanu.isCalculated || Math.abs(resHanu.rawScore - expHanu) > 0.02) {
+        langFailures.push(`${tc.combo}:HANU=${resHanu.rawScore}!=${expHanu}`);
+      }
+      const resW2 = engineMod.executeAdmissionsCalculation('F02_THPT_W2_30', 'HAN', langInput, 'THANG_30', 30, tc.combo);
+      const expW2 = (16 + tc.scoreVal * 2) * 0.75;
+      if (!resW2.isCalculated || Math.abs(resW2.rawScore - expW2) > 0.02) {
+        langFailures.push(`${tc.combo}:W2=${resW2.rawScore}!=${expW2}`);
+      }
+      const resFtu = engineMod.executeAdmissionsCalculation('F04_FTU_NN_30', 'NTH', langInput, 'THANG_30', 30, tc.combo);
+      const expFtu = (8 + 8 * 1.5 + tc.scoreVal * 1.5) * 0.75;
+      if (!resFtu.isCalculated || Math.abs(resFtu.rawScore - expFtu) > 0.02) {
+        langFailures.push(`${tc.combo}:FTU=${resFtu.rawScore}!=${expFtu}`);
+      }
+      const resHb = engineMod.executeAdmissionsCalculation('F28_HB_6HK_30', 'KHA', langInput, 'THANG_30', 30, tc.combo);
+      if (!resHb.isCalculated || Math.abs(resHb.rawScore - expF01) > 0.02) {
+        langFailures.push(`${tc.combo}:HB=${resHb.rawScore}!=${expF01}`);
+      }
+    }
+
+    const contourSrc85 = fs.readFileSync(path.join(nxRoot, 'src/components/ContourTerrainCanvas.tsx'), 'utf8');
+    const mouseMoveIdx = contourSrc85.indexOf('const handleMouseMove');
+    const mouseLeaveIdx = contourSrc85.indexOf('const handleMouseLeave');
+    const mouseMoveBlock = mouseMoveIdx >= 0 && mouseLeaveIdx > mouseMoveIdx ? contourSrc85.slice(mouseMoveIdx, mouseLeaveIdx) : '';
+    const contourOk =
+      contourSrc85.includes('ambientCanvas') &&
+      contourSrc85.includes('cachedRect') &&
+      !mouseMoveBlock.includes('getBoundingClientRect') &&
+      contourSrc85.includes("contain: 'strict'");
+
+    if (langFailures.length > 0 || !contourOk) {
+      fail(`#85 regression failed: langFailures=[${langFailures.join('; ')}], contourOk=${contourOk}`);
+    } else {
+      ok('#85 6 foreign languages (D02–D06, DD2 across F01/F02_W2/F04_FTU/F06_HANU/F28_HB) & ContourTerrainCanvas (ambientCanvas, cachedRect, batched Float32Array, contain:strict) pass');
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

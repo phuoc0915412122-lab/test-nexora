@@ -104,6 +104,8 @@ import { PierGorelliMotionSuite } from './PierGorelliMotionSuite';
 import { PageTransitionShutter } from './PageTransitionShutter';
 import { CareerPathwayNavigator } from './CareerPathwayNavigator';
 import { Scientific4TabPortal } from './Scientific4TabPortal';
+import { SchoolDetailHero } from './SchoolDetailHero';
+import { useTheme } from '../context/ThemeContext';
 import { LaborAndPathwaysHubView } from './LaborAndPathwaysHubView';
 import { AIMajorSchoolAssistant } from './AIMajorSchoolAssistant';
 import { MajorQuickDetailModal } from './MajorQuickDetailModal';
@@ -177,6 +179,7 @@ function parseHashRouteState(): {
   schoolCode?: string;
   focusedMajor?: string;
   focusedCampusId?: string;
+  calcSchoolCode?: string;
   majorCode?: string;
 } {
   if (typeof window === 'undefined') return { route: 'home' };
@@ -185,6 +188,7 @@ function parseHashRouteState(): {
   const [hashPath, queryPart] = rawHash.split('?');
   const searchParams = new URLSearchParams(queryPart || '');
   const campusParam = searchParams.get('campus') || undefined;
+  const calcSchoolParam = searchParams.get('school')?.toUpperCase().trim() || undefined;
   const segments = hashPath.split('/').filter(Boolean).map(s => {
     try { return decodeURIComponent(s); } catch { return s; }
   });
@@ -203,6 +207,9 @@ function parseHashRouteState(): {
   if (base === 'nganh' && param) {
     return { route: 'nganh-detail', majorCode: param };
   }
+  if (base === 'tinh-diem') {
+    return { route: 'tinh-diem', calcSchoolCode: calcSchoolParam };
+  }
   if (VALID_SPA_ROUTES.includes(base)) {
     return { route: base };
   }
@@ -211,7 +218,7 @@ function parseHashRouteState(): {
 
 function buildHashUrlForRoute(
   route: ViewRoute,
-  opts: { comboId: string; schoolCode: string; focusedMajor: string; focusedCampusId?: string; majorCode: string },
+  opts: { comboId: string; schoolCode: string; focusedMajor: string; focusedCampusId?: string; calcSchoolCode?: string; majorCode: string },
   explicitParam?: string
 ): string {
   if (route === 'to-hop-detail') {
@@ -226,6 +233,15 @@ function buildHashUrlForRoute(
     const p = explicitParam || (opts.focusedMajor ? `${opts.schoolCode}:${opts.focusedMajor}` : opts.schoolCode);
     const campusSuffix = !explicitParam && opts.focusedCampusId ? `?campus=${encodeURIComponent(opts.focusedCampusId)}` : '';
     return `#/truong/${encodeURIComponent(p)}${campusSuffix}`;
+  }
+  if (route === 'tinh-diem') {
+    if (explicitParam && explicitParam.includes('school=')) {
+      return `#/tinh-diem?${explicitParam.replace(/^\?/, '')}`;
+    }
+    if (explicitParam) {
+      return `#/tinh-diem?school=${encodeURIComponent(explicitParam.toUpperCase())}`;
+    }
+    return opts.calcSchoolCode ? `#/tinh-diem?school=${encodeURIComponent(opts.calcSchoolCode)}` : '#/tinh-diem';
   }
   if (route === 'nganh-detail') {
     const m = explicitParam || opts.majorCode || '7480201';
@@ -250,6 +266,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   const [selectedRecordId, setSelectedRecordId] = useState<string>(DEFAULT_BKA_RECORD_ID);
   const [focusedMajorSearch, setFocusedMajorSearch] = useState<string>(initialHashState.focusedMajor || '');
   const [focusedCampusId, setFocusedCampusId] = useState<string>(initialHashState.focusedCampusId || '');
+  const [preselectedCalcSchoolCode, setPreselectedCalcSchoolCode] = useState<string | undefined>(initialHashState.calcSchoolCode);
 
   // Page Transition Shutter state
   const [isPageTransitionActive, setIsPageTransitionActive] = useState<boolean>(false);
@@ -300,6 +317,25 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     });
   };
 
+  useEffect(() => {
+    const onSyncSaved = (e: Event) => {
+      const detail = (e as CustomEvent<{ code?: string; mode?: 'toggle' | 'add' }>).detail;
+      if (!detail?.code) return;
+      setSavedSchoolCodes((prev) => {
+        const next =
+          detail.mode === 'add'
+            ? (prev.includes(detail.code!) ? prev : [...prev, detail.code!])
+            : (prev.includes(detail.code!) ? prev.filter((c) => c !== detail.code!) : [...prev, detail.code!]);
+        try {
+          localStorage.setItem('UNIROOT_SAVED_SCHOOLS', JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    };
+    window.addEventListener('nexora_sync_saved_schools', onSyncSaved);
+    return () => window.removeEventListener('nexora_sync_saved_schools', onSyncSaved);
+  }, []);
+
   // Route labels for technical breadcrumb
   const ROUTE_LABELS: Record<ViewRoute, string> = {
     'home': 'Trang Chủ',
@@ -329,6 +365,11 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       if (parsed.schoolCode) setSelectedSchoolCode(parsed.schoolCode);
       if (parsed.focusedMajor !== undefined) setFocusedMajorSearch(parsed.focusedMajor || '');
       setFocusedCampusId(parsed.focusedCampusId || '');
+      if (parsed.route === 'tinh-diem') {
+        setPreselectedCalcSchoolCode(parsed.calcSchoolCode);
+      } else {
+        setPreselectedCalcSchoolCode(undefined);
+      }
       if (parsed.majorCode) setSelectedMajorCode(parsed.majorCode);
     };
     window.addEventListener('hashchange', applyHashFromUrl);
@@ -343,7 +384,8 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   const getRouteTransitionLabel = (route: ViewRoute, param?: string): string => {
     if (route === 'to-hop-detail') return `Chi Tiết Tổ Hợp · ${(param || selectedComboId).toUpperCase()}`;
     if (route === 'truong-detail') {
-      const code = param ? param.split(':')[0].toUpperCase() : selectedSchoolCode;
+      const rawBase = param ? param.split('?')[0] : selectedSchoolCode;
+      const code = rawBase.split(':')[0].toUpperCase();
       return `Hồ Sơ Trường · ${code}`;
     }
     if (route === 'nganh-detail') return `Chi Tiết Ngành · ${param || selectedMajorCode}`;
@@ -354,6 +396,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
     let nextSchoolCode = selectedSchoolCode;
     let nextFocusedMajor = focusedMajorSearch;
     let nextCampusId = focusedCampusId;
+    let nextCalcSchoolCode: string | undefined = undefined;
 
     if (route === 'to-hop-detail' && param) {
       setSelectedComboId(param.toUpperCase());
@@ -374,8 +417,19 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
         setSelectedSchoolCode(nextSchoolCode);
         setFocusedMajorSearch('');
       }
+    } else if (route === 'tinh-diem') {
+      if (param && param.includes('school=')) {
+        const qp = new URLSearchParams(param.replace(/^\?/, ''));
+        nextCalcSchoolCode = qp.get('school')?.toUpperCase() || undefined;
+      } else if (param) {
+        nextCalcSchoolCode = param.toUpperCase().trim();
+      }
+      setPreselectedCalcSchoolCode(nextCalcSchoolCode);
     } else if (route === 'nganh-detail' && param) {
       setSelectedMajorCode(param);
+    }
+    if (route !== 'tinh-diem') {
+      setPreselectedCalcSchoolCode(undefined);
     }
     setCurrentRoute(route);
     if (typeof window !== 'undefined') {
@@ -386,6 +440,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
           schoolCode: nextSchoolCode,
           focusedMajor: nextFocusedMajor,
           focusedCampusId: nextCampusId,
+          calcSchoolCode: nextCalcSchoolCode,
           majorCode: selectedMajorCode
         },
         param
@@ -793,30 +848,39 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
             </motion.div>
           )}
 
-          {currentRoute === 'truong-detail' && (
-            <motion.div
-              key="truong-detail"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.25 }}
-            >
-              <UniversityProfileView 
-                schoolCode={selectedSchoolCode}
-                isSaved={savedSchoolCodes.includes(selectedSchoolCode)}
-                onToggleSave={() => toggleSaveSchool(selectedSchoolCode)}
-                onBack={() => navigateTo('truong')}
-                onSelectCombo={(code) => navigateTo('to-hop-detail', code)}
-                onCalculateScore={(recId) => {
-                  setSelectedRecordId(recId);
-                  navigateTo('tinh-diem');
-                }}
-                initialMajorSearch={focusedMajorSearch}
-                focusedCampusId={focusedCampusId}
-                initialTab={focusedMajorSearch ? 'majors' : 'overview'}
-              />
-            </motion.div>
-          )}
+          {currentRoute === 'truong-detail' && (() => {
+            const canonicalCode = getAuditedInstitution(selectedSchoolCode)?.code || selectedSchoolCode;
+            return (
+              <motion.div
+                key="truong-detail"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25 }}
+              >
+                <UniversityProfileView
+                  schoolCode={selectedSchoolCode}
+                  isSaved={savedSchoolCodes.includes(canonicalCode)}
+                  onToggleSave={() => toggleSaveSchool(canonicalCode)}
+                  onBack={() => navigateTo('truong')}
+                  onSelectCombo={(code) => navigateTo('to-hop-detail', code)}
+                  onCalculateScore={(recId) => {
+                    setSelectedRecordId(recId);
+                    navigateTo('tinh-diem', canonicalCode);
+                  }}
+                  onCompareSchool={() => {
+                    if (!savedSchoolCodes.includes(canonicalCode)) {
+                      toggleSaveSchool(canonicalCode);
+                    }
+                    navigateTo('so-sanh');
+                  }}
+                  initialMajorSearch={focusedMajorSearch}
+                  focusedCampusId={focusedCampusId}
+                  initialTab={focusedMajorSearch ? 'majors' : 'overview'}
+                />
+              </motion.div>
+            );
+          })()}
 
           {currentRoute === 'tinh-diem' && (
             <motion.div
@@ -828,6 +892,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
             >
               <AdmissionCalculatorView 
                 initialRecordId={selectedRecordId}
+                initialSchoolCode={preselectedCalcSchoolCode}
                 onSelectSchool={(code) => navigateTo('truong-detail', code)}
               />
             </motion.div>
@@ -4227,10 +4292,13 @@ const UniversityProfileView: React.FC<{
   onBack: () => void;
   onSelectCombo: (code: string) => void;
   onCalculateScore: (recId: string) => void;
+  onCompareSchool: () => void;
   initialMajorSearch?: string;
   focusedCampusId?: string;
   initialTab?: 'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses' | 'campus_life';
-}> = ({ schoolCode, isSaved, onToggleSave, onBack, onSelectCombo, onCalculateScore, initialMajorSearch, focusedCampusId, initialTab }) => {
+}> = ({ schoolCode, isSaved, onToggleSave, onBack, onSelectCombo, onCalculateScore, onCompareSchool, initialMajorSearch, focusedCampusId, initialTab }) => {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const [profileTab, setProfileTab] = useState<'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses' | 'campus_life'>(
     initialMajorSearch ? 'majors' : (initialTab || 'overview')
   );
@@ -4303,61 +4371,56 @@ const UniversityProfileView: React.FC<{
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 font-mono text-xs">
-      {/* Top action */}
-      <div className="flex items-center justify-between border-b border-[#2e3042] pb-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 font-mono text-xs">
+      {/* Top Back Navigation */}
+      <div className="flex items-center justify-between border-b border-[#2e3042] pb-3">
         <button onClick={onBack} className="text-slate-100 hover:text-[#C6F135] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer text-xs">
           <span>← Quay lại danh sách 300 trường</span>
         </button>
-        <button
-          onClick={onToggleSave}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 border border-[#383a4c] hover:border-[#C6F135] text-white rounded-lg transition-colors cursor-pointer bg-[#141620]"
-        >
-          <motion.span
-            key={`bm-profile-${schoolCode}-${isSaved}`}
-            initial={{ scale: 0.78 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 520, damping: 18 }}
-            className="inline-flex"
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-white'}`} />
-          </motion.span>
-          <span className="font-semibold">{isSaved ? 'Đã lưu quan tâm' : 'Lưu vào quan tâm'}</span>
-        </button>
+        <span className="text-[11px] font-mono text-slate-400">
+          Hồ sơ trường chính quy · Mã {resolvedSchoolCode}
+        </span>
       </div>
 
-      {/* School Header Card */}
-      <div className="p-6 bg-[#12141c] border border-[#2a2d3c] rounded-2xl shadow-xl space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="font-bold text-lg text-[#60A5FA] bg-[#2563EB]/20 border border-[#3B82F6]/40 px-2.5 py-0.5 rounded-lg">
-                {school.code}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-bold font-sans text-white">
-                {school.official_name}
-              </h1>
-            </div>
-            <p className="text-xs text-slate-200 mt-2 leading-relaxed">
-              {school.detailed_address_and_history} · Tỉnh/TP: <span className="text-[#C6F135] font-bold">{school.verified_province_city}</span>
-            </p>
-          </div>
+      {/* Upgraded 2-Column Hero + 10-Photo 3s Carousel + 4 KPIs + 3 Actions */}
+      {(() => {
+        const campusFocus = findCampusProfileById(focusedCampusId);
+        const matchingCampusFocus = campusFocus && campusFocus.institutionCode === resolvedSchoolCode ? campusFocus : null;
+        const tuitionProfile = getVerifiedSchoolTuitionProfile(school);
+        const campusLifeMeta = buildSchoolCampusLifeProfile(school);
+        const uniqueCombos = Array.from(
+          new Set(schoolRecords.flatMap((r) => r.subject_combinations || []))
+        );
+        const firstScholarship = enrichedPolicy?.scholarships?.[0]?.name || 'Học bổng khuyến học & tài năng';
+        return (
+          <SchoolDetailHero
+            school={school}
+            campusFocus={matchingCampusFocus}
+            majorCount={schoolProgramSummary.baseMajorCount || schoolRecords.length}
+            uniqueCombinations={uniqueCombos}
+            cutoffSummary={school.cutoff_2026_summary || school.cutoff_2025_summary}
+            tuitionSummary={matchingCampusFocus ? matchingCampusFocus.tuitionText : tuitionProfile.shortRange}
+            quotaSummary={schoolProgramSummary.baseMajorCount > 0 ? `${schoolProgramSummary.baseMajorCount} ngành (${schoolProgramSummary.programCount} CT)` : 'Theo đề án 2027'}
+            scholarshipSummary={firstScholarship}
+            dormSummary={
+              campusLifeMeta?.campusLifeHighlights?.find((h) => /ký túc|ktx|nội trú/i.test(`${h.title} ${h.detail}`))?.title ||
+              campusLifeMeta?.livingCostHint ||
+              'Ký túc xá & nội trú'
+            }
+            fitStatusLabel="Sẵn sàng tính điểm vào trường"
+            isSaved={isSaved}
+            onToggleSave={onToggleSave}
+            onOpenCalculator={() => onCalculateScore(schoolRecords[0]?.record_id || DEFAULT_BKA_RECORD_ID)}
+            onCompareSchool={onCompareSchool}
+            isLight={isLight}
+            sectorLabel={formatSectorName(school.primary_sector)}
+            statusLabel={`${formatInstitutionStatus(school.institution_status)} · Mã cơ sở ${resolvedSchoolCode}`}
+          />
+        );
+      })()}
 
-          <a
-            href={school.official_scheme_or_cutoff_url}
-            target="_blank"
-            rel="noreferrer"
-            className="px-4 py-2.5 bg-[#181a26] hover:bg-[#222536] border border-[#383a4c] hover:border-[#C6F135] text-xs text-[#C6F135] font-bold flex items-center gap-1.5 self-start rounded-lg transition-colors shadow-sm"
-          >
-            <span>
-              {school.url_type === 'SCHEME_DIRECT'
-                ? 'Đề án tuyển sinh 2026 chính thức'
-                : 'Cổng tuyển sinh chính thức'}
-            </span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
+      {/* Alerts, Summary Strips & 7 Detailed Tabs (Lower Tier) */}
+      <div className="p-5 sm:p-6 bg-[#12141c] border border-[#2a2d3c] rounded-2xl shadow-xl space-y-5">
         {(school.institution_status === 'MERGED_HISTORICAL' ||
           school.institution_status === 'DUPLICATE_BRANCH_ROW' ||
           school.institution_status === 'BRANCH_CAMPUS') && (
@@ -4397,7 +4460,7 @@ const UniversityProfileView: React.FC<{
 
         {/* Methods & Cutoff Summary Strip */}
         {(school.latest_admission_methods?.length || school.cutoff_2026_summary || school.cutoff_2025_summary) && (
-          <div className="border-t border-[#222536] pt-4 grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
             {Array.isArray(school.latest_admission_methods) && school.latest_admission_methods.length > 0 && (
               <div className="p-3 rounded-xl bg-[#161925] border border-[#283148] space-y-1.5">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-cyan-300 font-bold block">
@@ -5268,6 +5331,12 @@ function createEmptyCalculatorInput(): ComprehensiveCandidateInput {
       biology: null,
       literature: null,
       english: null,
+      russian: null,
+      french: null,
+      chinese: null,
+      german: null,
+      japanese: null,
+      korean: null,
       history: null,
       geography: null,
       civics: null,
@@ -5281,6 +5350,17 @@ function createEmptyCalculatorInput(): ComprehensiveCandidateInput {
       biology: null,
       literature: null,
       english: null,
+      russian: null,
+      french: null,
+      chinese: null,
+      german: null,
+      japanese: null,
+      korean: null,
+      history: null,
+      geography: null,
+      civics: null,
+      informatics: null,
+      technology: null,
       overall10: null,
       overall11: null,
       overall12: null
@@ -5307,9 +5387,11 @@ function createEmptyCalculatorInput(): ComprehensiveCandidateInput {
 
 const AdmissionCalculatorView: React.FC<{
   initialRecordId?: string;
+  initialSchoolCode?: string;
   onSelectSchool: (code: string) => void;
-}> = ({ initialRecordId = DEFAULT_BKA_RECORD_ID, onSelectSchool }) => {
+}> = ({ initialRecordId = DEFAULT_BKA_RECORD_ID, initialSchoolCode, onSelectSchool }) => {
   const [calculatorTab, setCalculatorTab] = useState<'quick' | 'audited'>('quick');
+  const [showOtherLanguagesCalc, setShowOtherLanguagesCalc] = useState(false);
   const savedCalcState = useMemo(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -5321,7 +5403,16 @@ const AdmissionCalculatorView: React.FC<{
     }
   }, []);
 
+  const resolvedInitialSchoolCode = useMemo(() => {
+    if (!initialSchoolCode) return undefined;
+    return getAuditedInstitution(initialSchoolCode)?.code || initialSchoolCode.toUpperCase();
+  }, [initialSchoolCode]);
+
   const [selectedRecordId, setSelectedRecordId] = useState<string>(() => {
+    if (resolvedInitialSchoolCode) {
+      const schoolRec = AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.institution_code === resolvedInitialSchoolCode);
+      if (schoolRec) return schoolRec.record_id;
+    }
     if (initialRecordId && AUDITED_MAJOR_METHOD_SCORING_DB.some(r => r.record_id === initialRecordId)) {
       return initialRecordId;
     }
@@ -5353,9 +5444,20 @@ const AdmissionCalculatorView: React.FC<{
   const hasCalcErrors = Object.keys(calcErrors).length > 0;
 
   const [selectedUniCode, setSelectedUniCode] = useState<string>(() => {
+    if (resolvedInitialSchoolCode) return resolvedInitialSchoolCode;
     const rec = AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.record_id === selectedRecordId);
     return rec?.institution_code || 'BKA';
   });
+
+  useEffect(() => {
+    if (!resolvedInitialSchoolCode) return;
+    setSelectionMode('bySchool');
+    setSelectedUniCode(resolvedInitialSchoolCode);
+    const firstRec = AUDITED_MAJOR_METHOD_SCORING_DB.find(r => r.institution_code === resolvedInitialSchoolCode);
+    if (firstRec) {
+      setSelectedRecordId(firstRec.record_id);
+    }
+  }, [resolvedInitialSchoolCode]);
 
   // Records for current selected university (NEVER fall back to another school's records)
   const recordsOfSelectedUni = useMemo(() => {
@@ -5519,6 +5621,12 @@ const AdmissionCalculatorView: React.FC<{
       else if (lower.includes('hóa')) field = 'chemistry';
       else if (lower.includes('sinh')) field = 'biology';
       else if (!lower.includes('văn hóa') && !lower.includes('vấn đề') && (lower.includes('ngữ văn') || lower === 'văn' || lower.includes('văn'))) field = 'literature';
+      else if (lower.includes('tiếng nga')) field = 'russian';
+      else if (lower.includes('tiếng pháp')) field = 'french';
+      else if (lower.includes('tiếng trung')) field = 'chinese';
+      else if (lower.includes('tiếng đức')) field = 'german';
+      else if (lower.includes('tiếng nhật')) field = 'japanese';
+      else if (lower.includes('tiếng hàn')) field = 'korean';
       else if (lower.includes('tiếng') || lower.includes('ngoại ngữ') || lower.includes('anh')) field = 'english';
       else if (lower.includes('lịch sử') || lower.includes('sử')) field = 'history';
       else if (lower.includes('tin học') || lower.includes('tin')) field = 'informatics';
@@ -6115,9 +6223,9 @@ const AdmissionCalculatorView: React.FC<{
                   })}
                 </div>
               ) : (
-                /* Full 11 High School Subjects Grid + Top-3 Optimal Combo Recommender */
+                /* Full 17 High School Subjects Grid (with collapsible 6 alt foreign languages) + Top-3 Recommender */
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-64 overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-h-72 overflow-y-auto pr-1">
                     {[
                       { field: 'math', label: 'Toán học' },
                       { field: 'physics', label: 'Vật lý' },
@@ -6131,9 +6239,7 @@ const AdmissionCalculatorView: React.FC<{
                       { field: 'informatics', label: 'Tin học' },
                       { field: 'technology', label: 'Công nghệ' }
                     ].map(item => {
-                      const isPartOfActiveCombo = currentComboMeta.subjects.some((s: string) =>
-                        s.toLowerCase().includes(item.label.slice(0, 3).toLowerCase())
-                      );
+                      const isPartOfActiveCombo = resolvedComboSubjectList.some((r) => r.field === item.field);
                       const subKey = `sub:${item.field}`;
                       const rawNum = candidateInput.thptScores[item.field as keyof typeof candidateInput.thptScores];
                       const displayStr = calcDrafts[subKey] !== undefined
@@ -6184,6 +6290,80 @@ const AdmissionCalculatorView: React.FC<{
                         </div>
                       );
                     })}
+
+                    <div className="col-span-2 sm:col-span-4 rounded-lg border border-[#2c2d38] bg-[#141720] p-2.5 space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowOtherLanguagesCalc((prev) => !prev)}
+                        className="w-full flex items-center justify-between text-[11px] font-bold text-cyan-300 cursor-pointer"
+                      >
+                        <span>Ngoại ngữ khác (Trung, Nhật, Hàn, Pháp, Nga, Đức)</span>
+                        <span>{showOtherLanguagesCalc ? 'Thu gọn ▲' : 'Mở rộng 6 môn ▼'}</span>
+                      </button>
+                      {showOtherLanguagesCalc && (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                          {[
+                            { field: 'chinese', label: 'Tiếng Trung (N4)' },
+                            { field: 'japanese', label: 'Tiếng Nhật (N6)' },
+                            { field: 'korean', label: 'Tiếng Hàn (N7)' },
+                            { field: 'french', label: 'Tiếng Pháp (N3)' },
+                            { field: 'russian', label: 'Tiếng Nga (N2)' },
+                            { field: 'german', label: 'Tiếng Đức (N5)' },
+                          ].map((item) => {
+                            const isPartOfActiveCombo = resolvedComboSubjectList.some((r) => r.field === item.field);
+                            const subKey = `sub:${item.field}`;
+                            const rawNum = candidateInput.thptScores[item.field as keyof typeof candidateInput.thptScores];
+                            const displayStr = calcDrafts[subKey] !== undefined
+                              ? calcDrafts[subKey]
+                              : (rawNum === null || rawNum === undefined ? '' : String(rawNum));
+                            return (
+                              <div
+                                key={item.field}
+                                className={`p-2 rounded border ${isPartOfActiveCombo ? 'bg-[#18253a] border-[#3B82F6]/40' : 'bg-[#181920] border-[#2c2d38]'}`}
+                              >
+                                <div className="flex items-center justify-between text-[10px] mb-1">
+                                  <span className={isPartOfActiveCombo ? 'text-[#60A5FA] font-bold' : 'text-[#888888]'}>
+                                    {item.label}
+                                  </span>
+                                  {isPartOfActiveCombo && (
+                                    <span className="text-[8px] px-1 rounded bg-[#2563EB]/20 text-[#60A5FA]">Tổ hợp</span>
+                                  )}
+                                </div>
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  placeholder="0 - 10"
+                                  value={displayStr}
+                                  onChange={(e) => {
+                                    handleCalcValidatedText(subKey, e.target.value, 0, 10, item.label, (val) => {
+                                      setCandidateInput(prev => ({
+                                        ...prev,
+                                        thptScores: { ...prev.thptScores, [item.field]: val }
+                                      }));
+                                    });
+                                  }}
+                                  onBlur={() => {
+                                    if (!calcErrors[subKey]) {
+                                      setCalcDrafts(prev => {
+                                        const n = { ...prev };
+                                        delete n[subKey];
+                                        return n;
+                                      });
+                                    }
+                                  }}
+                                  className={`w-full bg-[#101115] text-white border px-2 py-1 text-xs font-mono focus:outline-none rounded ${
+                                    calcErrors[subKey] ? 'border-rose-500 ring-1 ring-rose-500/60' : 'border-[#2c2d38] focus:border-[#C6F135]'
+                                  }`}
+                                />
+                                {calcErrors[subKey] && (
+                                  <span className="text-[9px] text-rose-400 block mt-0.5 leading-tight">{calcErrors[subKey]}</span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {/* Top 3 Highest-Scoring Combinations Recommended from Entered THPT Subjects */}
@@ -6211,6 +6391,12 @@ const AdmissionCalculatorView: React.FC<{
                       if (l.includes('hóa')) return 'chemistry';
                       if (l.includes('sinh')) return 'biology';
                       if (l.includes('ngữ văn') || l === 'văn') return 'literature';
+                      if (l.includes('tiếng nga')) return 'russian';
+                      if (l.includes('tiếng pháp')) return 'french';
+                      if (l.includes('tiếng trung')) return 'chinese';
+                      if (l.includes('tiếng đức')) return 'german';
+                      if (l.includes('tiếng nhật')) return 'japanese';
+                      if (l.includes('tiếng hàn')) return 'korean';
                       if (l.includes('tiếng anh')) return 'english';
                       if (l.includes('lịch sử') || l === 'sử') return 'history';
                       if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân') || l.includes('kinh tế')) return 'civics';

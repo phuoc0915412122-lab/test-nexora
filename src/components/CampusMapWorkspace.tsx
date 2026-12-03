@@ -16,11 +16,17 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import { MajorPixelReveal } from './MajorPixelReveal';
 import {
   getActiveMapCampuses,
   type CampusCategory,
   type CampusCoordinateEntry
 } from '../data/institutionCoordinates';
+import {
+  VIETNAM_BORDER_GEOJSON,
+  VIETNAM_MAJOR_ISLANDS,
+  VIETNAM_MASK_GEOJSON
+} from '../data/vietnamBoundaryGeoJson';
 import {
   resolveCampusMapSearch,
   VIETNAM_OVERVIEW_CAMERA,
@@ -281,11 +287,13 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const maskLayerRef = useRef<L.GeoJSON | null>(null);
+  const borderLayerRef = useRef<L.GeoJSON | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
   const sovereigntyLayerRef = useRef<L.LayerGroup | null>(null);
   const markerByCampusIdRef = useRef<Map<string, L.Marker>>(new Map());
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
-  const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
   const displayedItems = useMemo(() => {
     if (mapState.status === 'loading') return mapState.previousItems;
@@ -298,40 +306,70 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
     [displayedItems]
   );
 
-  // 1. Khởi tạo bản đồ Leaflet 1 lần + ResizeObserver chống ô xám khi sidebar đóng/mở
+  // 1. Khởi tạo bản đồ Leaflet chỉ hiển thị lãnh thổ & hải đảo Việt Nam (Mặt nạ đảo ngược che quốc gia ngoài VN)
   useEffect(() => {
     const el = mapContainerRef.current;
     if (!el || mapInstanceRef.current) return;
 
+    const vietnamMaxBounds = L.latLngBounds([6.5, 100.5], [24.5, 118.5]);
     const map = L.map(el, {
       center: VIETNAM_OVERVIEW_CAMERA.center,
       zoom: VIETNAM_OVERVIEW_CAMERA.zoom,
       zoomSnap: 0.5,
       minZoom: 5,
       maxZoom: 18,
+      maxBounds: vietnamMaxBounds,
+      maxBoundsViscosity: 0.92,
       worldCopyJump: false
     });
+
+    // Pane riêng cho mặt nạ nằm trên tilePane (200) và dưới overlay/marker/popup (400+)
+    const maskPane = map.createPane('vietnamMaskPane');
+    maskPane.style.zIndex = '350';
+    maskPane.style.pointerEvents = 'none';
+
+    const maskLayer = L.geoJSON(VIETNAM_MASK_GEOJSON as unknown as GeoJSON.GeoJsonObject, {
+      pane: 'vietnamMaskPane',
+      interactive: false,
+      style: {
+        fillRule: 'evenodd',
+        fillOpacity: 1,
+        stroke: false,
+        fillColor: isLight ? '#D8E6F0' : '#0B1220'
+      }
+    }).addTo(map);
+
+    const borderLayer = L.geoJSON(VIETNAM_BORDER_GEOJSON as unknown as GeoJSON.GeoJsonObject, {
+      pane: 'vietnamMaskPane',
+      interactive: false,
+      style: {
+        fill: false,
+        color: isLight ? '#1E3A5F' : '#3B82F6',
+        weight: 1.4,
+        opacity: isLight ? 0.72 : 0.78
+      }
+    }).addTo(map);
 
     const markerLayer = L.layerGroup().addTo(map);
     const sovLayer = L.layerGroup().addTo(map);
 
-    // Gắn nhãn chủ quyền Hoàng Sa & Trường Sa (căn giữa trong khung nhìn Việt Nam để không cắt mép phải)
-    const addArchipelagoLabel = (coords: [number, number], label: string) => {
-      L.marker(coords, {
+    // Gắn nhãn chủ quyền Hoàng Sa, Trường Sa & các đảo lớn thuộc chủ quyền Việt Nam
+    for (const island of VIETNAM_MAJOR_ISLANDS) {
+      L.marker([island.lat, island.lng], {
         interactive: false,
         keyboard: false,
         icon: L.divIcon({
           className: 'nx-sovereignty-wrapper',
-          iconSize: [190, 22],
-          iconAnchor: [95, 11],
-          html: `<span class="nx-sovereignty-label">${label}</span>`
+          iconSize: island.isArchipelago ? [196, 22] : [116, 18],
+          iconAnchor: island.isArchipelago ? [98, 11] : [58, 9],
+          html: `<span class="${island.isArchipelago ? 'nx-sovereignty-label' : 'nx-island-label'}">${island.name}</span>`
         })
       }).addTo(sovLayer);
-    };
-    addArchipelagoLabel([16.4, 111.1], 'Quần đảo Hoàng Sa (Việt Nam)');
-    addArchipelagoLabel([10.4, 111.8], 'Quần đảo Trường Sa (Việt Nam)');
+    }
 
     mapInstanceRef.current = map;
+    maskLayerRef.current = maskLayer;
+    borderLayerRef.current = borderLayer;
     markerLayerRef.current = markerLayer;
     sovereigntyLayerRef.current = sovLayer;
 
@@ -348,12 +386,14 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
       map.remove();
       mapInstanceRef.current = null;
       tileLayerRef.current = null;
+      maskLayerRef.current = null;
+      borderLayerRef.current = null;
       markerLayerRef.current = null;
       sovereigntyLayerRef.current = null;
     };
   }, []);
 
-  // 2. Lớp bản đồ nền OpenStreetMap chính thức (miễn phí, không watermark API key) đồng bộ Light / Dark Mode
+  // 2. Lớp bản đồ nền OpenStreetMap & đồng bộ màu mặt nạ Việt Nam theo Light / Dark Mode
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
@@ -363,6 +403,22 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
       containerEl.classList.remove('nx-leaflet-dark-tiles');
     } else {
       containerEl.classList.add('nx-leaflet-dark-tiles');
+    }
+
+    if (maskLayerRef.current) {
+      maskLayerRef.current.setStyle({
+        fillColor: isLight ? '#D8E6F0' : '#0B1220',
+        fillOpacity: 1,
+        stroke: false
+      });
+    }
+    if (borderLayerRef.current) {
+      borderLayerRef.current.setStyle({
+        color: isLight ? '#1E3A5F' : '#3B82F6',
+        weight: 1.4,
+        opacity: isLight ? 0.72 : 0.78,
+        fill: false
+      });
     }
 
     if (tileLayerRef.current) {
@@ -376,6 +432,7 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
     const layer = L.tileLayer(tileFallbackActive ? osmHot : osmStandard, {
       subdomains: 'abc',
       maxZoom: 19,
+      noWrap: true,
       attribution: '&copy; OpenStreetMap contributors'
     });
 
@@ -875,64 +932,75 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
                     {/* Compact School Cards Linked 2-Way to Map */}
                     {visibleItems.length > 0 && (
                       <div className="w-full space-y-1.5 pl-1">
-                        {visibleItems.map((item) => {
+                        {visibleItems.map((item, cardIdx) => {
                           const isSelected = selectedCampusId === item.campusId;
                           const cat = CATEGORY_META[item.category];
                           return (
-                            <button
+                            <MajorPixelReveal
                               key={`${msg.id}-${item.campusId}`}
-                              ref={(el) => {
-                                if (el) cardRefs.current.set(item.campusId, el);
-                                else cardRefs.current.delete(item.campusId);
-                              }}
-                              type="button"
-                              onClick={() => handleFocusCampus(item)}
-                              className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2 ${
-                                isSelected
-                                  ? 'bg-blue-950/50 border-blue-400 ring-1 ring-blue-400/60 shadow-md'
-                                  : 'bg-[#121723] hover:bg-[#171E2E] border-slate-800 hover:border-slate-600'
-                              }`}
+                              revealKey={`${msg.id}-${item.campusId}`}
+                              cardIndex={cardIdx}
+                              variant="compact"
+                              className="rounded-xl"
                             >
-                              <div className="min-w-0 space-y-1 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span
-                                    className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-white shrink-0"
-                                    style={{ backgroundColor: cat.color }}
-                                  >
-                                    {item.institutionCode}
-                                  </span>
-                                  <span className="text-xs font-bold text-white truncate">
-                                    {item.campusName}
-                                  </span>
-                                </div>
-                                <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate">
-                                  <MapPin className="w-3 h-3 text-cyan-400 shrink-0" />
-                                  <span className="truncate">{item.address}</span>
-                                </div>
-                                {item.matchedMajors.length > 0 && (
-                                  <div className="text-[11px] text-emerald-300 font-medium truncate">
-                                    Ngành: {item.matchedMajors.slice(0, 2).join(', ')}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex flex-col items-end gap-1 shrink-0">
-                                <span className="text-[11px] font-mono text-cyan-300 font-semibold flex items-center gap-0.5">
-                                  <Navigation className="w-3 h-3" />
-                                  <span>Định vị</span>
-                                </span>
-                                <span
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onSelectSchool(item.institutionCode);
-                                  }}
-                                  className="text-[11px] text-blue-300 hover:underline inline-flex items-center gap-0.5"
+                              <div
+                                ref={(el) => {
+                                  if (el) cardRefs.current.set(item.campusId, el);
+                                  else cardRefs.current.delete(item.campusId);
+                                }}
+                                className={`w-full p-2.5 rounded-xl border transition-all flex items-start justify-between gap-2 ${
+                                  isSelected
+                                    ? 'bg-blue-950/50 border-blue-400 ring-1 ring-blue-400/60 shadow-md'
+                                    : 'bg-[#121723] hover:bg-[#171E2E] border-slate-800 hover:border-slate-600'
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => handleFocusCampus(item)}
+                                  className="min-w-0 space-y-1 flex-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-lg"
                                 >
-                                  <Building2 className="w-3 h-3" />
-                                  <span>Hồ sơ</span>
-                                  <ExternalLink className="w-2.5 h-2.5" />
-                                </span>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span
+                                      className="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold text-white shrink-0"
+                                      style={{ backgroundColor: cat.color }}
+                                    >
+                                      {item.institutionCode}
+                                    </span>
+                                    <span className="text-xs font-bold text-white truncate">
+                                      {item.campusName}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1 text-[11px] text-slate-400 truncate">
+                                    <MapPin className="w-3 h-3 text-cyan-400 shrink-0" />
+                                    <span className="truncate">{item.address}</span>
+                                  </div>
+                                  {item.matchedMajors.length > 0 && (
+                                    <div className="text-[11px] text-emerald-300 font-medium truncate">
+                                      Ngành: {item.matchedMajors.slice(0, 2).join(', ')}
+                                    </div>
+                                  )}
+                                </button>
+                                <div className="flex flex-col items-end gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleFocusCampus(item)}
+                                    className="text-[11px] font-mono text-cyan-300 font-semibold inline-flex items-center gap-0.5 hover:underline cursor-pointer"
+                                  >
+                                    <Navigation className="w-3 h-3" />
+                                    <span>Định vị</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onSelectSchool(item.institutionCode, item.campusId)}
+                                    className="text-[11px] text-blue-300 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                                  >
+                                    <Building2 className="w-3 h-3" />
+                                    <span>Hồ sơ</span>
+                                    <ExternalLink className="w-2.5 h-2.5" />
+                                  </button>
+                                </div>
                               </div>
-                            </button>
+                            </MajorPixelReveal>
                           );
                         })}
 

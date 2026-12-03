@@ -46,23 +46,108 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     let dpr = 1;
     let needsRender = true;
     let lastActivityAt = performance.now();
+    let cachedRect: DOMRect | null = null;
+
+    let ambientCanvas: HTMLCanvasElement | null = null;
+    let ambientCtx: CanvasRenderingContext2D | null = null;
+    let ambientWidth = 0;
+    let ambientHeight = 0;
+    let ambientDpr = 0;
+    let ambientThemeLight: boolean | null = null;
+
+    const rebuildAmbientCanvas = (isLightTheme: boolean) => {
+      if (width <= 0 || height <= 0 || typeof document === 'undefined') return;
+      if (!ambientCanvas) {
+        ambientCanvas = document.createElement('canvas');
+        ambientCtx = ambientCanvas.getContext('2d', { alpha: true });
+      }
+      if (!ambientCanvas || !ambientCtx) return;
+
+      const targetW = Math.max(1, Math.floor(width * dpr));
+      const targetH = Math.max(1, Math.floor(height * dpr));
+      if (ambientCanvas.width !== targetW || ambientCanvas.height !== targetH) {
+        ambientCanvas.width = targetW;
+        ambientCanvas.height = targetH;
+      }
+
+      ambientCtx.setTransform(1, 0, 0, 1, 0, 0);
+      ambientCtx.clearRect(0, 0, targetW, targetH);
+      ambientCtx.scale(dpr, dpr);
+
+      const radGrad1 = ambientCtx.createRadialGradient(
+        width * 0.28,
+        height * 0.24,
+        30,
+        width * 0.28,
+        height * 0.24,
+        width * 0.42
+      );
+      if (isLightTheme) {
+        radGrad1.addColorStop(0, 'rgba(140, 82, 32, 0.08)');
+        radGrad1.addColorStop(0.5, 'rgba(180, 128, 78, 0.03)');
+        radGrad1.addColorStop(1, 'rgba(246, 239, 226, 0)');
+      } else {
+        radGrad1.addColorStop(0, 'rgba(37, 99, 235, 0.09)');
+        radGrad1.addColorStop(0.5, 'rgba(29, 78, 216, 0.03)');
+        radGrad1.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      }
+      ambientCtx.fillStyle = radGrad1;
+      ambientCtx.fillRect(0, 0, width, height);
+
+      const radGrad2 = ambientCtx.createRadialGradient(
+        width * 0.78,
+        height * 0.26,
+        20,
+        width * 0.78,
+        height * 0.26,
+        width * 0.35
+      );
+      if (isLightTheme) {
+        radGrad2.addColorStop(0, 'rgba(120, 82, 48, 0.05)');
+        radGrad2.addColorStop(1, 'rgba(246, 239, 226, 0)');
+      } else {
+        radGrad2.addColorStop(0, 'rgba(59, 130, 246, 0.06)');
+        radGrad2.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      }
+      ambientCtx.fillStyle = radGrad2;
+      ambientCtx.fillRect(0, 0, width, height);
+
+      ambientWidth = width;
+      ambientHeight = height;
+      ambientDpr = dpr;
+      ambientThemeLight = isLightTheme;
+    };
+
+    const ensureRunning = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (animFrameId.current === null) {
+        animFrameId.current = requestAnimationFrame(render);
+      }
+    };
 
     const markActive = () => {
       needsRender = true;
       lastActivityAt = performance.now();
+      ensureRunning();
+    };
+
+    const updateCachedRect = () => {
+      cachedRect = !isFullPage ? canvas.getBoundingClientRect() : null;
     };
 
     const resize = () => {
       if (isFullPage) {
         width = window.innerWidth;
         height = window.innerHeight;
+        cachedRect = null;
       } else {
         const parent = canvas.parentElement;
         width = parent?.clientWidth || window.innerWidth;
         height = parent?.clientHeight || window.innerHeight;
+        updateCachedRect();
       }
 
-      dpr = width < 640 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = width < 640 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
 
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -71,6 +156,9 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.scale(dpr, dpr);
+
+      const isLightTheme = document.documentElement.classList.contains('light');
+      rebuildAmbientCanvas(isLightTheme);
 
       if (mouseRef.current.targetX === 526 && mouseRef.current.targetY === 220) {
         mouseRef.current.targetX = Math.round(width * 0.36);
@@ -81,17 +169,18 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       markActive();
     };
 
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
-
     const handleMouseMove = (e: MouseEvent) => {
       let clientX = e.clientX;
       let clientY = e.clientY;
 
       if (!isFullPage) {
-        const rect = canvas.getBoundingClientRect();
-        clientX = e.clientX - rect.left;
-        clientY = e.clientY - rect.top;
+        if (!cachedRect) {
+          updateCachedRect();
+        }
+        if (cachedRect) {
+          clientX = e.clientX - cachedRect.left;
+          clientY = e.clientY - cachedRect.top;
+        }
       }
 
       if (clientX >= 0 && clientX <= width && clientY >= 0 && clientY <= height) {
@@ -110,6 +199,9 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     };
 
     const handleNativeScroll = () => {
+      if (!isFullPage) {
+        updateCachedRect();
+      }
       if (!(window as any).__lenis) {
         scrollRef.current = window.scrollY || window.pageYOffset || 0;
         markActive();
@@ -118,6 +210,9 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
 
     const lenis = (window as any).__lenis;
     const handleLenisScroll = (e: any) => {
+      if (!isFullPage) {
+        updateCachedRect();
+      }
       if (typeof e?.scroll === 'number') {
         scrollRef.current = e.scroll;
         markActive();
@@ -125,11 +220,17 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     };
 
     const handleVisibilityChange = () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        if (animFrameId.current !== null) {
+          cancelAnimationFrame(animFrameId.current);
+          animFrameId.current = null;
+        }
+      } else {
         markActive();
       }
     };
 
+    window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     window.addEventListener('scroll', handleNativeScroll, { passive: true });
@@ -139,6 +240,8 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     }
 
     const themeObserver = new MutationObserver(() => {
+      const isLightTheme = document.documentElement.classList.contains('light');
+      rebuildAmbientCanvas(isLightTheme);
       markActive();
     });
     themeObserver.observe(document.documentElement, {
@@ -152,13 +255,91 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     const minLevel = 0.12;
     const maxLevel = 1.15;
     const buildLevels = (count: number) => {
-      const arr: number[] = new Array(count);
+      const arr = new Float32Array(count);
       for (let i = 0; i < count; i++) {
         arr[i] = minLevel + (i / (count - 1)) * (maxLevel - minLevel);
       }
       return arr;
     };
+    const desktopLevelArr = buildLevels(desktopLevels);
+    const mobileLevelArr = buildLevels(mobileLevels);
 
+    // Preallocated reusable segment buffers (4 floats per line segment: x1, y1, x2, y2)
+    let segBase = new Float32Array(4096);
+    let segUpper = new Float32Array(2048);
+    let segMajor = new Float32Array(2048);
+    let segSummit = new Float32Array(1024);
+    let cntBase = 0;
+    let cntUpper = 0;
+    let cntMajor = 0;
+    let cntSummit = 0;
+
+    const pushSegment = (tier: number, x1: number, y1: number, x2: number, y2: number) => {
+      if (tier === 3) {
+        if (cntSummit + 4 > segSummit.length) {
+          const grown = new Float32Array(segSummit.length * 2);
+          grown.set(segSummit);
+          segSummit = grown;
+        }
+        segSummit[cntSummit] = x1;
+        segSummit[cntSummit + 1] = y1;
+        segSummit[cntSummit + 2] = x2;
+        segSummit[cntSummit + 3] = y2;
+        cntSummit += 4;
+      } else if (tier === 2) {
+        if (cntMajor + 4 > segMajor.length) {
+          const grown = new Float32Array(segMajor.length * 2);
+          grown.set(segMajor);
+          segMajor = grown;
+        }
+        segMajor[cntMajor] = x1;
+        segMajor[cntMajor + 1] = y1;
+        segMajor[cntMajor + 2] = x2;
+        segMajor[cntMajor + 3] = y2;
+        cntMajor += 4;
+      } else if (tier === 1) {
+        if (cntUpper + 4 > segUpper.length) {
+          const grown = new Float32Array(segUpper.length * 2);
+          grown.set(segUpper);
+          segUpper = grown;
+        }
+        segUpper[cntUpper] = x1;
+        segUpper[cntUpper + 1] = y1;
+        segUpper[cntUpper + 2] = x2;
+        segUpper[cntUpper + 3] = y2;
+        cntUpper += 4;
+      } else {
+        if (cntBase + 4 > segBase.length) {
+          const grown = new Float32Array(segBase.length * 2);
+          grown.set(segBase);
+          segBase = grown;
+        }
+        segBase[cntBase] = x1;
+        segBase[cntBase + 1] = y1;
+        segBase[cntBase + 2] = x2;
+        segBase[cntBase + 3] = y2;
+        cntBase += 4;
+      }
+    };
+
+    const flushSegments = (
+      buf: Float32Array,
+      count: number,
+      strokeStyle: string,
+      lineWidth: number
+    ) => {
+      if (count === 0) return;
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      for (let i = 0; i < count; i += 4) {
+        ctx.moveTo(buf[i], buf[i + 1]);
+        ctx.lineTo(buf[i + 2], buf[i + 3]);
+      }
+      ctx.stroke();
+    };
+
+    const FRAME_INTERVAL_MS = 1000 / 30;
     let time = 0;
     let lastWidth = 0;
     let lastHeight = 0;
@@ -166,9 +347,10 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
     let grid = new Float32Array(0);
     let lastDrawTimestamp = 0;
 
-    const render = (now = performance.now()) => {
+    function render(now = performance.now()) {
+      if (!ctx) return;
+      animFrameId.current = null;
       if (document.hidden) {
-        animFrameId.current = requestAnimationFrame(render);
         return;
       }
 
@@ -177,11 +359,18 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       const isSettled = Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25;
       const isIdle = !needsRender && isSettled && now - lastActivityAt > 1500;
 
-      // Throttle to ~30fps when smoothly decaying, pause contour updates when idle
-      if (isIdle || (now - lastDrawTimestamp < 32 && lastDrawTimestamp > 0)) {
-        if (!prefersReducedMotion) {
-          animFrameId.current = requestAnimationFrame(render);
-        }
+      if (!prefersReducedMotion && isIdle) {
+        return;
+      }
+
+      // Throttle to ~30fps during active motion; stop rAF completely once settled/idle
+      if (
+        !prefersReducedMotion &&
+        !needsRender &&
+        lastDrawTimestamp > 0 &&
+        now - lastDrawTimestamp < FRAME_INTERVAL_MS
+      ) {
+        animFrameId.current = requestAnimationFrame(render);
         return;
       }
       lastDrawTimestamp = now;
@@ -193,8 +382,7 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
 
       const mobile = isMobileViewport();
       const STEP = mobile ? 22 : 14;
-      const numLevels = mobile ? mobileLevels : desktopLevels;
-      const levels = buildLevels(numLevels);
+      const levels = mobile ? mobileLevelArr : desktopLevelArr;
 
       const curX = mouseRef.current.x;
       const curY = mouseRef.current.y;
@@ -203,52 +391,24 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       ctx.clearRect(0, 0, width, height);
 
       if (width <= 0 || height <= 0) {
-        if (!prefersReducedMotion) {
-          animFrameId.current = requestAnimationFrame(render);
-        }
         return;
       }
 
       const isLightTheme = document.documentElement.classList.contains('light');
-
-      // 1. Subtle ambient illumination behind main elevation clusters
-      const radGrad1 = ctx.createRadialGradient(
-        width * 0.28,
-        height * 0.24,
-        30,
-        width * 0.28,
-        height * 0.24,
-        width * 0.42
-      );
-      if (isLightTheme) {
-        radGrad1.addColorStop(0, 'rgba(140, 82, 32, 0.08)');
-        radGrad1.addColorStop(0.5, 'rgba(180, 128, 78, 0.03)');
-        radGrad1.addColorStop(1, 'rgba(246, 239, 226, 0)');
-      } else {
-        radGrad1.addColorStop(0, 'rgba(37, 99, 235, 0.09)');
-        radGrad1.addColorStop(0.5, 'rgba(29, 78, 216, 0.03)');
-        radGrad1.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      if (
+        !ambientCanvas ||
+        ambientThemeLight !== isLightTheme ||
+        ambientWidth !== width ||
+        ambientHeight !== height ||
+        ambientDpr !== dpr
+      ) {
+        rebuildAmbientCanvas(isLightTheme);
       }
-      ctx.fillStyle = radGrad1;
-      ctx.fillRect(0, 0, width, height);
 
-      const radGrad2 = ctx.createRadialGradient(
-        width * 0.78,
-        height * 0.26,
-        20,
-        width * 0.78,
-        height * 0.26,
-        width * 0.35
-      );
-      if (isLightTheme) {
-        radGrad2.addColorStop(0, 'rgba(120, 82, 48, 0.05)');
-        radGrad2.addColorStop(1, 'rgba(246, 239, 226, 0)');
-      } else {
-        radGrad2.addColorStop(0, 'rgba(59, 130, 246, 0.06)');
-        radGrad2.addColorStop(1, 'rgba(7, 8, 11, 0)');
+      // 1. Blit pre-rendered offscreen ambient gradients (zero per-frame gradient creation)
+      if (ambientCanvas) {
+        ctx.drawImage(ambientCanvas, 0, 0, width, height);
       }
-      ctx.fillStyle = radGrad2;
-      ctx.fillRect(0, 0, width, height);
 
       // 2. Scalar elevation field for Marching Squares
       const cols = Math.ceil(width / STEP) + 1;
@@ -344,21 +504,21 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
         }
       }
 
-      // 3. Batch Marching Squares paths into 4 stroke weight tiers
-      const pathSummit = new Path2D();
-      const pathMajorIndex = new Path2D();
-      const pathUpperSlope = new Path2D();
-      const pathBase = new Path2D();
+      // 3. Batch Marching Squares segments into 4 reusable buffers (zero Path2D allocations)
+      cntBase = 0;
+      cntUpper = 0;
+      cntMajor = 0;
+      cntSummit = 0;
 
       for (let k = 0; k < levels.length; k++) {
         const L = levels[k];
-        let targetPath = pathBase;
+        let tier = 0;
         if (k >= 24) {
-          targetPath = pathSummit;
+          tier = 3;
         } else if (k % 4 === 0) {
-          targetPath = pathMajorIndex;
+          tier = 2;
         } else if (k >= 16) {
-          targetPath = pathUpperSlope;
+          tier = 1;
         }
 
         for (let r = 0; r < rows - 1; r++) {
@@ -394,66 +554,65 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
             switch (cellCode) {
               case 1:
               case 14:
-                targetPath.moveTo(xLeft, yLeft);
-                targetPath.lineTo(xTop, yTop);
+                pushSegment(tier, xLeft, yLeft, xTop, yTop);
                 break;
               case 2:
               case 13:
-                targetPath.moveTo(xTop, yTop);
-                targetPath.lineTo(xRight, yRight);
+                pushSegment(tier, xTop, yTop, xRight, yRight);
                 break;
               case 3:
               case 12:
-                targetPath.moveTo(xLeft, yLeft);
-                targetPath.lineTo(xRight, yRight);
+                pushSegment(tier, xLeft, yLeft, xRight, yRight);
                 break;
               case 4:
               case 11:
-                targetPath.moveTo(xRight, yRight);
-                targetPath.lineTo(xBottom, yBottom);
+                pushSegment(tier, xRight, yRight, xBottom, yBottom);
                 break;
               case 5:
-                targetPath.moveTo(xLeft, yLeft);
-                targetPath.lineTo(xTop, yTop);
-                targetPath.moveTo(xRight, yRight);
-                targetPath.lineTo(xBottom, yBottom);
+                pushSegment(tier, xLeft, yLeft, xTop, yTop);
+                pushSegment(tier, xRight, yRight, xBottom, yBottom);
                 break;
               case 6:
               case 9:
-                targetPath.moveTo(xTop, yTop);
-                targetPath.lineTo(xBottom, yBottom);
+                pushSegment(tier, xTop, yTop, xBottom, yBottom);
                 break;
               case 7:
               case 8:
-                targetPath.moveTo(xLeft, yLeft);
-                targetPath.lineTo(xBottom, yBottom);
+                pushSegment(tier, xLeft, yLeft, xBottom, yBottom);
                 break;
               case 10:
-                targetPath.moveTo(xTop, yTop);
-                targetPath.lineTo(xRight, yRight);
-                targetPath.moveTo(xLeft, yLeft);
-                targetPath.lineTo(xBottom, yBottom);
+                pushSegment(tier, xTop, yTop, xRight, yRight);
+                pushSegment(tier, xLeft, yLeft, xBottom, yBottom);
                 break;
             }
           }
         }
       }
 
-      ctx.strokeStyle = isLightTheme ? 'rgba(110, 78, 48, 0.08)' : 'rgba(255, 255, 255, 0.11)';
-      ctx.lineWidth = 0.75;
-      ctx.stroke(pathBase);
-
-      ctx.strokeStyle = isLightTheme ? 'rgba(110, 78, 48, 0.14)' : 'rgba(255, 255, 255, 0.20)';
-      ctx.lineWidth = 0.85;
-      ctx.stroke(pathUpperSlope);
-
-      ctx.strokeStyle = isLightTheme ? 'rgba(100, 68, 38, 0.22)' : 'rgba(255, 255, 255, 0.32)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke(pathMajorIndex);
-
-      ctx.strokeStyle = isLightTheme ? 'rgba(92, 58, 28, 0.32)' : 'rgba(255, 255, 255, 0.48)';
-      ctx.lineWidth = 1.35;
-      ctx.stroke(pathSummit);
+      flushSegments(
+        segBase,
+        cntBase,
+        isLightTheme ? 'rgba(110, 78, 48, 0.08)' : 'rgba(255, 255, 255, 0.11)',
+        0.75
+      );
+      flushSegments(
+        segUpper,
+        cntUpper,
+        isLightTheme ? 'rgba(110, 78, 48, 0.14)' : 'rgba(255, 255, 255, 0.20)',
+        0.85
+      );
+      flushSegments(
+        segMajor,
+        cntMajor,
+        isLightTheme ? 'rgba(100, 68, 38, 0.22)' : 'rgba(255, 255, 255, 0.32)',
+        1.1
+      );
+      flushSegments(
+        segSummit,
+        cntSummit,
+        isLightTheme ? 'rgba(92, 58, 28, 0.32)' : 'rgba(255, 255, 255, 0.48)',
+        1.35
+      );
 
       // 4. Minimalist Technical HUD Coordinate Crosshairs (hidden on narrow mobile viewports)
       if (!mobile && !prefersReducedMotion) {
@@ -489,10 +648,22 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       }
 
       if (!prefersReducedMotion) {
-        animFrameId.current = requestAnimationFrame(render);
+        const stillActive =
+          needsRender ||
+          Math.abs(mouseRef.current.targetX - mouseRef.current.x) >= 0.25 ||
+          Math.abs(mouseRef.current.targetY - mouseRef.current.y) >= 0.25 ||
+          now - lastActivityAt <= 1500;
+        if (stillActive) {
+          animFrameId.current = requestAnimationFrame(render);
+        }
       }
-    };
+    }
 
+    resize();
+    if (animFrameId.current !== null) {
+      cancelAnimationFrame(animFrameId.current);
+      animFrameId.current = null;
+    }
     render();
 
     return () => {
@@ -505,7 +676,10 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       if (lenis && typeof lenis.off === 'function') {
         lenis.off('scroll', handleLenisScroll);
       }
-      if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
+      if (animFrameId.current !== null) {
+        cancelAnimationFrame(animFrameId.current);
+        animFrameId.current = null;
+      }
     };
   }, [isFullPage]);
 
@@ -514,7 +688,12 @@ export const ContourTerrainCanvas: React.FC<ContourTerrainCanvasProps> = ({
       ref={containerRef}
       className={`${isFullPage ? 'fixed inset-0' : 'absolute inset-0'} pointer-events-none select-none overflow-hidden ${className}`}
       aria-hidden="true"
-      style={{ willChange: 'transform', transform: 'translateZ(0)' }}
+      style={{
+        contain: 'strict',
+        willChange: 'transform',
+        transform: 'translateZ(0)',
+        pointerEvents: 'none',
+      }}
     >
       <canvas ref={canvasRef} className="w-full h-full block" />
     </div>

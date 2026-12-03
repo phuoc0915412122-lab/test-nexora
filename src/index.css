@@ -627,7 +627,6 @@ html.light .pt-shutter .monogram__r {
 
 .nx-pixel-cell--accent {
   background: rgba(96, 165, 250, 0.95);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
 }
 
 html.light .nx-pixel-cell--base {
@@ -1178,4 +1177,22 @@ html.light .nx-sovereignty-label {
   background: rgba(255, 254, 251, 0.92);
   color: #1e3a5f;
   border-color: rgba(30, 58, 95, 0.35);
+}
+
+.nx-island-label {
+  background: rgba(15, 23, 42, 0.72);
+  color: #cbd5e1;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  border-radius: 9999px;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+html.light .nx-island-label {
+  background: rgba(255, 254, 251, 0.88);
+  color: #1e3a5f;
+  border-color: rgba(30, 58, 95, 0.25);
 }

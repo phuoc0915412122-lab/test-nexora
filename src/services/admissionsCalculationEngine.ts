@@ -38,6 +38,12 @@ export interface ComprehensiveCandidateInput {
     biology?: number | null;
     literature?: number | null;
     english?: number | null;
+    russian?: number | null;
+    french?: number | null;
+    chinese?: number | null;
+    german?: number | null;
+    japanese?: number | null;
+    korean?: number | null;
     history?: number | null;
     geography?: number | null;
     civics?: number | null;
@@ -53,6 +59,12 @@ export interface ComprehensiveCandidateInput {
     biology?: number | null;
     literature?: number | null;
     english?: number | null;
+    russian?: number | null;
+    french?: number | null;
+    chinese?: number | null;
+    german?: number | null;
+    japanese?: number | null;
+    korean?: number | null;
     history?: number | null;
     geography?: number | null;
     civics?: number | null;
@@ -71,6 +83,12 @@ export interface ComprehensiveCandidateInput {
     biology?: number | null;
     literature?: number | null;
     english?: number | null;
+    russian?: number | null;
+    french?: number | null;
+    chinese?: number | null;
+    german?: number | null;
+    japanese?: number | null;
+    korean?: number | null;
     history?: number | null;
     geography?: number | null;
     civics?: number | null;
@@ -534,6 +552,16 @@ export interface CombinationSubjectDetail {
   entered?: boolean;
 }
 
+const FOREIGN_LANG_FIELDS = new Set([
+  'english',
+  'russian',
+  'french',
+  'chinese',
+  'german',
+  'japanese',
+  'korean',
+]);
+
 export function resolveCombinationSubjects(
   comboCode: string,
   input: ComprehensiveCandidateInput
@@ -596,6 +624,12 @@ export function resolveCombinationSubjects(
   const bioN = numOrNull(thpt.biology);
   const litN = numOrNull(thpt.literature);
   const engN = numOrNull(thpt.english);
+  const rusN = numOrNull(thpt.russian);
+  const freN = numOrNull(thpt.french);
+  const chiN = numOrNull(thpt.chinese);
+  const gerN = numOrNull(thpt.german);
+  const jpnN = numOrNull(thpt.japanese);
+  const korN = numOrNull(thpt.korean);
   const histN = numOrNull(thpt.history);
   const geogN = numOrNull(thpt.geography);
   const civicsN = numOrNull(thpt.civics) ?? numOrNull(thpt.economicLegal);
@@ -642,6 +676,12 @@ export function resolveCombinationSubjects(
     if (l.includes('sinh')) return makeSub(subName, bioN, 'biology');
     if (l.includes('toán')) return makeSub(subName, mathN, 'math');
     if (!l.includes('văn hóa') && !l.includes('vấn đề') && (l.includes('ngữ văn') || l === 'văn')) return makeSub(subName, litN, 'literature');
+    if (l.includes('tiếng nga')) return makeSub(subName, rusN, 'russian');
+    if (l.includes('tiếng pháp')) return makeSub(subName, freN, 'french');
+    if (l.includes('tiếng trung')) return makeSub(subName, chiN, 'chinese');
+    if (l.includes('tiếng đức')) return makeSub(subName, gerN, 'german');
+    if (l.includes('tiếng nhật')) return makeSub(subName, jpnN, 'japanese');
+    if (l.includes('tiếng hàn')) return makeSub(subName, korN, 'korean');
     if (l.includes('tiếng anh') || l.includes('ngoại ngữ') || l.includes('tiếng')) return makeSub(subName, engN, 'english');
     if (l.includes('lịch sử') || l === 'sử') return makeSub(subName, histN, 'history');
     if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân') || l.includes('kinh tế') || l.includes('pháp luật')) return makeSub(subName, civicsN, 'civics');
@@ -829,9 +869,17 @@ export function executeAdmissionsCalculation(
   const bioN = numOrNull(input.thptScores?.biology);
   const litN = numOrNull(input.thptScores?.literature);
   const engN = numOrNull(input.thptScores?.english);
+  const rusN = numOrNull(input.thptScores?.russian);
+  const freN = numOrNull(input.thptScores?.french);
+  const chiN = numOrNull(input.thptScores?.chinese);
+  const gerN = numOrNull(input.thptScores?.german);
+  const jpnN = numOrNull(input.thptScores?.japanese);
+  const korN = numOrNull(input.thptScores?.korean);
   const histN = numOrNull(input.thptScores?.history);
   const geogN = numOrNull(input.thptScores?.geography);
+  const civicsN = numOrNull(input.thptScores?.civics) ?? numOrNull(input.thptScores?.economicLegal);
   const infoN = numOrNull(input.thptScores?.informatics);
+  const techN = numOrNull(input.thptScores?.technology);
 
   const math = mathN ?? 0;
   const phys = physN ?? 0;
@@ -1004,6 +1052,25 @@ export function executeAdmissionsCalculation(
     fid = 'F01_THPT_111_30';
   }
 
+  const inferredLangCombo =
+    engN !== null
+      ? 'D01'
+      : rusN !== null
+        ? 'D02'
+        : freN !== null
+          ? 'D03'
+          : chiN !== null
+            ? 'D04'
+            : gerN !== null
+              ? 'D05'
+              : jpnN !== null
+                ? 'D06'
+                : korN !== null
+                  ? 'DD2'
+                  : 'D01';
+  const hasAnyForeignLang =
+    engN !== null || rusN !== null || freN !== null || chiN !== null || gerN !== null || jpnN !== null || korN !== null;
+
   // Phân giải 3 môn của tổ hợp được chọn (tự chọn combo phù hợp nếu caller không truyền)
   const effectiveComboCode =
     combinationCode ||
@@ -1013,14 +1080,15 @@ export function executeAdmissionsCalculation(
         ? 'N00'
         : fid === 'F36_YDS_CCNN_30'
           ? 'B00'
-          : fid === 'F05_THPT_W2_40' && engN !== null && litN !== null && mathN !== null && physN === null
-            ? 'D01'
+          : fid === 'F05_THPT_W2_40' && hasAnyForeignLang && litN !== null && mathN !== null && physN === null
+            ? inferredLangCombo
             : 'A00');
   const resolvedCombo = resolveCombinationSubjects(effectiveComboCode, input);
   const m1 = resolvedCombo.sub1.score;
   const m2 = resolvedCombo.sub2.score;
   const m3 = resolvedCombo.sub3.score;
   const comb3Sum = m1 + m2 + m3;
+  const activeForeignLangSub = resolvedCombo.allSubjects.find((s) => FOREIGN_LANG_FIELDS.has(s.field));
 
   // Tra cứu quy đổi IELTS theo trường
   const ieltsVal = numOrNull(input.ieltsScore);
@@ -1034,7 +1102,25 @@ export function executeAdmissionsCalculation(
     if (!ignoreComboCode && resolvedCombo.hasAllSubjects) {
       return { sum: comb3Sum, allEntered: true };
     }
-    const vals = [mathN, physN, chemN, litN, engN, bioN, histN, geogN, infoN].filter((v): v is number => v !== null);
+    const vals = [
+      mathN,
+      physN,
+      chemN,
+      litN,
+      engN,
+      bioN,
+      histN,
+      geogN,
+      civicsN,
+      infoN,
+      techN,
+      rusN,
+      freN,
+      chiN,
+      gerN,
+      jpnN,
+      korN,
+    ].filter((v): v is number => v !== null);
     if (vals.length >= 3) {
       return { sum: vals[0] + vals[1] + vals[2], allEntered: true };
     }
@@ -1070,12 +1156,12 @@ export function executeAdmissionsCalculation(
       if (!resolvedCombo.hasAllSubjects) markMissing('Điểm 3 môn THPT của tổ hợp');
       const isLangTarget =
         ['QHF', 'NHF', 'HAN', 'NTH', 'NTS'].includes(institutionCode.toUpperCase()) ||
-        /ngôn ngữ|ngoại ngữ|tiếng anh|tiếng trung|tiếng nhật|tiếng hàn|tiếng pháp|tiếng đức/i.test(input.majorNameHint || '');
-      const engSub = resolvedCombo.allSubjects.find((s) => s.field === 'english');
-      if (isLangTarget && engSub) {
-        const others = resolvedCombo.allSubjects.filter((s) => s !== engSub);
-        rawScore = (engSub.score * 2 + others.reduce((a, s) => a + s.score, 0)) * 0.75;
-        notes.push(`Môn chính ${engSub.name} nhân đôi, tổng 4 phần nhân 3/4 quy về thang 30.`);
+        /ngôn ngữ|ngoại ngữ|tiếng anh|tiếng nga|tiếng trung|tiếng nhật|tiếng hàn|tiếng pháp|tiếng đức/i.test(input.majorNameHint || '');
+      const langSub = activeForeignLangSub;
+      if (isLangTarget && langSub) {
+        const others = resolvedCombo.allSubjects.filter((s) => s !== langSub);
+        rawScore = (langSub.score * 2 + others.reduce((a, s) => a + s.score, 0)) * 0.75;
+        notes.push(`Môn chính ${langSub.name} nhân đôi, tổng 4 phần nhân 3/4 quy về thang 30.`);
       } else {
         rawScore = (m1 * 2 + m2 + m3) * 0.75;
         notes.push(`Môn chính ${resolvedCombo.sub1.name} nhân đôi, tổng 4 phần nhân 3/4 quy về thang 30.`);
@@ -1150,11 +1236,12 @@ export function executeAdmissionsCalculation(
       nativeScale = 'THANG_30';
       scaleMax = 30;
       usedThptComboCheck = true;
-      if (mathN === null || litN === null || engN === null) {
-        markMissing('Điểm Toán, Ngữ văn, Tiếng Anh');
+      const nnSub30 = activeForeignLangSub ?? (engN !== null ? { name: 'Tiếng Anh', score: engN, entered: true } : null);
+      if (mathN === null || litN === null || !nnSub30?.entered) {
+        markMissing(`Điểm Toán, Ngữ văn, ${nnSub30?.name || 'Ngoại ngữ'}`);
       }
-      rawScore = (math * 1 + lit * 1.5 + eng * 1.5) * 0.75;
-      notes.push('FTU Ngôn ngữ thương mại: [(Toán x 1 + Văn x 1.5 + Ngoại ngữ x 1.5) * 3/4], quy về Thang 30.');
+      rawScore = (math * 1 + lit * 1.5 + (nnSub30?.score ?? 0) * 1.5) * 0.75;
+      notes.push(`FTU Ngôn ngữ thương mại: [(Toán x 1 + Văn x 1.5 + ${nnSub30?.name || 'Ngoại ngữ'} x 1.5) * 3/4], quy về Thang 30.`);
       break;
     }
 
@@ -1168,14 +1255,14 @@ export function executeAdmissionsCalculation(
       usedThptComboCheck = true;
       if (!resolvedCombo.hasAllSubjects) markMissing('Điểm 3 môn tổ hợp');
       const isLangMajorOrCombo =
-        /^D\d{2}$/i.test(effectiveComboCode) ||
+        /^(D\d{2}|DD\d|DH\d)$/i.test(effectiveComboCode) ||
         ['QHF', 'NHF', 'HAN', 'NTH', 'NTS'].includes(institutionCode.toUpperCase()) ||
-        /ngôn ngữ|ngoại ngữ|tiếng anh|tiếng trung|tiếng nhật|tiếng hàn|tiếng pháp|tiếng đức/i.test(input.majorNameHint || '');
-      const engSub = resolvedCombo.allSubjects.find((s) => s.field === 'english');
-      if (isLangMajorOrCombo && engSub) {
-        const others = resolvedCombo.allSubjects.filter((s) => s !== engSub);
-        rawScore = engSub.score * 2 + others.reduce((a, s) => a + s.score, 0);
-        notes.push(`Thang 40: ${engSub.name} × 2 + ${others.map((s) => s.name).join(' + ')}. Ngưỡng giảm ưu tiên là 30.0/40.`);
+        /ngôn ngữ|ngoại ngữ|tiếng anh|tiếng nga|tiếng trung|tiếng nhật|tiếng hàn|tiếng pháp|tiếng đức/i.test(input.majorNameHint || '');
+      const langSub40 = activeForeignLangSub;
+      if (isLangMajorOrCombo && langSub40) {
+        const others = resolvedCombo.allSubjects.filter((s) => s !== langSub40);
+        rawScore = langSub40.score * 2 + others.reduce((a, s) => a + s.score, 0);
+        notes.push(`Thang 40: ${langSub40.name} × 2 + ${others.map((s) => s.name).join(' + ')}. Ngưỡng giảm ưu tiên là 30.0/40.`);
       } else {
         rawScore = m1 * 2 + m2 + m3;
         notes.push(`Thang 40: ${resolvedCombo.sub1.name} × 2 + ${resolvedCombo.sub2.name} + ${resolvedCombo.sub3.name}. Ngưỡng giảm ưu tiên là 30.0/40.`);
@@ -1190,11 +1277,12 @@ export function executeAdmissionsCalculation(
       nativeScale = 'THANG_40';
       scaleMax = 40;
       usedThptComboCheck = true;
-      if (mathN === null || litN === null || engN === null) {
-        markMissing('Điểm Toán, Ngữ văn, Tiếng Anh');
+      const nnSub40 = activeForeignLangSub ?? (engN !== null ? { name: 'Tiếng Anh', score: engN, entered: true } : null);
+      if (mathN === null || litN === null || !nnSub40?.entered) {
+        markMissing(`Điểm Toán, Ngữ văn, ${nnSub40?.name || 'Ngoại ngữ'}`);
       }
-      rawScore = Math.round((math * 1 + lit * 1.5 + eng * 1.5) * 100) / 100;
-      notes.push('FTU Ngôn ngữ thương mại Thang 40: Toán x 1 + Văn x 1.5 + Ngoại ngữ x 1.5.');
+      rawScore = Math.round((math * 1 + lit * 1.5 + (nnSub40?.score ?? 0) * 1.5) * 100) / 100;
+      notes.push(`FTU Ngôn ngữ thương mại Thang 40: Toán x 1 + Văn x 1.5 + ${nnSub40?.name || 'Ngoại ngữ'} x 1.5.`);
       break;
     }
     case 'F06_HANU_NN_40': {
@@ -1204,11 +1292,11 @@ export function executeAdmissionsCalculation(
       if (!resolvedCombo.hasAllSubjects) {
         markMissing('Điểm 3 môn tổ hợp Ngoại ngữ (HANU)');
       }
-      const engSubHanu = resolvedCombo.allSubjects.find((s) => s.field === 'english');
-      if (engSubHanu) {
-        const othersHanu = resolvedCombo.allSubjects.filter((s) => s !== engSubHanu);
-        rawScore = Math.round((engSubHanu.score * 2 + othersHanu.reduce((a, s) => a + s.score, 0)) * 100) / 100;
-        notes.push(`HANU 2026 (Thang 40): ${engSubHanu.name} × 2 + ${othersHanu.map((s) => s.name).join(' + ')}.`);
+      const langSubHanu = activeForeignLangSub;
+      if (langSubHanu) {
+        const othersHanu = resolvedCombo.allSubjects.filter((s) => s !== langSubHanu);
+        rawScore = Math.round((langSubHanu.score * 2 + othersHanu.reduce((a, s) => a + s.score, 0)) * 100) / 100;
+        notes.push(`HANU 2026 (Thang 40): ${langSubHanu.name} × 2 + ${othersHanu.map((s) => s.name).join(' + ')}.`);
       } else {
         rawScore = Math.round((math + lit + eng * 2) * 100) / 100;
         notes.push('HANU 2026 (Thang 40): Toán + Ngữ văn + Ngoại ngữ × 2.');
@@ -1406,9 +1494,12 @@ export function executeAdmissionsCalculation(
       nativeScale = 'THANG_30';
       scaleMax = 30;
       usedThptComboCheck = true;
-      if (mathN === null || litN === null || engN === null) markMissing('Điểm Toán, Ngữ văn, Tiếng Anh');
-      rawScore = (math + lit + eng * 2) * 0.75;
-      notes.push('Khối Quân đội (Ngoại ngữ × 2): (Toán + Văn + Anh × 2) × 3/4.');
+      const milLangSub = activeForeignLangSub ?? (engN !== null ? { name: 'Tiếng Anh', score: engN, entered: true } : null);
+      if (mathN === null || litN === null || !milLangSub?.entered) {
+        markMissing(`Điểm Toán, Ngữ văn, ${milLangSub?.name || 'Ngoại ngữ'}`);
+      }
+      rawScore = (math + lit + (milLangSub?.score ?? 0) * 2) * 0.75;
+      notes.push(`Khối Quân đội (Ngoại ngữ × 2): (Toán + Văn + ${milLangSub?.name || 'Ngoại ngữ'} × 2) × 3/4.`);
       break;
     }
 

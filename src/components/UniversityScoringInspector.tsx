@@ -53,6 +53,12 @@ const ALL_THPT_SUBJECTS: { key: string; name: string; short: string; defaultValu
   { key: 'biology', name: 'Sinh học', short: 'Sinh', defaultValue: 8.0 },
   { key: 'literature', name: 'Ngữ văn', short: 'Văn', defaultValue: 7.75 },
   { key: 'english', name: 'Tiếng Anh', short: 'Tiếng Anh', defaultValue: 8.5 },
+  { key: 'russian', name: 'Tiếng Nga (N2)', short: 'Nga', defaultValue: 8.0 },
+  { key: 'french', name: 'Tiếng Pháp (N3)', short: 'Pháp', defaultValue: 8.0 },
+  { key: 'chinese', name: 'Tiếng Trung (N4)', short: 'Trung', defaultValue: 8.0 },
+  { key: 'german', name: 'Tiếng Đức (N5)', short: 'Đức', defaultValue: 8.0 },
+  { key: 'japanese', name: 'Tiếng Nhật (N6)', short: 'Nhật', defaultValue: 8.0 },
+  { key: 'korean', name: 'Tiếng Hàn (N7)', short: 'Hàn', defaultValue: 8.0 },
   { key: 'history', name: 'Lịch sử', short: 'Sử', defaultValue: 7.5 },
   { key: 'geography', name: 'Địa lý', short: 'Địa', defaultValue: 7.5 },
   { key: 'civics', name: 'GDCD / GDKT&PL', short: 'GDCD', defaultValue: 8.0 },
@@ -83,6 +89,12 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
     biology: 8.0,
     literature: 7.75,
     english: 8.5,
+    russian: 8.0,
+    french: 8.0,
+    chinese: 8.0,
+    german: 8.0,
+    japanese: 8.0,
+    korean: 8.0,
     history: 7.5,
     geography: 7.5,
     civics: 8.0,
@@ -200,6 +212,12 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
       else if (lower.includes('hóa')) key = 'chemistry';
       else if (lower.includes('sinh')) key = 'biology';
       else if (!lower.includes('văn hóa') && !lower.includes('vấn đề') && (lower.includes('ngữ văn') || lower === 'văn' || lower.includes('văn'))) key = 'literature';
+      else if (lower.includes('tiếng nga')) key = 'russian';
+      else if (lower.includes('tiếng pháp')) key = 'french';
+      else if (lower.includes('tiếng trung')) key = 'chinese';
+      else if (lower.includes('tiếng đức')) key = 'german';
+      else if (lower.includes('tiếng nhật')) key = 'japanese';
+      else if (lower.includes('tiếng hàn')) key = 'korean';
       else if (lower.includes('tiếng') || lower.includes('ngoại ngữ') || lower.includes('anh')) key = 'english';
       else if (lower.includes('lịch sử') || lower.includes('sử')) key = 'history';
       else if (lower.includes('tin học') || lower.includes('tin')) key = 'informatics';
@@ -233,7 +251,17 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
       biology: subjectScores.biology,
       literature: subjectScores.literature,
       english: subjectScores.english,
-      informatics: subjectScores.informatics
+      russian: subjectScores.russian,
+      french: subjectScores.french,
+      chinese: subjectScores.chinese,
+      german: subjectScores.german,
+      japanese: subjectScores.japanese,
+      korean: subjectScores.korean,
+      history: subjectScores.history,
+      geography: subjectScores.geography,
+      civics: subjectScores.civics,
+      informatics: subjectScores.informatics,
+      technology: subjectScores.technology
     },
     hsTranscriptScores: {
       math: transcriptAvg / 3,

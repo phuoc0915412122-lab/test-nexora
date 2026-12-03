@@ -1624,6 +1624,12 @@ export async function requestGeminiDossierDiagnosis(params: {
     math: 'Toán học',
     literature: 'Ngữ văn',
     english: 'Tiếng Anh',
+    russian: 'Tiếng Nga (N2)',
+    french: 'Tiếng Pháp (N3)',
+    chinese: 'Tiếng Trung (N4)',
+    german: 'Tiếng Đức (N5)',
+    japanese: 'Tiếng Nhật (N6)',
+    korean: 'Tiếng Hàn (N7)',
     physics: 'Vật lý',
     chemistry: 'Hóa học',
     biology: 'Sinh học',
@@ -1631,6 +1637,7 @@ export async function requestGeminiDossierDiagnosis(params: {
     geography: 'Địa lý',
     informatics: 'Tin học',
     economicLegal: 'GDKT&PL',
+    technology: 'Công nghệ',
     apt_veMyThuat: 'Vẽ mỹ thuật (Kiến trúc)',
     apt_hinhHoa: 'Hình họa (Mỹ thuật/Thời trang)',
     apt_trangTri: 'Trang trí/Bố cục màu',
@@ -1646,6 +1653,7 @@ export async function requestGeminiDossierDiagnosis(params: {
     apt_nangKhieuDienXuat: 'Năng khiếu Diễn xuất'
   };
 
+  const optionalForeignLangKeys = new Set(['russian', 'french', 'chinese', 'german', 'japanese', 'korean']);
   const enteredList: string[] = [];
   const missingList: string[] = [];
   const seenLabels = new Set<string>();
@@ -1656,7 +1664,7 @@ export async function requestGeminiDossierDiagnosis(params: {
         enteredList.push(`${label}: ${val.toFixed(1)}đ`);
         seenLabels.add(label);
       }
-    } else if (!key.startsWith('apt_') && !seenLabels.has(label)) {
+    } else if (!key.startsWith('apt_') && !optionalForeignLangKeys.has(key) && !seenLabels.has(label)) {
       missingList.push(label);
     }
   }

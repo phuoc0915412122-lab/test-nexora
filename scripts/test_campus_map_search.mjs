@@ -43,6 +43,7 @@ async function loadTsModule(relPath) {
 }
 
 const coordsMod = await loadTsModule('src/data/institutionCoordinates.ts');
+const boundaryMod = await loadTsModule('src/data/vietnamBoundaryGeoJson.ts');
 const searchMod = await loadTsModule('src/services/campusMapSearchService.ts');
 const auditedMod = await loadTsModule('src/data/auditedInstitutionsData.ts');
 
@@ -185,4 +186,31 @@ const auditedMod = await loadTsModule('src/data/auditedInstitutionsData.ts');
   assert.ok(!(ids.has('YHB_THANH_HOA') && codes.includes('YHT')), 'Must not have both YHB_THANH_HOA and YHT duplicate pins');
   assert.ok(ids.has('FPT_HA_NOI') && ids.has('FPT_CAN_THO') && ids.has('FPT_HCM'), 'FPT multi-campus pins must remain distinct');
   console.log(`PASS 9: Zero duplicate NTS/NTH_HCM or YHT/YHB_THANH_HOA pins across ${allPins.length} map pins`);
+}
+
+// 10. #85 Vietnam-only boundary mask check (314 campuses inside, foreign capitals masked, Hoàng Sa & Trường Sa present)
+{
+  const allPins = coordsMod.getActiveMapCampuses();
+  const outsideCampuses = allPins.filter((c) => !boundaryMod.isPointInsideVietnamBoundary(c.lat, c.lng));
+  assert.equal(outsideCampuses.length, 0, `Expected all campuses inside Vietnam mask holes, outside: ${outsideCampuses.map((c) => c.campusId).join(',')}`);
+
+  const foreignCities = [
+    ['Vientiane', 17.9757, 102.6331],
+    ['Phnom Penh', 11.5564, 104.9282],
+    ['Bangkok', 13.7563, 100.5018],
+    ['Nanning', 22.817, 108.3665],
+  ];
+  for (const [name, lat, lng] of foreignCities) {
+    assert.equal(boundaryMod.isPointInsideVietnamBoundary(lat, lng), false, `${name} must be masked outside Vietnam`);
+  }
+
+  const islandNames = boundaryMod.VIETNAM_MAJOR_ISLANDS.map((i) => i.name);
+  assert.ok(islandNames.some((n) => n.includes('Hoàng Sa')), 'Must include Quần đảo Hoàng Sa label');
+  assert.ok(islandNames.some((n) => n.includes('Trường Sa')), 'Must include Quần đảo Trường Sa label');
+  assert.ok(boundaryMod.isPointInsideVietnamBoundary(16.535, 111.61), 'Hoàng Sa hole must remain visible');
+  assert.ok(boundaryMod.isPointInsideVietnamBoundary(8.645, 111.919), 'Trường Sa hole must remain visible');
+
+  const mapSrc = fs.readFileSync(path.join(nxRoot, 'src/components/CampusMapWorkspace.tsx'), 'utf8');
+  assert.ok(mapSrc.includes('vietnamMaskPane') && mapSrc.includes('maxBounds'), 'CampusMapWorkspace must mount vietnamMaskPane and maxBounds');
+  console.log(`PASS 10: Vietnam-only boundary mask verified (${allPins.length}/${allPins.length} campuses inside, 4 foreign cities masked, Hoàng Sa & Trường Sa visible)`);
 }

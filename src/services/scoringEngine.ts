@@ -30,10 +30,18 @@ export interface CandidateAdmissionProfile {
     biology?: number;
     literature?: number;
     english?: number;
+    russian?: number;
+    french?: number;
+    chinese?: number;
+    german?: number;
+    japanese?: number;
+    korean?: number;
     history?: number;
     geography?: number;
     civics?: number;
+    economicLegal?: number;
     informatics?: number;
+    technology?: number;
   };
   hsTranscriptScores?: {
     math?: number;
@@ -42,6 +50,18 @@ export interface CandidateAdmissionProfile {
     biology?: number;
     literature?: number;
     english?: number;
+    russian?: number;
+    french?: number;
+    chinese?: number;
+    german?: number;
+    japanese?: number;
+    korean?: number;
+    history?: number;
+    geography?: number;
+    civics?: number;
+    economicLegal?: number;
+    informatics?: number;
+    technology?: number;
   };
   vsatScores?: {
     math?: number;
