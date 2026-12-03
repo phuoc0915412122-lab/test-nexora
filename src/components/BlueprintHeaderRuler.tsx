@@ -140,7 +140,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
               aria-label={isSidebarOpen ? 'Thu gọn thanh điều hướng' : 'Mở thanh điều hướng'}
               aria-expanded={isSidebarOpen}
               title={isSidebarOpen ? 'Thu gọn danh mục' : 'Mở rộng danh mục'}
-              className="w-9 h-9 rounded-full hover:bg-[#1A1E2B] text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full hover:bg-[#1A1E2B] text-slate-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -191,7 +191,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
               onClick={() => onNavigate?.('so-sanh')}
               className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[#EAEAE3] hover:text-[#60A5FA] transition-colors cursor-pointer mr-1 tabular-nums"
             >
-              <Bookmark className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <Bookmark className="w-3.5 h-3.5 text-[#3B82F6] transition-transform duration-200 hover:scale-110" />
               <span>Đã lưu ({savedCount})</span>
             </button>
           )}
@@ -248,7 +248,7 @@ export const BlueprintHeaderRuler: React.FC<BlueprintHeaderRulerProps> = ({
             }}
             aria-label={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
             title={isDarkMode ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
-            className="w-7 h-7 rounded-full border border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-[#D1D5DB] hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] sm:min-w-8 sm:min-h-8 sm:w-8 sm:h-8 rounded-full border border-[#262630] hover:border-[#60A5FA] bg-[#121316] text-[#D1D5DB] hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer shrink-0"
           >
             {isDarkMode ? '◑' : '◐'}
           </button>

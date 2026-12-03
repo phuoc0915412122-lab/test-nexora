@@ -631,7 +631,8 @@ function matchInstitutionsBySchoolQueries(schoolQueries: string[]): Set<string> 
     const qTrim = String(rawQ || '').trim();
     if (!qTrim) continue;
     const upper = qTrim.toUpperCase();
-    const resolvedAlias = INSTITUTION_CODE_ALIASES[upper] || upper;
+    const BRANCH_PARENT_MAP: Record<string, string> = { NTS: 'NTH', YHT: 'YHB' };
+    const resolvedAlias = BRANCH_PARENT_MAP[upper] || INSTITUTION_CODE_ALIASES[upper] || upper;
     if (INSTITUTION_BY_CODE.has(resolvedAlias)) {
       matchedCodes.add(resolvedAlias);
       continue;

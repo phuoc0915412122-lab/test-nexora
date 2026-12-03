@@ -31,7 +31,7 @@ import {
 import { sfx } from '../services/soundEffects';
 
 interface CampusMapWorkspaceProps {
-  onSelectSchool: (code: string) => void;
+  onSelectSchool: (code: string, campusId?: string) => void;
 }
 
 type CampusMapViewState =
@@ -122,7 +122,7 @@ function buildInitialGreeting(): MapChatMessage {
 function buildPopupElement(
   item: CampusMapResultItem,
   isLight: boolean,
-  onSelectSchool: (code: string) => void
+  onSelectSchool: (code: string, campusId?: string) => void
 ): HTMLElement {
   const catMeta = CATEGORY_META[item.category];
   const root = document.createElement('div');
@@ -225,7 +225,7 @@ function buildPopupElement(
   profileBtn.style.cursor = 'pointer';
   profileBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    onSelectSchool(item.institutionCode);
+    onSelectSchool(item.institutionCode, item.campusId);
   });
   actionsRow.appendChild(profileBtn);
 
@@ -315,19 +315,21 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
     const markerLayer = L.layerGroup().addTo(map);
     const sovLayer = L.layerGroup().addTo(map);
 
-    // Gắn nhãn chủ quyền Hoàng Sa & Trường Sa
+    // Gắn nhãn chủ quyền Hoàng Sa & Trường Sa (căn giữa trong khung nhìn Việt Nam để không cắt mép phải)
     const addArchipelagoLabel = (coords: [number, number], label: string) => {
       L.marker(coords, {
         interactive: false,
         keyboard: false,
         icon: L.divIcon({
           className: 'nx-sovereignty-wrapper',
+          iconSize: [190, 22],
+          iconAnchor: [95, 11],
           html: `<span class="nx-sovereignty-label">${label}</span>`
         })
       }).addTo(sovLayer);
     };
-    addArchipelagoLabel([16.5, 112.0], 'Quần đảo Hoàng Sa (Việt Nam)');
-    addArchipelagoLabel([10.7, 114.5], 'Quần đảo Trường Sa (Việt Nam)');
+    addArchipelagoLabel([16.4, 111.1], 'Quần đảo Hoàng Sa (Việt Nam)');
+    addArchipelagoLabel([10.4, 111.8], 'Quần đảo Trường Sa (Việt Nam)');
 
     mapInstanceRef.current = map;
     markerLayerRef.current = markerLayer;
@@ -351,27 +353,30 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
     };
   }, []);
 
-  // 2. Tự động đồng bộ lớp bản đồ nền CartoDB theo Light / Dark Mode (fallback sang OSM khi lỗi tile)
+  // 2. Lớp bản đồ nền OpenStreetMap chính thức (miễn phí, không watermark API key) đồng bộ Light / Dark Mode
   useEffect(() => {
     const map = mapInstanceRef.current;
     if (!map) return;
+
+    const containerEl = map.getContainer();
+    if (isLight) {
+      containerEl.classList.remove('nx-leaflet-dark-tiles');
+    } else {
+      containerEl.classList.add('nx-leaflet-dark-tiles');
+    }
 
     if (tileLayerRef.current) {
       map.removeLayer(tileLayerRef.current);
       tileLayerRef.current = null;
     }
 
-    const cartoUrl = isLight
-      ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-    const osmUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const osmStandard = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    const osmHot = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
 
-    const layer = L.tileLayer(tileFallbackActive ? osmUrl : cartoUrl, {
-      subdomains: tileFallbackActive ? 'abc' : 'abcd',
+    const layer = L.tileLayer(tileFallbackActive ? osmHot : osmStandard, {
+      subdomains: 'abc',
       maxZoom: 19,
-      attribution: tileFallbackActive
-        ? '&copy; OpenStreetMap contributors'
-        : '&copy; OpenStreetMap &copy; CARTO'
+      attribution: '&copy; OpenStreetMap contributors'
     });
 
     let errCount = 0;
@@ -385,6 +390,35 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
     layer.addTo(map);
     tileLayerRef.current = layer;
   }, [isLight, tileFallbackActive]);
+
+  const triggerArrivalRing = (lat: number, lng: number) => {
+    const map = mapInstanceRef.current;
+    const layer = sovereigntyLayerRef.current;
+    if (!map || !layer) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    const ringMarker = L.marker([lat, lng], {
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 850,
+      icon: L.divIcon({
+        className: 'nx-arrival-wrapper',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18],
+        html: '<div class="nx-map-arrival-ring"></div>'
+      })
+    }).addTo(layer);
+
+    window.setTimeout(() => {
+      if (layer.hasLayer(ringMarker)) {
+        layer.removeLayer(ringMarker);
+      }
+    }, 820);
+  };
 
   // 3. Render markers + thuật toán gom cụm screen-space pixel grid theo mức zoom
   useEffect(() => {
@@ -415,6 +449,10 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
           });
           marker.on('click', () => {
             setSelectedCampusId(item.campusId);
+            requestAnimationFrame(() => {
+              const target = markerByCampusIdRef.current.get(item.campusId);
+              target?.openPopup();
+            });
             const cardEl = cardRefs.current.get(item.campusId);
             if (cardEl) {
               cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -464,6 +502,10 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
           });
           marker.on('click', () => {
             setSelectedCampusId(item.campusId);
+            requestAnimationFrame(() => {
+              const target = markerByCampusIdRef.current.get(item.campusId);
+              target?.openPopup();
+            });
             const cardEl = cardRefs.current.get(item.campusId);
             if (cardEl) {
               cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -513,6 +555,7 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
       map.flyTo(camera.center, camera.zoom, { duration: 0.8 });
       const targetItem = items.find((i) => i.campusId === camera.targetCampusId) || items[0];
       if (targetItem) {
+        triggerArrivalRing(targetItem.lat, targetItem.lng);
         setTimeout(() => {
           const m = markerByCampusIdRef.current.get(targetItem.campusId);
           if (m) m.openPopup();
@@ -534,12 +577,12 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
     if (!map) return;
 
     map.flyTo([item.lat, item.lng], 15, { duration: 0.75 });
+    triggerArrivalRing(item.lat, item.lng);
     setTimeout(() => {
       const m = markerByCampusIdRef.current.get(item.campusId);
       if (m) {
         m.openPopup();
       } else {
-        // Trường hợp marker trước đó vừa tách khỏi cụm sau khi flyTo
         const retryMarker = markerByCampusIdRef.current.get(item.campusId);
         if (retryMarker) retryMarker.openPopup();
       }
@@ -667,13 +710,13 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
       <div className="flex flex-col lg:flex-row gap-4 items-stretch">
         {/* KHUNG 1: BẢN ĐỒ TƯƠNG TÁC */}
         <div className="w-full lg:w-[62%] rounded-2xl border border-slate-800 bg-[#0D1119] overflow-hidden flex flex-col shadow-xl">
-          <div className="relative h-[420px] sm:h-[520px] lg:h-[calc(100vh-225px)] min-h-[420px]">
+          <div className="relative h-[420px] sm:h-[520px] lg:h-[calc(100dvh-225px)] min-h-[420px]">
             <div ref={mapContainerRef} className="nx-leaflet-container w-full h-full z-10" />
 
             {/* Floating top-right action button */}
             <div className="absolute top-3 right-3 z-[450] flex items-center gap-2">
               {mapState.status === 'loading' && (
-                <div className="px-3 py-1.5 rounded-xl bg-[#0F141F]/90 border border-blue-500/40 text-xs font-medium text-blue-200 flex items-center gap-1.5 shadow-lg backdrop-blur-sm">
+                <div className="px-3 py-1.5 rounded-xl bg-[#0F141F]/95 border border-blue-500/40 text-xs font-medium text-blue-200 flex items-center gap-1.5 shadow-lg">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400" />
                   <span>Đang phân tích vị trí...</span>
                 </div>
@@ -681,7 +724,7 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
               <button
                 type="button"
                 onClick={handleResetToVietnam}
-                className="px-3 py-1.5 rounded-xl bg-[#0F141F]/90 hover:bg-[#1E293B] border border-slate-700 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg backdrop-blur-sm cursor-pointer transition-colors"
+                className="px-3 py-1.5 rounded-xl bg-[#0F141F]/95 hover:bg-[#1E293B] border border-slate-700 text-xs font-bold text-white flex items-center gap-1.5 shadow-lg cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
                 <span>Về toàn cảnh Việt Nam</span>
@@ -690,7 +733,7 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
 
             {/* Empty Overlay Card inside Map when 0 results */}
             {mapState.status === 'empty' && (
-              <div className="absolute inset-x-4 bottom-4 z-[450] rounded-xl border border-amber-500/40 bg-[#121622]/95 p-3.5 backdrop-blur-md shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="absolute inset-x-4 bottom-4 z-[450] rounded-xl border border-amber-500/40 bg-[#121622]/98 p-3.5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="space-y-0.5 text-xs">
                   <div className="font-bold text-amber-300">Không có cơ sở khớp điều kiện tại khu vực đang lọc</div>
                   <p className="text-slate-300 leading-relaxed">{mapState.reason}</p>
@@ -726,7 +769,7 @@ export const CampusMapWorkspace: React.FC<CampusMapWorkspaceProps> = ({ onSelect
         </div>
 
         {/* KHUNG 2: KHUNG CHAT TÌM KIẾM VỊ TRÍ AI */}
-        <div className="w-full lg:w-[38%] rounded-2xl border border-slate-800 bg-[#0F131D] flex flex-col h-[500px] lg:h-[calc(100vh-181px)] min-h-[460px] shadow-xl overflow-hidden">
+        <div className="w-full lg:w-[38%] rounded-2xl border border-slate-800 bg-[#0F131D] flex flex-col h-[500px] lg:h-[calc(100dvh-181px)] min-h-[460px] shadow-xl overflow-hidden">
           {/* Chat Header */}
           <div className="px-4 py-3 border-b border-slate-800 bg-[#141926] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">

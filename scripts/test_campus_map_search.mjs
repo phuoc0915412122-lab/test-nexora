@@ -174,3 +174,15 @@ const auditedMod = await loadTsModule('src/data/auditedInstitutionsData.ts');
   assert.ok(res.emptyReason && res.emptyReason.length > 10, 'Expected descriptive emptyReason');
   console.log(`PASS 8: Empty intersection reports nationwideCount=${res.nationwideCount} with clear emptyReason`);
 }
+
+// 9. #83 Deduplication check: zero duplicate pins between NTH_HCM/NTS and YHB_THANH_HOA/YHT
+{
+  const allPins = coordsMod.getActiveMapCampuses();
+  const ids = new Set(allPins.map((p) => p.campusId));
+  const codes = allPins.map((p) => p.institutionCode);
+  assert.equal(ids.size, allPins.length, 'All campusId entries must be strictly unique');
+  assert.ok(!(ids.has('NTH_HCM') && codes.includes('NTS')), 'Must not have both NTH_HCM and NTS duplicate pins');
+  assert.ok(!(ids.has('YHB_THANH_HOA') && codes.includes('YHT')), 'Must not have both YHB_THANH_HOA and YHT duplicate pins');
+  assert.ok(ids.has('FPT_HA_NOI') && ids.has('FPT_CAN_THO') && ids.has('FPT_HCM'), 'FPT multi-campus pins must remain distinct');
+  console.log(`PASS 9: Zero duplicate NTS/NTH_HCM or YHT/YHB_THANH_HOA pins across ${allPins.length} map pins`);
+}

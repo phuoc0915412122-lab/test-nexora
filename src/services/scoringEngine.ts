@@ -220,7 +220,7 @@ export function calcYDS2026(
     formulaId: 'YDS_B00_2026_V1',
     officialDocumentNumber: 'Đề án TS 2026/ĐHYD-TPHCM',
     officialDocumentDate: '2026-02-15',
-    officialDocumentUrl: 'https://yds.edu.vn/tuyen-sinh/de-an-2026.pdf',
+    officialDocumentUrl: 'https://ump.edu.vn/tuyen-sinh',
     sourceType: 'PRIMARY_OFFICIAL',
     lastAuditedDate: '2026-03-01',
     auditorNotes: 'Công thức chính thức đối chiếu Thông tư 74/2026 và đề án ĐHYD TP.HCM.'

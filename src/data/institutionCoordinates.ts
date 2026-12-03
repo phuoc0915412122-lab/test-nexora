@@ -615,13 +615,22 @@ export function getAllInstitutionCampuses(): CampusCoordinateEntry[] {
 }
 
 /**
+ * Các mã bản ghi phân hiệu phụ đã được gộp tọa độ trực tiếp dưới trường mẹ (NTH_HCM, YHB_THANH_HOA)
+ * để tránh hiển thị 2 pin trùng nhau trên cùng 1 địa điểm.
+ */
+const DEDUPED_DUPLICATE_BRANCH_CODES = new Set(['NTS', 'YHT']);
+
+/**
  * Danh sách cơ sở đang hoạt động chính thức dùng để hiển thị mặc định trên bản đồ
  * (ẩn các bản ghi đã sáp nhập lịch sử hoặc trùng mã cơ sở phụ).
  */
 export function getActiveMapCampuses(): CampusCoordinateEntry[] {
   if (cachedActiveCampuses) return cachedActiveCampuses;
   cachedActiveCampuses = getAllInstitutionCampuses().filter(
-    (c) => c.institutionStatus !== 'MERGED_HISTORICAL' && c.institutionStatus !== 'DUPLICATE_BRANCH_ROW'
+    (c) =>
+      c.institutionStatus !== 'MERGED_HISTORICAL' &&
+      c.institutionStatus !== 'DUPLICATE_BRANCH_ROW' &&
+      !DEDUPED_DUPLICATE_BRANCH_CODES.has(c.institutionCode)
   );
   return cachedActiveCampuses;
 }

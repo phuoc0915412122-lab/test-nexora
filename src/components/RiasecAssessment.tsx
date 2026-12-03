@@ -127,7 +127,7 @@ export const RiasecAssessment: React.FC<RiasecAssessmentProps> = ({ onProfileCha
   };
 
   return (
-    <div className="rounded-2xl border border-cyan-500/25 bg-[#0D121D]/95 p-4 sm:p-6 shadow-xl backdrop-blur-md">
+    <div className="rounded-2xl border border-cyan-500/25 bg-[#0D121D] p-4 sm:p-6 shadow-xl">
       {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
         <div>

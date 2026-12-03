@@ -4,7 +4,7 @@ import { Institution } from './admissionsAuditedEngine';
  * 02_Institution_Registry: TOÀN BỘ 300 TRƯỜNG ĐẠI HỌC VÀ HỌC VIỆN VIỆT NAM 2026
  * Chuẩn hóa 300 mã trường theo danh bạ kiểm toán độc lập (Thông tư 06/2026/TT-BGDĐT)
  */
-const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
+const RAW_INSTITUTIONS_300: Institution[] = [
   {
     "institution_code": "KHA",
     "official_name": "Đại Học Kinh Tế Quốc Dân",
@@ -23,7 +23,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
     "cutoff_2026_summary": "23,48-28,84",
-    "cutoff_2025_summary": "23-28,83"
+    "cutoff_2025_summary": "23-28,83",
+    "code": "KHA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "BKA",
@@ -41,7 +43,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển theo điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "20,6-29,54",
-    "cutoff_2025_summary": "19-29,39"
+    "cutoff_2025_summary": "19-29,39",
+    "code": "BKA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HTC",
@@ -58,7 +62,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển dựa vào kết quả thi tốt nghiệp THPT (Phương thức 3)"
     ],
     "cutoff_2026_summary": "21-28,07",
-    "cutoff_2025_summary": "21-26,6"
+    "cutoff_2025_summary": "21-26,6",
+    "code": "HTC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NHH",
@@ -76,7 +82,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Chính sách cộng điểm khuyến khích chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "20,2-26,61",
-    "cutoff_2025_summary": "21-26,97"
+    "cutoff_2025_summary": "21-26,97",
+    "code": "NHH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NTH",
@@ -96,9 +104,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "23-29,7",
     "cutoff_2025_summary": "24-28,5",
+    "code": "NTH",
     "extraProvinces": [
       "Quảng Ninh"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSB",
@@ -115,7 +125,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "55,76-85,8 (thang 100)",
-    "cutoff_2025_summary": "55,05-85,41"
+    "cutoff_2025_summary": "55,05-85,41",
+    "code": "QSB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YHB",
@@ -134,9 +146,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "17,75-28,5",
     "cutoff_2025_summary": "17-28,7",
+    "code": "YHB",
     "extraProvinces": [
       "Thanh Hóa"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "BVH",
@@ -154,7 +168,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển tài năng / Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "20,21-26,91",
-    "cutoff_2025_summary": "21-26,21"
+    "cutoff_2025_summary": "21-26,21",
+    "code": "BVH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SPH",
@@ -173,9 +189,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "19-29",
     "cutoff_2025_summary": "19-29,06",
+    "code": "SPH",
     "extraProvinces": [
       "Hà Nam"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TMU",
@@ -192,7 +210,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ ngoại ngữ và học bạ THPT (PT 410)"
     ],
     "cutoff_2026_summary": "21,5-26,5",
-    "cutoff_2025_summary": "22,5-27,8 (thi tốt nghiệp THPT, xét tuyển kết hợp chứng chỉ ngoại ngữ và điểm thi, xét giải học sinh giỏi và điểm thi). 89-117,333 (đánh giá năng lực Đại học Quốc gia Hà Nội). 58-87,855 (đánh giá ..."
+    "cutoff_2025_summary": "22,5-27,8 (thi tốt nghiệp THPT, xét tuyển kết hợp chứng chỉ ngoại ngữ và điểm thi, xét giải học sinh giỏi và điểm thi). 89-117,333 (đánh giá năng lực Đại học Quốc gia Hà Nội). 58-87,855 (đánh giá ...",
+    "code": "TMU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SPS",
@@ -210,7 +230,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Điểm thi THPT 2026"
     ],
     "cutoff_2026_summary": "18-29,83",
-    "cutoff_2025_summary": "19-29,38"
+    "cutoff_2025_summary": "19-29,38",
+    "code": "SPS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YDS",
@@ -227,7 +249,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "17,25-27,95",
-    "cutoff_2025_summary": "17-27,3"
+    "cutoff_2025_summary": "17-27,3",
+    "code": "YDS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHI",
@@ -245,7 +269,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển / quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "22-27,78",
-    "cutoff_2025_summary": "22,13-28,19"
+    "cutoff_2025_summary": "22,13-28,19",
+    "code": "QHI",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HNM",
@@ -262,7 +288,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ ngoại ngữ quốc tế IELTS"
     ],
     "cutoff_2026_summary": "17,75-27,25",
-    "cutoff_2025_summary": "20,86-25,38"
+    "cutoff_2025_summary": "20,86-25,38",
+    "code": "HNM",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "GHA",
@@ -281,7 +309,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi HSA (PT3) và TSA (PT4)"
     ],
     "cutoff_2026_summary": "17,74-26,5",
-    "cutoff_2025_summary": "15,06-27,52"
+    "cutoff_2025_summary": "15,06-27,52",
+    "code": "GHA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YTB",
@@ -299,7 +329,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng, ưu tiên xét tuyển và dự bị đại học"
     ],
     "cutoff_2026_summary": "18-25,1",
-    "cutoff_2025_summary": "17-24,6"
+    "cutoff_2025_summary": "17-24,6",
+    "code": "YTB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KMA",
@@ -318,9 +350,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "24.10 – 25.10 đ (THPT)",
     "cutoff_2025_summary": "23,2-24,17",
+    "code": "KMA",
     "extraProvinces": [
       "TP. Hồ Chí Minh"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DCN",
@@ -337,7 +371,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "17-27,39",
-    "cutoff_2025_summary": "18-26,27"
+    "cutoff_2025_summary": "18-26,27",
+    "code": "DCN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YPB",
@@ -355,7 +391,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "18-25,1",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "YPB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "IUH",
@@ -372,9 +410,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "21.00 – 25.00 đ (THPT)",
+    "code": "IUH",
     "extraProvinces": [
       "Quảng Ngãi"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HPN",
@@ -394,7 +434,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức khác (Dự bị đại học)"
     ],
     "cutoff_2026_summary": "17,35-26,1",
-    "cutoff_2025_summary": "20,68-26,62 (theo điểm thi tốt nghiệp). 23,01-27,84 (học bạ). 15,2-22,76 (xét đánh giá năng lực)"
+    "cutoff_2025_summary": "20,68-26,62 (theo điểm thi tốt nghiệp). 23,01-27,84 (học bạ). 15,2-22,76 (xét đánh giá năng lực)",
+    "code": "HPN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DKH",
@@ -413,7 +455,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển chương trình liên kết quốc tế ĐH Sydney"
     ],
     "cutoff_2026_summary": "21,35-23,5",
-    "cutoff_2025_summary": "20-24,5"
+    "cutoff_2025_summary": "20-24,5",
+    "code": "DKH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "ANH",
@@ -431,7 +475,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức 3: Kết hợp điểm thi tốt nghiệp THPT với kết quả Bài thi đánh giá của Bộ Công an (40% THPT + 60% BTBCA)"
     ],
     "cutoff_2026_summary": "19,01 – 24,30 đ (Nam: 19,01–22,78 | Nữ: 23,10–24,30 · PT3)",
-    "cutoff_2025_summary": "18,78-26,27"
+    "cutoff_2025_summary": "18,78-26,27",
+    "code": "ANH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "DKY",
@@ -449,7 +495,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "22,5-25",
-    "cutoff_2025_summary": "21-23,8"
+    "cutoff_2025_summary": "21-23,8",
+    "code": "DKY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "UTH",
@@ -465,7 +513,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét tuyển kết hợp"
     ],
-    "cutoff_2026_summary": "20.50 – 25.80 đ (THPT)"
+    "cutoff_2026_summary": "20.50 – 25.80 đ (THPT)",
+    "code": "UTH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HYD",
@@ -482,7 +532,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển ưu tiên chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "22-24,5",
-    "cutoff_2025_summary": "21-24,25"
+    "cutoff_2025_summary": "21-24,25",
+    "code": "HYD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "CSH",
@@ -500,7 +552,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi THPT & Bài thi BCA (PT3)"
     ],
     "cutoff_2026_summary": "21,61 – 24,42 đ (Nam: 21,61 | Nữ: 24,42 · PT3)",
-    "cutoff_2025_summary": "18,67-26,01"
+    "cutoff_2025_summary": "18,67-26,01",
+    "code": "CSH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "DKK",
@@ -519,9 +573,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "20-24,5",
     "cutoff_2025_summary": "19-25 (thi tốt nghiệp). 21,625-27,625 (học bạ). 66,25-81,25 (đánh giá năng lực). 46,25-57,5 (đánh giá tư duy)",
+    "code": "DKK",
     "extraProvinces": [
       "Nam Định"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DCT",
@@ -541,7 +597,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét ĐGNL chuyên biệt kết hợp học bạ"
     ],
     "cutoff_2026_summary": "16-23 (thi tốt nghiệp) 20-25,63 (học bạ) 600-825 (V-ACT) 20-24,44 (điểm đánh giá năng lực Đại học Sư phạm TP HCM)",
-    "cutoff_2025_summary": "17-24,5 (điểm thi tốt nghiệp THPT). 20-26,5 (học bạ). 607-800 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 20,25-26,25 (V-SAT)"
+    "cutoff_2025_summary": "17-24,5 (điểm thi tốt nghiệp THPT). 20-26,5 (học bạ). 607-800 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 20,25-26,25 (V-SAT)",
+    "code": "DCT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LAH",
@@ -558,7 +616,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG và Bộ Quốc phòng",
       "Xét điểm thi tốt nghiệp THPT"
     ],
-    "cutoff_2026_summary": "24.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 đ (THPT)",
+    "code": "LAH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "HQH",
@@ -577,7 +637,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức kết hợp theo quy định Bộ Quốc phòng"
     ],
     "cutoff_2026_summary": "24,07-24,75",
-    "cutoff_2025_summary": "23,08-23,96"
+    "cutoff_2025_summary": "23,08-23,96",
+    "code": "HQH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "HHK",
@@ -597,7 +659,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "18-27,5",
-    "cutoff_2025_summary": "18-27"
+    "cutoff_2025_summary": "18-27",
+    "code": "HHK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "PKA",
@@ -616,7 +680,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả kỳ thi riêng"
     ],
     "cutoff_2026_summary": "18-27",
-    "cutoff_2025_summary": "17-25,5"
+    "cutoff_2025_summary": "17-25,5",
+    "code": "PKA",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "PKH",
@@ -636,7 +702,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Sơ tuyển Quân sự bắt buộc"
     ],
     "cutoff_2026_summary": "21,85-23,5",
-    "cutoff_2025_summary": "23,25-26,5"
+    "cutoff_2025_summary": "23,25-26,5",
+    "code": "PKH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "CSS",
@@ -655,7 +723,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Bài thi đánh giá của Bộ Công an"
     ],
     "cutoff_2026_summary": "20,85 – 22,95 đ (Nam: 20,85 | Nữ: 22,95 · PT3)",
-    "cutoff_2025_summary": "15,95-26,28"
+    "cutoff_2025_summary": "15,95-26,28",
+    "code": "CSS",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "TTH",
@@ -674,7 +744,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả ĐGNL Bộ Quốc phòng (Phương thức 4)",
       "Sơ tuyển Quân sự bắt buộc (hệ Quân sự)"
     ],
-    "cutoff_2026_summary": "24.00 đ (THPT)"
+    "cutoff_2026_summary": "24.00 đ (THPT)",
+    "code": "TTH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "NHF",
@@ -691,7 +763,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp học bạ và chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "22-34,45",
-    "cutoff_2025_summary": "22,1-34,35/40"
+    "cutoff_2025_summary": "22,1-34,35/40",
+    "code": "NHF",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KQH",
@@ -708,7 +782,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Cộng điểm ưu tiên chứng chỉ quốc tế & HSG (Hệ dân sự)",
       "Tuyển sinh hệ quân sự (Ban Tuyển sinh quân sự)"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "KQH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "YTC",
@@ -727,7 +803,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG Hà Nội (HSA) 2026"
     ],
     "cutoff_2026_summary": "18,8-22,9",
-    "cutoff_2025_summary": "18,3-23,5"
+    "cutoff_2025_summary": "18,3-23,5",
+    "code": "YTC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HQT",
@@ -746,7 +824,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT 2026"
     ],
     "cutoff_2026_summary": "23,75-27,75",
-    "cutoff_2025_summary": "24,17-26,09"
+    "cutoff_2025_summary": "24,17-26,09",
+    "code": "HQT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "ANS",
@@ -764,7 +844,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi tốt nghiệp THPT và bài thi Bộ Công an"
     ],
     "cutoff_2026_summary": "20,69 – 23,87 đ (Nam: 20,69 | Nữ: 23,87 · PT3)",
-    "cutoff_2025_summary": "17,66-26,05"
+    "cutoff_2025_summary": "17,66-26,05",
+    "code": "ANS",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "YCT",
@@ -782,7 +864,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "19,6-25,3",
-    "cutoff_2025_summary": "17-24"
+    "cutoff_2025_summary": "17-24",
+    "code": "YCT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TDM",
@@ -801,7 +885,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực"
     ],
     "cutoff_2026_summary": "15-25,89 (thi tốt nghiệp) 16,5-27 (học bạ) 600-1020 (V-ACT) 16,5-25,25 (đánh giá năng lực Đại học Sư phạm Hà Nội)",
-    "cutoff_2025_summary": "15-26,86 (thi tốt nghiệp). 15,75-26,5 (học bạ). 600-1030/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM). 16-26,75 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội)"
+    "cutoff_2025_summary": "15-26,86 (thi tốt nghiệp). 15,75-26,5 (học bạ). 600-1030/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM). 16-26,75 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội)",
+    "code": "TDM",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TYS",
@@ -818,7 +904,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển Chương trình Y khoa Tăng cường Tiếng Anh (sau trúng tuyển)"
     ],
     "cutoff_2026_summary": "19-25,8",
-    "cutoff_2025_summary": "18-25,55"
+    "cutoff_2025_summary": "18-25,55",
+    "code": "TYS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTL",
@@ -839,7 +927,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "16-23,31",
-    "cutoff_2025_summary": "16-23,75"
+    "cutoff_2025_summary": "16-23,75",
+    "code": "DTL",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "TLA",
@@ -858,7 +948,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi Đánh giá tư duy (TSA)"
     ],
     "cutoff_2026_summary": "19-24,64 (thi tốt nghiệp) 24-29,67 (học bạ) 50,77-65,47 (TSA)",
-    "cutoff_2025_summary": "17-25,5 (thi tốt nghiệp). 21-30 (xét học bạ)"
+    "cutoff_2025_summary": "17-25,5 (thi tốt nghiệp). 21-30 (xét học bạ)",
+    "code": "TLA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QST",
@@ -875,7 +967,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi THPT và quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "21,5-29,32",
-    "cutoff_2025_summary": "29,56-29,92"
+    "cutoff_2025_summary": "29,56-29,92",
+    "code": "QST",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VHH",
@@ -894,7 +988,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ THPT và điểm thi năng khiếu"
     ],
     "cutoff_2026_summary": "20,25-27,09 (thi tốt nghiệp) 25,39-28,04 (học bạ) 18,25-25,15 (học bạ kết hợp thi năng khiếu)",
-    "cutoff_2025_summary": "22,8-27,55"
+    "cutoff_2025_summary": "22,8-27,55",
+    "code": "VHH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTT",
@@ -911,7 +1007,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển chương trình tiếng Anh / Liên kết quốc tế bằng CCQT"
     ],
     "cutoff_2026_summary": "50-70,09/100 (xét tổng hợp) 600-911,52/1200 (điểm đánh giá năng lực)",
-    "cutoff_2025_summary": "24-37,85 (kết quả học tập THPT). 20-32,55 (thi tốt nghiệp). 600-895 (đánh giá năng lực Đại học Quốc gia TP HCM)"
+    "cutoff_2025_summary": "24-37,85 (kết quả học tập THPT). 20-32,55 (thi tốt nghiệp). 600-895 (đánh giá năng lực Đại học Quốc gia TP HCM)",
+    "code": "DTT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HVN",
@@ -929,7 +1027,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp học sinh giỏi và IELTS"
     ],
     "cutoff_2026_summary": "16-24,41",
-    "cutoff_2025_summary": "17-24,1"
+    "cutoff_2025_summary": "17-24,1",
+    "code": "HVN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHX",
@@ -947,7 +1047,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển điểm thi tốt nghiệp THPT (Mã 100)"
     ],
     "cutoff_2026_summary": "19-25,5",
-    "cutoff_2025_summary": "21,75-29"
+    "cutoff_2025_summary": "21,75-29",
+    "code": "QHX",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LPH",
@@ -966,9 +1068,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "20-25,95",
     "cutoff_2025_summary": "19,75-25,55 (tổ hợp D01)",
+    "code": "LPH",
     "extraProvinces": [
       "Đắk Lắk"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHF",
@@ -986,7 +1090,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực HSA"
     ],
     "cutoff_2026_summary": "21,05-28,12",
-    "cutoff_2025_summary": "15,06-30"
+    "cutoff_2025_summary": "15,06-30",
+    "code": "QHF",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HBT",
@@ -1003,7 +1109,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ quốc tế và học bạ"
     ],
     "cutoff_2026_summary": "22,76-27,23 (thang 30) 28,6-32,83 (thang 40)",
-    "cutoff_2025_summary": "22,96 - 25,08/30. 33,64 -37,5/40"
+    "cutoff_2025_summary": "22,96 - 25,08/30. 33,64 -37,5/40",
+    "code": "HBT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHT",
@@ -1020,7 +1128,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "22-26,35",
-    "cutoff_2025_summary": "20,05-26"
+    "cutoff_2025_summary": "20,05-26",
+    "code": "QHT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHE",
@@ -1037,7 +1147,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "24,2-25,17",
-    "cutoff_2025_summary": "24,2-25,72"
+    "cutoff_2025_summary": "24,2-25,72",
+    "code": "QHE",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSX",
@@ -1054,7 +1166,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển tổng hợp"
     ],
     "cutoff_2026_summary": "70-88,8/100",
-    "cutoff_2025_summary": "20-28,55"
+    "cutoff_2025_summary": "20-28,55",
+    "code": "QSX",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTS",
@@ -1075,7 +1189,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét chuyển học sinh dự bị đại học (PT 500)"
     ],
     "cutoff_2026_summary": "17,35-27,13",
-    "cutoff_2025_summary": "19,4-27,94"
+    "cutoff_2025_summary": "19,4-27,94",
+    "code": "DTS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LCH",
@@ -1093,9 +1209,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi / ưu tiên chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "LCH",
     "extraProvinces": [
       "Bắc Ninh"
-    ]
+    ],
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "TCT",
@@ -1113,7 +1231,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi V-SAT (Phương thức 4)"
     ],
     "cutoff_2026_summary": "15-28,12",
-    "cutoff_2025_summary": "15-28,61"
+    "cutoff_2025_summary": "15-28,61",
+    "code": "TCT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DKS",
@@ -1132,7 +1252,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ IELTS (PT2 & PT4)"
     ],
     "cutoff_2026_summary": "21,5-26,32",
-    "cutoff_2025_summary": "22-25,5"
+    "cutoff_2025_summary": "22-25,5",
+    "code": "DKS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "BPH",
@@ -1151,7 +1273,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "21,75-24,68",
-    "cutoff_2025_summary": "24,2-28,2"
+    "cutoff_2025_summary": "24,2-28,2",
+    "code": "BPH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "QHL",
@@ -1170,7 +1294,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ quốc tế & Dự bị ĐH (Mã 100/500)"
     ],
     "cutoff_2026_summary": "24,5 - 24,83",
-    "cutoff_2025_summary": "23,72-24,2"
+    "cutoff_2025_summary": "23,72-24,2",
+    "code": "QHL",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHS",
@@ -1190,7 +1316,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ (PT5)"
     ],
     "cutoff_2026_summary": "17,5 - 27,77 (Các ngành Sư phạm lấy từ 25 - 27,77)",
-    "cutoff_2025_summary": "17,5-28,9 (điểm thi). 700-1156/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
+    "cutoff_2025_summary": "17,5-28,9 (điểm thi). 700-1156/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)",
+    "code": "DHS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSC",
@@ -1207,7 +1335,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng (Hệ thống Bộ GD&ĐT)"
     ],
     "cutoff_2026_summary": "22,8-30 (76-100/100)",
-    "cutoff_2025_summary": "24-29,6"
+    "cutoff_2025_summary": "24-29,6",
+    "code": "QSC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SGD",
@@ -1226,7 +1356,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT 2026"
     ],
     "cutoff_2026_summary": "17,01-28,89",
-    "cutoff_2025_summary": "22-28,98"
+    "cutoff_2025_summary": "22-28,98",
+    "code": "SGD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NQH",
@@ -1246,7 +1378,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Sơ tuyển quân sự & Nguyện vọng 1"
     ],
     "cutoff_2026_summary": "26,03-29,76",
-    "cutoff_2025_summary": "24,19-30"
+    "cutoff_2025_summary": "24,19-30",
+    "code": "NQH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "NTS",
@@ -1264,7 +1398,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi THPT và CCQT",
       "Xét kết hợp SAT/ACT và CCQT ngoại ngữ"
     ],
-    "cutoff_2026_summary": "27.60 – 28.35 đ (THPT)"
+    "cutoff_2026_summary": "27.60 – 28.35 đ (THPT)",
+    "code": "NTS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HTA",
@@ -1283,7 +1419,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng (Mã 301)"
     ],
     "cutoff_2026_summary": "26.40 đ (THPT)",
-    "cutoff_2025_summary": "21,93-23 (thí sinh phía Bắc). 21,03-22,26 (phía Nam)"
+    "cutoff_2025_summary": "21,93-23 (thí sinh phía Bắc). 21,03-22,26 (phía Nam)",
+    "code": "HTA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDS",
@@ -1302,7 +1440,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp ĐGNL ĐHSP Hà Nội/TP.HCM với THPT và học bạ"
     ],
     "cutoff_2026_summary": "17,3-26,93",
-    "cutoff_2025_summary": "16,71-28,84"
+    "cutoff_2025_summary": "16,71-28,84",
+    "code": "DDS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SP2",
@@ -1319,7 +1459,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ ngoại ngữ quốc tế trong tổ hợp xét tuyển"
     ],
     "cutoff_2026_summary": "15,6-27,51",
-    "cutoff_2025_summary": "20,25-28,52"
+    "cutoff_2025_summary": "20,25-28,52",
+    "code": "SP2",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHS",
@@ -1338,7 +1480,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT 2026"
     ],
     "cutoff_2026_summary": "19,5-27,55",
-    "cutoff_2025_summary": "25,37-28,99"
+    "cutoff_2025_summary": "25,37-28,99",
+    "code": "QHS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VHS",
@@ -1357,7 +1501,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "20,3-24,4 (thi tốt nghiệp), 23,6-27,5 (học bạ)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "VHS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SPK",
@@ -1375,7 +1521,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp / Chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "18-26,83",
-    "cutoff_2025_summary": "21,1-29,57"
+    "cutoff_2025_summary": "21,1-29,57",
+    "code": "SPK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HTN",
@@ -1395,7 +1543,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ và chứng chỉ quốc tế (Mã 410)"
     ],
     "cutoff_2026_summary": "17-22",
-    "cutoff_2025_summary": "21-25,8 (thi tốt nghiệp). 24-27,4 (học bạ)"
+    "cutoff_2025_summary": "21-25,8 (thi tốt nghiệp). 24-27,4 (học bạ)",
+    "code": "HTN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YQH",
@@ -1415,7 +1565,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Sơ tuyển quân sự và đăng ký NV1"
     ],
     "cutoff_2026_summary": "27,75-29,76",
-    "cutoff_2025_summary": "21,47-30"
+    "cutoff_2025_summary": "21,47-30",
+    "code": "YQH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSK",
@@ -1435,7 +1587,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "65,01-90,01",
-    "cutoff_2025_summary": "23,5-28,08"
+    "cutoff_2025_summary": "23,5-28,08",
+    "code": "QSK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HEH",
@@ -1455,7 +1609,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Sơ tuyển Quân đội"
     ],
     "cutoff_2026_summary": "25,65-26,98",
-    "cutoff_2025_summary": "23,67-28,33"
+    "cutoff_2025_summary": "23,67-28,33",
+    "code": "HEH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "LPS",
@@ -1473,7 +1629,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Chứng chỉ quốc tế (IELTS/SAT)"
     ],
     "cutoff_2026_summary": "16-21,25",
-    "cutoff_2025_summary": "18,12-25,65"
+    "cutoff_2025_summary": "18,12-25,65",
+    "code": "LPS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDF",
@@ -1491,7 +1649,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển có cộng điểm khuyến khích"
     ],
     "cutoff_2026_summary": "17,34-26,15",
-    "cutoff_2025_summary": "17,25-27,25"
+    "cutoff_2025_summary": "17,25-27,25",
+    "code": "DDF",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KSA",
@@ -1508,7 +1668,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển tích hợp (Khóa 52)"
     ],
     "cutoff_2026_summary": "60-97/100",
-    "cutoff_2025_summary": "22,8-27,7"
+    "cutoff_2025_summary": "22,8-27,7",
+    "code": "KSA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHY",
@@ -1527,7 +1689,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
     "cutoff_2026_summary": "22,51-27,43",
-    "cutoff_2025_summary": "19-27,43"
+    "cutoff_2025_summary": "19-27,43",
+    "code": "QHY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDK",
@@ -1544,7 +1708,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển có sử dụng chứng chỉ tiếng Anh quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "18,35-27,1 (thi tốt nghiệp) 13,03-18,97/30 (TSA)",
-    "cutoff_2025_summary": "16,5-27,2"
+    "cutoff_2025_summary": "16,5-27,2",
+    "code": "DDK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHF",
@@ -1563,7 +1729,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "18-28,26 (thi tốt nghiệp)",
-    "cutoff_2025_summary": "15-30 (điểm thi). 18-30 (học bạ)"
+    "cutoff_2025_summary": "15-30 (điểm thi). 18-30 (học bạ)",
+    "code": "DHF",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DMS",
@@ -1583,7 +1751,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "24.00 – 26.50 đ (THPT)",
-    "cutoff_2025_summary": "22,1-25,63"
+    "cutoff_2025_summary": "22,1-25,63",
+    "code": "DMS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "GSA",
@@ -1600,7 +1770,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT và phương thức chung UTC2",
       "Xét kết hợp điều kiện chứng chỉ ngoại ngữ"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "GSA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TSN",
@@ -1618,7 +1790,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "19,98-27,66/40 (thi tốt nghiệp) 654,37-824,96 (V-ACT) 77,22-92,78 (HSA)",
-    "cutoff_2025_summary": "18,87-27 (điểm thi tốt nghiệp THPT). 527,94-737,29/1200 (điểm đánh giá năng lực ĐHQG TP HCM). 69,24-95,74/150 (điểm đánh giá năng lực ĐHQG Hà Nội)"
+    "cutoff_2025_summary": "18,87-27 (điểm thi tốt nghiệp THPT). 527,94-737,29/1200 (điểm đánh giá năng lực ĐHQG TP HCM). 69,24-95,74/150 (điểm đánh giá năng lực ĐHQG Hà Nội)",
+    "code": "TSN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LBH",
@@ -1636,7 +1810,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét điểm ĐGNL Bộ Quốc phòng"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "LBH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "BVS",
@@ -1654,7 +1830,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển tài năng / Xét tuyển thẳng",
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế với Học bạ THPT"
     ],
-    "cutoff_2026_summary": "20.00 – 23.30 đ (THPT)"
+    "cutoff_2026_summary": "20.00 – 23.30 đ (THPT)",
+    "code": "BVS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YKV",
@@ -1673,7 +1851,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức khác (Dự bị đại học / Lưu học sinh)"
     ],
     "cutoff_2026_summary": "19.20 – 24.20 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "YKV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YDN",
@@ -1693,7 +1873,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng & Dự bị đại học"
     ],
     "cutoff_2026_summary": "19.20 – 25.40 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "YDN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTY",
@@ -1710,7 +1892,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét quy đổi / cộng điểm chứng chỉ IELTS"
     ],
     "cutoff_2026_summary": "19,75-26,8",
-    "cutoff_2025_summary": "18,3-26,15"
+    "cutoff_2025_summary": "18,3-26,15",
+    "code": "DTY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHY",
@@ -1729,7 +1913,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
     "cutoff_2026_summary": "18-26 (xét kết hợp)",
-    "cutoff_2025_summary": "17-25,17"
+    "cutoff_2025_summary": "17-25,17",
+    "code": "DHY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDY",
@@ -1748,7 +1934,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ tiếng Anh quốc tế"
     ],
     "cutoff_2026_summary": "21.40 – 25.80 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DDY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KTS",
@@ -1769,10 +1957,12 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "16-24,52",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "KTS",
     "extraProvinces": [
       "Cần Thơ",
       "Lâm Đồng"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HCA",
@@ -1790,7 +1980,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức 3: Kết hợp điểm thi tốt nghiệp THPT với kết quả Bài thi đánh giá của Bộ Công an"
     ],
     "cutoff_2026_summary": "20,46 – 24,28 đ (Nam: 20,46 | Nữ: 24,28 · PT3)",
-    "cutoff_2025_summary": "21,74-25,21"
+    "cutoff_2025_summary": "21,74-25,21",
+    "code": "HCA",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "QSY",
@@ -1810,7 +2002,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Điểm cộng chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "67-82,6/100",
-    "cutoff_2025_summary": "18-25,6 (điểm thi tốt nghiệp). 559-896./1200 (điểm thi đánh giá năng lực)"
+    "cutoff_2025_summary": "18-25,6 (điểm thi tốt nghiệp). 559-896./1200 (điểm thi đánh giá năng lực)",
+    "code": "QSY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSQ",
@@ -1830,7 +2024,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Chứng chỉ tiếng Anh quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "50-73/100",
-    "cutoff_2025_summary": "23,44-28,17"
+    "cutoff_2025_summary": "23,44-28,17",
+    "code": "QSQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "THV",
@@ -1850,7 +2046,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và cử tuyển/dự bị (TS06, TS07)"
     ],
     "cutoff_2026_summary": "18-26,5",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "THV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "THP",
@@ -1867,7 +2065,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ quốc tế (Phương thức 3)"
     ],
     "cutoff_2026_summary": "17-25,75",
-    "cutoff_2025_summary": "15-26/30. 26,5-33,25/40"
+    "cutoff_2025_summary": "15-26/30. 26,5-33,25/40",
+    "code": "THP",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HCP",
@@ -1885,7 +2085,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
     "cutoff_2026_summary": "24.80 – 26.20 đ (THPT)",
-    "cutoff_2025_summary": "26,54-30,2/40. 22-24,73/30"
+    "cutoff_2025_summary": "26,54-30,2/40. 22-24,73/30",
+    "code": "HCP",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MHN",
@@ -1902,7 +2104,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ ngoại ngữ quốc tế IELTS Academic"
     ],
     "cutoff_2026_summary": "17,34-24,26",
-    "cutoff_2025_summary": "16-23,75"
+    "cutoff_2025_summary": "16-23,75",
+    "code": "MHN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LDA",
@@ -1920,7 +2124,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi và cộng điểm chứng chỉ tiếng Anh quốc tế IELTS"
     ],
     "cutoff_2026_summary": "15,09-22,78",
-    "cutoff_2025_summary": "18,2-25,25 (điểm thi tốt nghiệp). 23,14-27,47"
+    "cutoff_2025_summary": "18,2-25,25 (điểm thi tốt nghiệp). 23,14-27,47",
+    "code": "LDA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HHA",
@@ -1938,7 +2144,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển chương trình chuẩn quốc tế và liên kết quốc tế (ISE)"
     ],
     "cutoff_2026_summary": "18-24,75",
-    "cutoff_2025_summary": "19-23,75/30. 27-28,5/40"
+    "cutoff_2025_summary": "19-23,75/30. 27-28,5/40",
+    "code": "HHA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KTA",
@@ -1956,7 +2164,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp thi THPT và năng khiếu"
     ],
     "cutoff_2026_summary": "17-23,47/30 25,92-28,27/40",
-    "cutoff_2025_summary": "18,6-24,15 (thang 30). 24,85-26,25 (thang 40)"
+    "cutoff_2025_summary": "18,6-24,15 (thang 30). 24,85-26,25 (thang 40)",
+    "code": "KTA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TDV",
@@ -1975,7 +2185,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp thi THPT và năng khiếu"
     ],
     "cutoff_2026_summary": "16-26,5",
-    "cutoff_2025_summary": "16-28,4"
+    "cutoff_2025_summary": "16-28,4",
+    "code": "TDV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSA",
@@ -1992,7 +2204,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển tổng hợp"
     ],
     "cutoff_2026_summary": "17.50 – 26.00 đ (THPT)",
-    "cutoff_2025_summary": "16-28"
+    "cutoff_2025_summary": "16-28",
+    "code": "QSA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HCH",
@@ -2010,7 +2224,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét tuyển kết hợp (ĐGNL / Chứng chỉ quốc tế)"
     ],
-    "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)",
+    "code": "HCH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SPD",
@@ -2030,7 +2246,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả kỳ thi V-SAT (PT 416)"
     ],
     "cutoff_2026_summary": "15-25,65",
-    "cutoff_2025_summary": "15-28,1 (điểm thi tốt nghiệp). 18-29,39 (học bạ). 252,92-422,3/450 (V-SAT). 600-1091,51 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
+    "cutoff_2025_summary": "15-28,1 (điểm thi tốt nghiệp). 18-29,39 (học bạ). 252,92-422,3/450 (V-SAT). 600-1091,51 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)",
+    "code": "SPD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHK",
@@ -2050,7 +2268,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp môn Năng khiếu"
     ],
     "cutoff_2026_summary": "20,01-24,5",
-    "cutoff_2025_summary": "22,43-26,38"
+    "cutoff_2025_summary": "22,43-26,38",
+    "code": "QHK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TTN",
@@ -2071,7 +2291,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét chuyển dự bị đại học (PT 500)"
     ],
     "cutoff_2026_summary": "16.00 – 25.20 đ (THPT)",
-    "cutoff_2025_summary": "21,76-24,13 (điểm thi)"
+    "cutoff_2025_summary": "21,76-24,13 (điểm thi)",
+    "code": "TTN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DQN",
@@ -2090,7 +2312,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "15-25,5 (thi tốt nghiệp)",
-    "cutoff_2025_summary": "15-27,21"
+    "cutoff_2025_summary": "15-27,21",
+    "code": "DQN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHC",
@@ -2108,7 +2332,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Tuyển thẳng và ưu tiên xét tuyển",
       "Thi môn năng khiếu thể thao"
     ],
-    "cutoff_2026_summary": "22.50 – 23.80 đ (THPT)"
+    "cutoff_2026_summary": "22.50 – 23.80 đ (THPT)",
+    "code": "DHC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "GNT",
@@ -2128,7 +2354,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn năng khiếu nghệ thuật"
     ],
     "cutoff_2026_summary": "18.50 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "GNT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDQ",
@@ -2147,7 +2375,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "19-26",
-    "cutoff_2025_summary": "20-24"
+    "cutoff_2025_summary": "20-24",
+    "code": "DDQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTF",
@@ -2166,7 +2396,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả kỳ thi V-SAT",
       "Xét tuyển hoàn thành dự bị đại học"
     ],
-    "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)"
+    "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)",
+    "code": "DTF",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HLU",
@@ -2183,7 +2415,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15-25,3",
-    "cutoff_2025_summary": "15-27,32 (theo điểm thi tốt nghiệp)"
+    "cutoff_2025_summary": "15-27,32 (theo điểm thi tốt nghiệp)",
+    "code": "HLU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DKT",
@@ -2201,7 +2435,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
     "cutoff_2026_summary": "18.00 – 25.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DKT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DQB",
@@ -2220,7 +2456,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp thi năng khiếu"
     ],
     "cutoff_2026_summary": "15-24,2",
-    "cutoff_2025_summary": "15-23,95"
+    "cutoff_2025_summary": "15-23,95",
+    "code": "DQB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DPQ",
@@ -2239,7 +2477,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và dự bị đại học"
     ],
     "cutoff_2026_summary": "15.00 – 22.30 đ (THPT)",
-    "cutoff_2025_summary": "15-27,25 (điểm thi tốt nghiệp). 15-27,75 (học bạ)"
+    "cutoff_2025_summary": "15-27,25 (điểm thi tốt nghiệp). 15-27,75 (học bạ)",
+    "code": "DPQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HHT",
@@ -2256,7 +2496,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)",
+    "code": "HHT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DMT",
@@ -2276,7 +2518,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi hoặc cộng điểm chứng chỉ IELTS"
     ],
     "cutoff_2026_summary": "15-25",
-    "cutoff_2025_summary": "15-26,65 (thi tốt nghiệp). 16-27,32 (học bạ). 70-132,13 (đánh giá năng lực Đại học Quốc gia Hà Nội)"
+    "cutoff_2025_summary": "15-26,65 (thi tốt nghiệp). 16-27,32 (học bạ). 70-132,13 (đánh giá năng lực Đại học Quốc gia Hà Nội)",
+    "code": "DMT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HCS",
@@ -2295,7 +2539,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT",
       "Xét tuyển kết hợp ĐGNL hoặc CCQT"
     ],
-    "cutoff_2026_summary": "20.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "20.00 – 22.70 đ (THPT)",
+    "code": "HCS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NHS",
@@ -2311,7 +2557,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức xét tuyển tổng hợp",
       "Xét chứng chỉ quốc tế / Chương trình Tinh hoa"
     ],
-    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)",
+    "code": "NHS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DLX",
@@ -2331,7 +2579,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả học tập Dự bị đại học dân tộc (Mã 500)"
     ],
     "cutoff_2026_summary": "17.00 – 24.78 đ (THPT)",
-    "cutoff_2025_summary": "14-24,3"
+    "cutoff_2025_summary": "14-24,3",
+    "code": "DLX",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DBL",
@@ -2351,7 +2601,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Kết hợp THPT/Học bạ với điểm thi Năng khiếu (Mã 405, 406)"
     ],
     "cutoff_2026_summary": "15-24,66",
-    "cutoff_2025_summary": "15-26,99 (thi tốt nghiệp). 18-27,49 (học bạ). 200-348,85/450 (V-SAT). 550-874,67 (SPT)"
+    "cutoff_2025_summary": "15-26,99 (thi tốt nghiệp). 18-27,49 (học bạ). 200-348,85/450 (V-SAT). 550-874,67 (SPT)",
+    "code": "DBL",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DQU",
@@ -2371,7 +2623,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Kết hợp xét tuyển văn hóa/ĐGNL và thi Năng khiếu (Mã 405, 406, 501)"
     ],
     "cutoff_2026_summary": "15.00 – 25.04 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DQU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DLS",
@@ -2391,7 +2645,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng, ưu tiên xét tuyển (Mã 301)",
       "Xét kết quả học tập Dự bị đại học dân tộc (Mã 500)"
     ],
-    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)",
+    "code": "DLS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DPY",
@@ -2411,7 +2667,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp / quy đổi chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15.00 – 24.49 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DPY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDP",
@@ -2431,7 +2689,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi/học bạ và Năng khiếu",
       "Thi tuyển môn Năng khiếu"
     ],
-    "cutoff_2026_summary": "15.00 – 24.60 đ (THPT)"
+    "cutoff_2026_summary": "15.00 – 24.60 đ (THPT)",
+    "code": "DDP",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TDH",
@@ -2450,7 +2710,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn Năng khiếu TDTT"
     ],
     "cutoff_2026_summary": "19.21 – 27.04 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TDH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KCC",
@@ -2469,7 +2731,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL / V-SAT 2026"
     ],
     "cutoff_2026_summary": "15,11-23,05",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "KCC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHQ",
@@ -2488,7 +2752,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "19-21,25",
-    "cutoff_2025_summary": "19 - 22,5 (Theo cổng ĐHQG Hà Nội)"
+    "cutoff_2025_summary": "19 - 22,5 (Theo cổng ĐHQG Hà Nội)",
+    "code": "QHQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KCN",
@@ -2506,7 +2772,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét kết quả thi tốt nghiệp THPT"
     ],
-    "cutoff_2026_summary": "23.50 – 26.80 đ (THPT)"
+    "cutoff_2026_summary": "23.50 – 26.80 đ (THPT)",
+    "code": "KCN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DCV",
@@ -2525,7 +2793,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp / Đánh giá năng lực - tư duy"
     ],
     "cutoff_2026_summary": "16.50 – 18.00 đ (THPT)",
-    "cutoff_2025_summary": "15-28,5 (điểm thi tốt nghiệp). 18-29 (học bạ)"
+    "cutoff_2025_summary": "15-28,5 (điểm thi tốt nghiệp). 18-29 (học bạ)",
+    "code": "DCV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DVT",
@@ -2544,7 +2814,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "16.50 – 24.20 đ (THPT)",
-    "cutoff_2025_summary": "14-22 (điểm thi tốt nghiệp). 18-26,58 (học bạ)"
+    "cutoff_2025_summary": "14-22 (điểm thi tốt nghiệp). 18-26,58 (học bạ)",
+    "code": "DVT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NLS",
@@ -2561,7 +2833,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi THPT và chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "19-24,85 (thi tốt nghiệp), 18-28,39 (học bạ), 601-868 (V-ACT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "NLS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HVC",
@@ -2579,7 +2853,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét kết quả Đánh giá năng lực ĐHQG TP.HCM"
     ],
-    "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)",
+    "code": "HVC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "XDA",
@@ -2596,7 +2872,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "16-28",
-    "cutoff_2025_summary": "20,4-27"
+    "cutoff_2025_summary": "20,4-27",
+    "code": "XDA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SKH",
@@ -2615,7 +2893,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi V-SAT, HSA và TSA"
     ],
     "cutoff_2026_summary": "16-26,5",
-    "cutoff_2025_summary": "15-26,7 (điểm thi)"
+    "cutoff_2025_summary": "15-26,7 (điểm thi)",
+    "code": "SKH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MBS",
@@ -2634,7 +2914,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ"
     ],
     "cutoff_2026_summary": "15,75-25,5",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "MBS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "FBU",
@@ -2652,7 +2934,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực HSA (PT 402)"
     ],
     "cutoff_2026_summary": "17-21,5",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "FBU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "GTA",
@@ -2669,7 +2953,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển học bạ THPT"
     ],
     "cutoff_2026_summary": "21.00 – 25.00 đ (THPT)",
-    "cutoff_2025_summary": "16-24,5"
+    "cutoff_2025_summary": "16-24,5",
+    "code": "GTA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MDA",
@@ -2689,7 +2975,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét chứng chỉ quốc tế và hồ sơ năng lực"
     ],
     "cutoff_2026_summary": "15,5-24,75",
-    "cutoff_2025_summary": "15-25,5"
+    "cutoff_2025_summary": "15-25,5",
+    "code": "MDA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDL",
@@ -2706,7 +2994,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ tiếng Anh quốc tế và học bạ"
     ],
     "cutoff_2026_summary": "16-24,6",
-    "cutoff_2025_summary": "16,5-24,75"
+    "cutoff_2025_summary": "16,5-24,75",
+    "code": "DDL",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TDS",
@@ -2724,7 +3014,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "15.00 – 23.25 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TDS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DPD",
@@ -2741,7 +3033,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "15-20 (thi tốt nghiệp) 18-22,67 (học bạ) 40-47,7/100 (TSA) 50-73,67 (HSA)",
-    "cutoff_2025_summary": "15 (điểm thi) - 18 (học bạ)"
+    "cutoff_2025_summary": "15 (điểm thi) - 18 (học bạ)",
+    "code": "DPD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "VLU",
@@ -2758,7 +3052,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Sử dụng/quy đổi chứng chỉ ngoại ngữ quốc tế trong xét tuyển"
     ],
     "cutoff_2026_summary": "15.00 – 23.85 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "VLU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KTD",
@@ -2776,7 +3072,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp năng khiếu Mỹ thuật"
     ],
     "cutoff_2026_summary": "16,5-18 (thi tốt nghiệp) 19-20 (học bạ)",
-    "cutoff_2025_summary": "16-18 (điểm thi tốt nghiệp THPT). 19-20 (học bạ)"
+    "cutoff_2025_summary": "16-18 (điểm thi tốt nghiệp THPT). 19-20 (học bạ)",
+    "code": "KTD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DQK",
@@ -2793,7 +3091,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét quy đổi / cộng điểm chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "16.50 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DQK",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DTK",
@@ -2810,7 +3110,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Ưu tiên xét tuyển & quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "16-23,76",
-    "cutoff_2025_summary": "16-24,5"
+    "cutoff_2025_summary": "16-24,5",
+    "code": "DTK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "STS",
@@ -2827,7 +3129,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng / Ưu tiên xét tuyển thành tích TDTT"
     ],
     "cutoff_2026_summary": "22.30 – 23.37 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "STS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "UKH",
@@ -2844,7 +3148,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ ngoại ngữ và cộng điểm khuyến khích"
     ],
     "cutoff_2026_summary": "15-24,73 (thi tốt nghiệp), 19,78-30 (học bạ), 503-878 (V-ACT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "UKH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DSK",
@@ -2863,7 +3169,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
       "Xét kết quả thi tốt nghiệp THPT"
     ],
-    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)",
+    "code": "DSK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NHB",
@@ -2881,7 +3189,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp Học bạ và Chứng chỉ quốc tế (PTXT 2.1)",
       "Cộng điểm khuyến khích chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)",
+    "code": "NHB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHI",
@@ -2897,7 +3207,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT (có quy đổi/cộng điểm IELTS)",
       "Xét học bạ kết hợp chứng chỉ quốc tế / Xét tuyển kết hợp"
     ],
-    "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)"
+    "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)",
+    "code": "DHI",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "CMC",
@@ -2914,7 +3226,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp quy đổi chứng chỉ ngoại ngữ"
     ],
     "cutoff_2026_summary": "17,03-20,18/30 (thi tốt nghiệp THPT) 25,98-29,72/40 (học bạ) 30,17-43,11/80 (CMC Test)",
-    "cutoff_2025_summary": "24-28,66/40 (theo điểm thi tốt nghiệp). 27,2-30,8 (học bạ). 46,1-54,1 (CMC test)"
+    "cutoff_2025_summary": "24-28,66/40 (theo điểm thi tốt nghiệp). 27,2-30,8 (học bạ). 46,1-54,1 (CMC test)",
+    "code": "CMC",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "NTT",
@@ -2931,7 +3245,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp) 18-23 (học bạ) 550-650 (V-ACT) 70-85 (HSA)",
-    "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT). 18-23 (học bạ). 550-650 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 70-85 (điểm đánh giá năng lực Đại học Quốc gia TP Hà Nội)"
+    "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT). 18-23 (học bạ). 550-650 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 70-85 (điểm đánh giá năng lực Đại học Quốc gia TP Hà Nội)",
+    "code": "NTT",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DHK",
@@ -2949,7 +3265,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15 - 21,5 (Theo công bố chung ĐH Huế)",
-    "cutoff_2025_summary": "15-20 (điểm thi tốt nghiệp). 600-800/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
+    "cutoff_2025_summary": "15-20 (điểm thi tốt nghiệp). 600-800/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)",
+    "code": "DHK",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHD",
@@ -2965,7 +3283,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Xét tuyển kết hợp quy đổi chứng chỉ IELTS"
     ],
-    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)",
+    "code": "DHD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "KGH",
@@ -2983,7 +3303,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực (ĐGNL)",
       "Sơ tuyển quân sự và sức khỏe đặc thù"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "KGH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "DTC",
@@ -3003,7 +3325,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "18-23",
-    "cutoff_2025_summary": "18-23"
+    "cutoff_2025_summary": "18-23",
+    "code": "DTC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HGH",
@@ -3021,7 +3345,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực (ĐGNL)",
       "Sơ tuyển quân sự bắt buộc"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "HGH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "TGH",
@@ -3039,7 +3365,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực (ĐGNL)",
       "Sơ tuyển quân sự"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "TGH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "HVQ",
@@ -3058,7 +3386,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL HSA / TSA / Sư phạm"
     ],
     "cutoff_2026_summary": "16-24",
-    "cutoff_2025_summary": "15-25,5 (điểm thi tốt nghiệp). 18-26,4 (học bạ). 14-24,6 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội). 53,6-91,3/150 (điểm đánh giá năng lực ĐH Quốc gia Hà Nội). 37,5-63,244 (điểm đánh giá tư ..."
+    "cutoff_2025_summary": "15-25,5 (điểm thi tốt nghiệp). 18-26,4 (học bạ). 14-24,6 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội). 53,6-91,3/150 (điểm đánh giá năng lực ĐH Quốc gia Hà Nội). 37,5-63,244 (điểm đánh giá tư ...",
+    "code": "HVQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDT",
@@ -3077,7 +3407,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "17.50 – 23.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DDT",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DNC",
@@ -3095,7 +3427,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DNC",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "HIU",
@@ -3112,7 +3446,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển và quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp), 18-23 (học bạ), 650-718 (V-ACT)",
-    "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT). 18-22,25 (học bạ). 600-700/1200 (đánh giá năng lực Đại học Quốc gia TP HCM). 200-270/450 (V-SAT)"
+    "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT). 18-22,25 (học bạ). 600-700/1200 (đánh giá năng lực Đại học Quốc gia TP HCM). 200-270/450 (V-SAT)",
+    "code": "HIU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "TTU",
@@ -3131,7 +3467,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp / Chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15-22",
-    "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT)"
+    "cutoff_2025_summary": "15-20,5 (điểm thi tốt nghiệp THPT)",
+    "code": "TTU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "TTD",
@@ -3150,7 +3488,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp thi Năng khiếu TDTT"
     ],
     "cutoff_2026_summary": "21.00 – 27.63 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TTD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DCL",
@@ -3168,7 +3508,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi V-SAT"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp), 18-24 (học bạ), 225-270 (V-SAT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DCL",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DVL",
@@ -3188,7 +3530,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển / Quy đổi chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp), 18-23 (học bạ), 500-750 (V-ACT), 70-90 (HSA), 50-65 (TSA), 200-265 (V-SAT)",
-    "cutoff_2025_summary": "15 - 20,5 (điểm thi tốt nghiệp THPT). 18 - 23 (học bạ). 500 - 750/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM). 200 - 270/450 (V-SAT)."
+    "cutoff_2025_summary": "15 - 20,5 (điểm thi tốt nghiệp THPT). 18 - 23 (học bạ). 500 - 750/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM). 200 - 270/450 (V-SAT).",
+    "code": "DVL",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DPC",
@@ -3207,7 +3551,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "17.00 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "15-21,75 (điểm thi)"
+    "cutoff_2025_summary": "15-21,75 (điểm thi)",
+    "code": "DPC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "UKB",
@@ -3226,7 +3572,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực / Đánh giá tư duy"
     ],
     "cutoff_2026_summary": "15.00 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "UKB",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "ETU",
@@ -3245,7 +3593,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ và điểm thi năng khiếu"
     ],
     "cutoff_2026_summary": "15-22",
-    "cutoff_2025_summary": "15-20,5"
+    "cutoff_2025_summary": "15-20,5",
+    "code": "ETU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DDN",
@@ -3265,7 +3615,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp) 18-23 (học bạ) 60-80 (HSA)",
-    "cutoff_2025_summary": "15-20,5 (theo điểm thi tốt nghiệp). 18-24 (học bạ)"
+    "cutoff_2025_summary": "15-20,5 (theo điểm thi tốt nghiệp). 18-24 (học bạ)",
+    "code": "DDN",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "VTT",
@@ -3283,7 +3635,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "16.00 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "VTT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DAD",
@@ -3300,7 +3654,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét chứng chỉ ngoại ngữ quốc tế kết hợp thi THPT"
     ],
     "cutoff_2026_summary": "16.00 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DAD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "SNH",
@@ -3318,7 +3674,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Sơ tuyển Tuyển sinh quân sự bắt buộc"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "SNH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "DCH",
@@ -3336,7 +3694,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Sơ tuyển Tuyển sinh quân sự bắt buộc"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "DCH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "HCB",
@@ -3354,7 +3714,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi tốt nghiệp THPT và bài thi Bộ Công an (Phương thức 3)",
       "Sơ tuyển Công an nhân dân (Phía Bắc)"
     ],
-    "cutoff_2026_summary": "23,50 – 25,00 đ (PT3 CAND Phía Bắc)"
+    "cutoff_2026_summary": "23,50 – 25,00 đ (PT3 CAND Phía Bắc)",
+    "code": "HCB",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "HCN",
@@ -3373,7 +3735,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi tốt nghiệp THPT và bài thi Bộ Công an (Phương thức 3)",
       "Sơ tuyển Công an nhân dân (Phía Nam)"
     ],
-    "cutoff_2026_summary": "18,52 (Nam) – 22,48 đ (Nữ · PT3 CAND Phía Nam)"
+    "cutoff_2026_summary": "18,52 (Nam) – 22,48 đ (Nữ · PT3 CAND Phía Nam)",
+    "code": "HCN",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "PBH",
@@ -3391,7 +3755,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển điểm thi tốt nghiệp THPT (Phương thức 3)",
       "Sơ tuyển quân sự Bộ Quốc phòng"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "PBH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "KSV",
@@ -3409,7 +3775,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Phương thức xét tuyển tích hợp kết hợp điểm THPT (Phương thức 2)",
       "Xét tuyển tích hợp kết hợp ĐGNL ĐHQG TP.HCM hoặc V-SAT (Phương thức 2)"
     ],
-    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)",
+    "code": "KSV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QHD",
@@ -3428,7 +3796,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp đánh giá EQ và điểm thi THPT"
     ],
     "cutoff_2026_summary": "19-20,75",
-    "cutoff_2025_summary": "19-21,5"
+    "cutoff_2025_summary": "19-21,5",
+    "code": "QHD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VGU",
@@ -3448,7 +3818,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "18-26,01 (thi tốt nghiệp), 7,85-9,21 (học bạ)",
-    "cutoff_2025_summary": "19-26,5"
+    "cutoff_2025_summary": "19-26,5",
+    "code": "VGU",
+    "ownership_type": "Quốc tế"
   },
   {
     "institution_code": "TLS",
@@ -3465,7 +3837,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét tuyển kết hợp học bạ THPT và điều kiện ưu tiên"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "TLS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SDU",
@@ -3485,7 +3859,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ quốc tế / tiêu chí khác"
     ],
     "cutoff_2026_summary": "15-26,18 (thi tốt nghiệp), 18-27,71 (học bạ), 54-102 (HSA), 38,92-62,57 (TSA)",
-    "cutoff_2025_summary": "15-26,1 (điểm thi)"
+    "cutoff_2025_summary": "15-26,1 (điểm thi)",
+    "code": "SDU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "PCS",
@@ -3506,7 +3882,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT (Hệ dân sự)",
       "Sơ tuyển & Bài thi đánh giá của Bộ Công an (tại Đồng Nai / Phía Nam)"
     ],
-    "cutoff_2026_summary": "15,00 (Dân sự) – 20,28 đ (Hệ CAND Phía Nam)"
+    "cutoff_2026_summary": "15,00 (Dân sự) – 20,28 đ (Hệ CAND Phía Nam)",
+    "code": "PCS",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "PCH",
@@ -3524,7 +3902,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp điểm thi THPT & Bài thi ĐG Bộ Công an (Phương thức 3)",
       "Sơ tuyển & Kỳ thi đánh giá của Bộ Công an (tại Hà Nội)"
     ],
-    "cutoff_2026_summary": "15,00 (Dân sự) – 21,48 đ (Hệ CAND Phía Bắc)"
+    "cutoff_2026_summary": "15,00 (Dân sự) – 21,48 đ (Hệ CAND Phía Bắc)",
+    "code": "PCH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "NLN",
@@ -3543,7 +3923,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG TP.HCM",
       "Xét kết hợp chứng chỉ tiếng Anh quốc tế"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "NLN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTD",
@@ -3562,7 +3944,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ và phỏng vấn"
     ],
     "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "16,5-21 (học bạ) - 15-19 (thi tốt nghiệp). 500-600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM). 225-270/450 (V-SAT)"
+    "cutoff_2025_summary": "16,5-21 (học bạ) - 15-19 (thi tốt nghiệp). 500-600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM). 225-270/450 (V-SAT)",
+    "code": "DTD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DKC",
@@ -3582,7 +3966,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22",
-    "cutoff_2025_summary": "15-19"
+    "cutoff_2025_summary": "15-19",
+    "code": "DKC",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DDU",
@@ -3599,7 +3985,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ và chứng chỉ quốc tế (PT410)"
     ],
     "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DDU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DLH",
@@ -3619,7 +4007,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
     "cutoff_2026_summary": "15-20 (thi tốt nghiệp) 18-24 (học bạ) 600-700 (V-ACT) 225-270 (V-SAT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DLH",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DDB",
@@ -3637,7 +4027,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT"
     ],
     "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DDB",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DHA",
@@ -3655,7 +4047,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "21,75 (thi tốt nghiệp)",
-    "cutoff_2025_summary": "22 (điểm thi) - 23,5 (học bạ)"
+    "cutoff_2025_summary": "22 (điểm thi) - 23,5 (học bạ)",
+    "code": "DHA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DYD",
@@ -3672,7 +4066,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "16.50 – 22.50 đ (THPT)",
-    "cutoff_2025_summary": "15,5-19 (điểm thi)"
+    "cutoff_2025_summary": "15,5-19 (điểm thi)",
+    "code": "DYD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "TDD",
@@ -3690,7 +4086,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả đánh giá năng lực / đánh giá tư duy"
     ],
     "cutoff_2026_summary": "16-20",
-    "cutoff_2025_summary": "16-19 (thi tốt nghiệp THPT). 18-24 (học bạ)"
+    "cutoff_2025_summary": "16-19 (thi tốt nghiệp THPT). 18-24 (học bạ)",
+    "code": "TDD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DBD",
@@ -3707,7 +4105,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển các đợt bổ sung năm 2026"
     ],
     "cutoff_2026_summary": "16.00 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DBD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DTV",
@@ -3725,7 +4125,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thí sinh tốt nghiệp trung cấp, cao đẳng, đại học"
     ],
     "cutoff_2026_summary": "15.00 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DTV",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "VJU",
@@ -3742,7 +4144,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp và quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "20-21,25",
-    "cutoff_2025_summary": "20-22"
+    "cutoff_2025_summary": "20-22",
+    "code": "VJU",
+    "ownership_type": "Quốc tế"
   },
   {
     "institution_code": "BVU",
@@ -3762,7 +4166,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển tổng hợp"
     ],
     "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "BVU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DHN",
@@ -3780,7 +4186,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi đánh giá năng lực năng khiếu mỹ thuật"
     ],
     "cutoff_2026_summary": "19,12-23,02 (thi tốt nghiệp)",
-    "cutoff_2025_summary": "18-20,5 (điểm thi). 20,25-22,75 (học bạ)"
+    "cutoff_2025_summary": "18-20,5 (điểm thi). 20,25-22,75 (học bạ)",
+    "code": "DHN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MIT",
@@ -3799,7 +4207,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "15.50 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "MIT",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "FPT",
@@ -3817,14 +4227,16 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG-HCM",
       "Xét điểm thi V-SAT"
     ],
-    "cutoff_2026_summary": "18.50 – 21.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "cutoff_2026_summary": "19.00 – 22.50 đ (THPT · Top50 SchoolRank)",
+    "cutoff_2025_summary": "21.00 – 22.50 đ (THPT · Top50 SchoolRank)",
+    "code": "FPT",
     "extraProvinces": [
       "TP. Hồ Chí Minh",
       "Đà Nẵng",
       "Cần Thơ",
       "Bình Định"
-    ]
+    ],
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DKB",
@@ -3843,7 +4255,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
     "cutoff_2026_summary": "15-20",
-    "cutoff_2025_summary": "14-19 (điểm thi)"
+    "cutoff_2025_summary": "14-19 (điểm thi)",
+    "code": "DKB",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "UEF",
@@ -3861,7 +4275,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG-HCM",
       "Xét điểm kỳ thi V-SAT"
     ],
-    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)",
+    "code": "UEF",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "HTY",
@@ -3878,7 +4294,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi tốt nghiệp THPT",
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)",
+    "code": "HTY",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TTG",
@@ -3897,7 +4315,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "15.00 – 21.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TTG",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTE",
@@ -3914,7 +4334,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế (IELTS)"
     ],
     "cutoff_2026_summary": "17-19,5",
-    "cutoff_2025_summary": "17-19,5"
+    "cutoff_2025_summary": "17-19,5",
+    "code": "DTE",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "PVU",
@@ -3930,7 +4352,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển đại học hệ chính quy năm 2026",
       "Hệ đào tạo liên kết quốc tế 2+3 (PVU - NMT Hoa Kỳ)"
     ],
-    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)",
+    "code": "PVU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DNT",
@@ -3949,7 +4373,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng"
     ],
     "cutoff_2026_summary": "15-20",
-    "cutoff_2025_summary": "15-17 (theo điểm thi tốt nghiệp). 18-20 (xét học bạ). 500-600/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM"
+    "cutoff_2025_summary": "15-17 (theo điểm thi tốt nghiệp). 18-20 (xét học bạ). 500-600/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM",
+    "code": "DNT",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "SKV",
@@ -3968,7 +4394,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL, ĐGTD và V-SAT"
     ],
     "cutoff_2026_summary": "17.50 – 21.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "SKV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "CEA",
@@ -3987,7 +4415,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL / Đánh giá tư duy",
       "Xét tuyển kết hợp môn năng khiếu"
     ],
-    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)",
+    "code": "CEA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LNH",
@@ -4006,7 +4436,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL và Đánh giá tư duy",
       "Xét tuyển kết hợp môn năng khiếu"
     ],
-    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)",
+    "code": "LNH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DVH",
@@ -4026,7 +4458,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
     "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
-    "cutoff_2025_summary": "15-17 (điểm thi tốt nghiệp). 17-19,5 (học bạ). 600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
+    "cutoff_2025_summary": "15-17 (điểm thi tốt nghiệp). 17-19,5 (học bạ). 600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)",
+    "code": "DVH",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DQT",
@@ -4043,7 +4477,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ IELTS"
     ],
     "cutoff_2026_summary": "15.00 – 17.00 đ (THPT)",
-    "cutoff_2025_summary": "13-17 (điểm thi). 18-18,5 (học bạ)"
+    "cutoff_2025_summary": "13-17 (điểm thi). 18-18,5 (học bạ)",
+    "code": "DQT",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "HSU",
@@ -4062,7 +4498,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL ĐHQG TP.HCM"
     ],
     "cutoff_2026_summary": "15-20 (thi tốt nghiệp THPT) 18-22,45 (học bạ) 600 (V-ACT) 75 (HSA)",
-    "cutoff_2025_summary": "15-16 (điểm thi tốt nghiệp THPT). 18-19,45 (học bạ). 600-652/1200 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 67-73/150 (điểm đánh giá năng lực Đại học Quốc gia Hà Nội)"
+    "cutoff_2025_summary": "15-16 (điểm thi tốt nghiệp THPT). 18-19,45 (học bạ). 600-652/1200 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 67-73/150 (điểm đánh giá năng lực Đại học Quốc gia Hà Nội)",
+    "code": "HSU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DPT",
@@ -4081,7 +4519,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
     "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
-    "cutoff_2025_summary": "15-19 (học bạ) - 15-17 (điểm thi tốt nghiệp). 500-550/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
+    "cutoff_2025_summary": "15-19 (học bạ) - 15-17 (điểm thi tốt nghiệp). 500-550/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)",
+    "code": "DPT",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DVP",
@@ -4100,7 +4540,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi ĐGNL / ĐGTD"
     ],
     "cutoff_2026_summary": "15.00 – 20.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DVP",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "YDD",
@@ -4119,7 +4561,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi ĐGNL ĐHQG Hà Nội (HSA)"
     ],
     "cutoff_2026_summary": "19.00 – 19.50 đ (THPT)",
-    "cutoff_2025_summary": "15-21 (điểm thi tốt nghiệp). 19-25 (học bạ). 58-75/150 (điểm đánh giá năng lực ĐH Quốc gia Hà Nội)"
+    "cutoff_2025_summary": "15-21 (điểm thi tốt nghiệp). 19-25 (học bạ). 58-75/150 (điểm đánh giá năng lực ĐH Quốc gia Hà Nội)",
+    "code": "YDD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "THU",
@@ -4138,7 +4582,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi ĐGNL (HSA / SPT)"
     ],
     "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
-    "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)"
+    "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
+    "code": "THU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DCD",
@@ -4157,7 +4603,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi ĐGNL ĐHQG TP.HCM"
     ],
     "cutoff_2026_summary": "15 điểm (Mức chuẩn công bố)",
-    "cutoff_2025_summary": "17,33-22,8"
+    "cutoff_2025_summary": "17,33-22,8",
+    "code": "DCD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "EIU",
@@ -4174,7 +4622,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ quốc tế IELTS"
     ],
     "cutoff_2026_summary": "18-21",
-    "cutoff_2025_summary": "15-17 (điểm thi tốt nghiệp). 18-19,5 (học bạ). 600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)"
+    "cutoff_2025_summary": "15-17 (điểm thi tốt nghiệp). 18-19,5 (học bạ). 600/1200 (điểm thi đánh giá năng lực ĐH Quốc gia TP HCM)",
+    "code": "EIU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DDV",
@@ -4193,7 +4643,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm ĐGNL (ĐHQG TP.HCM & ĐHQG Hà Nội)",
       "Xét tuyển kết hợp chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)",
+    "code": "DDV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TDB",
@@ -4212,7 +4664,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn năng khiếu TDTT"
     ],
     "cutoff_2026_summary": "18.37 – 27.25 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TDB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHE",
@@ -4231,7 +4685,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế",
       "Xét điểm ĐGNL ĐHQG TP.HCM"
     ],
-    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)",
+    "code": "DHE",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTB",
@@ -4252,7 +4708,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết quả Đánh giá năng lực ĐHSP Hà Nội (SPT)"
     ],
     "cutoff_2026_summary": "16.75 – 18.25 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DTB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HVD",
@@ -4271,7 +4729,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Tiếp nhận học sinh hệ dự bị đại học"
     ],
     "cutoff_2026_summary": "15.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "HVD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHT",
@@ -4291,7 +4751,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ hoặc môn Năng khiếu"
     ],
     "cutoff_2026_summary": "18,19-24,36 (thi tốt nghiệp)",
-    "cutoff_2025_summary": "15,5-22 (điểm thi). 18,16-23,5 (học bạ)"
+    "cutoff_2025_summary": "15,5-22 (điểm thi). 18,16-23,5 (học bạ)",
+    "code": "DHT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTZ",
@@ -4312,7 +4774,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển cử tuyển và dự bị đại học"
     ],
     "cutoff_2026_summary": "17-22,5",
-    "cutoff_2025_summary": "16-20,25"
+    "cutoff_2025_summary": "16-20,25",
+    "code": "DTZ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HDT",
@@ -4331,7 +4795,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng & ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "15-27,92",
-    "cutoff_2025_summary": "16-28,38"
+    "cutoff_2025_summary": "16-28,38",
+    "code": "HDT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DNU",
@@ -4350,7 +4816,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp môn năng khiếu"
     ],
     "cutoff_2026_summary": "20,3-26,04",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DNU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LNS",
@@ -4369,7 +4837,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả ĐGNL ĐHQG TP.HCM",
       "Xét tuyển kết hợp"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "LNS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTM",
@@ -4387,7 +4857,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả ĐGNL ĐHQG TP.HCM",
       "Xét tuyển thẳng & ưu tiên xét tuyển thẳng"
     ],
-    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)",
+    "code": "DTM",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NTU",
@@ -4408,7 +4880,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ và năng khiếu"
     ],
     "cutoff_2026_summary": "15 (thi tốt nghiệp) 18 (học bạ)",
-    "cutoff_2025_summary": "15-17,7 (điểm thi)"
+    "cutoff_2025_summary": "15-17,7 (điểm thi)",
+    "code": "NTU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "CCM",
@@ -4425,7 +4899,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi ĐGNL HSA ĐHQG Hà Nội",
       "Xét kết hợp / quy đổi chứng chỉ IELTS"
     ],
-    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)",
+    "code": "CCM",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VUI",
@@ -4444,7 +4920,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng theo quy chế Bộ GD&ĐT"
     ],
     "cutoff_2026_summary": "15 điểm (Mức chuẩn công bố)",
-    "cutoff_2025_summary": "15 (điểm thi tốt nghiệp) - 18 (học bạ)"
+    "cutoff_2025_summary": "15 (điểm thi tốt nghiệp) - 18 (học bạ)",
+    "code": "VUI",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "QSP",
@@ -4462,7 +4940,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi ĐGNL ĐHQG-HCM (V-ACT)",
       "Xét tuyển kết hợp học bạ và chứng chỉ ngoại ngữ"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "QSP",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHL",
@@ -4481,7 +4961,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "18-21,75 (thi tốt nghiệp)",
-    "cutoff_2025_summary": "15-19,5 (điểm thi). 18-21,94 (học bạ)"
+    "cutoff_2025_summary": "15-19,5 (điểm thi). 18-21,94 (học bạ)",
+    "code": "DHL",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTQ",
@@ -4497,7 +4979,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng",
       "Xét tuyển kết hợp / Quy đổi chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)"
+    "cutoff_2026_summary": "24.80 – 26.50 đ (THPT)",
+    "code": "DTQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "SIU",
@@ -4514,7 +4998,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển điểm thi tốt nghiệp THPT",
       "Xét tuyển kết quả ĐGNL ĐHQG-HCM"
     ],
-    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 26.20 đ (THPT)",
+    "code": "SIU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DCA",
@@ -4535,9 +5021,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "15.50 – 18.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DCA",
     "extraProvinces": [
       "Hà Nội"
-    ]
+    ],
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DLA",
@@ -4557,7 +5045,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15.00 – 18.56 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DLA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DBH",
@@ -4575,7 +5065,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp / Đánh giá năng lực"
     ],
     "cutoff_2026_summary": "16.50 – 18.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DBH",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "SKN",
@@ -4594,7 +5086,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng Bộ GD&ĐT"
     ],
     "cutoff_2026_summary": "17.80 – 20.20 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "SKN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NLG",
@@ -4612,7 +5106,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Quy đổi chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "NLG",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTN",
@@ -4629,7 +5125,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển Chương trình Tiên tiến Quốc tế (AEP) / Chứng chỉ IELTS"
     ],
     "cutoff_2026_summary": "17.00 – 19.00 đ (THPT)",
-    "cutoff_2025_summary": "15 điểm (Mức chuẩn công bố)"
+    "cutoff_2025_summary": "15 điểm (Mức chuẩn công bố)",
+    "code": "DTN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "UMT",
@@ -4649,7 +5147,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển trình độ tương đương / Chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "16.50 – 18.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "UMT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DCQ",
@@ -4667,7 +5167,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực"
     ],
     "cutoff_2026_summary": "16.50 – 18.25 đ (THPT)",
-    "cutoff_2025_summary": "16 (điểm thi) - 20 (học bạ)"
+    "cutoff_2025_summary": "16 (điểm thi) - 20 (học bạ)",
+    "code": "DCQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DHQ",
@@ -4686,7 +5188,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển kết hợp / Chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "DHQ",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TBD",
@@ -4705,7 +5209,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ kết hợp năng lực"
     ],
     "cutoff_2026_summary": "15-20 (thi tốt nghiệp), 5,5-8,5 (điểm xét tốt nghiệp)",
-    "cutoff_2025_summary": "15-18 (thi tốt nghiệp THPT). 18 (học bạ)"
+    "cutoff_2025_summary": "15-18 (thi tốt nghiệp THPT). 18 (học bạ)",
+    "code": "TBD",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DHV",
@@ -4725,7 +5231,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ quốc tế / năng khiếu"
     ],
     "cutoff_2026_summary": "15-20 (thi tốt nghiệp) 18-22,5 (học bạ) 600-762 (V-ACT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DHV",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DVB",
@@ -4742,7 +5250,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "16.25 – 17.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DVB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DPX",
@@ -4761,7 +5271,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "16.25 – 17.75 đ (THPT)",
-    "cutoff_2025_summary": "15 (điểm thi tốt nghiệp) - 18 (học bạ)"
+    "cutoff_2025_summary": "15 (điểm thi tốt nghiệp) - 18 (học bạ)",
+    "code": "DPX",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "HPU",
@@ -4778,7 +5290,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển thẳng"
     ],
-    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 24.50 đ (THPT)",
+    "code": "HPU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "MTU",
@@ -4797,7 +5311,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi V-SAT"
     ],
     "cutoff_2026_summary": "16.00 – 17.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "MTU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VHD",
@@ -4814,7 +5330,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT"
     ],
     "cutoff_2026_summary": "15.00 – 18.40 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "VHD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LNA",
@@ -4832,7 +5350,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét học bạ THPT",
       "Xét tuyển kết hợp / Quy đổi chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "LNA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NHP",
@@ -4849,7 +5369,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Xét tuyển kết hợp học bạ và Chứng chỉ quốc tế"
     ],
-    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)",
+    "code": "NHP",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "UFA",
@@ -4868,7 +5390,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
       "Xét điểm thi V-SAT"
     ],
-    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)"
+    "cutoff_2026_summary": "21.00 – 22.70 đ (THPT)",
+    "code": "UFA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "GDU",
@@ -4885,7 +5409,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp / Quy đổi chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "15-22 (thi tốt nghiệp) 550-700 (V-ACT) 15-20 (học bạ)",
-    "cutoff_2025_summary": "15-20,5 (theo điểm thi tốt nghiệp). 16-22,5 (xét học bạ). 550-700/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM"
+    "cutoff_2025_summary": "15-20,5 (theo điểm thi tốt nghiệp). 16-22,5 (xét học bạ). 550-700/1200 (điểm thi đánh giá năng lực Đại học Quốc gia TP HCM",
+    "code": "GDU",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DDM",
@@ -4905,7 +5431,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp"
     ],
     "cutoff_2026_summary": "15 (thi tốt nghiệp), 18 (học bạ), 54 (HSA), 38,92 (TSA)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DDM",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "XDT",
@@ -4925,7 +5453,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ"
     ],
     "cutoff_2026_summary": "16.25 – 18.25 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "XDT",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DSG",
@@ -4944,7 +5474,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp học bạ và điểm thi THPT"
     ],
     "cutoff_2026_summary": "15.00 – 18.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DSG",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "XDN",
@@ -4964,7 +5496,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực ĐHQG TP.HCM",
       "Xét tuyển kết hợp thi năng khiếu"
     ],
-    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)"
+    "cutoff_2026_summary": "17.50 – 21.00 đ (THPT)",
+    "code": "XDN",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DBG",
@@ -4983,7 +5517,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực"
     ],
     "cutoff_2026_summary": "15-21 (thi tốt nghiệp và SPT), 18-22,8 (học bạ)",
-    "cutoff_2025_summary": "15-18,75 (điểm thi tốt nghiệp). 18-21 (học bạ)"
+    "cutoff_2025_summary": "15-18,75 (điểm thi tốt nghiệp). 18-21 (học bạ)",
+    "code": "DBG",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TTB",
@@ -5003,7 +5539,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp thi năng khiếu (Giáo dục Thể chất)"
     ],
     "cutoff_2026_summary": "15.00 – 26.00 đ (THPT)",
-    "cutoff_2025_summary": "15-28,09 (điểm thi tốt nghiệp). 18,9-28,29 (học bạ). 8,35-22,49 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội)"
+    "cutoff_2025_summary": "15-28,09 (điểm thi tốt nghiệp). 18,9-28,29 (học bạ). 8,35-22,49 (điểm thi đánh giá năng lực ĐH Sư phạm Hà Nội)",
+    "code": "TTB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TDL",
@@ -5022,7 +5560,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "16,5-24,8 (thi tốt nghiệp) 19,5-24,33 (học bạ) 545-865 (V-ACT) 59-93 (HSA)",
-    "cutoff_2025_summary": "17-28,5 (điểm thi tốt nghiệp THPT). 19,5-29 (học bạ). 600-1025/1200 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 65-123/150 (điểm đánh giá năng lực Đại học Quốc gia Hà Nội)"
+    "cutoff_2025_summary": "17-28,5 (điểm thi tốt nghiệp THPT). 19,5-29 (học bạ). 600-1025/1200 (điểm đánh giá năng lực Đại học Quốc gia TP HCM). 65-123/150 (điểm đánh giá năng lực Đại học Quốc gia Hà Nội)",
+    "code": "TDL",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTP",
@@ -5041,7 +5581,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm thi V-SAT",
       "Xét tuyển thẳng và dự bị đại học"
     ],
-    "cutoff_2026_summary": "22.30 – 24.00 đ (THPT)"
+    "cutoff_2026_summary": "22.30 – 24.00 đ (THPT)",
+    "code": "DTP",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TQU",
@@ -5060,7 +5602,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển học bạ THPT"
     ],
     "cutoff_2026_summary": "15-27,34",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TQU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "TKG",
@@ -5077,7 +5621,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi / Cộng điểm chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "15-28,55 (thi tốt nghiệp), 500-1131/1200 (thi đánh giá năng lực), 200-285 (V-SAT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "TKG",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DVD",
@@ -5093,7 +5639,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết quả thi tốt nghiệp THPT 2026",
       "Xét tuyển kết hợp thi tuyển môn năng khiếu"
     ],
-    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "25.80 – 27.50 đ (THPT)",
+    "code": "DVD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DTG",
@@ -5114,7 +5662,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển kết hợp điểm thi năng khiếu",
       "Xét tuyển học sinh dự bị đại học"
     ],
-    "cutoff_2026_summary": "22.30 – 24.00 đ (THPT)"
+    "cutoff_2026_summary": "22.30 – 24.00 đ (THPT)",
+    "code": "DTG",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DNB",
@@ -5133,7 +5683,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Quy đổi chứng chỉ ngoại ngữ quốc tế thay thế môn Tiếng Anh"
     ],
     "cutoff_2026_summary": "16-25,88",
-    "cutoff_2025_summary": "16-27,07"
+    "cutoff_2025_summary": "16-27,07",
+    "code": "DNB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LBS",
@@ -5152,7 +5704,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết quả thi tốt nghiệp THPT",
       "Xét kết quả thi Đánh giá năng lực (ĐHQG & Bộ Quốc phòng)"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "LBS",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "HVA",
@@ -5170,7 +5724,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển năng khiếu âm nhạc"
     ],
     "cutoff_2026_summary": "20.00 – 21.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "HVA",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NVH",
@@ -5188,7 +5744,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển năng khiếu chuyên ngành"
     ],
     "cutoff_2026_summary": "23.50 – 25.20 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "NVH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "NVS",
@@ -5206,7 +5764,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển năng khiếu âm nhạc"
     ],
     "cutoff_2026_summary": "23.50 – 25.30 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "NVS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DVX",
@@ -5225,7 +5785,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét chứng chỉ ngoại ngữ quốc tế"
     ],
     "cutoff_2026_summary": "16.25 – 17.50 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DVX",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "DHH",
@@ -5242,7 +5804,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Tạm dừng xét học bạ và các phương thức khác"
     ],
     "cutoff_2026_summary": "16.25 – 17.75 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DHH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MTC",
@@ -5259,7 +5823,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn năng khiếu (NK1, NK2)"
     ],
     "cutoff_2026_summary": "22,2-24,05",
-    "cutoff_2025_summary": "22,54-24,26"
+    "cutoff_2025_summary": "22,54-24,26",
+    "code": "MTC",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MTS",
@@ -5276,7 +5842,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Kết hợp thi năng khiếu và môn điều kiện Ngữ văn"
     ],
     "cutoff_2026_summary": "16,5-23",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "MTS",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "MTH",
@@ -5293,7 +5861,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển các môn năng khiếu mỹ thuật"
     ],
     "cutoff_2026_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "MTH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "YHT",
@@ -5311,7 +5881,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển cộng điểm khuyến khích chứng chỉ quốc tế"
     ],
     "cutoff_2026_summary": "21.50 – 26.50 đ (THPT)",
-    "parent_code": "YHB"
+    "code": "YHT",
+    "parent_code": "YHB",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "RMU",
@@ -5329,9 +5901,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
     "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
+    "code": "RMU",
     "extraProvinces": [
       "Hà Nội"
-    ]
+    ],
+    "ownership_type": "Quốc tế"
   },
   {
     "institution_code": "VIN",
@@ -5347,7 +5921,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển toàn diện hồ sơ năng lực & phỏng vấn cá nhân (A-Level, IB, SAT, học bạ THPT)",
       "Xét kết hợp chứng chỉ tiếng Anh quốc tế (IELTS >= 6.5 hoặc tương đương)"
     ],
-    "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực & Phỏng vấn (học bổng 35%–100%)"
+    "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực & Phỏng vấn (học bổng 35%–100%)",
+    "code": "VIN",
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "SKD",
@@ -5364,7 +5940,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển các môn năng khiếu chuyên ngành"
     ],
     "cutoff_2026_summary": "21.80 – 23.00 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "SKD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "CIV",
@@ -5381,7 +5959,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét hồ sơ và đánh giá theo quy định Hội đồng khoa học"
     ],
     "cutoff_2026_summary": "Thi tuyển riêng Tăng Ni sinh / Chủng sinh theo quy chế Giáo hội",
-    "cutoff_2025_summary": "Thi tuyển riêng Tăng Ni sinh / Chủng sinh theo quy chế Giáo hội"
+    "cutoff_2025_summary": "Thi tuyển riêng Tăng Ni sinh / Chủng sinh theo quy chế Giáo hội",
+    "code": "CIV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "ZNH",
@@ -5399,7 +5979,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn năng khiếu chuyên ngành"
     ],
     "cutoff_2026_summary": "18.98 – 27.25 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "ZNH",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "LCDF",
@@ -5416,7 +5998,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển hệ Dự bị Đại học (Foundation)",
       "Đánh giá Portfolio nghệ thuật và Phỏng vấn"
     ],
-    "cutoff_2026_summary": "22.50 – 23.80 đ (THPT)"
+    "cutoff_2026_summary": "22.50 – 23.80 đ (THPT)",
+    "code": "LCDF",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DNV",
@@ -5436,7 +6020,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực HSA/V-ACT",
       "Xét tuyển kết hợp chứng chỉ ngoại ngữ quốc tế"
     ],
-    "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)"
+    "cutoff_2026_summary": "23.50 – 26.20 đ (THPT)",
+    "code": "DNV",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VPH",
@@ -5453,7 +6039,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét điểm Đánh giá năng lực (ĐHQG / Bộ Quốc phòng)",
       "Xét điểm thi tốt nghiệp THPT 2026"
     ],
-    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)"
+    "cutoff_2026_summary": "24.50 – 27.50 đ (THPT)",
+    "code": "VPH",
+    "ownership_type": "Công an / Quân đội"
   },
   {
     "institution_code": "DSD",
@@ -5470,7 +6058,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Thi tuyển môn Năng khiếu chuyên ngành"
     ],
     "cutoff_2026_summary": "21.50 – 22.80 đ (THPT)",
-    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường"
+    "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DSD",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDA",
@@ -5490,9 +6080,11 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
     ],
     "cutoff_2026_summary": "18.00 – 21.00 đ (THPT)",
     "cutoff_2025_summary": "Chưa có trên bảng tổng hợp 200 trường — Tra cứu trực tiếp văn bản PDF Đề án tại website trường",
+    "code": "DDA",
     "extraProvinces": [
       "Hà Nội"
-    ]
+    ],
+    "ownership_type": "Tư thục"
   },
   {
     "institution_code": "BUV",
@@ -5510,7 +6102,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét tuyển hồ sơ năng lực kết hợp phỏng vấn & học bổng"
     ],
     "cutoff_2026_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
-    "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)"
+    "cutoff_2025_summary": "Xét tuyển Hồ sơ năng lực / Học bạ & Phỏng vấn trực tiếp (Không lấy điểm chuẩn tổ hợp thi THPT)",
+    "code": "BUV",
+    "ownership_type": "Quốc tế"
   },
   {
     "institution_code": "BMU",
@@ -5529,7 +6123,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Tuyển thẳng và ưu tiên xét tuyển"
     ],
     "cutoff_2026_summary": "18-22",
-    "cutoff_2025_summary": "16-22 (điểm thi)"
+    "cutoff_2025_summary": "16-22 (điểm thi)",
+    "code": "BMU",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "DDG",
@@ -5546,7 +6142,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Xét kết hợp học bạ THPT và thi Năng khiếu TDTT",
       "Xét tuyển thẳng theo Quy chế Bộ GD&ĐT"
     ],
-    "cutoff_2026_summary": "22.00 – 23.80 đ (THPT)"
+    "cutoff_2026_summary": "22.00 – 23.80 đ (THPT)",
+    "code": "DDG",
+    "ownership_type": "Công lập"
   },
   {
     "institution_code": "VKU",
@@ -5565,7 +6163,9 @@ const RAW_INSTITUTIONS_300: Omit<Institution, 'code'>[] = [
       "Ưu tiên chứng chỉ quốc tế & quy đổi tiếng Anh"
     ],
     "cutoff_2026_summary": "20-24 (tốt nghiệp) 586-722(V-ACT)",
-    "cutoff_2025_summary": "18-24"
+    "cutoff_2025_summary": "18-24",
+    "code": "VKU",
+    "ownership_type": "Công lập"
   }
 ];
 

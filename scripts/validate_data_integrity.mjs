@@ -1222,6 +1222,105 @@ try {
     } else {
       ok('#82 check passes: CAND X02-X04 active on HCA/HCB/HCN/PCH/PCS, Logistics clean, X02 CAND copy aligned, NEXORA {ACTIVE_SEASON_YEAR}, BẢN GHI NGÀNH XÉT TUYỂN & MotionConfig wired');
     }
+
+    // =========================================================================
+    // #83 REGRESSION GUARDS: TT 06/2026 Engine, Multi-Campus, Data Sync, Legal, UI/Motion
+    // =========================================================================
+    const ut1Dt03 = engineMod.calculateBasePriority30('KV3', 'DT03', 2027, 2027);
+    const ut2Dt04 = engineMod.calculateBasePriority30('KV3', 'DT04', 2027, 2027);
+    const civBonusCalc = engineMod.executeAdmissionsCalculation('F01_THPT_111_30', 'BKA', {
+      thptScores: { math: 9, physics: 8.5, chemistry: 8 },
+      transcriptAvg6HK: {},
+      priorityRegionCode: 'KV1',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 4.0, // exceeds 3.0 cap -> must cap at 3.0 separately while priority decays on rawScore 25.5
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_30', 30, 'A00');
+    // rawScore = 25.5, priority decay = (30 - 25.5)/7.5 * 0.75 = 0.45, bonus = min(4.0, 3.0) = 3.0 => 28.95
+    const bkaXttnEmpty = engineMod.executeAdmissionsCalculation('F27_BKA_XTTN_100', 'BKA', {
+      thptScores: {},
+      transcriptAvg6HK: {},
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_100', 100, 'A00');
+    const tsaLow = engineMod.interpolateHustTsaPercentile(26.21);
+    const tsaHigh = engineMod.interpolateHustTsaPercentile(26.23);
+    if (
+      ut1Dt03 !== 2.0 ||
+      ut2Dt04 !== 1.0 ||
+      Math.abs(civBonusCalc.effectivePriority - 0.45) > 0.02 ||
+      Math.abs(civBonusCalc.bonusEffective - 3.0) > 0.01 ||
+      Math.abs(civBonusCalc.officialAdmissionsScore - 28.95) > 0.02 ||
+      bkaXttnEmpty.isCalculated !== false ||
+      Math.abs(tsaHigh - tsaLow) > 1.0
+    ) {
+      fail(`#83 engine regression: DT03=${ut1Dt03}, DT04=${ut2Dt04}, civ=${civBonusCalc.effectivePriority}/${civBonusCalc.bonusEffective}/${civBonusCalc.officialAdmissionsScore}, xttn=${bkaXttnEmpty.isCalculated}, tsaDelta=${Math.abs(tsaHigh - tsaLow)}`);
+    } else {
+      ok('#83 engine check passes: TT 06/2026 DT01-03 (+2.0)/DT04-06 (+1.0), civilian rawScore decay + 3.0 bonus cap, F27 no-85 fallback, smooth TSA interpolation');
+    }
+
+    const formulas06 = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/audited_dist/06_formulas.json'), 'utf8'));
+    const formulaIds = new Set(formulas06.map(f => f.formula_id));
+    const orphanFormulas = db79.filter(r => !formulaIds.has(r.formula_id));
+    const missingOwnership = inst80.filter(i => !i.ownership_type);
+    const tphcmAbbr = db79.filter(r => r.campus_location === 'TP.HCM');
+    const badScaleKsvRmuBuv = db79.filter(r =>
+      (r.institution_code === 'KSV' && r.formula_id !== 'F11_UEH_TH_100') ||
+      ((r.institution_code === 'RMU' || r.institution_code === 'BUV') && r.formula_id !== 'F18_VGU_HB_10')
+    );
+    if (orphanFormulas.length > 0 || missingOwnership.length > 0 || tphcmAbbr.length > 0 || badScaleKsvRmuBuv.length > 0) {
+      fail(`#83 data sync regression: orphanFormulas=${orphanFormulas.length}, missingOwnership=${missingOwnership.length}, tphcmAbbr=${tphcmAbbr.length}, badScale=${badScaleKsvRmuBuv.length}`);
+    } else {
+      ok(`#83 data sync check passes: 0 orphan formulas across ${db79.length} rows, 300/300 ownership_type populated, 0 "TP.HCM" abbr, KSV/RMU/BUV scales aligned`);
+    }
+
+    const campusNetBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/data/campusNetworkCatalog.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const campusNetMod = await import('data:text/javascript;base64,' + Buffer.from(campusNetBundle.outputFiles[0].text).toString('base64'));
+    const fptHn = campusNetMod.findCampusProfileById('FPT_HA_NOI');
+    const fptCt = campusNetMod.findCampusProfileById('FPT_CAN_THO');
+    const geminiSrc = fs.readFileSync(path.join(nxRoot, 'src/services/geminiService.ts'), 'utf8');
+    const shutterSrc = fs.readFileSync(path.join(nxRoot, 'src/components/PageTransitionShutter.tsx'), 'utf8');
+    const scoringEngineSrc = fs.readFileSync(path.join(nxRoot, 'src/services/scoringEngine.ts'), 'utf8');
+    const auditedEngineBundle = buildSync({
+      entryPoints: [path.join(nxRoot, 'src/data/admissionsAuditedEngine.ts')],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'node',
+      logLevel: 'silent'
+    });
+    const auditedEngineMod = await import('data:text/javascript;base64,' + Buffer.from(auditedEngineBundle.outputFiles[0].text).toString('base64'));
+    const srcRegistryText = JSON.stringify(auditedEngineMod.AUDITED_SOURCE_REGISTRY || {});
+    const nd238Ceilings = auditedEngineMod.ND238_2025_TUITION_CEILINGS_2026_2027 || [];
+    if (
+      !fptHn || !fptCt ||
+      !fptHn.tuitionText.includes('94,8') ||
+      !fptCt.address.includes('600 Nguyễn Văn Cừ') ||
+      !fptCt.tuitionText.includes('46,4') ||
+      geminiSrc.includes('ĐH FPT (Cơ sở TP.HCM & Cần Thơ)') ||
+      shutterSrc.includes('Plotting route') ||
+      scoringEngineSrc.includes('yds.edu.vn') ||
+      !srcRegistryText.includes('74/2026/TT-BGDĐT') ||
+      !srcRegistryText.includes('60/2025/NĐ-CP') ||
+      nd238Ceilings.length !== 8
+    ) {
+      fail('#83 multi-campus/legal/UI regression check failed');
+    } else {
+      ok('#83 multi-campus, legal & UI checks pass: FPT HN vs Cần Thơ separated, TT 74/2026 & NĐ 60/2025 & 8-block NĐ 238 ceilings wired, zero yds.edu.vn / "Plotting route"');
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

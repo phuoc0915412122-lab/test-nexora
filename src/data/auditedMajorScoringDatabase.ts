@@ -2,7 +2,7 @@ import { MajorMethodScoringRecord } from './admissionsAuditedEngine';
 
 /**
  * 05_Major_Method_Scoring_DB: CSDL ĐIỂM CHUẨN & CÔNG THỨC CHI TIẾT THEO NGÀNH 2026
- * Tích hợp toàn diện 300 trường đại học, 4,260 bản ghi ngành x phương thức, 36 họ công thức kiểm toán
+ * Tích hợp toàn diện 300 trường đại học, 4,260 bản ghi ngành x phương thức, 40 công thức kiểm toán
  * Tuân thủ tuyệt đối Thông tư 06/2026/TT-BGDĐT & Đề án tuyển sinh chính thức 2026
  */
 export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
@@ -648,7 +648,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_YKHOA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y khoa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -671,7 +671,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_RHM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Răng - Hàm - Mặt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -694,7 +694,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_YHCT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y học cổ truyền",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -717,7 +717,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_YHDP",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y học dự phòng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -740,7 +740,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_DUOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dược học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -764,7 +764,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_CNDP",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ dược phẩm (Ngành mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -788,7 +788,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_HOADUOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hóa dược",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -812,7 +812,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_DD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điều dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -836,7 +836,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_DD_GMHS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điều dưỡng chuyên ngành Gây mê hồi sức",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -860,7 +860,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_HOSINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hộ sinh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -883,7 +883,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_DINHDUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dinh dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -906,7 +906,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_KTPHR",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phục hình răng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -929,7 +929,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_KTXNYH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xét nghiệm y học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -952,7 +952,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_KTHAYH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật hình ảnh y học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -975,7 +975,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_KTPHCN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phục hồi chức năng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -998,7 +998,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_YTCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y tế công cộng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -1022,7 +1022,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_TLH_LS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học (Định hướng lâm sàng)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -1046,7 +1046,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "YDS_CTXH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công tác xã hội",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -1608,8 +1608,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 28.53,
-    "analytical_normalized_100": 95.1,
+    "audited_official_cutoff": 29.54,
+    "analytical_normalized_100": 98.47,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Không có điểm thưởng học sinh giỏi trong PT THPT",
     "eligibility_and_tie_breaker": "Toán >= 9.0; thứ tự nguyện vọng 1",
@@ -1634,8 +1634,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 28.05,
-    "analytical_normalized_100": 93.5,
+    "audited_official_cutoff": 28.8,
+    "analytical_normalized_100": 96,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên khi tổng điểm >= 22.5",
     "eligibility_and_tie_breaker": "Toán >= 8.8",
@@ -1660,8 +1660,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 28.25,
-    "analytical_normalized_100": 94.17,
+    "audited_official_cutoff": 29.1,
+    "analytical_normalized_100": 97,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Yêu cầu chuẩn tiếng Anh IELTS >= 5.0",
     "eligibility_and_tie_breaker": "Môn Toán cao hơn -> Tiếng Anh cao hơn",
@@ -1685,8 +1685,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 27.2,
-    "analytical_normalized_100": 90.67,
+    "audited_official_cutoff": 27.45,
+    "analytical_normalized_100": 91.5,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng chuyên ngành Vi mạch quốc gia",
     "eligibility_and_tie_breaker": "Điểm Toán cao hơn",
@@ -1710,8 +1710,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 27.65,
-    "analytical_normalized_100": 92.17,
+    "audited_official_cutoff": 27.95,
+    "analytical_normalized_100": 93.17,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên",
     "eligibility_and_tie_breaker": "Toán cao hơn",
@@ -3418,14 +3418,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG01",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kinh doanh (Cử nhân Kinh doanh)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3441,14 +3441,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG02",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3464,14 +3464,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG03",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kinh tế và Tài chính",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3487,14 +3487,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG04",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Quản trị Nguồn nhân lực",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3510,14 +3510,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG05",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kinh doanh toàn cầu",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3533,14 +3533,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG06",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Quản trị",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3556,14 +3556,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG07",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Quản lý Chuỗi cung ứng và Logistics",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3579,14 +3579,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG08",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kinh doanh Kỹ thuật số",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3602,14 +3602,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG09",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Quản trị Du lịch và Khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3625,14 +3625,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG10",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Digital Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3648,14 +3648,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG11",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Quản trị Doanh nghiệp Thời trang",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3671,14 +3671,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG12",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Thiết kế (Truyền thông số)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3694,14 +3694,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG13",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Thiết kế Ứng dụng Sáng tạo",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3717,14 +3717,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG14",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Sản xuất Phim Kỹ thuật số",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3740,14 +3740,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG15",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Thiết kế Game",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3763,14 +3763,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG16",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Truyền thông Chuyên nghiệp",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3786,14 +3786,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG17",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3809,14 +3809,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG18",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3832,14 +3832,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG19",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3855,14 +3855,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG20",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kỹ thuật Điện tử và Hệ thống máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3878,14 +3878,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG21",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Kỹ thuật Robot và Cơ điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3901,14 +3901,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG22",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Công nghệ Thực phẩm và Dinh dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3924,14 +3924,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG23",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Quốc tế học",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3947,14 +3947,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG24",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -3970,14 +3970,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "RMU",
     "program_id": "RMU_PRG25",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "TP.HCM & Hà Nội",
     "audited_major_name": "Hàng không",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Điểm TB Lớp 12 >= 7.0/10 + IELTS >= 6.5 (hoặc tương đương)",
+    "formula_expression": "GPA Lớp 12 (Thang 10 >= 7.0) + IELTS >= 6.5",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 7,
@@ -4100,8 +4100,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21,
-    "analytical_normalized_100": 70,
+    "audited_official_cutoff": 21.5,
+    "analytical_normalized_100": 71.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4125,8 +4125,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21.5,
-    "analytical_normalized_100": 71.67,
+    "audited_official_cutoff": 22,
+    "analytical_normalized_100": 73.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4150,8 +4150,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21.5,
-    "analytical_normalized_100": 71.67,
+    "audited_official_cutoff": 22,
+    "analytical_normalized_100": 73.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4175,8 +4175,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21,
-    "analytical_normalized_100": 70,
+    "audited_official_cutoff": 21.5,
+    "analytical_normalized_100": 71.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4200,8 +4200,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21,
-    "analytical_normalized_100": 70,
+    "audited_official_cutoff": 21.5,
+    "analytical_normalized_100": 71.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4224,8 +4224,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21.5,
-    "analytical_normalized_100": 71.67,
+    "audited_official_cutoff": 22,
+    "analytical_normalized_100": 73.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4249,8 +4249,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20.5,
-    "analytical_normalized_100": 68.33,
+    "audited_official_cutoff": 21,
+    "analytical_normalized_100": 70,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4274,8 +4274,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20.5,
-    "analytical_normalized_100": 68.33,
+    "audited_official_cutoff": 21,
+    "analytical_normalized_100": 70,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4298,8 +4298,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20.5,
-    "analytical_normalized_100": 68.33,
+    "audited_official_cutoff": 21,
+    "analytical_normalized_100": 70,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4322,8 +4322,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 21.5,
-    "analytical_normalized_100": 71.67,
+    "audited_official_cutoff": 22,
+    "analytical_normalized_100": 73.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4346,8 +4346,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4371,8 +4371,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4396,8 +4396,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4421,8 +4421,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4446,8 +4446,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4470,8 +4470,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4494,8 +4494,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4519,8 +4519,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4544,8 +4544,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4569,8 +4569,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4594,8 +4594,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4618,8 +4618,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4642,8 +4642,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 20,
-    "analytical_normalized_100": 66.67,
+    "audited_official_cutoff": 20.5,
+    "analytical_normalized_100": 68.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4667,8 +4667,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4692,8 +4692,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19.5,
-    "analytical_normalized_100": 65,
+    "audited_official_cutoff": 20,
+    "analytical_normalized_100": 66.67,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4715,8 +4715,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 19,
-    "analytical_normalized_100": 63.33,
+    "audited_official_cutoff": 19.5,
+    "analytical_normalized_100": 65,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4738,8 +4738,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 18.5,
-    "analytical_normalized_100": 61.67,
+    "audited_official_cutoff": 19,
+    "analytical_normalized_100": 63.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -4762,8 +4762,8 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "formula_expression": "Điểm chuẩn SchoolRank Top50 hoặc THPT >= 21.0đ (theo quy chế tuyển sinh ĐH FPT 2026)",
     "audited_official_scale": "THANG_30",
     "scale_max": 30,
-    "audited_official_cutoff": 18.5,
-    "analytical_normalized_100": 61.67,
+    "audited_official_cutoff": 19,
+    "analytical_normalized_100": 63.33,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Học bổng & xếp hạng SchoolRank ĐH FPT",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -6512,7 +6512,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_KT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6536,7 +6536,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_QHVD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quy hoạch vùng và đô thị",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6560,7 +6560,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_KTCQ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc cảnh quan",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6584,7 +6584,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_TKDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đô thị (Chương trình Tiên tiến)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6608,7 +6608,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_KTXD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6633,7 +6633,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_QLXD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6658,7 +6658,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_KTCSHT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật cơ sở hạ tầng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6682,7 +6682,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_TKNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế nội thất",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6706,7 +6706,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_TKCN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế công nghiệp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6729,7 +6729,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_TKDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6752,7 +6752,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_TKTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế thời trang",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6775,7 +6775,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KTS_MTDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Mỹ thuật đô thị",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -6983,7 +6983,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_SP_AN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Âm nhạc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -7006,7 +7006,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_PIANO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Piano",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -7029,7 +7029,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_THANHNHAC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thanh nhạc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -7052,7 +7052,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_NC_PT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Biểu diễn Nhạc cụ phương Tây",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -7075,7 +7075,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_AN_TT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Âm nhạc truyền thống",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -7098,7 +7098,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_ST_CH_ANH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sáng tác - Chỉ huy - Âm nhạc học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -7121,7 +7121,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NVS_JAZZ_POP",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Jazz - Pop - Rock và Công nghệ âm nhạc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9183,7 +9183,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "CIV_STB",
     "method_id": "PT303_RIENG",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Cử nhân Thần học (S.T.B.)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9207,7 +9207,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "CIV_MVXH",
     "method_id": "PT303_RIENG",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngành Mục vụ (Mục vụ Xã hội & Giáo dục)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9231,7 +9231,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "CIV_MVGD",
     "method_id": "PT303_RIENG",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tư vấn Giáo luật & Mục vụ Hôn nhân Gia đình",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9255,7 +9255,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "CIV_THANHNHAC",
     "method_id": "PT303_RIENG",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thánh nhạc & Phụng vụ",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9277,14 +9277,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_IBM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Kinh doanh Quốc tế (Staffordshire)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9300,7 +9300,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_AF",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Kế toán và Tài chính (Staffordshire / UoL)",
     "admissions_year": 2026,
@@ -9308,7 +9308,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "A01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9324,14 +9324,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_DSM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Digital và Social Media Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9347,7 +9347,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_DSBA",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Khoa học Dữ liệu và Phân tích Kinh doanh (UoL)",
     "admissions_year": 2026,
@@ -9355,7 +9355,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9371,14 +9371,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_BM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Kinh doanh và Quản lý (UoL)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9394,7 +9394,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_EM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Kinh tế và Quản lý (UoL)",
     "admissions_year": 2026,
@@ -9402,7 +9402,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9418,7 +9418,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_BF",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Ngân hàng và Tài chính (Manchester Metropolitan)",
     "admissions_year": 2026,
@@ -9426,7 +9426,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9442,14 +9442,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_MKT",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Marketing (Manchester Metropolitan)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9465,14 +9465,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_ENT",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Khởi nghiệp Kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9488,7 +9488,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_DBTI",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Kinh doanh số và Đổi mới Công nghệ",
     "admissions_year": 2026,
@@ -9496,7 +9496,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9512,14 +9512,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_SBM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Kinh doanh và Quản lý Phát triển Bền vững",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9535,14 +9535,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_BM_HRM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Nhân sự và Kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9558,7 +9558,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CS_CS",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Khoa học Máy tính",
     "admissions_year": 2026,
@@ -9567,7 +9567,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9583,7 +9583,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CS_GAMES",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Khoa học Máy tính (Đổi mới Sáng tạo Game)",
     "admissions_year": 2026,
@@ -9592,7 +9592,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9608,7 +9608,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CS_DSAI",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Khoa học Dữ liệu và Trí tuệ Nhân tạo",
     "admissions_year": 2026,
@@ -9617,7 +9617,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9633,14 +9633,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CI_PC",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Truyền thông Chuyên nghiệp (AUB)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9656,14 +9656,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CI_FP",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Sản xuất Phim và Truyền thông (AUB)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9679,14 +9679,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CI_CCA",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Ứng dụng Sáng tạo Đương đại",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9702,14 +9702,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CI_GD",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Thiết kế Đồ họa (MMU & BUV)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9725,14 +9725,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CI_IA",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Minh họa và Hoạt hình (MMU & BUV)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9748,14 +9748,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_CI_EEM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Sự kiện và Giải trí",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9771,14 +9771,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_TH_IHM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Khách sạn Quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9794,14 +9794,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_TH_TM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Du lịch (Bournemouth)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9817,14 +9817,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_TH_EM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Sự kiện (Bournemouth)",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9840,14 +9840,14 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "BUV",
     "program_id": "BUV_TH_IHTM",
     "method_id": "PT200_HB",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F18_VGU_HB_10",
     "campus_location": "Hưng Yên (Ecopark)",
     "audited_major_name": "Cử nhân Quản trị Kinh doanh Khách sạn và Du lịch Quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "Xét tuyển hồ sơ THPT (GPA) + IELTS >= 6.0 (hoặc tương đương)",
+    "formula_expression": "GPA THPT (Thang 10 >= 6.5) + IELTS >= 6.0",
     "audited_official_scale": "THANG_10",
     "scale_max": 10,
     "audited_official_cutoff": 6.5,
@@ -9864,7 +9864,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9888,7 +9888,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140103",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9913,7 +9913,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140114",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9937,7 +9937,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Mầm non",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9960,7 +9960,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140202",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Tiểu học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -9985,7 +9985,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140203",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Đặc biệt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10009,7 +10009,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140204",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Công dân",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10033,7 +10033,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140205",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Chính trị",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10057,7 +10057,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140206",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Thể chất",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10081,7 +10081,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140208",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Quốc phòng - An ninh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10105,7 +10105,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140209",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Toán học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10129,7 +10129,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140210",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tin học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10153,7 +10153,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140211",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Vật lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10177,7 +10177,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140212",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10201,7 +10201,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140213",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10224,7 +10224,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140217",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Ngữ văn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10247,7 +10247,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140218",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Lịch sử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10270,7 +10270,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140219",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Địa lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10293,7 +10293,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140231",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tiếng Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10316,7 +10316,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140232",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tiếng Nga",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10340,7 +10340,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140233",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tiếng Pháp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10364,7 +10364,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7140234",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tiếng Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10388,7 +10388,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7220201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10411,7 +10411,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7220204",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10435,7 +10435,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7220209",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10459,7 +10459,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7220210",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10482,7 +10482,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7220203",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Pháp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10506,7 +10506,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7310401",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10531,7 +10531,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7310403",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10555,7 +10555,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7480201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10580,7 +10580,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7310206",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quốc tế học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10604,7 +10604,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7760101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công tác xã hội",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -10628,7 +10628,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPS_7310201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Chính trị học (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11809,7 +11809,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_DKTDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11833,7 +11833,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_CDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật cơ điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11857,7 +11857,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_DDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điện, điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11881,7 +11881,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_DTVT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điện tử - viễn thông",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11905,7 +11905,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_OTO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật ô tô",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11929,7 +11929,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_COKHI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật cơ khí",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11953,7 +11953,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_NHIET",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật nhiệt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -11977,7 +11977,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12002,7 +12002,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_KTPM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12027,7 +12027,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_KHMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12051,7 +12051,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12075,7 +12075,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_HTTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12100,7 +12100,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_HOAHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12124,7 +12124,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_THUCPHAM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thực phẩm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12149,7 +12149,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_SINHHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12173,7 +12173,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_MOITRUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật môi trường",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12197,7 +12197,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_MAY",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ dệt, may",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12222,7 +12222,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_XAYDUNG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12246,7 +12246,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12271,7 +12271,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12296,7 +12296,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12321,7 +12321,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12346,7 +12346,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12371,7 +12371,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12396,7 +12396,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12421,7 +12421,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12446,7 +12446,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12471,7 +12471,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12494,7 +12494,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12518,7 +12518,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "IUH_DULICH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12542,7 +12542,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DS_CK",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Cơ khí đường sắt tốc độ cao và đường sắt đô thị",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12566,7 +12566,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DS_DK",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điều khiển tự động & tín hiệu đường sắt tốc độ cao",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12590,7 +12590,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DS_XD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Xây dựng đường sắt tốc độ cao và đường sắt đô thị",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12614,7 +12614,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DS_KT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khai thác đường sắt tốc độ cao",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12639,7 +12639,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12664,7 +12664,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_SMART_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Smart Logistics",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12689,7 +12689,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_GREEN_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics xanh và phát triển bền vững",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12714,7 +12714,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_PORT_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý cảng và Logistics",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12739,7 +12739,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12764,7 +12764,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_KHDL_AI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu và Trí tuệ nhân tạo (AI)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12788,7 +12788,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_MMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Mạng máy tính và Truyền thông dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12812,7 +12812,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_VIMACH_AI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật thiết kế vi mạch và AI",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12836,7 +12836,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_OTOSO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ ô tô số",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12860,7 +12860,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_TTSO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông số và đổi mới sáng tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12884,7 +12884,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12909,7 +12909,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_KINHTESO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế số và Trí tuệ nhân tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12934,7 +12934,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_HTTTQL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin quản lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12959,7 +12959,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_LUATHH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật và Chính sách hàng hải",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -12984,7 +12984,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh (Tiếng Anh thương mại, logistics & vận tải QT)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13007,7 +13007,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_OTO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật ô tô",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13031,7 +13031,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DKTDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13055,7 +13055,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DIEN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13079,7 +13079,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_DTVT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điện tử - viễn thông",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13103,7 +13103,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_TAUTHUY",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật tàu thủy",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13127,7 +13127,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_XDGT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xây dựng công trình giao thông",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13151,7 +13151,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_XDDD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Xây dựng dân dụng và công nghiệp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13175,7 +13175,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_KTXD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -13200,7 +13200,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UTH_KTVT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khai thác vận tải",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15801,7 +15801,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15826,7 +15826,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480101_CLC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính (Chất lượng cao)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15851,7 +15851,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480102",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông và mạng máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15876,7 +15876,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480102_CLC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông và mạng máy tính (Chất lượng cao)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15901,7 +15901,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480103",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15926,7 +15926,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480103_CLC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm (Chất lượng cao)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15951,7 +15951,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480104",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -15976,7 +15976,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480104_TT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin (Chương trình Tiên tiến)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16001,7 +16001,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480104_CLC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin (Chất lượng cao)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16026,7 +16026,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7340122",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16051,7 +16051,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16076,7 +16076,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480201_CLCN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin (CLC định hướng Nhật Bản)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16101,7 +16101,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480201_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin (Khoa học dữ liệu)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16126,7 +16126,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480202",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An toàn thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16151,7 +16151,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480202_CLC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An toàn thông tin (Chất lượng cao)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16176,7 +16176,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480106",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -16201,7 +16201,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSC_7480106_CLC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật máy tính (Chất lượng cao)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17535,18 +17535,18 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "NHF",
     "program_id": "NHF_NNA",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "formula_id": "F06_HANU_NN_40",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22.5,
-    "analytical_normalized_100": 75,
+    "formula_expression": "Toán + Ngữ văn + Ngoại ngữ * 2 + Priority_40_Eff",
+    "audited_official_scale": "THANG_40",
+    "scale_max": 40,
+    "audited_official_cutoff": 34.08,
+    "analytical_normalized_100": 85.2,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -17558,19 +17558,19 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "NHF",
     "program_id": "NHF_NNT",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "formula_id": "F06_HANU_NN_40",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01",
       "D04"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22.2,
-    "analytical_normalized_100": 74,
+    "formula_expression": "Toán + Ngữ văn + Ngoại ngữ * 2 + Priority_40_Eff",
+    "audited_official_scale": "THANG_40",
+    "scale_max": 40,
+    "audited_official_cutoff": 32.96,
+    "analytical_normalized_100": 82.4,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -17582,19 +17582,19 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "NHF",
     "program_id": "NHF_NNJ",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "formula_id": "F06_HANU_NN_40",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01",
       "D06"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 21.8,
-    "analytical_normalized_100": 72.67,
+    "formula_expression": "Toán + Ngữ văn + Ngoại ngữ * 2 + Priority_40_Eff",
+    "audited_official_scale": "THANG_40",
+    "scale_max": 40,
+    "audited_official_cutoff": 31.48,
+    "analytical_normalized_100": 78.7,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -17606,18 +17606,18 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "NHF",
     "program_id": "NHF_NNH",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "formula_id": "F06_HANU_NN_40",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22,
-    "analytical_normalized_100": 73.33,
+    "formula_expression": "Toán + Ngữ văn + Ngoại ngữ * 2 + Priority_40_Eff",
+    "audited_official_scale": "THANG_40",
+    "scale_max": 40,
+    "audited_official_cutoff": 32.22,
+    "analytical_normalized_100": 80.55,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -17630,7 +17630,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_DONGPHUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Đông Phương học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17654,7 +17654,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17679,7 +17679,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17704,7 +17704,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17729,7 +17729,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_KTPM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17754,7 +17754,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17779,7 +17779,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17804,7 +17804,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17829,7 +17829,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17853,7 +17853,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17878,7 +17878,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17903,7 +17903,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17928,7 +17928,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17953,7 +17953,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -17977,19 +17977,19 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "NHF",
     "program_id": "NHF_QTDL",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "formula_id": "F06_HANU_NN_40",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
       "C00",
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 21.4,
-    "analytical_normalized_100": 71.33,
+    "formula_expression": "Toán + Ngữ văn + Ngoại ngữ * 2 + Priority_40_Eff",
+    "audited_official_scale": "THANG_40",
+    "scale_max": 40,
+    "audited_official_cutoff": 29.99,
+    "analytical_normalized_100": 74.97,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -18002,7 +18002,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18026,7 +18026,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_QHQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18050,7 +18050,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHF_QHCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ công chúng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18073,19 +18073,19 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "NHF",
     "program_id": "NHF_TTDPT",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "formula_id": "F06_HANU_NN_40",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
       "C00",
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22.3,
-    "analytical_normalized_100": 74.33,
+    "formula_expression": "Toán + Ngữ văn + Ngoại ngữ * 2 + Priority_40_Eff",
+    "audited_official_scale": "THANG_40",
+    "scale_max": 40,
+    "audited_official_cutoff": 33.33,
+    "analytical_normalized_100": 83.32,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -18098,7 +18098,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_SINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18122,7 +18122,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_CNSINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18147,7 +18147,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_VATLY",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Vật lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18171,7 +18171,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_PVDT_T",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ Vật lý điện tử và tin học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18195,7 +18195,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_BANDAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ bán dẫn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18219,7 +18219,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_HOA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18243,7 +18243,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_CNKTHH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18268,7 +18268,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_KHVL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học vật liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18292,7 +18292,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_CNVL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ vật liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18316,7 +18316,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_DIACHAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Địa chất học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18340,7 +18340,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_KTDATDAI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế đất đai (Quản lý tài nguyên & môi trường)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18364,7 +18364,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_KTDCH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật địa chất",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18388,7 +18388,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_HAIDUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hải dương học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18412,7 +18412,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_KHMT_MT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học môi trường",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18436,7 +18436,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_CNKTMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật môi trường",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18460,7 +18460,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_HATNHAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật hạt nhân",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18484,7 +18484,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_TOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18508,7 +18508,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_TOANUD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán ứng dụng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18532,7 +18532,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_TOANTIN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18556,7 +18556,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18580,7 +18580,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_THONGKE",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thống kê",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18604,7 +18604,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_KHMT_TT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính (Chương trình Tiên tiến)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18628,7 +18628,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo (AI)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18652,7 +18652,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_NHOM_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Nhóm ngành Máy tính và Công nghệ thông tin (CNTT / KTPM / HTTT / KHMT)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18676,7 +18676,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QST_TK_VIMACH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế vi mạch",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18700,7 +18700,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KINHTE",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18726,7 +18726,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KTCT_QT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế chính trị quốc tế (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18751,7 +18751,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KTDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế đầu tư",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18776,7 +18776,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_THAMDINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thẩm định giá và Quản trị tài sản",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18801,7 +18801,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_THONGKE",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thống kê kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18826,7 +18826,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_TOANTC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán tài chính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18850,7 +18850,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18876,7 +18876,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18901,7 +18901,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_BAOHIEM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Bảo hiểm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18926,7 +18926,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18952,7 +18952,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -18978,7 +18978,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19004,7 +19004,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19030,7 +19030,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19056,7 +19056,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19082,7 +19082,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_LOG_FIATA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ Logistics tích hợp FIATA (Kỹ sư - Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19106,7 +19106,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KHMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19130,7 +19130,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_ATTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An toàn thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19154,7 +19154,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_AI_BIZ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo kinh doanh (AI for Business)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19179,7 +19179,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_SXTM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sản xuất thông minh (Kỹ sư - Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19203,7 +19203,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_QTVH_TM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị vận hành và di chuyển thông minh (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19228,7 +19228,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_KT_DOTHI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc và Thiết kế đô thị thông minh (Kiến trúc sư - Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19253,7 +19253,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19279,7 +19279,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_LUAT_TMQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật Thương mại quốc tế (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19303,7 +19303,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_TATM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tiếng Anh thương mại",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19326,7 +19326,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19350,7 +19350,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "KSA_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19580,7 +19580,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_SP_ANH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tiếng Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19603,7 +19603,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_SP_CN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Công nghệ",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19628,7 +19628,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19653,7 +19653,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_KTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19677,7 +19677,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_VIMACH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật Thiết kế vi mạch",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19701,7 +19701,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_COKHI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Cơ khí",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19725,7 +19725,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_CTM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ chế tạo máy",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19749,7 +19749,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_OTO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Ô tô",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19773,7 +19773,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_CDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Cơ điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19797,7 +19797,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_DDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Điện - Điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19821,7 +19821,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_DTVT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Điện tử - Viễn thông",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19845,7 +19845,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_DKTDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Điều khiển và Tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19869,7 +19869,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_XAYDUNG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19893,7 +19893,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_KIENTRUC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19917,7 +19917,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_TKNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc nội thất",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19941,7 +19941,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_TKDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19964,7 +19964,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_TKTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế thời trang",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -19987,7 +19987,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_NHIET",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Nhiệt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20011,7 +20011,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_MOITRUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Môi trường",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20035,7 +20035,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_THUCPHAM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ Thực phẩm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20060,7 +20060,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_QLCN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý công nghiệp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20085,7 +20085,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20110,7 +20110,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20135,7 +20135,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20160,7 +20160,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20183,7 +20183,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20208,7 +20208,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SPK_TLH_GD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20232,7 +20232,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_YKHOA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y khoa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20257,7 +20257,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_RHM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Răng - Hàm - Mặt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20282,7 +20282,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_DUOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dược học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20307,7 +20307,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_DIEUDUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điều dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20332,7 +20332,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_KTXNYH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xét nghiệm y học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20357,7 +20357,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20382,7 +20382,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_KTPM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20407,7 +20407,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20431,7 +20431,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_CNSINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20455,7 +20455,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20480,7 +20480,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_OTO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật ô tô",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20504,7 +20504,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_XAYDUNG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20528,7 +20528,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_KIENTRUC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20552,7 +20552,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TKDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20575,7 +20575,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TKTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế thời trang",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20598,7 +20598,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TKCN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế công nghiệp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20621,7 +20621,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_THANHNHAC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thanh nhạc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20644,7 +20644,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_PIANO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Piano",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20667,7 +20667,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_DAODIEN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Đạo diễn điện ảnh - truyền hình",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20690,7 +20690,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20715,7 +20715,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20740,7 +20740,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20765,7 +20765,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20790,7 +20790,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20815,7 +20815,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20839,7 +20839,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20864,7 +20864,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_QHCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ công chúng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20888,7 +20888,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20912,7 +20912,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20935,7 +20935,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20959,7 +20959,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_NNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -20982,7 +20982,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_QHQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21006,7 +21006,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_TLH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21032,7 +21032,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21056,7 +21056,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DVL_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21080,7 +21080,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21105,7 +21105,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_KHMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21129,7 +21129,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21153,7 +21153,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_ANM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An ninh mạng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21177,7 +21177,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_KTMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21201,7 +21201,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21225,7 +21225,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_YKHOA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y khoa (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21250,7 +21250,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_DUOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dược học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21275,7 +21275,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_DIEUDUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điều dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21300,7 +21300,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_KTXNYH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xét nghiệm y học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21325,7 +21325,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_OTO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật ô tô",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21349,7 +21349,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_COKHI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật cơ khí",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21373,7 +21373,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_CDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật cơ điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21397,7 +21397,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_DDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điện, điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21421,7 +21421,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_DKTDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điều khiển và tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21445,7 +21445,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_XAYDUNG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21469,7 +21469,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21494,7 +21494,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21519,7 +21519,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21544,7 +21544,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21569,7 +21569,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21594,7 +21594,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21619,7 +21619,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21643,7 +21643,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21668,7 +21668,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21692,7 +21692,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21716,7 +21716,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21739,7 +21739,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21763,7 +21763,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_NNJ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21787,7 +21787,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_NNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21810,7 +21810,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_TKDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21833,7 +21833,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21857,7 +21857,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_QHCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ công chúng (PR)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21881,7 +21881,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_THUY",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thú y",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21905,7 +21905,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DKC_TLH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21932,7 +21932,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21957,7 +21957,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán – Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -21982,7 +21982,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22007,7 +22007,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22032,7 +22032,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22056,7 +22056,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_QHCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ công chúng (PR)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22080,7 +22080,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22105,7 +22105,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo (AI)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22129,7 +22129,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_KTPM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22154,7 +22154,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_ANM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An ninh mạng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22178,7 +22178,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22203,7 +22203,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22228,7 +22228,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22252,7 +22252,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22276,7 +22276,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_QTSK",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị sự kiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22300,7 +22300,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22323,7 +22323,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22347,7 +22347,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_NNJ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22371,7 +22371,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TLH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22396,7 +22396,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TKTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế thời trang",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22419,7 +22419,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TKDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22442,7 +22442,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_TKNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế nội thất",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22466,7 +22466,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22490,7 +22490,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22515,7 +22515,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HSU_LUATQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22538,7 +22538,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh (Song ngữ & Tài năng)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22563,7 +22563,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế (Song ngữ & Tài năng)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22588,7 +22588,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing (Song ngữ & Tài năng)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22613,7 +22613,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_DMKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Digital Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22638,7 +22638,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KDTM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh thương mại",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22663,7 +22663,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QTNL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị nhân lực",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22688,7 +22688,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KTQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22713,7 +22713,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KINHTESO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế số",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22738,7 +22738,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QTSK",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị sự kiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22762,7 +22762,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22787,7 +22787,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_BDS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Bất động sản",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22812,7 +22812,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng (Song ngữ & Tài năng)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22837,7 +22837,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_TCQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22862,7 +22862,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22887,7 +22887,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22912,7 +22912,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22937,7 +22937,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22962,7 +22962,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_ANM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An ninh mạng (Ngành mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -22986,7 +22986,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23010,7 +23010,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23035,7 +23035,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_KTPM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23060,7 +23060,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_TKDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23083,7 +23083,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23107,7 +23107,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23132,7 +23132,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_LUATQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23155,7 +23155,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_LUATTMQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật thương mại quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23178,7 +23178,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23202,7 +23202,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23226,7 +23226,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QTNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị Nhà hàng và dịch vụ ăn uống",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23250,7 +23250,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QHCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ công chúng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23274,7 +23274,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23298,7 +23298,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_CNTT_TRUYENTHONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ truyền thông",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23322,7 +23322,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23345,7 +23345,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23369,7 +23369,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_NNJ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23393,7 +23393,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_NNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23416,7 +23416,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_QHQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -23440,7 +23440,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "UEF_TLH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -24951,7 +24951,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_NONGHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Nông học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -24975,7 +24975,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_CHANNUOI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Chăn nuôi",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -24999,7 +24999,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_THUY",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thú y",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25023,7 +25023,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_BVTV",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Bảo vệ thực vật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25047,7 +25047,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_THUYSAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Nuôi trồng thủy sản",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25071,7 +25071,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_LAMNGHIEP",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý tài nguyên rừng (Lâm nghiệp)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25095,7 +25095,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_CNSINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25119,7 +25119,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_THUCPHAM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thực phẩm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25144,7 +25144,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_COKHI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật cơ khí",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25168,7 +25168,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_OTO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật ô tô",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25192,7 +25192,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_DDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điện - điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25216,7 +25216,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_DKTDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điều khiển và tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25240,7 +25240,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_HOAHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25264,7 +25264,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_MOITRUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật môi trường",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25288,7 +25288,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25313,7 +25313,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_HTTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25338,7 +25338,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_KINHTE",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế (Kinh tế nông nghiệp)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25363,7 +25363,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25388,7 +25388,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25413,7 +25413,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25438,7 +25438,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25463,7 +25463,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_BDS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Bất động sản",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25488,7 +25488,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25512,7 +25512,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -25535,7 +25535,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NLS_SP_KTNN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Kỹ thuật nông nghiệp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27760,7 +27760,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7540101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thực phẩm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27785,7 +27785,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7540110",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Đảm bảo chất lượng và an toàn thực phẩm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27809,7 +27809,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7540105",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ chế biến thủy sản",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27833,7 +27833,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7480201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27858,7 +27858,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7480202",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "An toàn thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27882,7 +27882,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7480107",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27906,7 +27906,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7460108",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27930,7 +27930,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7510202",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ chế tạo máy",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27954,7 +27954,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7510301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điện - điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -27978,7 +27978,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7510203",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật cơ điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28002,7 +28002,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7510303",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điều khiển và tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28026,7 +28026,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7520115",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật nhiệt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28050,7 +28050,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7510401",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28074,7 +28074,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7540204",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ dệt, may",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28099,7 +28099,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7420201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28123,7 +28123,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28148,7 +28148,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340115",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28173,7 +28173,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340120",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28198,7 +28198,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340122",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28223,7 +28223,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28248,7 +28248,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28273,7 +28273,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7340205",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28298,7 +28298,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7510605",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28323,7 +28323,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7380101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28347,7 +28347,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7380107",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28372,7 +28372,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7810103",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28396,7 +28396,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7810201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28420,7 +28420,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7220201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28443,7 +28443,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DCT_7220204",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28467,7 +28467,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_KTHK",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật Hàng không",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28491,7 +28491,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_QLHDB",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý hoạt động bay",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28516,7 +28516,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_QLKTC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý và khai thác cảng hàng không",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28541,7 +28541,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_KTBDB",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật bảo dưỡng tàu bay",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28565,7 +28565,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_UAV",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật thiết bị bay không người lái (UAV) & Robotics",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28589,7 +28589,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28614,7 +28614,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_DTVT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật Điện tử - Viễn thông",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28638,7 +28638,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_DKTDH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điện tự động cảng hàng không",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28662,7 +28662,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_VIMACH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ vi mạch và bán dẫn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28686,7 +28686,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_XAYDUNG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật công trình xây dựng (Cảng hàng không)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28710,7 +28710,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh (Quản trị Hàng không)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28735,7 +28735,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28760,7 +28760,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28785,7 +28785,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_KTVT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế vận tải",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28810,7 +28810,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_KINHTESO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế số",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28835,7 +28835,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28860,7 +28860,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28884,7 +28884,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28907,7 +28907,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -28931,7 +28931,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "HHK_NNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30583,7 +30583,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_YKHOA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y khoa (Y đa khoa)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30606,7 +30606,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_RHM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Răng - Hàm - Mặt",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30629,7 +30629,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_YHCT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y học cổ truyền",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30652,7 +30652,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_DUOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dược học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30676,7 +30676,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_DD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điều dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30699,7 +30699,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_HOSINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hộ sinh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30722,7 +30722,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_DINHDUONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dinh dưỡng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30745,7 +30745,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_KHUCXA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khúc xạ nhãn khoa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30769,7 +30769,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_YTCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Y tế công cộng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30792,7 +30792,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_KTXNYH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xét nghiệm y học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30815,7 +30815,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_KTHAYH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật hình ảnh y học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30838,7 +30838,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_KTPHCN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phục hồi chức năng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30861,7 +30861,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_KTGMHS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật Gây mê hồi sức",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -30884,7 +30884,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "TYS_TLH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34028,7 +34028,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140114",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34052,7 +34052,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Mầm non",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34075,7 +34075,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140202",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục Tiểu học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34100,7 +34100,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140205",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục chính trị",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34124,7 +34124,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140209",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Toán học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34148,7 +34148,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140211",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Vật lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34172,7 +34172,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140212",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34196,7 +34196,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140213",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34219,7 +34219,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140217",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Ngữ văn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34242,7 +34242,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140218",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Lịch sử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34265,7 +34265,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140219",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Địa lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34288,7 +34288,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140221",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Âm nhạc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34311,7 +34311,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140222",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Mỹ thuật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34334,7 +34334,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140231",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Tiếng Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34357,7 +34357,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140247",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Khoa học tự nhiên",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34381,7 +34381,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7140249",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Sư phạm Lịch sử - Địa lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34404,7 +34404,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7220201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34427,7 +34427,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7310401",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34452,7 +34452,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7310601",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quốc tế học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34476,7 +34476,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7310630",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Việt Nam học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34500,7 +34500,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7380101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34524,7 +34524,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7340101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34549,7 +34549,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7340120",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34574,7 +34574,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7340201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34599,7 +34599,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7340301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34624,7 +34624,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7340302",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34649,7 +34649,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7810101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Du lịch",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34673,7 +34673,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7460108",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34697,7 +34697,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7460112",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán ứng dụng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34721,7 +34721,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7480201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34746,7 +34746,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7480103",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34771,7 +34771,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7460117",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34795,7 +34795,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7510301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ kỹ thuật điện, điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -34819,7 +34819,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "SGD_7520207",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điện tử - viễn thông (Thiết kế vi mạch)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38543,7 +38543,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_BAOCHI",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Báo chí",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38567,7 +38567,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38591,7 +38591,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_QHCC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ công chúng (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38615,7 +38615,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_QLDT_BDS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý phát triển đô thị và bất động sản (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38639,7 +38639,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_HANNOM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hán Nôm (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38663,7 +38663,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_QTNL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị nhân lực (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38687,7 +38687,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38710,7 +38710,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38734,7 +38734,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_NNP",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Pháp",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38758,7 +38758,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_NND",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Đức",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38782,7 +38782,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_NNJ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38806,7 +38806,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_HQH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hàn Quốc học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38830,7 +38830,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_DPH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Đông phương học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38854,7 +38854,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_QHQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38878,7 +38878,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_TLH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tâm lý học (Chuẩn & Quốc tế)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38903,7 +38903,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_LICHSU",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Lịch sử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38927,7 +38927,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_TRIETHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Triết học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38951,7 +38951,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_XHH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Xã hội học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38975,7 +38975,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_NHANHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Nhân học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -38999,7 +38999,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_CTXH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công tác xã hội",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39023,7 +39023,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_LUUTRU",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Lưu trữ học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39047,7 +39047,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_TTTV",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thông tin - Thư viện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39071,7 +39071,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39095,7 +39095,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_VANHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Văn học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39119,7 +39119,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_VNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Việt Nam học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39143,7 +39143,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_DIALY",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Địa lý học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39167,7 +39167,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSX_GDHOC",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Giáo dục học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39191,7 +39191,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_KINHTE",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế học (Kinh tế số & Quản lý công)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39217,7 +39217,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_KTQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế quốc tế (Kinh tế đối ngoại)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39243,7 +39243,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_TOANKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán kinh tế (Toán ứng dụng & Phân tích dữ liệu)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39268,7 +39268,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế (Logistics & Chuỗi cung ứng)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39294,7 +39294,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh (QTKD & Quản trị du lịch)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39320,7 +39320,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing (Marketing & Digital Marketing)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39346,7 +39346,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39372,7 +39372,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_QLCONG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý công",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39397,7 +39397,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_HTTTQL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin quản lý (Kinh doanh số & AI)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39423,7 +39423,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng (Công nghệ tài chính / Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39449,7 +39449,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán (Kế toán & Phân tích dữ liệu / ICAEW)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39475,7 +39475,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39501,7 +39501,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật (Luật Dân sự / Tài chính / Công nghệ)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39527,7 +39527,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "QSK_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật Kinh tế (Luật Kinh doanh / Thương mại quốc tế)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39679,7 +39679,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39705,7 +39705,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_LUATTMQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật thương mại quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39729,7 +39729,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật Kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39755,7 +39755,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_QT_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị - Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39780,7 +39780,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39805,7 +39805,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39830,7 +39830,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39855,7 +39855,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh (Tiếng Anh pháp lý)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39878,7 +39878,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_KINHTESO",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế số (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39903,7 +39903,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39928,7 +39928,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính / FinTech (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -39953,7 +39953,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "LPS_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41520,7 +41520,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7220201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41543,7 +41543,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7220204",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41567,7 +41567,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7810101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Du lịch (Quản lý du lịch & Hướng dẫn du lịch)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41591,7 +41591,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7310301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Xã hội học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41615,7 +41615,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7760101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công tác xã hội",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41639,7 +41639,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7310206",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ quốc tế (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41663,7 +41663,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh (Chuỗi cung ứng / Nhà hàng KS)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41688,7 +41688,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340404",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị nhân lực (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41713,7 +41713,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340115",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41738,7 +41738,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340120",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41763,7 +41763,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340408",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quan hệ lao động",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41787,7 +41787,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng (Chuẩn & Tài chính quốc tế)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41812,7 +41812,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340205",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41837,7 +41837,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41862,7 +41862,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7340302",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán (Kiểm toán & Phân tích dữ liệu)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41887,7 +41887,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7380101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41911,7 +41911,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7720201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Dược học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41935,7 +41935,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7420204",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học y sinh (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41959,7 +41959,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7420201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -41983,7 +41983,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7520301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật hóa học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42007,7 +42007,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7480101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42031,7 +42031,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7480102",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Mạng máy tính và truyền thông dữ liệu",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42055,7 +42055,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7480103",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật phần mềm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42080,7 +42080,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7480104",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42105,7 +42105,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7520201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điện",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42129,7 +42129,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7520207T",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điện tử - viễn thông (Thiết kế vi mạch bán dẫn)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42153,7 +42153,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7520216",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điều khiển và tự động hóa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42177,7 +42177,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7520114",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật cơ điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42201,7 +42201,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7580201",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42225,7 +42225,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7580302",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42250,7 +42250,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7580101",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42274,7 +42274,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7580108",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế nội thất",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42298,7 +42298,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7210403",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế đồ họa",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42321,7 +42321,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7210404",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thiết kế thời trang",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42344,7 +42344,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7210408",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Nghệ thuật số (Thiết kế truyền thông số - Mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42368,7 +42368,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DTT_7810301",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý thể dục thể thao",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42392,7 +42392,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42417,7 +42417,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42442,7 +42442,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42467,7 +42467,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42492,7 +42492,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42517,7 +42517,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42542,7 +42542,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42567,7 +42567,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản trị chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42592,7 +42592,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42616,7 +42616,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42640,7 +42640,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_HTTTQL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin quản lý",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42665,7 +42665,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42690,7 +42690,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_KINHTE",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42715,7 +42715,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_QLKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý kinh tế (Ngành mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42740,7 +42740,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_TOANKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Toán kinh tế (Tài chính định lượng - Mới)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42764,7 +42764,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42788,7 +42788,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42812,7 +42812,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_QTNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị nhà hàng và dịch vụ ăn uống",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42836,7 +42836,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh (Tiếng Anh kinh doanh)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -42859,7 +42859,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "DMS_BDS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Bất động sản",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45243,7 +45243,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng (Chuẩn / CLC / Đặc biệt)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45269,7 +45269,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán (Chuẩn / CLC / Digital Accounting)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45294,7 +45294,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45319,7 +45319,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45344,7 +45344,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_INSURTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ bảo hiểm (Insurance Technology)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45369,7 +45369,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45394,7 +45394,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45419,7 +45419,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_KTQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45444,7 +45444,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing (Digital Marketing)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45469,7 +45469,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_TMDT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45494,7 +45494,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45519,7 +45519,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_QTKS",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45543,7 +45543,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45568,7 +45568,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_KHDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu (trong kinh doanh)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45592,7 +45592,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_TTNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Trí tuệ nhân tạo (AI)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45616,7 +45616,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_HTTT_KD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hệ thống thông tin kinh doanh và Chuyển đổi số",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45641,7 +45641,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật Kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45666,7 +45666,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45691,7 +45691,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45714,7 +45714,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "NHS_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45738,7 +45738,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_QTKD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45763,7 +45763,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_MKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45788,7 +45788,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_KDQT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45813,7 +45813,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_TCNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Tài chính - Ngân hàng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45838,7 +45838,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_KETOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kế toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45863,7 +45863,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_KIEMTOAN",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiểm toán",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45888,7 +45888,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_QTNL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị nhân lực",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45913,7 +45913,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_BAOHIEM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Bảo hiểm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45938,7 +45938,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_FINTECH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ tài chính (Fintech)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45963,7 +45963,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_LOG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -45988,7 +45988,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_QTDL",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản trị dịch vụ du lịch và lữ hành",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46012,7 +46012,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_KHMT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46036,7 +46036,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_CNTT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thông tin",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46061,7 +46061,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_THUCPHAM",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ thực phẩm",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46085,7 +46085,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_CNSINH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ sinh học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46109,7 +46109,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_XAYDUNG",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật xây dựng",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46133,7 +46133,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_LUAT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46157,7 +46157,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_LUATKT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46182,7 +46182,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_TTDPT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Truyền thông đa phương tiện (Mới 2026)",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46206,7 +46206,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_XHH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Xã hội học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46230,7 +46230,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_CTXH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công tác xã hội",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46254,7 +46254,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_DNAA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Đông Nam Á học",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46278,7 +46278,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_CNGD",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Công nghệ giáo dục",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46302,7 +46302,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_NNA",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Anh",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46325,7 +46325,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_NNT",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Trung Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46349,7 +46349,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_NNJ",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Nhật",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -46373,7 +46373,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "program_id": "MBS_NNH",
     "method_id": "PT100_THPT",
     "formula_id": "F01_THPT_111_30",
-    "campus_location": "TP.HCM",
+    "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Ngôn ngữ Hàn Quốc",
     "admissions_year": 2026,
     "subject_combinations": [
@@ -68311,7 +68311,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_106",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học máy tính (KHMT, AI, An ninh mạng, KTPM)",
     "admissions_year": 2026,
@@ -68319,11 +68319,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 27.5,
-    "analytical_normalized_100": 91.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 85.8,
+    "analytical_normalized_100": 85.8,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68335,7 +68335,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_107",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật máy tính (Thiết kế vi mạch số, IoT)",
     "admissions_year": 2026,
@@ -68343,11 +68343,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 27,
-    "analytical_normalized_100": 90,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 82.8,
+    "analytical_normalized_100": 82.8,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68359,7 +68359,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_108",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Điện - Điện tử - Viễn thông - Tự động hóa - Thiết kế vi mạch",
     "admissions_year": 2026,
@@ -68367,11 +68367,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26.4,
-    "analytical_normalized_100": 88,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 79.19,
+    "analytical_normalized_100": 79.19,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68383,7 +68383,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_109",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật cơ khí",
     "admissions_year": 2026,
@@ -68391,11 +68391,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 25.2,
-    "analytical_normalized_100": 84,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 71.98,
+    "analytical_normalized_100": 71.98,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68407,7 +68407,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_110",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật cơ điện tử",
     "admissions_year": 2026,
@@ -68415,11 +68415,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26.2,
-    "analytical_normalized_100": 87.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 77.99,
+    "analytical_normalized_100": 77.99,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68431,7 +68431,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_114",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Hóa - Thực phẩm - Sinh học (CNTP, CNSH, KT Hóa, Hóa dược)",
     "admissions_year": 2026,
@@ -68440,11 +68440,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "B00",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 24.8,
-    "analytical_normalized_100": 82.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 69.58,
+    "analytical_normalized_100": 69.58,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68456,7 +68456,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_115",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Xây dựng và Quản lý dự án xây dựng",
     "admissions_year": 2026,
@@ -68464,11 +68464,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 23.5,
-    "analytical_normalized_100": 78.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 61.77,
+    "analytical_normalized_100": 61.77,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68480,7 +68480,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_117",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kiến trúc",
     "admissions_year": 2026,
@@ -68488,11 +68488,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "V00",
       "V01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 24.5,
-    "analytical_normalized_100": 81.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 67.78,
+    "analytical_normalized_100": 67.78,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68504,7 +68504,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_123",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Quản lý công nghiệp",
     "admissions_year": 2026,
@@ -68513,11 +68513,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 25,
-    "analytical_normalized_100": 83.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 70.78,
+    "analytical_normalized_100": 70.78,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68529,7 +68529,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_128",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Logistics và Kỹ thuật hệ thống công nghiệp",
     "admissions_year": 2026,
@@ -68537,11 +68537,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26.5,
-    "analytical_normalized_100": 88.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 79.79,
+    "analytical_normalized_100": 79.79,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68553,7 +68553,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_129",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật vật liệu",
     "admissions_year": 2026,
@@ -68561,11 +68561,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 23.8,
-    "analytical_normalized_100": 79.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 63.57,
+    "analytical_normalized_100": 63.57,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68577,7 +68577,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_111",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật ô tô",
     "admissions_year": 2026,
@@ -68585,11 +68585,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 25.8,
-    "analytical_normalized_100": 86,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 75.59,
+    "analytical_normalized_100": 75.59,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68601,7 +68601,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_112",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật hàng không",
     "admissions_year": 2026,
@@ -68609,11 +68609,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26,
-    "analytical_normalized_100": 86.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 76.79,
+    "analytical_normalized_100": 76.79,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68625,7 +68625,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_113",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật tàu thủy",
     "admissions_year": 2026,
@@ -68633,11 +68633,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 23,
-    "analytical_normalized_100": 76.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 58.76,
+    "analytical_normalized_100": 58.76,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68649,7 +68649,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_116",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật trắc địa - bản đồ",
     "admissions_year": 2026,
@@ -68657,11 +68657,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22.5,
-    "analytical_normalized_100": 75,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 55.76,
+    "analytical_normalized_100": 55.76,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68673,7 +68673,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_118",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật địa chất - Dầu khí",
     "admissions_year": 2026,
@@ -68681,11 +68681,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 23.2,
-    "analytical_normalized_100": 77.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 59.97,
+    "analytical_normalized_100": 59.97,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68697,7 +68697,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_119",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật môi trường & Quản lý tài nguyên",
     "admissions_year": 2026,
@@ -68705,11 +68705,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "B00"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22.8,
-    "analytical_normalized_100": 76,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 57.56,
+    "analytical_normalized_100": 57.56,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68721,7 +68721,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_120",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật nhiệt",
     "admissions_year": 2026,
@@ -68729,11 +68729,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 24.2,
-    "analytical_normalized_100": 80.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 65.97,
+    "analytical_normalized_100": 65.97,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68745,7 +68745,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_121",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật dệt & Công nghệ may",
     "admissions_year": 2026,
@@ -68753,11 +68753,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 22.5,
-    "analytical_normalized_100": 75,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 55.76,
+    "analytical_normalized_100": 55.76,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68769,7 +68769,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_122",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Vật lý kỹ thuật & Kỹ thuật y sinh",
     "admissions_year": 2026,
@@ -68777,11 +68777,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 24.5,
-    "analytical_normalized_100": 81.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 67.78,
+    "analytical_normalized_100": 67.78,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68793,7 +68793,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_124",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Cơ kỹ thuật",
     "admissions_year": 2026,
@@ -68801,11 +68801,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 24,
-    "analytical_normalized_100": 80,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 64.77,
+    "analytical_normalized_100": 64.77,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68817,7 +68817,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_125",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Khoa học dữ liệu",
     "admissions_year": 2026,
@@ -68825,11 +68825,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26.8,
-    "analytical_normalized_100": 89.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 81.59,
+    "analytical_normalized_100": 81.59,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68841,7 +68841,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_126",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật điều khiển và tự động hóa (Tiên tiến/QT)",
     "admissions_year": 2026,
@@ -68849,11 +68849,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26,
-    "analytical_normalized_100": 86.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 76.79,
+    "analytical_normalized_100": 76.79,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68865,7 +68865,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_127",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kinh tế xây dựng",
     "admissions_year": 2026,
@@ -68874,11 +68874,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 23.8,
-    "analytical_normalized_100": 79.33,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 63.57,
+    "analytical_normalized_100": 63.57,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -68890,7 +68890,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "QSB",
     "program_id": "QSB_130",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F07_QSB_TH_100",
     "campus_location": "TP. Hồ Chí Minh",
     "audited_major_name": "Kỹ thuật Robot",
     "admissions_year": 2026,
@@ -68898,11 +68898,11 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
-    "audited_official_scale": "THANG_30",
-    "scale_max": 30,
-    "audited_official_cutoff": 26.3,
-    "analytical_normalized_100": 87.67,
+    "formula_expression": "0.70 * V-ACT_100 + 0.20 * THPT_100 + 0.10 * HB_100 + Priority_100_Eff",
+    "audited_official_scale": "THANG_100",
+    "scale_max": 100,
+    "audited_official_cutoff": 78.59,
+    "analytical_normalized_100": 78.59,
     "moet_quality_floor_30": 15,
     "bonus_and_priority_rule": "Giảm dần ưu tiên theo TT 06/2026",
     "eligibility_and_tie_breaker": "Ưu tiên NV cao hơn nếu đồng điểm",
@@ -84785,7 +84785,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7510605",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Logistics và Quản lý chuỗi cung ứng",
     "admissions_year": 2026,
@@ -84795,7 +84795,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 67,
@@ -84811,7 +84811,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7220201",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Tiếng Anh thương mại",
     "admissions_year": 2026,
@@ -84820,7 +84820,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D14",
       "D15"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84836,7 +84836,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7340101",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Quản trị kinh doanh",
     "admissions_year": 2026,
@@ -84846,7 +84846,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84862,7 +84862,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7340115",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Marketing",
     "admissions_year": 2026,
@@ -84872,7 +84872,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84888,7 +84888,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7340120",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Kinh doanh quốc tế",
     "admissions_year": 2026,
@@ -84898,7 +84898,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84914,7 +84914,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7340122",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Thương mại điện tử",
     "admissions_year": 2026,
@@ -84924,7 +84924,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84940,7 +84940,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_734020101",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Ngân hàng",
     "admissions_year": 2026,
@@ -84950,7 +84950,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84966,7 +84966,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_734020102",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Tài chính",
     "admissions_year": 2026,
@@ -84976,7 +84976,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -84992,7 +84992,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_734020103",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Thuế",
     "admissions_year": 2026,
@@ -85002,7 +85002,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -85018,7 +85018,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7340301",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Kế toán doanh nghiệp",
     "admissions_year": 2026,
@@ -85028,7 +85028,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -85044,7 +85044,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7380107",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Luật kinh tế",
     "admissions_year": 2026,
@@ -85054,7 +85054,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D14"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -85070,7 +85070,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7480107",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Robot và Trí tuệ nhân tạo",
     "admissions_year": 2026,
@@ -85079,7 +85079,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -85095,7 +85095,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7480201",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Công nghệ và Đổi mới sáng tạo",
     "admissions_year": 2026,
@@ -85104,7 +85104,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A01",
       "D01"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -85120,7 +85120,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7620114",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Kinh doanh nông nghiệp",
     "admissions_year": 2026,
@@ -85130,7 +85130,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D01",
       "D07"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,
@@ -85146,7 +85146,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "institution_code": "KSV",
     "program_id": "KSV_7810201",
     "method_id": "PT100_THPT",
-    "formula_id": "F01_THPT_111_30",
+    "formula_id": "F11_UEH_TH_100",
     "campus_location": "Vĩnh Long",
     "audited_major_name": "Quản trị khách sạn",
     "admissions_year": 2026,
@@ -85156,7 +85156,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "D14",
       "D15"
     ],
-    "formula_expression": "M1 + M2 + M3 + Priority_Eff",
+    "formula_expression": "0.60 * THPT_100 + 0.40 * HB_123_100 + Priority_100_Eff",
     "audited_official_scale": "THANG_100",
     "scale_max": 100,
     "audited_official_cutoff": 60,

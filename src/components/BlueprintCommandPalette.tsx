@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
@@ -67,7 +68,7 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
       { id: 'lich-thi', route: '/lich-thi', label: '04. Lịch Thi ĐGNL / V-SAT & Hồ Sơ 2027', desc: 'Mốc nộp hồ sơ Bộ GD&ĐT, checklist giấy tờ, sơ tuyển CA-QĐ', icon: Calendar },
       { id: 'thi-truong', route: '/thi-truong', label: '05. Thị Trường Lao Động & Phân Luồng Sau THPT', desc: 'Cầu nối 11 môn THPT → Nghề, lương thực tế, Cao đẳng thực hành & Liên thông', icon: Compass },
       { id: 'nganh', route: '/nganh', label: 'Khám Phá Danh Mục Ngành Học', desc: 'Chi tiết công việc cụ thể, yêu cầu thể chất – tâm lý & điểm chuẩn', icon: GraduationCap },
-      { id: 'tinh-diem', route: '/tinh-diem', label: 'Máy Tính Điểm Xét Tuyển', desc: 'Tính điểm chuẩn xác theo 36 họ công thức Bộ GD&ĐT', icon: Calculator },
+      { id: 'tinh-diem', route: '/tinh-diem', label: 'Máy Tính Điểm Xét Tuyển', desc: 'Tính điểm chuẩn xác theo 40 công thức Bộ GD&ĐT', icon: Calculator },
       { id: 'diem-chuan', route: '/diem-chuan', label: 'Điểm Chuẩn Tham Chiếu Đa Thang Điểm', desc: 'Phân tách thang 30, 40, 100, 1200', icon: Scale },
       { id: 'hoc-phi', route: '/hoc-phi', label: 'Khám Phá Học Phí & Chi Phí Sinh Hoạt', desc: 'Lọc theo ngân sách gia đình & miễn giảm NĐ 116', icon: DollarSign },
       { id: 'ban-do', route: '/ban-do', label: 'Bản Đồ Cơ Sở Đào Tạo', desc: 'Xác định tỉnh/thành phố, trụ sở chính vs phân hiệu', icon: MapPin },
@@ -178,36 +179,45 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
   let runningIndex = 0;
 
   return (
-    <div
-      className="fixed inset-0 z-[999999] bg-black/75 backdrop-blur-sm flex items-start justify-center pt-12 sm:pt-20 px-4"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-[999999] bg-black/70 flex items-start justify-center pt-12 sm:pt-20 px-4"
       onClick={onClose}
     >
-      <div
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tìm nhanh toàn hệ thống"
+        initial={{ opacity: 0, scale: 0.97, y: -8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
         className="w-full max-w-3xl bg-[#0C0D0E] border border-[#262630] text-[#EAEAE3] shadow-2xl rounded-xl overflow-hidden flex flex-col font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Search Input */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#262630] bg-[#141518]">
-          <Search className="w-5 h-5 text-[#C6F135] shrink-0" />
+          <Search className="w-5 h-5 text-blue-400 shrink-0" />
           <input
             type="text"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm không dấu: cntt, su pham, y khoa, bka, a00, hai phong, cao dang..."
-            className="flex-1 bg-transparent border-none text-[#FFFFFF] placeholder-[#8892A4] text-sm focus:outline-none"
+            className="flex-1 bg-transparent border-none text-white placeholder-slate-400 text-sm focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Xóa từ khóa"
-              className="text-[#888888] hover:text-white cursor-pointer"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-          <span className="text-[10px] font-mono text-[#888888] px-1.5 py-0.5 border border-[#262630] rounded">
+          <span className="text-[11px] font-mono text-slate-400 px-1.5 py-0.5 border border-[#262630] rounded">
             ESC
           </span>
         </div>
@@ -308,24 +318,28 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
                     <button
                       key={item.id}
                       type="button"
+                      onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => {
                         onNavigate(item.id);
                         onClose();
                       }}
-                      className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between group transition-colors cursor-pointer ${
-                        isHighlighted
-                          ? 'bg-[#1a1f2e] border-l-2 border-[#C6F135]'
-                          : 'hover:bg-[#1a1b22]'
-                      }`}
+                      className="relative w-full text-left px-3 py-2 rounded-lg flex items-center justify-between group transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className="w-4 h-4 text-[#C6F135] shrink-0" />
+                      {isHighlighted && (
+                        <motion.span
+                          layoutId="cmd-palette-active-row"
+                          transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                          className="absolute inset-0 rounded-lg bg-[#1a1f2e] border-l-2 border-blue-500 pointer-events-none"
+                        />
+                      )}
+                      <div className="relative z-10 flex items-center gap-2.5">
+                        <Icon className="w-4 h-4 text-blue-400 shrink-0" />
                         <div>
                           <div className="text-xs font-semibold text-white">{item.label}</div>
-                          <div className="text-[11px] text-[#94A3B8]">{item.desc}</div>
+                          <div className="text-[11px] text-slate-400">{item.desc}</div>
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#555555] group-hover:text-[#C6F135]" />
+                      <ArrowRight className="relative z-10 w-3.5 h-3.5 text-slate-400 group-hover:text-blue-400" />
                     </button>
                   );
                 })}
@@ -484,11 +498,11 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
         </div>
 
         {/* Footer info */}
-        <div className="px-4 py-2.5 border-t border-[#262630] bg-[#0E0F12] flex items-center justify-between text-[11px] font-mono text-[#8892A4]">
+        <div className="px-4 py-2.5 border-t border-[#262630] bg-[#0E0F12] flex items-center justify-between text-[11px] font-mono text-slate-400">
           <span>↑ ↓ để di chuyển · Enter để mở ngay · Gõ không dấu tự động nhận diện</span>
-          <span className="text-[#D98A2B] font-semibold">NEXORA · 2027</span>
+          <span className="text-amber-400 font-semibold">NEXORA · 2027</span>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

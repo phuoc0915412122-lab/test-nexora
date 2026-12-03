@@ -457,39 +457,45 @@ export function diagnoseCareerConflicts(params: {
   const major = params.majorName || 'Ngành đã chọn';
 
   // 1. Mâu thuẫn Sở thích vs Học lực / Điểm chuẩn (Bài 9 & Bài 7)
-  if (
-    typeof params.candidateScore30 === 'number' &&
-    params.candidateScore30 > 0 &&
-    typeof params.targetCutoff30 === 'number' &&
-    params.targetCutoff30 > 0
-  ) {
-    const diff = Number((params.candidateScore30 - params.targetCutoff30).toFixed(2));
-    if (diff < -1.5) {
-      diagnostics.push({
-        id: 'score_gap',
-        severity: 'action',
-        title: `Mâu thuẫn Sở thích ↔ Học lực (Thiếu ${Math.abs(diff)} điểm so với chuẩn ${params.targetCutoff30})`,
-        detail: `Điểm quy đổi hiện tại (${params.candidateScore30}/30) đang thấp hơn chuẩn tham chiếu ngành ${major} khá rõ. Nếu dồn toàn bộ nguyện vọng vào trường top sẽ rủi ro trượt cao.`,
-        resolution:
-          'Hướng hóa giải: (1) Giữ đúng ngành yêu thích nhưng rà các trường top giữa/tỉnh có điểm chuẩn thấp hơn 2–4 điểm; (2) Kết hợp thi ĐGNL/ĐGTD để mở thêm cơ hội; (3) Luôn có phương án dự phòng Cao đẳng thực hành đúng nghề rồi liên thông ĐH.'
-      });
-    } else if (diff < 0.5) {
-      diagnostics.push({
-        id: 'score_edge',
-        severity: 'warn',
-        title: `Điểm đang sát ranh giới cạnh tranh (${params.candidateScore30} vs chuẩn ${params.targetCutoff30})`,
-        detail: `Ngành ${major} hoàn toàn trong tầm với nếu tối ưu thêm bài thi đánh giá năng lực/chứng chỉ hoặc giữ vững phong độ học kỳ cuối.`,
-        resolution:
-          'Hướng hóa giải: Đặt trường mục tiêu này ở nhóm NV1–NV2 (Vừa sức), đồng thời kẹp 2–3 nguyện vọng An toàn có điểm chuẩn thấp hơn ít nhất 1.5 điểm ở bên dưới.'
-      });
+  if (typeof params.candidateScore30 === 'number' && params.candidateScore30 > 0) {
+    if (typeof params.targetCutoff30 === 'number' && params.targetCutoff30 > 0) {
+      const diff = Number((params.candidateScore30 - params.targetCutoff30).toFixed(2));
+      if (diff < -1.5) {
+        diagnostics.push({
+          id: 'score_gap',
+          severity: 'action',
+          title: `Mâu thuẫn Sở thích ↔ Học lực (Thiếu ${Math.abs(diff)} điểm so với chuẩn ${params.targetCutoff30})`,
+          detail: `Điểm quy đổi hiện tại (${params.candidateScore30}/30) đang thấp hơn chuẩn tham chiếu ngành ${major} khá rõ. Nếu dồn toàn bộ nguyện vọng vào trường top sẽ rủi ro trượt cao.`,
+          resolution:
+            'Hướng hóa giải: (1) Giữ đúng ngành yêu thích nhưng rà các trường top giữa/tỉnh có điểm chuẩn thấp hơn 2–4 điểm; (2) Kết hợp thi ĐGNL/ĐGTD để mở thêm cơ hội; (3) Luôn có phương án dự phòng Cao đẳng thực hành đúng nghề rồi liên thông ĐH.'
+        });
+      } else if (diff < 0.5) {
+        diagnostics.push({
+          id: 'score_edge',
+          severity: 'warn',
+          title: `Điểm đang sát ranh giới cạnh tranh (${params.candidateScore30} vs chuẩn ${params.targetCutoff30})`,
+          detail: `Ngành ${major} hoàn toàn trong tầm với nếu tối ưu thêm bài thi đánh giá năng lực/chứng chỉ hoặc giữ vững phong độ học kỳ cuối.`,
+          resolution:
+            'Hướng hóa giải: Đặt trường mục tiêu này ở nhóm NV1–NV2 (Vừa sức), đồng thời kẹp 2–3 nguyện vọng An toàn có điểm chuẩn thấp hơn ít nhất 1.5 điểm ở bên dưới.'
+        });
+      } else {
+        diagnostics.push({
+          id: 'score_ok',
+          severity: 'ok',
+          title: `Hài hòa Sở thích ↔ Học lực (+${diff} điểm trên ngưỡng chuẩn)`,
+          detail: `Mức điểm ${params.candidateScore30}/30 đang tạo biên an toàn tốt cho ngành ${major}.`,
+          resolution:
+            'Tiếp tục duy trì kết quả học tập, tìm hiểu trước bài kiểm tra đại cương & chuẩn ngoại ngữ trong trường để tránh sốc năm nhất.'
+        });
+      }
     } else {
       diagnostics.push({
         id: 'score_ok',
         severity: 'ok',
-        title: `Hài hòa Sở thích ↔ Học lực (+${diff} điểm trên ngưỡng chuẩn)`,
-        detail: `Mức điểm ${params.candidateScore30}/30 đang tạo biên an toàn tốt cho ngành ${major}.`,
+        title: `Đã ghi nhận học lực (${params.candidateScore30}/30) — Chờ đối chiếu trường mục tiêu`,
+        detail: `Điểm tổ hợp ${params.candidateScore30}/30 đã được lưu cho ngành ${major}; chọn một trường có điểm chuẩn xác thực để tính chênh lệch chi tiết.`,
         resolution:
-          'Tiếp tục duy trì kết quả học tập, tìm hiểu trước bài kiểm tra đại cương & chuẩn ngoại ngữ trong trường để tránh sốc năm nhất.'
+          'Sử dụng danh sách trường gợi ý hoặc trang Máy Tính Điểm để đối chiếu từng phương thức xét tuyển.'
       });
     }
   } else {

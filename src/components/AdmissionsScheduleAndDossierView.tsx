@@ -280,22 +280,23 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
       {/* Header */}
       <div className="rounded-3xl border border-cyan-500/30 bg-gradient-to-br from-[#0F172A] via-[#0B111E] to-[#080B12] p-4 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight truncate">
+          <div className="flex items-start gap-2 min-w-0 flex-1">
+            <h1 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight leading-snug break-words">
               Lịch Tuyển Sinh {activeYear}, Hồ Sơ &amp; Kỳ Thi Riêng
             </h1>
             <button
               type="button"
               onClick={() => setShowHeaderInfo((prev) => !prev)}
               aria-expanded={showHeaderInfo}
+              aria-label="Xem hướng dẫn Thông tư 06/2026 & phạm vi dữ liệu"
               title="Xem hướng dẫn Thông tư 06/2026 & phạm vi dữ liệu"
-              className={`w-7 h-7 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+              className={`min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                 showHeaderInfo
                   ? 'bg-cyan-600 text-white border-cyan-400'
                   : 'bg-[#12192B] text-cyan-300 border-slate-700 hover:border-cyan-500/60'
               }`}
             >
-              <Info className="w-3.5 h-3.5" />
+              <Info className="w-4 h-4" />
             </button>
           </div>
 
@@ -341,8 +342,8 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
           </div>
         </div>
 
-        {/* 4 Sub-tabs — single-row scrollable rail with sliding active pill */}
-        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pt-0.5 print:hidden">
+        {/* 4 Sub-tabs — single-row scrollable rail with >= 44px touch targets */}
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pt-0.5 pb-1 -mx-1 px-1 print:hidden">
           {[
             { id: 'timeline' as const, label: `1. Lịch & Hồ sơ (${activeTimeline.length})`, icon: Calendar, activeBg: 'bg-blue-600 border-blue-400' },
             { id: 'exams' as const, label: `2. Kỳ thi riêng (${getSeparateExamsByYear(activeYear).length})`, icon: MapPin, activeBg: 'bg-cyan-600 border-cyan-400' },
@@ -356,7 +357,7 @@ export const AdmissionsScheduleAndDossierView: React.FC = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveSection(tab.id)}
-                className={`relative shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors cursor-pointer ${
+                className={`relative shrink-0 whitespace-nowrap min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 border transition-colors cursor-pointer ${
                   isActive
                     ? 'text-white border-transparent'
                     : 'bg-[#121723] text-slate-300 border-slate-700 hover:text-white'

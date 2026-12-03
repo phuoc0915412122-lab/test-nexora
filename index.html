@@ -70,14 +70,14 @@
         try {
           var mode = localStorage.getItem('nexora_theme_mode');
           var root = document.documentElement;
-          if (mode === 'light') {
-            root.classList.add('light');
-            root.classList.remove('dark');
-            root.style.colorScheme = 'light';
-          } else {
+          if (mode === 'dark') {
             root.classList.add('dark');
             root.classList.remove('light');
             root.style.colorScheme = 'dark';
+          } else {
+            root.classList.add('light');
+            root.classList.remove('dark');
+            root.style.colorScheme = 'light';
           }
         } catch (e) {}
       })();

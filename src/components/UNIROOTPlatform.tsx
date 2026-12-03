@@ -43,6 +43,10 @@ import {
   AUDITED_INSTITUTIONS_300,
   getAuditedInstitution
 } from '../data/auditedInstitutionsData';
+import {
+  getCampusesForInstitution,
+  findCampusProfileById
+} from '../data/campusNetworkCatalog';
 import { getEnrichedPolicyByCode } from '../data/institutionPolicies300';
 import {
   buildPerMajorSemesterTuitionRows,
@@ -172,12 +176,16 @@ function parseHashRouteState(): {
   comboId?: string;
   schoolCode?: string;
   focusedMajor?: string;
+  focusedCampusId?: string;
   majorCode?: string;
 } {
   if (typeof window === 'undefined') return { route: 'home' };
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
   if (!rawHash) return { route: 'home' };
-  const segments = rawHash.split('/').filter(Boolean).map(s => {
+  const [hashPath, queryPart] = rawHash.split('?');
+  const searchParams = new URLSearchParams(queryPart || '');
+  const campusParam = searchParams.get('campus') || undefined;
+  const segments = hashPath.split('/').filter(Boolean).map(s => {
     try { return decodeURIComponent(s); } catch { return s; }
   });
   const base = segments[0] as ViewRoute;
@@ -188,9 +196,9 @@ function parseHashRouteState(): {
   if (base === 'truong' && param) {
     if (param.includes(':')) {
       const [code, ...rest] = param.split(':');
-      return { route: 'truong-detail', schoolCode: code.toUpperCase(), focusedMajor: rest.join(':') };
+      return { route: 'truong-detail', schoolCode: code.toUpperCase(), focusedMajor: rest.join(':'), focusedCampusId: campusParam };
     }
-    return { route: 'truong-detail', schoolCode: param.toUpperCase() };
+    return { route: 'truong-detail', schoolCode: param.toUpperCase(), focusedCampusId: campusParam };
   }
   if (base === 'nganh' && param) {
     return { route: 'nganh-detail', majorCode: param };
@@ -203,7 +211,7 @@ function parseHashRouteState(): {
 
 function buildHashUrlForRoute(
   route: ViewRoute,
-  opts: { comboId: string; schoolCode: string; focusedMajor: string; majorCode: string },
+  opts: { comboId: string; schoolCode: string; focusedMajor: string; focusedCampusId?: string; majorCode: string },
   explicitParam?: string
 ): string {
   if (route === 'to-hop-detail') {
@@ -211,8 +219,13 @@ function buildHashUrlForRoute(
     return `#/to-hop/${encodeURIComponent(c)}`;
   }
   if (route === 'truong-detail') {
+    if (explicitParam && explicitParam.includes('?')) {
+      const [codePart, queryPart] = explicitParam.split('?');
+      return `#/truong/${encodeURIComponent(codePart)}?${queryPart}`;
+    }
     const p = explicitParam || (opts.focusedMajor ? `${opts.schoolCode}:${opts.focusedMajor}` : opts.schoolCode);
-    return `#/truong/${encodeURIComponent(p)}`;
+    const campusSuffix = !explicitParam && opts.focusedCampusId ? `?campus=${encodeURIComponent(opts.focusedCampusId)}` : '';
+    return `#/truong/${encodeURIComponent(p)}${campusSuffix}`;
   }
   if (route === 'nganh-detail') {
     const m = explicitParam || opts.majorCode || '7480201';
@@ -236,6 +249,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   const [selectedMajorCode, setSelectedMajorCode] = useState<string>(initialHashState.majorCode || '7480201'); // CNTT
   const [selectedRecordId, setSelectedRecordId] = useState<string>(DEFAULT_BKA_RECORD_ID);
   const [focusedMajorSearch, setFocusedMajorSearch] = useState<string>(initialHashState.focusedMajor || '');
+  const [focusedCampusId, setFocusedCampusId] = useState<string>(initialHashState.focusedCampusId || '');
 
   // Page Transition Shutter state
   const [isPageTransitionActive, setIsPageTransitionActive] = useState<boolean>(false);
@@ -314,6 +328,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       if (parsed.comboId) setSelectedComboId(parsed.comboId);
       if (parsed.schoolCode) setSelectedSchoolCode(parsed.schoolCode);
       if (parsed.focusedMajor !== undefined) setFocusedMajorSearch(parsed.focusedMajor || '');
+      setFocusedCampusId(parsed.focusedCampusId || '');
       if (parsed.majorCode) setSelectedMajorCode(parsed.majorCode);
     };
     window.addEventListener('hashchange', applyHashFromUrl);
@@ -336,15 +351,27 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   };
 
   const applyRouteState = (route: ViewRoute, param?: string) => {
+    let nextSchoolCode = selectedSchoolCode;
+    let nextFocusedMajor = focusedMajorSearch;
+    let nextCampusId = focusedCampusId;
+
     if (route === 'to-hop-detail' && param) {
       setSelectedComboId(param.toUpperCase());
     } else if (route === 'truong-detail' && param) {
-      if (param.includes(':')) {
-        const [code, ...majorParts] = param.split(':');
-        setSelectedSchoolCode(code.toUpperCase());
-        setFocusedMajorSearch(majorParts.join(':'));
+      const [rawTarget, rawQuery] = param.split('?');
+      const qp = new URLSearchParams(rawQuery || '');
+      nextCampusId = qp.get('campus') || '';
+      setFocusedCampusId(nextCampusId);
+      if (rawTarget.includes(':')) {
+        const [code, ...majorParts] = rawTarget.split(':');
+        nextSchoolCode = code.toUpperCase();
+        nextFocusedMajor = majorParts.join(':');
+        setSelectedSchoolCode(nextSchoolCode);
+        setFocusedMajorSearch(nextFocusedMajor);
       } else {
-        setSelectedSchoolCode(param.toUpperCase());
+        nextSchoolCode = rawTarget.toUpperCase();
+        nextFocusedMajor = '';
+        setSelectedSchoolCode(nextSchoolCode);
         setFocusedMajorSearch('');
       }
     } else if (route === 'nganh-detail' && param) {
@@ -356,8 +383,9 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
         route,
         {
           comboId: selectedComboId,
-          schoolCode: selectedSchoolCode,
-          focusedMajor: focusedMajorSearch,
+          schoolCode: nextSchoolCode,
+          focusedMajor: nextFocusedMajor,
+          focusedCampusId: nextCampusId,
           majorCode: selectedMajorCode
         },
         param
@@ -486,7 +514,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-transparent text-[#EAEAE3] flex flex-col relative font-sans selection:bg-[#3B82F6] selection:text-white">
+    <div className="min-h-[100dvh] bg-transparent text-[#EAEAE3] flex flex-col relative font-sans selection:bg-[#3B82F6] selection:text-white">
       {/* 1. Technical Blueprint Coordinate Cursor (Handled by ContourTerrainCanvas) */}
       <BlueprintCursor />
 
@@ -522,21 +550,32 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       {/* 5 & 6. Gmail-Style Shell: Left Horizontal-Shelf Sidebar + Main Dynamic View Container */}
       <div className="flex flex-1 min-h-0 relative z-10">
         {/* Mobile Backdrop for Drawer */}
-        {isSidebarOpen && (
-          <div
-            onClick={() => setIsSidebarOpen(false)}
-            className="lg:hidden fixed inset-0 top-[70px] bg-black/50 backdrop-blur-[1px] z-30"
-            aria-hidden="true"
-          />
-        )}
+        <AnimatePresence>
+          {isSidebarOpen && (
+            <motion.div
+              key="mobile-drawer-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setIsSidebarOpen(false)}
+              className="lg:hidden fixed inset-0 top-[70px] bg-black/55 z-30"
+              aria-hidden="true"
+            />
+          )}
+        </AnimatePresence>
 
-        <aside
+        <motion.aside
+          layout={false}
+          initial={false}
+          animate={{ x: 0 }}
+          transition={{ type: 'spring', stiffness: 360, damping: 32 }}
           aria-label="Danh mục chức năng chính"
           data-lenis-prevent="true"
-          className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14]/95 border-r border-[#1E2536] backdrop-blur-md transition-all duration-200 flex flex-col py-4 select-none overflow-y-auto overscroll-contain ${
+          className={`nexora-gmail-sidebar shrink-0 bg-[#0A0D14] border-r border-[#1E2536] transition-[width] duration-200 flex flex-col py-4 select-none overflow-y-auto overscroll-contain ${
             isSidebarOpen
-              ? 'fixed lg:sticky lg:self-start top-[88px] sm:top-[96px] left-0 z-40 h-[calc(100vh-88px)] sm:h-[calc(100vh-96px)] w-[272px] pr-3'
-              : 'hidden lg:flex lg:sticky lg:self-start lg:top-[96px] h-[calc(100vh-96px)] w-[68px] pr-2'
+              ? 'fixed lg:sticky lg:self-start top-[88px] sm:top-[96px] left-0 z-40 h-[calc(100dvh-88px)] sm:h-[calc(100dvh-96px)] w-[272px] pr-3 shadow-2xl lg:shadow-none'
+              : 'hidden lg:flex lg:sticky lg:self-start lg:top-[96px] h-[calc(100dvh-96px)] w-[68px] pr-2'
           }`}
         >
           {/* Compose-style Primary CTA */}
@@ -605,49 +644,55 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
               );
             })}
 
-            {isSidebarOpen && (
-              <div className="pt-4 mt-3 border-t border-[#1E2536] px-4 space-y-1">
+            <div className={`pt-4 mt-3 border-t border-[#1E2536] space-y-1 ${isSidebarOpen ? 'px-4' : 'px-2 flex flex-col items-center'}`}>
+              {isSidebarOpen && (
                 <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 px-1 pb-1">
                   Công cụ &amp; Tra cứu
                 </div>
-                {[
-                  { id: 'tinh-diem' as ViewRoute, label: 'Máy Tính Điểm', Icon: Calculator },
-                  { id: 'so-sanh' as ViewRoute, label: 'So Sánh Trường', Icon: Scale },
-                  { id: 'ban-do' as ViewRoute, label: 'Bản Đồ Cơ Sở', Icon: MapPin },
-                  { id: 'nganh' as ViewRoute, label: 'Danh Mục Ngành', Icon: Layers },
-                  { id: 'diem-chuan' as ViewRoute, label: 'Điểm Chuẩn Lịch Sử', Icon: TrendingUp },
-                  { id: 'hoc-phi' as ViewRoute, label: 'Học Phí & Hỗ Trợ', Icon: DollarSign },
-                  { id: 'nguon-du-lieu' as ViewRoute, label: 'Nguồn Pháp Lý', Icon: ShieldCheck }
-                ].map((tool) => {
-                  const ToolIcon = tool.Icon;
-                  const active = currentRoute === tool.id || (tool.id === 'nganh' && currentRoute === 'nganh-detail');
-                  return (
-                    <button
-                      key={`tool-${tool.id}`}
-                      type="button"
-                      onClick={() => {
-                        sfx.playUiSelect();
-                        navigateTo(tool.id);
-                        if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-                          setIsSidebarOpen(false);
-                        }
-                      }}
-                      className={`w-full py-1.5 px-2.5 rounded-lg flex items-center gap-2.5 text-xs transition-colors cursor-pointer ${
-                        active ? 'bg-[#2563EB]/20 text-[#93C5FD] font-bold' : 'text-slate-400 hover:bg-[#141A28] hover:text-white'
-                      }`}
-                    >
-                      <ToolIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{tool.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+              )}
+              {[
+                { id: 'tinh-diem' as ViewRoute, label: 'Máy Tính Điểm', Icon: Calculator },
+                { id: 'so-sanh' as ViewRoute, label: 'So Sánh Trường', Icon: Scale },
+                { id: 'ban-do' as ViewRoute, label: 'Bản Đồ Cơ Sở', Icon: MapPin },
+                { id: 'nganh' as ViewRoute, label: 'Danh Mục Ngành', Icon: Layers },
+                { id: 'diem-chuan' as ViewRoute, label: 'Điểm Chuẩn Lịch Sử', Icon: TrendingUp },
+                { id: 'hoc-phi' as ViewRoute, label: 'Học Phí & Hỗ Trợ', Icon: DollarSign },
+                { id: 'nguon-du-lieu' as ViewRoute, label: 'Nguồn Pháp Lý', Icon: ShieldCheck }
+              ].map((tool) => {
+                const ToolIcon = tool.Icon;
+                const active = currentRoute === tool.id || (tool.id === 'nganh' && currentRoute === 'nganh-detail');
+                return (
+                  <button
+                    key={`tool-${tool.id}`}
+                    type="button"
+                    title={!isSidebarOpen ? tool.label : undefined}
+                    aria-label={tool.label}
+                    onClick={() => {
+                      sfx.playUiSelect();
+                      navigateTo(tool.id);
+                      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                        setIsSidebarOpen(false);
+                      }
+                    }}
+                    className={`rounded-lg flex items-center transition-colors cursor-pointer ${
+                      isSidebarOpen
+                        ? 'w-full py-1.5 px-2.5 gap-2.5 text-xs justify-start'
+                        : 'w-11 h-10 justify-center'
+                    } ${
+                      active ? 'bg-[#2563EB]/20 text-[#93C5FD] font-bold' : 'text-slate-400 hover:bg-[#141A28] hover:text-white'
+                    }`}
+                  >
+                    <ToolIcon className={isSidebarOpen ? 'w-3.5 h-3.5 shrink-0' : 'w-4 h-4 shrink-0'} />
+                    {isSidebarOpen && <span className="truncate">{tool.label}</span>}
+                  </button>
+                );
+              })}
+            </div>
           </nav>
-        </aside>
+        </motion.aside>
 
         <main className="flex-1 min-w-0 relative z-10">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout" initial={false}>
           {currentRoute === 'home' && (
             <motion.div
               key="home"
@@ -767,6 +812,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
                   navigateTo('tinh-diem');
                 }}
                 initialMajorSearch={focusedMajorSearch}
+                focusedCampusId={focusedCampusId}
                 initialTab={focusedMajorSearch ? 'majors' : 'overview'}
               />
             </motion.div>
@@ -824,7 +870,9 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
               transition={{ duration: 0.25 }}
             >
               <CampusMapWorkspace 
-                onSelectSchool={(code) => navigateTo('truong-detail', code)}
+                onSelectSchool={(code, campusId) =>
+                  navigateTo('truong-detail', campusId ? `${code}?campus=${encodeURIComponent(campusId)}` : code)
+                }
               />
             </motion.div>
           )}
@@ -908,7 +956,7 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       </div>
 
       {/* 7. Technical Blueprint Footer */}
-      <footer className="mt-20 border-t border-[#262630] bg-[#0A0B0D] pt-10 pb-24 sm:pb-14 px-4 sm:px-6 pr-36 sm:pr-44 text-xs font-mono text-[#888888] relative z-30">
+      <footer className="mt-20 border-t border-[#262630] bg-[#0A0B0D] pt-10 pb-20 sm:pb-14 px-4 sm:px-6 text-xs font-mono text-[#888888] relative z-30">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-white font-sans font-bold text-sm">
@@ -939,8 +987,8 @@ export const UNIROOTPlatform: React.FC<UNIROOTPlatformProps> = ({
       <BlueprintCommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
-        onNavigate={(tab) => navigateTo(tab as ViewRoute)}
-        onOpenAIChat={() => onOpenAIChat()}
+        onNavigate={(tab, param) => navigateTo(tab as ViewRoute, param)}
+        onOpenAIChat={(query) => onOpenAIChat(query)}
         onToggleGrid={() => setIsGridActive((prev) => !prev)}
         onTriggerIntro={onTriggerIntro}
       />
@@ -1101,56 +1149,56 @@ const CombinationsCatalogView: React.FC<{
         </h1>
       </div>
 
-      {/* Large Horizontal Tab Bar: Tổ hợp môn - Trường Đại học - Ngành đào tạo */}
+      {/* Large Horizontal Tab Bar: Tổ hợp môn - Trường Đại học - Ngành đào tạo (Lucide icons + explicit unit labels) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 bg-[#121316] border border-[#262630] rounded-2xl shadow-xl">
         <button
           onClick={() => setActiveTab('combos')}
-          className={`w-full py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
+          className={`relative w-full min-h-[48px] py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
             activeTab === 'combos'
               ? 'bg-[#2563EB] text-white font-bold shadow-lg shadow-blue-600/30 border border-blue-400/40'
               : 'text-slate-300 hover:text-white hover:bg-white/5 font-medium'
           }`}
         >
-          <span className="text-lg">📋</span>
+          <Layers className="w-4 h-4 shrink-0" />
           <span>Tổ hợp môn</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${
+          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold whitespace-nowrap ${
             activeTab === 'combos' ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
           }`}>
-            {comboResults.length}
+            {comboResults.length} tổ hợp
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('schools')}
-          className={`w-full py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
+          className={`relative w-full min-h-[48px] py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
             activeTab === 'schools'
               ? 'bg-[#2563EB] text-white font-bold shadow-lg shadow-blue-600/30 border border-blue-400/40'
               : 'text-slate-300 hover:text-white hover:bg-white/5 font-medium'
           }`}
         >
-          <span className="text-lg">🏛️</span>
+          <Building2 className="w-4 h-4 shrink-0" />
           <span>Trường Đại học</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${
+          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold whitespace-nowrap ${
             activeTab === 'schools' ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
           }`}>
-            {schoolResults.length}
+            {schoolResults.length} trường
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('majors')}
-          className={`w-full py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
+          className={`relative w-full min-h-[48px] py-3 sm:py-3.5 px-4 text-sm sm:text-base font-sans font-semibold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2.5 ${
             activeTab === 'majors'
               ? 'bg-[#2563EB] text-white font-bold shadow-lg shadow-blue-600/30 border border-blue-400/40'
               : 'text-slate-300 hover:text-white hover:bg-white/5 font-medium'
           }`}
         >
-          <span className="text-lg">🎓</span>
+          <GraduationCap className="w-4 h-4 shrink-0" />
           <span>Ngành đào tạo</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold ${
+          <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-bold whitespace-nowrap ${
             activeTab === 'majors' ? 'bg-black/30 text-white' : 'bg-white/10 text-slate-400'
           }`}>
-            {majorResults.length}
+            {majorResults.length} bản ghi
           </span>
         </button>
       </div>
@@ -3611,6 +3659,7 @@ const UniversitiesListView: React.FC<{
   const [methodFilter, setMethodFilter] = useState('All');
   const [tuitionBandFilter, setTuitionBandFilter] = useState<'ALL' | 'FREE' | 'PUBLIC_AFFORDABLE' | 'AUTONOMOUS_INTL'>('ALL');
   const [showMergedOrDuplicate, setShowMergedOrDuplicate] = useState<boolean>(false);
+  const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false);
   const [visibleCount, setVisibleCount] = useState<number>(36);
 
   const normalizeDisplayCity = (city?: string): string => {
@@ -3741,7 +3790,7 @@ const UniversitiesListView: React.FC<{
       {/* Filter Controls */}
       <div className="p-3.5 sm:p-4 bg-[#121316] border border-[#262630] space-y-3 rounded-xl">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 sm:gap-3">
-          <div className="relative flex-1 min-w-[240px] w-full">
+          <div className="relative flex-1 min-w-[200px] w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#C6F135]" />
             <input
               type="text"
@@ -3752,6 +3801,19 @@ const UniversitiesListView: React.FC<{
             />
           </div>
 
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters((prev) => !prev)}
+            className="sm:hidden w-full min-h-[40px] px-3 py-2 rounded-lg bg-[#181920] border border-[#2c2d38] text-slate-200 font-semibold flex items-center justify-between cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-[#3B82F6]" />
+              <span>Bộ lọc nâng cao (khối ngành, tỉnh/TP, học phí)</span>
+            </span>
+            <span>{showMobileFilters ? 'Thu gọn' : `${filtered.length} trường`}</span>
+          </button>
+
+          <div className={`${showMobileFilters ? 'grid' : 'hidden sm:grid'} grid-cols-1 sm:grid-cols-3 gap-2.5 lg:flex lg:items-center`}>
           <select
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value)}
@@ -3774,11 +3836,11 @@ const UniversitiesListView: React.FC<{
           <select
             value={methodFilter}
             onChange={(e) => setMethodFilter(e.target.value)}
-            aria-label="Lọc theo phương thức xét tuyển 2026"
+            aria-label={`Lọc theo phương thức xét tuyển ${ACTIVE_SEASON_YEAR}`}
             className="bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs w-full sm:w-auto rounded-lg"
           >
-            <option value="All">Tất cả phương thức TS 2026</option>
-            <option value="THPT">Xét điểm thi THPT 2026</option>
+            <option value="All">Tất cả phương thức TS {ACTIVE_SEASON_YEAR}</option>
+            <option value="THPT">Xét điểm thi THPT {ACTIVE_SEASON_YEAR}</option>
             <option value="DGNL">ĐGNL / ĐGTD (HSA, V-ACT, TSA, SPT)</option>
             <option value="KET_HOP">Xét kết hợp / Chứng chỉ QT (IELTS/SAT)</option>
             <option value="HOC_BA">Xét Học bạ THPT</option>
@@ -3797,10 +3859,11 @@ const UniversitiesListView: React.FC<{
             <option value="BRANCH_CAMPUS">Phân hiệu tỉnh</option>
             <option value="MERGED_HISTORICAL">Đã sáp nhập</option>
           </select>
+          </div>
         </div>
 
         {/* Location Quick Switcher Pills + All-Province Dropdown */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#1e1f26] text-[11px]">
+        <div className={`${showMobileFilters ? 'flex' : 'hidden sm:flex'} flex-wrap items-center gap-1.5 pt-2 border-t border-[#1e1f26] text-[11px]`}>
           <span className="text-[#888888] flex items-center gap-1 mr-1">
             <MapPin className="w-3 h-3 text-[#3B82F6]" />
             Địa điểm:
@@ -3861,7 +3924,7 @@ const UniversitiesListView: React.FC<{
         </div>
 
         {/* Tuition Band Filter Pills */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1e1f26] text-[11px]">
+        <div className={`${showMobileFilters ? 'flex' : 'hidden sm:flex'} flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#1e1f26] text-[11px]`}>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[#888888] mr-1">Mức học phí:</span>
             {[
@@ -3927,7 +3990,7 @@ const UniversitiesListView: React.FC<{
                       {uni.code}
                     </span>
                     {programCount > 0 && schoolSummary && (
-                      <span className="text-[11px] font-mono font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
+                      <span className="text-[11px] font-mono font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded whitespace-nowrap shrink-0">
                         {schoolSummary.cardBadgeLabel}
                       </span>
                     )}
@@ -3936,17 +3999,26 @@ const UniversitiesListView: React.FC<{
                     <span className="text-[11px] font-mono text-slate-300 bg-[#1A1D27] px-2 py-0.5 rounded border border-slate-700/50 whitespace-nowrap shrink-0">
                       {resolveInstitutionCategoryBadge(uni).label}
                     </span>
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.85 }}
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleSave(uni.code);
                       }}
-                      className="p-1 hover:text-[#C6F135]"
+                      className="p-2 -m-1 hover:text-[#C6F135] min-w-[36px] min-h-[36px] inline-flex items-center justify-center"
                       aria-label="Lưu trường vào danh sách quan tâm"
                     >
-                      <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-[#666666]'}`} />
-                    </button>
+                      <motion.span
+                        key={isSaved ? 'saved' : 'unsaved'}
+                        initial={{ scale: 0.78 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 450, damping: 20 }}
+                        className="inline-flex"
+                      >
+                        <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-[#666666]'}`} />
+                      </motion.span>
+                    </motion.button>
                   </div>
                 </div>
 
@@ -4142,8 +4214,9 @@ const UniversityProfileView: React.FC<{
   onSelectCombo: (code: string) => void;
   onCalculateScore: (recId: string) => void;
   initialMajorSearch?: string;
+  focusedCampusId?: string;
   initialTab?: 'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses' | 'campus_life';
-}> = ({ schoolCode, isSaved, onToggleSave, onBack, onSelectCombo, onCalculateScore, initialMajorSearch, initialTab }) => {
+}> = ({ schoolCode, isSaved, onToggleSave, onBack, onSelectCombo, onCalculateScore, initialMajorSearch, focusedCampusId, initialTab }) => {
   const [profileTab, setProfileTab] = useState<'overview' | 'majors' | 'scoring' | 'cutoffs' | 'tuition' | 'campuses' | 'campus_life'>(
     initialMajorSearch ? 'majors' : (initialTab || 'overview')
   );
@@ -4226,7 +4299,15 @@ const UniversityProfileView: React.FC<{
           onClick={onToggleSave}
           className="flex items-center gap-1.5 px-3.5 py-1.5 border border-[#383a4c] hover:border-[#C6F135] text-white rounded-lg transition-colors cursor-pointer bg-[#141620]"
         >
-          <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-white'}`} />
+          <motion.span
+            key={`bm-profile-${schoolCode}-${isSaved}`}
+            initial={{ scale: 0.78 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 18 }}
+            className="inline-flex"
+          >
+            <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#C6F135] text-[#C6F135]' : 'text-white'}`} />
+          </motion.span>
           <span className="font-semibold">{isSaved ? 'Đã lưu quan tâm' : 'Lưu vào quan tâm'}</span>
         </button>
       </div>
@@ -4274,6 +4355,31 @@ const UniversityProfileView: React.FC<{
             </div>
           </div>
         )}
+
+        {(() => {
+          const campusFocus = findCampusProfileById(focusedCampusId);
+          if (!campusFocus || campusFocus.institutionCode !== resolvedSchoolCode) return null;
+          return (
+            <div className="p-3.5 rounded-xl border border-blue-500/40 bg-blue-950/30 text-xs text-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <div className="font-bold text-white flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span>Đang xem phân hiệu: {campusFocus.displayName} [{campusFocus.branchBadge}]</span>
+                </div>
+                <div className="text-slate-200">
+                  Địa chỉ: {campusFocus.address} · Học phí cơ sở này: <strong className="text-[#C6F135]">{campusFocus.tuitionText}</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileTab('campuses')}
+                className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-[11px] shrink-0 cursor-pointer"
+              >
+                Xem tất cả phân hiệu →
+              </button>
+            </div>
+          );
+        })()}
 
         {/* Methods & Cutoff Summary Strip */}
         {(school.latest_admission_methods?.length || school.cutoff_2026_summary || school.cutoff_2025_summary) && (
@@ -5058,7 +5164,7 @@ const UniversityProfileView: React.FC<{
 
       {/* Tab 6: Cơ sở đào tạo */}
       {profileTab === 'campuses' && (() => {
-        const MULTI_CAMPUS_EXTRA_LOCATIONS: Record<string, Array<{ label: string; address: string }>> = {
+        const MULTI_CAMPUS_EXTRA_LOCATIONS: Record<string, Array<{ label: string; address: string; tuition?: string; isSelected?: boolean }>> = {
           TCT: [
             { label: 'Khu I', address: 'Số 411 đường 30/4, P. Hưng Lợi, Q. Ninh Kiều, TP. Cần Thơ' },
             { label: 'Khu III', address: 'Số 01 Lý Tự Trọng, P. An Phú, Q. Ninh Kiều, TP. Cần Thơ' },
@@ -5077,38 +5183,42 @@ const UniversityProfileView: React.FC<{
             { label: 'Cơ sở B', address: '279 Nguyễn Tri Phương, P.5, Q.10, TP.HCM' },
             { label: 'Cơ sở N (Nam Sài Gòn)', address: 'Khu chức năng số 15, Đô thị mới Nam Thành phố, Bình Chánh, TP.HCM' },
             { label: 'Phân hiệu Vĩnh Long', address: '1B Nguyễn Trung Trực, P.8, TP. Vĩnh Long, tỉnh Vĩnh Long' }
-          ],
-          FPT: [
-            { label: 'Phân hiệu TP.HCM', address: 'Lô E2a-7, Đường D1, Khu CNC, P. Long Thạnh Mỹ, TP. Thủ Đức, TP.HCM' },
-            { label: 'Phân hiệu Đà Nẵng', address: 'Khu đô thị công nghệ FPT, P. Hòa Hải, Q. Ngũ Hành Sơn, TP. Đà Nẵng' },
-            { label: 'Phân hiệu Cần Thơ & Quy Nhơn', address: 'Số 600 Nguyễn Văn Cừ nối dài (Cần Thơ) & Khu ĐTM An Phú Thịnh (Bình Định)' }
-          ],
-          YHB: [
-            { label: 'Phân hiệu ĐH Y Hà Nội tại Thanh Hóa', address: 'Đường Quang Trung 3, P. Đông Vệ, TP. Thanh Hóa, tỉnh Thanh Hóa' }
-          ],
-          SPH: [
-            { label: 'Phân hiệu ĐH Sư phạm Hà Nội tại Hà Nam', address: 'Khu Đại học Nam Cao, TP. Phủ Lý, tỉnh Hà Nam (Ninh Bình mới)' }
-          ],
-          NTH: [
-            { label: 'Cơ sở II (TP.HCM - NTS)', address: 'Số 15 đường D5, P.25, Q. Bình Thạnh, TP. Hồ Chí Minh' },
-            { label: 'Cơ sở Quảng Ninh', address: 'Số 260 Bạch Đằng, P. Nam Khê, TP. Uông Bí, tỉnh Quảng Ninh' }
           ]
         };
-        const extraCampuses = MULTI_CAMPUS_EXTRA_LOCATIONS[resolvedSchoolCode] || [];
+        const networkCampuses = getCampusesForInstitution(resolvedSchoolCode);
+        const extraCampuses =
+          networkCampuses.length > 0
+            ? networkCampuses.map((c) => ({
+                label: `${c.shortBranchLabel} [${c.branchBadge}]`,
+                address: c.address,
+                tuition: c.tuitionText,
+                isSelected: focusedCampusId === c.campusId
+              }))
+            : (MULTI_CAMPUS_EXTRA_LOCATIONS[resolvedSchoolCode] || []);
         return (
           <div className="p-5 sm:p-6 bg-[#12141c] border border-[#262838] rounded-xl shadow-lg space-y-4">
-            <h3 className="font-bold text-white text-base font-sans">Địa Chỉ Cơ Sở Đào Tạo Thực Tế</h3>
+            <h3 className="font-bold text-white text-base font-sans">Địa Chỉ &amp; Biểu Phí Từng Cơ Sở Đào Tạo</h3>
             <div className="p-5 bg-[#141622] border border-[#262838] rounded-xl space-y-3 text-xs leading-relaxed">
-              <div className="text-white font-bold text-sm">1. Trụ sở chính:</div>
+              <div className="text-white font-bold text-sm">1. Trụ sở chính đăng ký với Bộ GD&amp;ĐT:</div>
               <div className="text-slate-100">{school.detailed_address_and_history}</div>
               <div className="text-[#C6F135] font-bold">Tỉnh/Thành phố: {school.verified_province_city}</div>
             </div>
             {extraCampuses.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {extraCampuses.map((c, idx) => (
-                  <div key={c.label} className="p-4 bg-[#141622] border border-[#262838] rounded-xl space-y-1.5 text-xs">
+                  <div
+                    key={c.label}
+                    className={`p-4 bg-[#141622] border rounded-xl space-y-1.5 text-xs ${
+                      c.isSelected ? 'border-blue-500 ring-1 ring-blue-500/40' : 'border-[#262838]'
+                    }`}
+                  >
                     <div className="text-cyan-300 font-bold">{idx + 2}. {c.label}:</div>
                     <div className="text-slate-200 leading-relaxed">{c.address}</div>
+                    {c.tuition && (
+                      <div className="text-[11px] font-mono text-[#C6F135] pt-1">
+                        Học phí cơ sở: {c.tuition}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -5320,47 +5430,33 @@ const AdmissionCalculatorView: React.FC<{
           name.includes(m.oldName.toLowerCase()) || name.includes(m.newName.toLowerCase())
         );
     if ((matchedCatalog && hasOfficial09) || matchedTt74) {
-      const code09 = (hasOfficial09 ? matchedCatalog?.codeTT09 : undefined) || matchedTt74?.oldCode7 || '7480101';
-      const code74 = matchedCatalog?.codeTT74 || matchedTt74?.newCode6 || code09.slice(1);
+      const code09 = (hasOfficial09 ? matchedCatalog?.codeTT09 : undefined) || matchedTt74?.oldCode7 || 'Chưa công bố';
+      const code74 = matchedCatalog?.codeTT74 || matchedTt74?.newCode6 || (code09.length === 7 ? code09.slice(1) : 'Chưa công bố');
       return {
         codeTT74: code74,
         codeTT09: code09,
-        tuitionMln: 28,
-        quota: 150,
-        tieBreaker: 'Ưu tiên theo thứ tự nguyện vọng & điểm môn chính'
+        tuitionMln: null as number | null,
+        quota: null as number | null,
+        tieBreaker: 'Theo đề án tuyển sinh chính thức của trường'
       };
     }
-    if (name.includes('máy tính') || name.includes('cntt') || name.includes('thông tin')) {
-      return { codeTT74: '480101', codeTT09: '7480101', tuitionMln: 32, quota: 250, tieBreaker: 'Ưu tiên điểm Toán' };
-    } else if (name.includes('dữ liệu') || name.includes('ai') || name.includes('trí tuệ')) {
-      return { codeTT74: '480201', codeTT09: '7480201', tuitionMln: 35, quota: 150, tieBreaker: 'Ưu tiên điểm Toán' };
-    } else if (name.includes('vi mạch') || name.includes('bán dẫn') || name.includes('điện tử')) {
-      return { codeTT74: '520216', codeTT09: '7520216', tuitionMln: 30, quota: 200, tieBreaker: 'Ưu tiên điểm Toán hoặc Lý' };
-    } else if (name.includes('cơ điện tử') || name.includes('robot') || name.includes('tự động')) {
-      return { codeTT74: '520114', codeTT09: '7520114', tuitionMln: 28, quota: 180, tieBreaker: 'Ưu tiên môn Toán' };
-    } else if (name.includes('kinh tế') || name.includes('quản trị') || name.includes('kinh doanh')) {
-      return { codeTT74: '340101', codeTT09: '7340101', tuitionMln: 26, quota: 350, tieBreaker: 'Ưu tiên môn Toán hoặc Tiếng Anh' };
-    } else if (name.includes('tài chính') || name.includes('ngân hàng')) {
-      return { codeTT74: '340201', codeTT09: '7340201', tuitionMln: 25, quota: 300, tieBreaker: 'Ưu tiên môn Toán' };
-    } else if (name.includes('kế toán') || name.includes('kiểm toán')) {
-      return { codeTT74: '340301', codeTT09: '7340301', tuitionMln: 25, quota: 280, tieBreaker: 'Ưu tiên môn Toán' };
-    } else if (name.includes('y khoa') || name.includes('bác sĩ')) {
-      return { codeTT74: '720101', codeTT09: '7720101', tuitionMln: 55, quota: 400, tieBreaker: 'Ưu tiên môn Sinh học' };
-    } else if (name.includes('dược')) {
-      return { codeTT74: '720201', codeTT09: '7720201', tuitionMln: 48, quota: 200, tieBreaker: 'Ưu tiên môn Hóa học' };
-    } else if (name.includes('luật')) {
-      return { codeTT74: '380101', codeTT09: '7380101', tuitionMln: 24, quota: 250, tieBreaker: 'Ưu tiên môn Ngữ văn hoặc Toán' };
-    } else if (name.includes('sư phạm') || name.includes('giáo dục')) {
-      return { codeTT74: '140201', codeTT09: '7140201', tuitionMln: 0, quota: 150, tieBreaker: 'Ưu tiên môn chuyên ngành Sư phạm' };
-    }
+    const instTuition = currentUniInfo ? getVerifiedSchoolTuitionProfile(currentUniInfo) : null;
+    const isPedagogyOrPolice =
+      Boolean(instTuition?.isSpecial) ||
+      name.includes('sư phạm') ||
+      name.includes('giáo dục mầm non') ||
+      name.includes('giáo dục tiểu học') ||
+      name.includes('công an') ||
+      name.includes('an ninh') ||
+      name.includes('cảnh sát');
     return {
-      codeTT74: '480101',
-      codeTT09: '7480101',
-      tuitionMln: 26,
-      quota: 120,
-      tieBreaker: 'Ưu tiên theo thứ tự nguyện vọng'
+      codeTT74: 'Chưa công bố',
+      codeTT09: 'Chưa công bố',
+      tuitionMln: isPedagogyOrPolice ? 0 : null as number | null,
+      quota: null as number | null,
+      tieBreaker: 'Theo thứ tự nguyện vọng & đề án tuyển sinh chính thức'
     };
-  }, [selectedRecord]);
+  }, [selectedRecord, currentUniInfo]);
 
   // Current combination metadata & subjects
   const currentComboMeta = useMemo(() => {
@@ -5377,8 +5473,9 @@ const AdmissionCalculatorView: React.FC<{
     const subs = currentComboMeta.subjects || ['Toán', 'Vật lý', 'Hóa học'];
     return subs.map((subName: string, index: number) => {
       const lower = subName.toLowerCase();
-      let field: keyof typeof candidateInput.thptScores | 'artDrawing10' | 'performanceArt10' | 'sports10' = 'math';
-      if (lower.includes('toán')) field = 'math';
+      let field: keyof typeof candidateInput.thptScores | 'artDrawing10' | 'performanceArt10' | 'sports10' | 'btbca100' = 'math';
+      if (lower.includes('bộ công an') || lower.includes('đánh giá bca') || lower.includes('bài thi bca') || /\bca[1-4]\b/.test(lower)) field = 'btbca100';
+      else if (lower.includes('toán')) field = 'math';
       else if (lower.includes('lý') || lower.includes('vật lí') || lower.includes('vật lý')) field = 'physics';
       else if (lower.includes('hóa')) field = 'chemistry';
       else if (lower.includes('sinh')) field = 'biology';
@@ -5396,20 +5493,23 @@ const AdmissionCalculatorView: React.FC<{
         field = index === 0 ? 'math' : index === 1 ? 'literature' : 'english';
       }
       const val: number | null =
-        field === 'artDrawing10'
-          ? (candidateInput.artDrawing10 ?? null)
-          : field === 'performanceArt10'
-            ? (candidateInput.performanceArt10 ?? null)
-            : field === 'sports10'
-              ? (candidateInput.sports10 ?? null)
-              : (candidateInput.thptScores[field] ?? null);
+        field === 'btbca100'
+          ? (candidateInput.btbca100 ?? null)
+          : field === 'artDrawing10'
+            ? (candidateInput.artDrawing10 ?? null)
+            : field === 'performanceArt10'
+              ? (candidateInput.performanceArt10 ?? null)
+              : field === 'sports10'
+                ? (candidateInput.sports10 ?? null)
+                : (candidateInput.thptScores[field] ?? null);
       return {
         field,
         name: subName,
+        maxScale: field === 'btbca100' ? 100 : 10,
         score: val
       };
     });
-  }, [currentComboMeta, candidateInput.thptScores, candidateInput.artDrawing10, candidateInput.performanceArt10, candidateInput.sports10]);
+  }, [currentComboMeta, candidateInput.thptScores, candidateInput.btbca100, candidateInput.artDrawing10, candidateInput.performanceArt10, candidateInput.sports10]);
 
   const [comboSlotScores, setComboSlotScores] = useState<[number | null, number | null, number | null]>(() => {
     if (Array.isArray(savedCalcState?.comboSlotScores) && savedCalcState.comboSlotScores.length === 3) {
@@ -5941,16 +6041,17 @@ const AdmissionCalculatorView: React.FC<{
                         <input
                           type="text"
                           inputMode="decimal"
-                          placeholder="0 - 10 (vd: 8,75)"
+                          placeholder={sub.maxScale === 100 ? '0 - 100 (vd: 75)' : '0 - 10 (vd: 8,75)'}
                           value={displayStr}
                           onChange={(e) => {
-                            handleCalcValidatedText(slotKey, e.target.value, 0, 10, sub.name, (val) => {
+                            handleCalcValidatedText(slotKey, e.target.value, 0, sub.maxScale, sub.name, (val) => {
                               setComboSlotScores(prev => {
                                 const next: [number | null, number | null, number | null] = [prev[0], prev[1], prev[2]];
                                 next[idx] = val;
                                 return next;
                               });
                               setCandidateInput(prev => {
+                                if (sub.field === 'btbca100') return { ...prev, btbca100: val };
                                 if (sub.field === 'artDrawing10') return { ...prev, artDrawing10: val };
                                 if (sub.field === 'performanceArt10') return { ...prev, performanceArt10: val };
                                 if (sub.field === 'sports10') return { ...prev, sports10: val };
@@ -6183,8 +6284,8 @@ const AdmissionCalculatorView: React.FC<{
                   className="w-full bg-[#181920] text-white border border-[#2c2d38] p-2 text-xs font-mono rounded"
                 >
                   <option value="NONE">Không có (0.00)</option>
-                  <option value="DT_01">ĐT 01 - 04 (+2.0đ quy 30 / +6.67đ quy 100)</option>
-                  <option value="DT_05">ĐT 05 - 07 (+1.0đ quy 30 / +3.33đ quy 100)</option>
+                  <option value="DT_01">ĐT 01 - 03 (UT1: +2.0đ quy 30 / +6.67đ quy 100)</option>
+                  <option value="DT_05">ĐT 04 - 06 (UT2: +1.0đ quy 30 / +3.33đ quy 100)</option>
                 </select>
               </div>
               <div>

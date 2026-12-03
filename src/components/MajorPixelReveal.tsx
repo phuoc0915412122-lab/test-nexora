@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 
 interface MajorPixelRevealProps {
   revealKey: string;
@@ -7,20 +8,10 @@ interface MajorPixelRevealProps {
   children: React.ReactNode;
 }
 
-const COLS = 8;
-const ROWS = 5;
-const TOTAL_CELLS = COLS * ROWS;
-
-function isReducedMotionPreferred(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 /**
- * Pixel-Matrix Dissolve Reveal (inspired by NEXORA blueprint pixel reveal).
- * Renders a temporary GPU-composited grid overlay of glowing square cells that
- * stagger-dissolve away to reveal the underlying major recommendation card.
- * Automatically removes itself from the DOM once finished so cards remain lightweight.
+ * Lightweight Editorial Stagger Reveal for Major Recommendation Cards.
+ * Replaces the previous 40-span pixel-matrix DOM overlay with a single GPU-composited
+ * opacity + translateY entrance that respects prefers-reduced-motion.
  */
 export const MajorPixelReveal: React.FC<MajorPixelRevealProps> = ({
   revealKey,
@@ -28,53 +19,25 @@ export const MajorPixelReveal: React.FC<MajorPixelRevealProps> = ({
   className = '',
   children,
 }) => {
-  const [isAnimating, setIsAnimating] = useState<boolean>(() => !isReducedMotionPreferred());
+  const prefersReducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (isReducedMotionPreferred()) {
-      setIsAnimating(false);
-      return;
-    }
-    setIsAnimating(true);
-    const cardStaggerMs = Math.min(cardIndex, 8) * 35;
-    const totalMs = 580 + cardStaggerMs;
-    const timer = window.setTimeout(() => {
-      setIsAnimating(false);
-    }, totalMs);
-    return () => window.clearTimeout(timer);
-  }, [revealKey, cardIndex]);
-
-  const cells = useMemo(() => {
-    const baseDelay = Math.min(cardIndex, 8) * 35;
-    return Array.from({ length: TOTAL_CELLS }, (_, idx) => {
-      const col = idx % COLS;
-      const row = Math.floor(idx / COLS);
-      // Deterministic pseudo-random offset + diagonal sweep so pixels shimmer naturally
-      const hash = ((idx * 37 + row * 17 + col * 53 + cardIndex * 19) % 11) / 11;
-      const diagonalDelay = (col * 16 + row * 22);
-      const delayMs = Math.round(baseDelay + diagonalDelay * 0.65 + hash * 120);
-      const tone = idx % 5 === 0 ? 'accent' : idx % 3 === 0 ? 'mid' : 'base';
-      return { idx, delayMs, tone };
-    });
-  }, [cardIndex, revealKey]);
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
-    <div className={`relative overflow-hidden ${className}`}>
+    <motion.div
+      key={revealKey}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.28,
+        delay: Math.min(cardIndex, 8) * 0.045,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className={className}
+    >
       {children}
-      {isAnimating && (
-        <div
-          aria-hidden="true"
-          className="nx-pixel-reveal-grid pointer-events-none absolute inset-0 z-20 grid grid-cols-8 grid-rows-5"
-        >
-          {cells.map((cell) => (
-            <span
-              key={cell.idx}
-              className={`nx-pixel-cell nx-pixel-cell--${cell.tone}`}
-              style={{ animationDelay: `${cell.delayMs}ms` }}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+    </motion.div>
   );
 };

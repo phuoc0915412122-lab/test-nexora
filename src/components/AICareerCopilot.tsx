@@ -382,6 +382,9 @@ Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ 
 
     // 5. PARSE TARGET JOB (không ghi đè bằng câu lệnh điều hướng / hỏi AI):
     const isCommandPrompt = /^(toi (chon|muon chon|dat)|hay xuat|tu van|hoi ai|neu toi doi|de xuat|minh chon)/i.test(norm);
+    const isQuestionPrompt =
+      userText.includes('?') ||
+      /\b(la gi|bao nhieu|khac nhau|the nao|nhu the nao|o dau|khi nao|bao lau|tu van|so sanh)\b/.test(norm);
     const hasStrengthIntent = /\b(the manh|so truong|gioi ve|yeu thich|dam me|thich lam)\b/.test(norm);
     if (norm.includes('giao vien') || norm.includes('giang vien') || norm.includes('day hoc') || norm.includes('su pham')) {
       updated.targetJob = 'Giáo viên / Giảng viên Sư phạm';
@@ -395,8 +398,8 @@ Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ 
       updated.targetJob = 'Nhà thiết kế sáng tạo / UI-UX';
     }
 
-    // 6. RECORD STRENGTHS (chỉ lưu nội dung thực chất về sở thích/thế mạnh, không nuốt câu lệnh):
-    if (!isCommandPrompt && (hasStrengthIntent || (!norm.includes('chon nganh') && !norm.includes('to hop') && !norm.includes('thien huong ve khoi') && userText.length > 8))) {
+    // 6. RECORD STRENGTHS (chỉ lưu nội dung thực chất về sở thích/thế mạnh, tuyệt đối không nuốt câu hỏi tư vấn):
+    if (!isCommandPrompt && !isQuestionPrompt && hasStrengthIntent && userText.length > 8) {
       updated.strengths = userText.slice(0, 90);
     }
 

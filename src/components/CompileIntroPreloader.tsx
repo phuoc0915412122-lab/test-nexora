@@ -19,9 +19,29 @@ function isReducedMotionPreferred(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+const INTRO_SESSION_STORAGE_KEY = 'nexora_intro_seen_v1';
+
+function hasSeenIntroThisSession(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(INTRO_SESSION_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeenThisSession(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(INTRO_SESSION_STORAGE_KEY, '1');
+  } catch {
+    // ignore private mode storage errors
+  }
+}
+
 /**
- * Showreel Video Intro Preloader
- * - Plays /nexora-showreel.mp4 fullscreen on EVERY reload, ONLY on the main/home route
+ * Session-Gated Showreel Video Intro Preloader
+ * - Plays /nexora-showreel.mp4 once per browser session on the main/home route
  *   (or whenever explicitly replayed via forceShow=true).
  * - Deep routes (e.g. #/to-hop, #/truong, #/truong/BKA) and prefers-reduced-motion skip automatically.
  */
@@ -29,7 +49,9 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
   onComplete,
   forceShow = false
 }) => {
-  const [isHidden, setIsHidden] = useState<boolean>(() => !(forceShow || (isMainHomeRoute() && !isReducedMotionPreferred())));
+  const [isHidden, setIsHidden] = useState<boolean>(
+    () => !(forceShow || (isMainHomeRoute() && !isReducedMotionPreferred() && !hasSeenIntroThisSession()))
+  );
   const [isLifting, setIsLifting] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(true);
   const [progress, setProgress] = useState<number>(0);
@@ -54,6 +76,7 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
   const triggerLift = useCallback(() => {
     if (liftedRef.current) return;
     liftedRef.current = true;
+    markIntroSeenThisSession();
     const vid = videoRef.current;
     if (vid) {
       try {

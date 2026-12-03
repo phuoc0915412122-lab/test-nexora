@@ -874,22 +874,54 @@ export const CURATED_UNIVERSITY_PROGRAMS_2026: CuratedUniversityProgram[] = [
     strategicNote: 'Đặc biệt đáng cân nhắc khi gia đình có ngân sách lớn (như 400 triệu/năm) và học sinh giỏi Tiếng Anh (9.2–9.5).'
   },
 
-  // --- ĐH FPT (TP.HCM & CẦN THƠ) ---
+  // --- ĐH FPT HÀ NỘI (HÒA LẠC), CẦN THƠ & TP.HCM (TÁCH ĐỘC LẬP TỪNG PHÂN HIỆU) ---
   {
-    id: 'fpt_cntt_ai',
+    id: 'fpt_ha_noi_cntt',
     schoolCode: 'FPT',
-    schoolName: 'ĐH FPT (Cơ sở TP.HCM & Cần Thơ)',
-    city: 'TP.HCM / Cần Thơ',
-    region: 'NAM',
+    schoolName: 'ĐH FPT — Cơ sở Hà Nội (Hòa Lạc)',
+    city: 'Hà Nội',
+    region: 'BAC',
+    domain: 'IT_CS_AI',
+    programName: 'Kỹ thuật phần mềm, Trí tuệ nhân tạo & An toàn thông tin',
+    programType: 'CLC_TIEN_TIEN',
+    benchmarkDisplay: '21.00 (KHMT) / 18.00 (ngành khác) · Kết hợp THPT + L12',
+    benchmarkScale30Equiv: 21.0,
+    tuitionPerYearMln: 94.8,
+    tuitionDisplay: '~94,8 triệu/năm (tối đa 31,6 tr/kỳ; dự bị 13,1 tr/mức)',
+    admissionMethodNote: 'Điểm chuẩn K22 2026: KHMT 21.0đ, ngành khác 18.0đ / Top 50 SchoolRank',
+    strategicNote: 'Cơ sở chính Hòa Lạc (Hà Nội): môi trường doanh nghiệp F-Ville, thực tập OJT tại FPT Software.'
+  },
+  {
+    id: 'fpt_can_tho_cntt',
+    schoolCode: 'FPT',
+    schoolName: 'ĐH FPT — Phân hiệu Cần Thơ',
+    city: 'Cần Thơ',
+    region: 'DBSCL',
     domain: 'IT_CS_AI',
     programName: 'Kỹ thuật phần mềm, Trí tuệ nhân tạo & Hệ thống thông tin',
     programType: 'CLC_TIEN_TIEN',
-    benchmarkDisplay: '21.00 / 30 (hoặc Top 50 SchoolRank)',
-    benchmarkScale30Equiv: 21.5,
-    tuitionPerYearMln: 57.4,
-    tuitionDisplay: 'Khoảng 57,4 triệu/năm (chỉ chiếm ~14% ngân sách 400 triệu)',
-    admissionMethodNote: 'Học bạ SchoolRank, Điểm thi THPT, Học bổng tài năng',
-    strategicNote: 'Môi trường giàu hoạt động CLB, thuyết trình và thực tập doanh nghiệp OJT — giúp cải thiện giao tiếp rất nhanh.'
+    benchmarkDisplay: '21.00 (KHMT) / 18.00 (ngành khác) · Kết hợp THPT + L12',
+    benchmarkScale30Equiv: 21.0,
+    tuitionPerYearMln: 56.4,
+    tuitionDisplay: '~46,4–66,4 triệu/năm (15,48–22,12 tr/kỳ · Đã ưu đãi 30% ĐBSCL)',
+    admissionMethodNote: 'Điểm chuẩn K22 2026: KHMT 21.0đ, ngành khác 18.0đ / Top 50 SchoolRank',
+    strategicNote: 'Số 600 Nguyễn Văn Cừ nối dài (Cần Thơ): hưởng chính sách ưu đãi 30% học phí khu vực ĐBSCL.'
+  },
+  {
+    id: 'fpt_hcm_cntt',
+    schoolCode: 'FPT',
+    schoolName: 'ĐH FPT — Cơ sở TP. Hồ Chí Minh',
+    city: 'TP. Hồ Chí Minh',
+    region: 'NAM',
+    domain: 'IT_CS_AI',
+    programName: 'Kỹ thuật phần mềm, Trí tuệ nhân tạo & Vi mạch bán dẫn',
+    programType: 'CLC_TIEN_TIEN',
+    benchmarkDisplay: '21.00 (KHMT) / 18.00 (ngành khác) · Kết hợp THPT + L12',
+    benchmarkScale30Equiv: 21.0,
+    tuitionPerYearMln: 94.8,
+    tuitionDisplay: '~94,8 triệu/năm (tối đa 31,6 tr/kỳ; dự bị 13,1 tr/mức)',
+    admissionMethodNote: 'Điểm chuẩn K22 2026: KHMT 21.0đ, ngành khác 18.0đ / Top 50 SchoolRank',
+    strategicNote: 'Cơ sở Khu CNC Thủ Đức (TP.HCM): giàu câu lạc bộ công nghệ và thực tập OJT tại doanh nghiệp đối tác.'
   },
 
   // --- CÁC CHƯƠNG TRÌNH ĐIỂM KỊCH TRẦN (CẢNH BÁO TRÁNH NẾU ĐIỂM DỰ KIẾN < 28.5) ---
@@ -2269,7 +2301,13 @@ export function buildStructuredFuturePanorama(params: {
       return `Luyện chia sẻ quan điểm trong nhóm học tập nhỏ 3–5 phút mỗi tuần để cải thiện "${barrier}".`;
     }
     if (/(so mau|benh vien|ngat)/i.test(foldVi(barrier))) {
-      return `Ưu tiên các nhánh ít tiếp xúc lâm sàng trực tiếp trong ${activeMajorName || domainLabel} để giảm áp lực "${barrier}".`;
+      const isHealthDomain = /(y khoa|bac si|dieu duong|rang ham mat|duoc|y hoc|suc khoe|xet nghiem|phuc hoi chuc nang|772)/i.test(
+        foldVi(`${activeMajorName} ${domainLabel} ${params.chosenMajorCode || ''}`)
+      );
+      if (isHealthDomain) {
+        return `Ưu tiên các nhánh ít tiếp xúc lâm sàng trực tiếp trong ${activeMajorName || domainLabel} để giảm áp lực "${barrier}".`;
+      }
+      return `Tận dụng ưu thế môi trường làm việc văn phòng/kỹ thuật của ngành ${activeMajorName || domainLabel} để tránh yếu tố "${barrier}".`;
     }
     if (/(tap trung|tri hoan|luoi|mat tap trung)/i.test(foldVi(barrier))) {
       return `Áp dụng khung học tập 25 phút tập trung (Pomodoro) và đặt mốc kiểm tra hằng tuần để giải quyết "${barrier}".`;
