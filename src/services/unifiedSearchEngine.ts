@@ -90,7 +90,7 @@ export function getCanonicalSubjectId(str: string): CanonicalSubjectId | null {
   if (!str) return null;
   const s = normalizeSubjectSpelling(str).trim();
 
-  // 1. Năng khiếu & cụm đặc thù đặt TRƯỚC Hóa học / Ngữ văn để chặn khớp nhầm "hinh hoa", "hoa thanh", "van hoa xa hoi"
+  // 1. Năng khiếu & cụm đặc thù đặt TRƯỚC Hóa học / Ngữ văn / Ngoại ngữ để chặn khớp nhầm "hinh hoa", "hoa thanh", "van hoa xa hoi", "anh bao chi"
   if (/\b(ve|my thuat|hinh hoa|trang tri|ve mau|nang khieu v|nang khieu h)\b/.test(s)) return 'my_thuat';
   if (/\b(hoa thanh|am nhac|xuong am|ky xuong am|nhac cu|chi huy dan nhac|ghi am|phat trien chu de|hat hoac nhac cu)\b/.test(s)) return 'am_nhac';
   if (/\b(san khau|nk san khau|dien xuat|bieu dien nghe thuat)\b/.test(s)) return 'san_khau';
@@ -98,22 +98,22 @@ export function getCanonicalSubjectId(str: string): CanonicalSubjectId | null {
   if (/\b(mam non|nk mam non|nang khieu mn|doc dien cam|hat mua)\b/.test(s)) return 'mam_non';
   if (/\b(bao chi|nk bao chi|anh bao chi|quay phim|truyen thong|van hoa xa hoi|thuyet minh)\b/.test(s)) return 'bao_chi';
 
-  // 2. Môn học phức hợp & viết tắt (chặn "van hoa" khỏi ngu_van, kiểm tra dia_ly trước vat_ly)
+  // 2. Môn học phức hợp & viết tắt (chặn "van hoa" & "van de" khỏi ngu_van, kiểm tra dia_ly trước vat_ly)
   if (/\b(gdktpl|gdkt|kinh te phap luat|gdcd|giao duc cong dan)\b/.test(s)) return 'gdktpl';
   if (/\b(cong nghe|cn)\b/.test(s)) return 'cong_nghe';
   if (/\b(tin hoc|tin)\b/.test(s)) return 'tin_hoc';
   if (/\b(dia ly|dia li|\bdia\b)\b/.test(s)) return 'dia_ly';
   if (/\b(lich su|\bsu\b)\b/.test(s)) return 'lich_su';
-  if (!/\bvan\s+hoa\b/.test(s) && /\b(ngu van|\bvan\b|van hoc)\b/.test(s)) return 'ngu_van';
+  if (!/\bvan\s+(hoa|de)\b/.test(s) && /\b(ngu van|\bvan\b|van hoc)\b/.test(s)) return 'ngu_van';
   if (/\b(sinh hoc|\bsinh\b)\b/.test(s)) return 'sinh_hoc';
   if (/\b(hoa hoc|\bhoa\b)\b/.test(s)) return 'hoa_hoc';
   if (/\b(vat ly|vat li|\bly\b|\bli\b)\b/.test(s)) return 'vat_ly';
   if (/\b(toan|toan hoc)\b/.test(s)) return 'toan';
 
-  // 3. Ngoại ngữ
-  if (/\b(tieng anh|\banh\b)\b/.test(s)) return 'tieng_anh';
+  // 3. Ngoại ngữ (chặn "anh bao chi", "dien anh" khỏi tieng_anh; "phap luat" khỏi tieng_phap)
+  if (!/\b(anh\s+bao\s+chi|dien\s+anh)\b/.test(s) && /\b(tieng anh|\banh\b)\b/.test(s)) return 'tieng_anh';
   if (/\b(tieng nga|\bnga\b)\b/.test(s)) return 'tieng_nga';
-  if (/\b(tieng phap|\bphap\b)\b/.test(s)) return 'tieng_phap';
+  if (!/\bphap\s+luat\b/.test(s) && /\b(tieng phap|\bphap\b)\b/.test(s)) return 'tieng_phap';
   if (/\b(tieng trung|\btrung\b)\b/.test(s)) return 'tieng_trung';
   if (/\b(tieng duc|\bduc\b)\b/.test(s)) return 'tieng_duc';
   if (/\b(tieng nhat|\bnhat\b)\b/.test(s)) return 'tieng_nhat';
@@ -123,13 +123,30 @@ export function getCanonicalSubjectId(str: string): CanonicalSubjectId | null {
 }
 
 /**
- * Kiểm tra xem 2 môn học có trùng khớp không (kể cả biến thể i/y hoặc tên gọi tắt)
+ * Kiểm tra xem 2 môn học có trùng khớp không (kể cả biến thể i/y hoặc tên gọi tắt).
+ * An toàn tuyệt đối với nhãn tổ hợp ghép (CA1-CA4, K01) và không khớp nhầm "Khoa học" thành "Hóa học".
  */
 export function doesSubjectMatch(subjectInCombo: string, querySubject: string): boolean {
-  const id1 = getCanonicalSubjectId(subjectInCombo);
   const id2 = getCanonicalSubjectId(querySubject);
+
+  // Nếu nhãn môn trong tổ hợp là nhãn ghép nhiều môn ("Toán + Văn + Sử + Anh", "Lý/Hóa/Sinh/Tin (x2)"),
+  // so khớp trên danh sách token chuẩn hóa để bất kỳ môn thành phần nào cũng khớp chính xác.
+  if (id2 && /[+/]/.test(subjectInCombo)) {
+    const tokens = extractSubjectTokensFromQuery(subjectInCombo);
+    if (tokens.length > 0) {
+      return tokens.includes(id2);
+    }
+  }
+
+  const id1 = getCanonicalSubjectId(subjectInCombo);
   if (id1 && id2) {
     return id1 === id2;
+  }
+  // Nếu truy vấn là 1 môn học chuẩn hóa xác định (vd: "Hóa học") còn môn trong tổ hợp không thuộc môn đó
+  // (vd: "Khoa học tự nhiên", "Khoa học xã hội", "Tư duy Đọc hiểu"), tuyệt đối không dùng substring includes
+  // để tránh lỗi "k[hoa hoc] xa hoi" khớp nhầm thành "hoa hoc".
+  if (id2 && !id1) {
+    return false;
   }
   const norm1 = normalizeSubjectSpelling(subjectInCombo);
   const norm2 = normalizeSubjectSpelling(querySubject);
@@ -145,23 +162,23 @@ export function doesSubjectMatch(subjectInCombo: string, querySubject: string): 
 export function extractSubjectTokensFromQuery(queryStr: string): CanonicalSubjectId[] {
   const norm = normalizeSubjectSpelling(queryStr);
   const detected: CanonicalSubjectId[] = [];
-  // Che các cụm từ đa từ dễ gây khớp nhầm từ đơn (hinh hoa, hoa thanh, van hoa xa hoi, dia ly)
+  // Che các cụm từ đa từ dễ gây khớp nhầm từ đơn (hinh hoa, hoa thanh, van hoa xa hoi, van de, dia ly, anh bao chi, dien anh, phap luat, khoa hoc)
   const maskedForSingleWords = norm
-    .replace(/\b(hinh\s+hoa|hoa\s+thanh|van\s+hoa(\s+xa\s+hoi)?|dia\s+l[yi]|triet\s+l[yi])\b/g, ' ');
+    .replace(/\b(hinh\s+hoa|hoa\s+thanh|van\s+hoa(\s+xa\s+hoi)?|van\s+de|dia\s+l[yi]|triet\s+l[yi]|anh\s+bao\s+chi|dien\s+anh|phap\s+luat|khoa\s+hoc(\s+(tu\s+nhien|xa\s+hoi))?)\b/g, ' ');
 
   const tokenMatchers: { canonical: CanonicalSubjectId; pattern: RegExp; useMasked?: boolean }[] = [
     { canonical: 'my_thuat', pattern: /\b(ve|my thuat|hinh hoa|trang tri)\b/ },
-    { canonical: 'am_nhac', pattern: /\b(hoa thanh|am nhac|xuong am|ky xuong am|nhac cu|chi huy dan nhac|ghi am)\b/ },
+    { canonical: 'am_nhac', pattern: /\b(hoa thanh|am nhac|xuong am|ky xuong am|nhac cu|chi huy dan nhac|ghi am|phat trien chu de|hat hoac nhac cu)\b/ },
     { canonical: 'san_khau', pattern: /\b(san khau|dien xuat|bieu dien nghe thuat)\b/ },
     { canonical: 'tdtt', pattern: /\b(the duc|tdtt)\b/ },
-    { canonical: 'mam_non', pattern: /\b(mam non|doc dien cam)\b/ },
-    { canonical: 'bao_chi', pattern: /\b(bao chi|anh bao chi|quay phim|truyen thong|van hoa xa hoi)\b/ },
+    { canonical: 'mam_non', pattern: /\b(mam non|nang khieu mn|doc dien cam|hat mua)\b/ },
+    { canonical: 'bao_chi', pattern: /\b(bao chi|anh bao chi|quay phim|truyen thong|van hoa xa hoi|thuyet minh)\b/ },
     { canonical: 'gdktpl', pattern: /\b(gdktpl|gdkt|kinh te phap luat|gdcd)\b/ },
     { canonical: 'cong_nghe', pattern: /\b(cong nghe|cn)\b/ },
     { canonical: 'tin_hoc', pattern: /\b(tin hoc|tin)\b/ },
-    { canonical: 'tieng_anh', pattern: /\b(tieng anh|anh)\b/ },
+    { canonical: 'tieng_anh', pattern: /\b(tieng anh|anh)\b/, useMasked: true },
     { canonical: 'tieng_nga', pattern: /\b(tieng nga|nga)\b/ },
-    { canonical: 'tieng_phap', pattern: /\b(tieng phap|phap)\b/ },
+    { canonical: 'tieng_phap', pattern: /\b(tieng phap|phap)\b/, useMasked: true },
     { canonical: 'tieng_trung', pattern: /\b(tieng trung)\b/ },
     { canonical: 'tieng_duc', pattern: /\b(tieng duc|duc)\b/ },
     { canonical: 'tieng_nhat', pattern: /\b(tieng nhat|nhat)\b/ },

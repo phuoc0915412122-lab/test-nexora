@@ -2047,7 +2047,7 @@ const CombinationDetailView: React.FC<{
         { label: '🌱 Thú y & Nông nghiệp công nghệ cao', query: 'Thú y' },
       ];
     }
-    if (cleanCode === 'A00' || cleanCode === 'A01' || subjectsStr.includes('tin') || (subjectsStr.includes('toán') && subjectsStr.includes('lý'))) {
+    if (cleanCode === 'A00' || cleanCode === 'A01' || subjectsStr.includes('tin học') || (subjectsStr.includes('toán') && (subjectsStr.includes('vật lý') || subjectsStr.includes('vật lí')))) {
       return [
         { label: '💻 CNTT & Trí tuệ nhân tạo (AI)', query: 'Công nghệ thông tin' },
         { label: '⚙️ Khoa học máy tính & Phần mềm', query: 'Khoa học máy tính' },
@@ -2057,7 +2057,19 @@ const CombinationDetailView: React.FC<{
         { label: '⚡ Kỹ thuật Điện - Điện tử', query: 'Điện tử' },
       ];
     }
-    if (cleanCode.startsWith('D0') || cleanCode.startsWith('D1') || subjectsStr.includes('anh') || subjectsStr.includes('nga') || subjectsStr.includes('pháp') || subjectsStr.includes('trung')) {
+    if (
+      cleanCode.startsWith('D0') ||
+      cleanCode.startsWith('D1') ||
+      cleanCode.startsWith('DH') ||
+      cleanCode.startsWith('DD') ||
+      subjectsStr.includes('tiếng anh') ||
+      subjectsStr.includes('tiếng nga') ||
+      subjectsStr.includes('tiếng pháp') ||
+      subjectsStr.includes('tiếng trung') ||
+      subjectsStr.includes('tiếng đức') ||
+      subjectsStr.includes('tiếng nhật') ||
+      subjectsStr.includes('tiếng hàn')
+    ) {
       return [
         { label: '🌐 Ngôn ngữ & Dịch thuật', query: 'Ngôn ngữ' },
         { label: '🤝 Kinh tế đối ngoại & Quốc tế', query: 'Kinh tế đối ngoại' },
@@ -5476,21 +5488,42 @@ const AdmissionCalculatorView: React.FC<{
     return subs.map((subName: string, index: number) => {
       const lower = subName.toLowerCase();
       let field: keyof typeof candidateInput.thptScores | 'artDrawing10' | 'performanceArt10' | 'sports10' | 'btbca100' = 'math';
-      if (lower.includes('bộ công an') || lower.includes('đánh giá bca') || lower.includes('bài thi bca') || /\bca[1-4]\b/.test(lower)) field = 'btbca100';
+      if (lower.includes('bộ công an') || lower.includes('đánh giá bca') || lower.includes('bài thi bca') || lower.includes('bộ ca')) field = 'btbca100';
+      else if (lower.includes('vẽ') || lower.includes('hình họa') || lower.includes('trang trí') || lower.includes('mỹ thuật')) field = 'artDrawing10';
+      else if (lower.includes('tdtt') || lower.includes('thể thao')) field = 'sports10';
+      else if (
+        lower.includes('năng khiếu') ||
+        /\bnk\b/.test(lower) ||
+        lower.includes('âm nhạc') ||
+        lower.includes('mầm non') ||
+        lower.includes('sân khấu') ||
+        lower.includes('xướng âm') ||
+        lower.includes('hòa thanh') ||
+        lower.includes('chỉ huy') ||
+        lower.includes('nhạc cụ') ||
+        lower.includes('ghi âm') ||
+        lower.includes('đọc diễn cảm') ||
+        /(^|[\s\-/])hát($|[\s\-/])/.test(lower) ||
+        lower.includes('múa') ||
+        lower.includes('biểu diễn') ||
+        lower.includes('báo chí') ||
+        lower.includes('truyền thông') ||
+        lower.includes('quay phim') ||
+        lower.includes('văn hóa xã hội') ||
+        lower.includes('thuyết minh') ||
+        lower.includes('phát triển chủ đề')
+      ) field = 'performanceArt10';
+      else if (lower.includes('địa lý') || lower.includes('địa lí') || lower.includes('địa')) field = 'geography';
+      else if (lower.includes('vật lý') || lower.includes('vật lí')) field = 'physics';
       else if (lower.includes('toán')) field = 'math';
-      else if (lower.includes('lý') || lower.includes('vật lí') || lower.includes('vật lý')) field = 'physics';
       else if (lower.includes('hóa')) field = 'chemistry';
       else if (lower.includes('sinh')) field = 'biology';
-      else if (lower.includes('văn') || lower.includes('ngữ văn')) field = 'literature';
-      else if (lower.includes('anh') || lower.includes('ngoại ngữ') || lower.includes('tiếng')) field = 'english';
-      else if (lower.includes('sử') || lower.includes('lịch sử')) field = 'history';
-      else if (lower.includes('địa')) field = 'geography';
-      else if (lower.includes('tin') || lower.includes('tin học')) field = 'informatics';
+      else if (!lower.includes('văn hóa') && !lower.includes('vấn đề') && (lower.includes('ngữ văn') || lower === 'văn' || lower.includes('văn'))) field = 'literature';
+      else if (lower.includes('tiếng') || lower.includes('ngoại ngữ') || lower.includes('anh')) field = 'english';
+      else if (lower.includes('lịch sử') || lower.includes('sử')) field = 'history';
+      else if (lower.includes('tin học') || lower.includes('tin')) field = 'informatics';
       else if (lower.includes('công nghệ')) field = 'technology';
-      else if (lower.includes('công dân') || lower.includes('gdcd') || lower.includes('gdkt')) field = 'civics';
-      else if (lower.includes('vẽ') || lower.includes('hình họa') || lower.includes('trang trí')) field = 'artDrawing10';
-      else if (lower.includes('tdtt') || lower.includes('thể thao')) field = 'sports10';
-      else if (lower.includes('năng khiếu') || lower.includes('âm nhạc') || lower.includes('mầm non') || lower.includes('sân khấu')) field = 'performanceArt10';
+      else if (lower.includes('công dân') || lower.includes('gdcd') || lower.includes('gdkt') || lower.includes('kinh tế') || lower.includes('pháp luật')) field = 'civics';
       else {
         field = index === 0 ? 'math' : index === 1 ? 'literature' : 'english';
       }
@@ -6157,7 +6190,21 @@ const AdmissionCalculatorView: React.FC<{
                   {(() => {
                     const mapSubToKey = (s: string): keyof typeof candidateInput.thptScores | null => {
                       const l = s.toLowerCase();
-                      if (l.includes('vẽ') || l.includes('hình họa') || l.includes('hòa thanh') || l.includes('năng khiếu') || /\bnk\b/.test(l) || l.includes('văn hóa') || l.includes('chứng chỉ')) return null;
+                      if (
+                        l.includes('vẽ') ||
+                        l.includes('hình họa') ||
+                        l.includes('hòa thanh') ||
+                        l.includes('năng khiếu') ||
+                        /\bnk\b/.test(l) ||
+                        l.includes('văn hóa') ||
+                        l.includes('chứng chỉ') ||
+                        l.includes('hsa') ||
+                        l.includes('tư duy') ||
+                        l.includes('bộ ca') ||
+                        l.includes('x2') ||
+                        l.includes('/') ||
+                        l.includes('+')
+                      ) return null;
                       if (l.includes('địa')) return 'geography';
                       if (l.includes('toán')) return 'math';
                       if (l.includes('vật lý') || l.includes('vật lí') || l === 'lý') return 'physics';
@@ -6176,7 +6223,7 @@ const AdmissionCalculatorView: React.FC<{
                       { code: string; codes: string[]; subjects: string[]; total: number; bestRank: number }
                     >();
                     for (const c of VERIFIED_COMBINATIONS_219) {
-                      if (c.isLegacy2006 || c.subjects.length !== 3) continue;
+                      if (c.isLegacy2006 || c.subjects.length !== 3 || /^([KQ]|CA)/i.test(c.code)) continue;
                       const keys = c.subjects.map(mapSubToKey);
                       if (keys.some(k => k === null)) continue;
                       const typedKeys = keys as Array<keyof typeof candidateInput.thptScores>;

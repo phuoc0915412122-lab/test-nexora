@@ -623,7 +623,7 @@ export function resolveCombinationSubjects(
       l.includes('nhạc cụ') ||
       l.includes('ghi âm') ||
       l.includes('đọc diễn cảm') ||
-      l.includes('hát') ||
+      /(^|[\s\-/])hát($|[\s\-/])/.test(l) ||
       l.includes('múa') ||
       l.includes('biểu diễn') ||
       l.includes('truyền thông') ||
@@ -641,7 +641,7 @@ export function resolveCombinationSubjects(
     if (l.includes('hóa')) return makeSub(subName, chemN, 'chemistry');
     if (l.includes('sinh')) return makeSub(subName, bioN, 'biology');
     if (l.includes('toán')) return makeSub(subName, mathN, 'math');
-    if (!l.includes('văn hóa') && (l.includes('ngữ văn') || l === 'văn')) return makeSub(subName, litN, 'literature');
+    if (!l.includes('văn hóa') && !l.includes('vấn đề') && (l.includes('ngữ văn') || l === 'văn')) return makeSub(subName, litN, 'literature');
     if (l.includes('tiếng anh') || l.includes('ngoại ngữ') || l.includes('tiếng')) return makeSub(subName, engN, 'english');
     if (l.includes('lịch sử') || l === 'sử') return makeSub(subName, histN, 'history');
     if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân') || l.includes('kinh tế') || l.includes('pháp luật')) return makeSub(subName, civicsN, 'civics');
@@ -653,25 +653,25 @@ export function resolveCombinationSubjects(
   const baseResult = (() => {
     switch (code) {
       case 'A00':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Hóa học', chemN, 'chemistry'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Hóa học', chemN, 'chemistry'));
       case 'A01':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Tiếng Anh', engN, 'english'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Tiếng Anh', engN, 'english'));
       case 'A02':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Sinh học', bioN, 'biology'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Sinh học', bioN, 'biology'));
       case 'B00':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Hóa học', chemN, 'chemistry'), makeSub('Sinh học', bioN, 'biology'));
       case 'B08':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Sinh học', bioN, 'biology'), makeSub('Tiếng Anh', engN, 'english'));
       case 'C00':
-        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Lịch sử', histN, 'history'), makeSub('Địa lí', geogN, 'geography'));
+        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Lịch sử', histN, 'history'), makeSub('Địa lý', geogN, 'geography'));
       case 'C01':
-        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'));
+        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'));
       case 'C02':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Toán', mathN, 'math'), makeSub('Hóa học', chemN, 'chemistry'));
       case 'C03':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Toán', mathN, 'math'), makeSub('Lịch sử', histN, 'history'));
       case 'C04':
-        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Toán', mathN, 'math'), makeSub('Địa lí', geogN, 'geography'));
+        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Toán', mathN, 'math'), makeSub('Địa lý', geogN, 'geography'));
       case 'D01':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Ngữ văn', litN, 'literature'), makeSub('Tiếng Anh', engN, 'english'));
       case 'D07':
@@ -681,11 +681,11 @@ export function resolveCombinationSubjects(
       case 'D09':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Lịch sử', histN, 'history'), makeSub('Tiếng Anh', engN, 'english'));
       case 'D10':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Địa lí', geogN, 'geography'), makeSub('Tiếng Anh', engN, 'english'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Địa lý', geogN, 'geography'), makeSub('Tiếng Anh', engN, 'english'));
       case 'D14':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Lịch sử', histN, 'history'), makeSub('Tiếng Anh', engN, 'english'));
       case 'D15':
-        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Địa lí', geogN, 'geography'), makeSub('Tiếng Anh', engN, 'english'));
+        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Địa lý', geogN, 'geography'), makeSub('Tiếng Anh', engN, 'english'));
       case 'X02':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Ngữ văn', litN, 'literature'), makeSub('Tin học', infoN, 'informatics'));
       case 'X03':
@@ -705,7 +705,7 @@ export function resolveCombinationSubjects(
       case 'H00':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Năng khiếu Hình họa', artN, 'artDrawing10'), makeSub('Năng khiếu Trang trí màu', artN, 'artDrawing10'));
       case 'V00':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Vẽ Mỹ thuật', artN, 'artDrawing10'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Vẽ Mỹ thuật', artN, 'artDrawing10'));
       case 'V01':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Ngữ văn', litN, 'literature'), makeSub('Vẽ Mỹ thuật', artN, 'artDrawing10'));
       case 'M00':
@@ -715,13 +715,13 @@ export function resolveCombinationSubjects(
       case 'N00':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Năng khiếu Âm nhạc 1', perfN, 'performanceArt10'), makeSub('Năng khiếu Âm nhạc 2', perfN, 'performanceArt10'));
       case 'CA1':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Bài thi BCA', btbcaN, 'btbca100', 10));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Bài thi BCA', btbcaN, 'btbca100', 10));
       case 'CA2':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Hóa học', chemN, 'chemistry'), makeSub('Bài thi BCA', btbcaN, 'btbca100', 10));
       case 'CA3':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Sinh học', bioN, 'biology'), makeSub('Bài thi BCA', btbcaN, 'btbca100', 10));
       case 'CA4':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Địa lí', geogN, 'geography'), makeSub('Bài thi BCA', btbcaN, 'btbca100', 10));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Địa lý', geogN, 'geography'), makeSub('Bài thi BCA', btbcaN, 'btbca100', 10));
       default: {
         const meta = VERIFIED_COMBINATIONS_219.find(c => c.code.toUpperCase() === code && c.subjects.length === 3);
         if (meta) {
@@ -733,7 +733,7 @@ export function resolveCombinationSubjects(
         }
         return buildTuple(
           makeSub('Toán', mathN, 'math'),
-          physN !== null ? makeSub('Vật lí', physN, 'physics') : makeSub('Ngữ văn', litN, 'literature'),
+          physN !== null ? makeSub('Vật lý', physN, 'physics') : makeSub('Ngữ văn', litN, 'literature'),
           chemN !== null ? makeSub('Hóa học', chemN, 'chemistry') : makeSub('Tiếng Anh', engN, 'english')
         );
       }

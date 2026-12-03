@@ -75,7 +75,7 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
   const [aspirationOrder, setAspirationOrder] = useState<number>(1);
   const [ieltsScore, setIeltsScore] = useState<number>(6.5);
 
-  // Subject scores map (11 graduation subjects + drawing aptitude)
+  // Subject scores map (11 graduation subjects + independent aptitude/special slots)
   const [subjectScores, setSubjectScores] = useState<Record<string, number>>({
     math: 9.0,
     physics: 8.5,
@@ -88,7 +88,9 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
     civics: 8.0,
     informatics: 9.0,
     technology: 8.5,
-    drawing: 8.0
+    drawing: 8.0,
+    drawing2: 8.0,
+    special: 8.0
   });
 
   // Scale 100 components (ĐGNL ĐHQG-HCM, TSA BKA, HSA ĐHQG-HN, Học bạ)
@@ -149,13 +151,22 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
     };
   }, [selectedComboCode]);
 
-  // Resolve 3 subjects of selected combination into subjectScores keys
+  // Resolve 3 subjects of selected combination into distinct subjectScores keys
   const resolvedComboSubjects = useMemo(() => {
     const subs = currentComboMeta.subjects;
+    const usedKeys = new Set<string>();
     return subs.map((subName: string, index: number) => {
       const lower = subName.toLowerCase();
       let key = 'math';
       if (
+        lower.includes('bộ công an') ||
+        lower.includes('bộ ca') ||
+        lower.includes('đgnl') ||
+        lower.includes('tư duy khoa học') ||
+        lower.includes('tư duy đọc hiểu')
+      ) {
+        key = usedKeys.has('special') ? 'drawing2' : 'special';
+      } else if (
         lower.includes('vẽ') ||
         lower.includes('hình họa') ||
         lower.includes('trang trí') ||
@@ -169,7 +180,7 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
         lower.includes('nhạc cụ') ||
         lower.includes('ghi âm') ||
         lower.includes('đọc diễn cảm') ||
-        lower.includes('hát') ||
+        /(^|[\s\-/])hát($|[\s\-/])/.test(lower) ||
         lower.includes('múa') ||
         lower.includes('biểu diễn') ||
         lower.includes('báo chí') ||
@@ -178,24 +189,31 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
         lower.includes('sân khấu') ||
         lower.includes('tdtt') ||
         lower.includes('thể thao') ||
-        lower.includes('văn hóa xã hội')
+        lower.includes('văn hóa xã hội') ||
+        lower.includes('thuyết minh') ||
+        lower.includes('phát triển chủ đề')
       ) {
-        key = 'drawing';
+        key = usedKeys.has('drawing') ? 'drawing2' : 'drawing';
       } else if (lower.includes('địa lý') || lower.includes('địa lí') || lower.includes('địa')) key = 'geography';
       else if (lower.includes('vật lý') || lower.includes('vật lí')) key = 'physics';
       else if (lower.includes('toán')) key = 'math';
       else if (lower.includes('hóa')) key = 'chemistry';
       else if (lower.includes('sinh')) key = 'biology';
-      else if (!lower.includes('văn hóa') && (lower.includes('ngữ văn') || lower === 'văn' || lower.includes('văn'))) key = 'literature';
-      else if (lower.includes('anh') || lower.includes('ngoại ngữ') || lower.includes('tiếng')) key = 'english';
-      else if (lower.includes('sử') || lower.includes('lịch sử')) key = 'history';
-      else if (lower.includes('tin') || lower.includes('tin học')) key = 'informatics';
+      else if (!lower.includes('văn hóa') && !lower.includes('vấn đề') && (lower.includes('ngữ văn') || lower === 'văn' || lower.includes('văn'))) key = 'literature';
+      else if (lower.includes('tiếng') || lower.includes('ngoại ngữ') || lower.includes('anh')) key = 'english';
+      else if (lower.includes('lịch sử') || lower.includes('sử')) key = 'history';
+      else if (lower.includes('tin học') || lower.includes('tin')) key = 'informatics';
       else if (lower.includes('công nghệ')) key = 'technology';
       else if (lower.includes('công dân') || lower.includes('gdcd') || lower.includes('gdkt') || lower.includes('kinh tế') || lower.includes('pháp luật')) key = 'civics';
       else {
         // Fallback for 3 distinct slots
-        key = index === 0 ? 'math' : index === 1 ? 'literature' : 'english';
+        const fallbackOrder = ['math', 'literature', 'english', 'special', 'drawing2'];
+        key = fallbackOrder.find((k) => !usedKeys.has(k)) || (index === 0 ? 'math' : index === 1 ? 'literature' : 'english');
       }
+      if (usedKeys.has(key)) {
+        key = !usedKeys.has('drawing2') ? 'drawing2' : 'special';
+      }
+      usedKeys.add(key);
       return {
         key,
         label: subName,
@@ -775,9 +793,7 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
                   /* All 11 subjects grid */
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-60 overflow-y-auto pr-1">
                     {ALL_THPT_SUBJECTS.map(item => {
-                      const isPartOfActiveCombo = currentComboMeta.subjects.some((s: string) => 
-                        s.toLowerCase().includes(item.short.toLowerCase())
-                      );
+                      const isPartOfActiveCombo = resolvedComboSubjects.some((sub) => sub.key === item.key);
                       return (
                         <div 
                           key={item.key} 

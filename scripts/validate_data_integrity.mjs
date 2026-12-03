@@ -1500,12 +1500,31 @@ try {
     }
 
     // =========================================================================
-    // #84 REGRESSION GUARDS: Subject matching (Địa lý, Hình họa, Hòa thanh, Văn hóa XH, Xướng âm), X03/X04/X70/X74
+    // #84 REGRESSION GUARDS: Subject matching (Địa lý, Hình họa, Hòa thanh, Văn hóa XH, Khoa học, Ảnh báo chí, Xướng âm), X03/X04/X70/X74, UNIROOTPlatform/Inspector/Portal/Counselor
     // =========================================================================
     const inspectorSrc = fs.readFileSync(path.join(nxRoot, 'src/components/UniversityScoringInspector.tsx'), 'utf8');
     const idxDiaInspect = inspectorSrc.indexOf("lower.includes('địa");
     const idxVatLyInspect = inspectorSrc.indexOf("lower.includes('vật lý')");
     const hasBareLyInspect = inspectorSrc.includes("lower.includes('lý')");
+    const hasDrawing2Inspect = inspectorSrc.includes('drawing2');
+
+    const unirootSrc84 = fs.readFileSync(path.join(nxRoot, 'src/components/UNIROOTPlatform.tsx'), 'utf8');
+    const calcStart84 = unirootSrc84.indexOf('const resolvedComboSubjectList = useMemo');
+    const calcBlock84 = calcStart84 >= 0 ? unirootSrc84.slice(calcStart84, calcStart84 + 2600) : '';
+    const idxDiaCalc = calcBlock84.indexOf("lower.includes('địa");
+    const idxVatLyCalc = calcBlock84.indexOf("lower.includes('vật lý')");
+    const hasBareLyCalc = calcBlock84.includes("lower.includes('lý')");
+    const excludesSpecialTop3 = unirootSrc84.includes('/^([KQ]|CA)/i.test(c.code)');
+
+    const portalSrc84 = fs.readFileSync(path.join(nxRoot, 'src/components/Scientific4TabPortal.tsx'), 'utf8');
+    const hasWordBoundaryHoaPortal = portalSrc84.includes('/\\bhoa hoc\\b|^hoa$/');
+
+    const counselorSrc84 = fs.readFileSync(path.join(nxRoot, 'src/services/counselorBackend.ts'), 'utf8');
+    const hasFixedT01Counselor = counselorSrc84.includes("T01: ['math', 'literature', 'apt_theThao']");
+    const hasFixedX06Counselor = counselorSrc84.includes("X06: ['math', 'physics', 'informatics']");
+
+    const geminiSrc84 = fs.readFileSync(path.join(nxRoot, 'src/services/geminiService.ts'), 'utf8');
+    const hasStaleT07Gemini = geminiSrc84.includes('T07 (Toán-Lý-Công nghệ)');
 
     const idHinhHoa = searchMod.getCanonicalSubjectId('Vẽ Hình họa');
     const idHoaThanh = searchMod.getCanonicalSubjectId('Hòa thanh');
@@ -1514,6 +1533,12 @@ try {
     const tokHinhHoa = searchMod.extractSubjectTokensFromQuery('Vẽ Hình họa Hòa thanh');
     const tokVanHoa = searchMod.extractSubjectTokensFromQuery('Văn hóa xã hội');
     const tokDiaLy = searchMod.extractSubjectTokensFromQuery('Địa lý');
+    const tokAnhBaoChi = searchMod.extractSubjectTokensFromQuery('Năng khiếu Ảnh báo chí');
+    const matchKhxhHoa = searchMod.doesSubjectMatch('Khoa học xã hội', 'Hóa học');
+    const matchKhtnHoa = searchMod.doesSubjectMatch('Khoa học tự nhiên', 'Hóa học');
+    const matchVanDeVan = searchMod.doesSubjectMatch('Tư duy Khoa học/Giải quyết vấn đề', 'Ngữ văn');
+    const hoaSearchRes = searchMod.searchCombinations({ selectedSubjects: ['Hóa học'] });
+    const hoaFalsePos = hoaSearchRes.filter((r) => !r.combo.subjects.some((s) => /hóa/i.test(s)));
 
     const emptyInput84 = {
       thptScores: {},
@@ -1533,7 +1558,9 @@ try {
     const r04Fields = engineMod.resolveCombinationSubjects('R04', emptyInput84).allSubjects.map(s => s.field).join(',');
 
     if (
-      idxDiaInspect === -1 || idxVatLyInspect === -1 || idxDiaInspect > idxVatLyInspect || hasBareLyInspect ||
+      idxDiaInspect === -1 || idxVatLyInspect === -1 || idxDiaInspect > idxVatLyInspect || hasBareLyInspect || !hasDrawing2Inspect ||
+      idxDiaCalc === -1 || idxVatLyCalc === -1 || idxDiaCalc > idxVatLyCalc || hasBareLyCalc || !excludesSpecialTop3 ||
+      !hasWordBoundaryHoaPortal || !hasFixedT01Counselor || !hasFixedX06Counselor || hasStaleT07Gemini ||
       idHinhHoa !== 'my_thuat' ||
       idHoaThanh !== 'am_nhac' ||
       idVanHoaXH !== 'bao_chi' ||
@@ -1541,6 +1568,11 @@ try {
       tokHinhHoa.includes('hoa_hoc') ||
       tokVanHoa.includes('ngu_van') ||
       tokDiaLy.includes('vat_ly') ||
+      tokAnhBaoChi.includes('tieng_anh') ||
+      matchKhxhHoa !== false ||
+      matchKhtnHoa !== false ||
+      matchVanDeVan !== false ||
+      hoaFalsePos.length > 0 ||
       x03Fields !== 'math,literature,technology' ||
       x04Fields !== 'math,literature,technology' ||
       x70Fields !== 'literature,history,civics' ||
@@ -1548,9 +1580,9 @@ try {
       n08Fields !== 'literature,performanceArt10,performanceArt10' ||
       r04Fields !== 'literature,performanceArt10,performanceArt10'
     ) {
-      fail(`#84 regression failed: inspectDia=${idxDiaInspect}/${idxVatLyInspect}/bareLy=${hasBareLyInspect}, ids=${idHinhHoa}/${idHoaThanh}/${idVanHoaXH}/${idTiengHan}, toks=${tokHinhHoa.join(',')}|${tokVanHoa.join(',')}|${tokDiaLy.join(',')}, fields=${x03Fields}|${x04Fields}|${x70Fields}|${n01Fields}|${n08Fields}|${r04Fields}`);
+      fail(`#84 regression failed: inspectDia=${idxDiaInspect}/${idxVatLyInspect}/bareLy=${hasBareLyInspect}/d2=${hasDrawing2Inspect}, calcDia=${idxDiaCalc}/${idxVatLyCalc}/bareLy=${hasBareLyCalc}/top3=${excludesSpecialTop3}, portalHoa=${hasWordBoundaryHoaPortal}, counselor=${hasFixedT01Counselor}/${hasFixedX06Counselor}, staleT07=${hasStaleT07Gemini}, ids=${idHinhHoa}/${idHoaThanh}/${idVanHoaXH}/${idTiengHan}, toks=${tokHinhHoa.join(',')}|${tokVanHoa.join(',')}|${tokDiaLy.join(',')}|${tokAnhBaoChi.join(',')}, bleed=${matchKhxhHoa}/${matchKhtnHoa}/${matchVanDeVan}/hoaFP=${hoaFalsePos.length}, fields=${x03Fields}|${x04Fields}|${x70Fields}|${n01Fields}|${n08Fields}|${r04Fields}`);
     } else {
-      ok('#84 subject-matching & X03/X04/X70/N01/N08/R04 regression guards pass: Địa lý!=physics, Hình họa/Hòa thanh!=hoa_hoc, Văn hóa XH!=ngu_van, Xướng âm!=math');
+      ok(`#84 subject-matching & calculator regression guards pass: Địa lý!=physics (Inspector & UNIROOTPlatform), Khoa học!=Hóa học (${hoaSearchRes.length} exact Hóa combos, 0 bleed), Ảnh báo chí!=Tiếng Anh, vấn đề!=Ngữ văn, Hình họa/Hòa thanh!=hoa_hoc, Xướng âm!=math, Top-3 excludes K01/Q00`);
     }
   }
 } catch (err) {

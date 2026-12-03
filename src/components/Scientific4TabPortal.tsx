@@ -1571,30 +1571,30 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         .replace(/[đĐ]/g, 'd')
         .toLowerCase()
         .trim();
-      if (/^toan/.test(norm)) return 'math';
-      if (/ngu van|^van$/.test(norm)) return 'literature';
-      if (/vat ly|vat li/.test(norm)) return 'physics';
-      if (/hoa hoc|^hoa$/.test(norm)) return 'chemistry';
-      if (/sinh hoc|^sinh$/.test(norm)) return 'biology';
-      if (/lich su|^su$/.test(norm)) return 'history';
-      if (/dia ly|dia li/.test(norm)) return 'geography';
-      if (/tin hoc/.test(norm)) return 'informatics';
-      if (/gdkt|gdcd|giao duc kinh te|giao duc cong dan/.test(norm)) return 'economicLegal';
+      if (/^toan\b/.test(norm)) return 'math';
+      if (/\bngu van\b|^van$/.test(norm)) return 'literature';
+      if (/\b(vat ly|vat li)\b/.test(norm)) return 'physics';
+      if (/\bhoa hoc\b|^hoa$/.test(norm)) return 'chemistry';
+      if (/\bsinh hoc\b|^sinh$/.test(norm)) return 'biology';
+      if (/\blich su\b|^su$/.test(norm)) return 'history';
+      if (/\b(dia ly|dia li)\b/.test(norm)) return 'geography';
+      if (/\btin hoc\b/.test(norm)) return 'informatics';
+      if (/gdkt|gdcd|giao duc kinh te|giao duc cong dan|kinh te.*phap luat/.test(norm)) return 'economicLegal';
       if (/cong nghe/.test(norm)) return 'technology';
-      if (/tieng anh|ngoai ngu|tieng phap|tieng trung|tieng duc|tieng nhat|tieng han|tieng nga/.test(norm)) return 'english';
       if (/hinh hoa/.test(norm)) return 'apt_hinhHoa';
-      if (/trang tri|bo cuc|mau/.test(norm)) return 'apt_trangTri';
+      if (/trang tri|bo cuc|\bmau\b/.test(norm)) return 'apt_trangTri';
       if (/ve my thuat|ve dau tuong|ve tinh vat|nang khieu kien truc|nang khieu my thuat/.test(norm)) return 'apt_veMyThuat';
-      if (/tham am|tiet tau|ky xuong am/.test(norm)) return 'apt_thamAm';
-      if (/thanh nhac|bieu dien|am nhac|nhac cu/.test(norm)) return 'apt_thanhNhac';
+      if (/bao chi|tu luan|quay phim|truyen thong|van hoa xa hoi|thuyet minh/.test(norm)) return 'apt_baoChi';
+      if (/tham am|tiet tau|ky xuong am|xuong am|hoa thanh|ghi am/.test(norm)) return 'apt_thamAm';
+      if (/thanh nhac|am nhac|nhac cu|chi huy|phat trien chu de/.test(norm)) return 'apt_thanhNhac';
       if (/the thao|the chat|tdtt/.test(norm)) return 'apt_theThao';
-      if (/mam non|ke chuyen|doc dien cam/.test(norm)) return 'apt_mamNon';
-      if (/bao chi|tu luan/.test(norm)) return 'apt_baoChi';
-      if (/san khau|dien anh|dien xuat|mua|hinh the/.test(norm)) {
+      if (/mam non|ke chuyen|doc dien cam|hat\s*-?\s*mua|\bmn\b/.test(norm)) return 'apt_mamNon';
+      if (/san khau|dien anh|dien xuat|bieu dien|\bmua\b|hinh the/.test(norm)) {
         if (/2|hai/.test(norm) || (comboCode === 'S00' && idxInCombo === 2)) return 'apt_dienXuat2';
         return 'apt_dienXuat';
       }
-      if (/nang khieu/.test(norm)) {
+      if (/tieng anh|ngoai ngu|tieng phap|tieng trung|tieng duc|tieng nhat|tieng han|tieng nga/.test(norm)) return 'english';
+      if (/nang khieu|\bnk\b/.test(norm)) {
         if (comboCode.startsWith('H')) return idxInCombo === 2 ? 'apt_trangTri' : 'apt_hinhHoa';
         if (comboCode.startsWith('V')) return 'apt_veMyThuat';
         if (comboCode.startsWith('N')) return idxInCombo === 2 ? 'apt_thanhNhac' : 'apt_thamAm';

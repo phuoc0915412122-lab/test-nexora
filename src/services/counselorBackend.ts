@@ -507,13 +507,19 @@ export const COMBINATION_SUBJECTS_MAP: Record<string, string[]> = {
   M00: ['math', 'literature', 'apt_mamNon'],
   M01: ['literature', 'history', 'apt_mamNon'],
   T00: ['math', 'biology', 'apt_theThao'],
-  T01: ['math', 'chemistry', 'apt_theThao'],
+  T01: ['math', 'literature', 'apt_theThao'],
   R00: ['literature', 'history', 'apt_baoChi'],
   R02: ['literature', 'math', 'apt_baoChi'],
   R03: ['literature', 'english', 'apt_baoChi'],
   S00: ['literature', 'apt_dienXuat'],
   S01: ['math', 'apt_dienXuat'],
-  X06: ['math', 'informatics', 'english'],
+  X01: ['math', 'literature', 'economicLegal'],
+  X02: ['math', 'literature', 'informatics'],
+  X06: ['math', 'physics', 'informatics'],
+  X07: ['math', 'physics', 'technology'],
+  X26: ['math', 'english', 'informatics'],
+  X70: ['literature', 'history', 'economicLegal'],
+  X74: ['literature', 'geography', 'economicLegal'],
   K01: ['math', 'literature', 'informatics']
 };
 

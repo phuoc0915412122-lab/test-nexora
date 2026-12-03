@@ -389,7 +389,7 @@ export function buildSmartOmniDecomposition(query: string) {
     'robotics': {
       strengths: ['Tư duy Toán – Vật lý – Cơ điện tử', 'Lập trình điều khiển nhúng & PLC', 'Giải quyết bài toán thực nghiệm'],
       combos: [
-        'Tổ hợp mũi nhọn: A00, A01, X06 (Toán-Lý-Tin), T07 (Toán-Lý-Công nghệ), K01',
+        'Tổ hợp mũi nhọn: A00, A01, X06 (Toán-Lý-Tin), X07 (Toán-Lý-Công nghệ), K01',
         'Công thức BKA: A00/A01 chuẩn Thang 30 | K01 = (Toán*3 + Văn*1 + Lý/Tin*2)/2 + ĐƯT',
         'Công thức QSB (Thang 100): 70% ĐGNL + 20% THPT + 10% Học bạ (Toán nhân 2 cả 3 thành phần)'
       ],
