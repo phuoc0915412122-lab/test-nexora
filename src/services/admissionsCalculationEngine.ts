@@ -608,21 +608,45 @@ export function resolveCombinationSubjects(
 
   const mapSubjectNameToDetail = (subName: string): CombinationSubjectDetail => {
     const l = subName.toLowerCase();
-    if (l.includes('toán')) return makeSub(subName, mathN, 'math');
+    if (l.includes('bộ công an') || l.includes('bca') || l.includes('bộ ca')) return makeSub(subName, btbcaN, 'btbca100', 10);
+    if (l.includes('vẽ') || l.includes('hình họa') || l.includes('trang trí') || l.includes('mỹ thuật')) return makeSub(subName, artN, 'artDrawing10');
+    if (l.includes('tdtt') || l.includes('thể thao')) return makeSub(subName, sportsN, 'sports10');
+    if (
+      l.includes('năng khiếu') ||
+      /\bnk\b/.test(l) ||
+      l.includes('âm nhạc') ||
+      l.includes('mầm non') ||
+      l.includes('sân khấu') ||
+      l.includes('xướng âm') ||
+      l.includes('hòa thanh') ||
+      l.includes('chỉ huy') ||
+      l.includes('nhạc cụ') ||
+      l.includes('ghi âm') ||
+      l.includes('đọc diễn cảm') ||
+      l.includes('hát') ||
+      l.includes('múa') ||
+      l.includes('biểu diễn') ||
+      l.includes('truyền thông') ||
+      l.includes('báo chí') ||
+      l.includes('ảnh báo chí') ||
+      l.includes('quay phim') ||
+      l.includes('văn hóa xã hội') ||
+      l.includes('thuyết minh') ||
+      l.includes('phát triển chủ đề')
+    ) {
+      return makeSub(subName, perfN, 'performanceArt10');
+    }
+    if (l.includes('địa')) return makeSub(subName, geogN, 'geography');
     if (l.includes('vật lý') || l.includes('vật lí') || l === 'lý') return makeSub(subName, physN, 'physics');
     if (l.includes('hóa')) return makeSub(subName, chemN, 'chemistry');
     if (l.includes('sinh')) return makeSub(subName, bioN, 'biology');
-    if (l.includes('ngữ văn') || l === 'văn') return makeSub(subName, litN, 'literature');
+    if (l.includes('toán')) return makeSub(subName, mathN, 'math');
+    if (!l.includes('văn hóa') && (l.includes('ngữ văn') || l === 'văn')) return makeSub(subName, litN, 'literature');
     if (l.includes('tiếng anh') || l.includes('ngoại ngữ') || l.includes('tiếng')) return makeSub(subName, engN, 'english');
     if (l.includes('lịch sử') || l === 'sử') return makeSub(subName, histN, 'history');
-    if (l.includes('địa')) return makeSub(subName, geogN, 'geography');
-    if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân') || l.includes('kinh tế')) return makeSub(subName, civicsN, 'civics');
+    if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân') || l.includes('kinh tế') || l.includes('pháp luật')) return makeSub(subName, civicsN, 'civics');
     if (l.includes('tin học') || l === 'tin') return makeSub(subName, infoN, 'informatics');
     if (l.includes('công nghệ')) return makeSub(subName, techN, 'technology');
-    if (l.includes('vẽ') || l.includes('hình họa') || l.includes('trang trí')) return makeSub(subName, artN, 'artDrawing10');
-    if (l.includes('tdtt') || l.includes('thể thao')) return makeSub(subName, sportsN, 'sports10');
-    if (l.includes('năng khiếu') || l.includes('âm nhạc') || l.includes('mầm non') || l.includes('sân khấu')) return makeSub(subName, perfN, 'performanceArt10');
-    if (l.includes('bộ công an') || l.includes('bca')) return makeSub(subName, btbcaN, 'btbca100', 10);
     return makeSub(subName, null, 'math');
   };
 
@@ -665,15 +689,19 @@ export function resolveCombinationSubjects(
       case 'X02':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Ngữ văn', litN, 'literature'), makeSub('Tin học', infoN, 'informatics'));
       case 'X03':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Lịch sử', histN, 'history'), makeSub('Tin học', infoN, 'informatics'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Ngữ văn', litN, 'literature'), makeSub('Công nghệ công nghiệp', techN, 'technology'));
       case 'X04':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Địa lí', geogN, 'geography'), makeSub('Tin học', infoN, 'informatics'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Ngữ văn', litN, 'literature'), makeSub('Công nghệ nông nghiệp', techN, 'technology'));
       case 'X06':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Tin học', infoN, 'informatics'));
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Tin học', infoN, 'informatics'));
+      case 'X07':
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lý', physN, 'physics'), makeSub('Công nghệ công nghiệp', techN, 'technology'));
       case 'X26':
-        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Tin học', infoN, 'informatics'), makeSub('Tiếng Anh', engN, 'english'));
-      case 'X74':
+        return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Tiếng Anh', engN, 'english'), makeSub('Tin học', infoN, 'informatics'));
+      case 'X70':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Lịch sử', histN, 'history'), makeSub('GDKT&PL', civicsN, 'civics'));
+      case 'X74':
+        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Địa lý', geogN, 'geography'), makeSub('GDKT&PL', civicsN, 'civics'));
       case 'H00':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Năng khiếu Hình họa', artN, 'artDrawing10'), makeSub('Năng khiếu Trang trí màu', artN, 'artDrawing10'));
       case 'V00':

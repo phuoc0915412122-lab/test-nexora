@@ -1731,7 +1731,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
       "A00",
       "A01",
       "X06",
-      "A19"
+      "X07"
     ],
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",
@@ -1756,7 +1756,7 @@ export const AUDITED_MAJOR_METHOD_SCORING_DB: MajorMethodScoringRecord[] = [
     "subject_combinations": [
       "A00",
       "A01",
-      "A19"
+      "X07"
     ],
     "formula_expression": "(Toán x 2 + Môn 2 + Môn 3) * 0.75 + Priority_Eff",
     "audited_official_scale": "THANG_30",

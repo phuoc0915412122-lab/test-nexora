@@ -322,7 +322,7 @@ export function getRegionFromCity(city?: string): 'Bắc' | 'Trung' | 'Nam' {
 }
 
 /**
- * Universal dynamic resolver for all 219 subject combinations.
+ * Universal dynamic resolver for all verified subject combinations.
  * Uses hand-curated models first, then dynamically extracts audited real-world records,
  * and synthesizes domain-accurate programs so no combination ever falls back to A01 or dummy data.
  */
@@ -4143,7 +4143,7 @@ ${chosenSub?.id === 'sub_neutral_balanced'
                     onClick={onNavigateToCombos}
                     className="text-[11px] font-mono text-[#60A5FA] hover:underline cursor-pointer ml-1"
                   >
-                    219 tổ hợp →
+                    {VERIFIED_COMBINATIONS_219.length} tổ hợp →
                   </button>
                 )}
               </div>

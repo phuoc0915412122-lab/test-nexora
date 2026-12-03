@@ -1572,11 +1572,13 @@ const CombinationsCatalogView: React.FC<{
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs font-mono text-[#8E929F] px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#8E929F] px-1">
             <span>
               Tìm thấy <strong className="text-[#3B82F6] font-bold text-sm">{comboResults.length}</strong> tổ hợp xét tuyển phù hợp
             </span>
-            <span className="hidden sm:inline">Chuẩn hóa danh mục tuyển sinh quốc gia · TT06/2026/TT-BGDĐT</span>
+            <span className="text-[11px]">
+              {VERIFIED_COMBINATIONS_219.length - 5} chuẩn Bộ GD&amp;ĐT + 5 mã bài thi riêng CA1–CA4 &amp; Q00 · TT06/2026/TT-BGDĐT
+            </span>
           </div>
 
           {comboResults.length === 0 ? (
@@ -6155,30 +6157,56 @@ const AdmissionCalculatorView: React.FC<{
                   {(() => {
                     const mapSubToKey = (s: string): keyof typeof candidateInput.thptScores | null => {
                       const l = s.toLowerCase();
+                      if (l.includes('vẽ') || l.includes('hình họa') || l.includes('hòa thanh') || l.includes('năng khiếu') || /\bnk\b/.test(l) || l.includes('văn hóa') || l.includes('chứng chỉ')) return null;
+                      if (l.includes('địa')) return 'geography';
                       if (l.includes('toán')) return 'math';
                       if (l.includes('vật lý') || l.includes('vật lí') || l === 'lý') return 'physics';
                       if (l.includes('hóa')) return 'chemistry';
                       if (l.includes('sinh')) return 'biology';
-                      if (l.includes('văn')) return 'literature';
+                      if (l.includes('ngữ văn') || l === 'văn') return 'literature';
                       if (l.includes('tiếng anh')) return 'english';
                       if (l.includes('lịch sử') || l === 'sử') return 'history';
-                      if (l.includes('địa')) return 'geography';
-                      if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân')) return 'civics';
+                      if (l.includes('gdkt') || l.includes('gdcd') || l.includes('công dân') || l.includes('kinh tế')) return 'civics';
                       if (l.includes('tin học')) return 'informatics';
                       if (l.includes('công nghệ')) return 'technology';
                       return null;
                     };
-                    const ranked = VERIFIED_COMBINATIONS_219
-                      .filter(c => !c.isLegacy2006 && c.subjects.length === 3)
-                      .map((c): { code: string; subjects: string[]; total: number } | null => {
-                        const keys = c.subjects.map(mapSubToKey);
-                        if (keys.some(k => k === null)) return null;
-                        if (keys.some(k => typeof candidateInput.thptScores[k!] !== 'number')) return null;
-                        const total = keys.reduce((acc, k) => acc + (candidateInput.thptScores[k!] ?? 0), 0);
-                        return { code: c.code, subjects: [...c.subjects], total: Math.round(total * 100) / 100 };
-                      })
-                      .filter((x): x is { code: string; subjects: string[]; total: number } => x !== null)
-                      .sort((a, b) => b.total - a.total)
+                    const groupedByTuple = new Map<
+                      string,
+                      { code: string; codes: string[]; subjects: string[]; total: number; bestRank: number }
+                    >();
+                    for (const c of VERIFIED_COMBINATIONS_219) {
+                      if (c.isLegacy2006 || c.subjects.length !== 3) continue;
+                      const keys = c.subjects.map(mapSubToKey);
+                      if (keys.some(k => k === null)) continue;
+                      const typedKeys = keys as Array<keyof typeof candidateInput.thptScores>;
+                      if (typedKeys.some(k => typeof candidateInput.thptScores[k] !== 'number')) continue;
+                      const total = Math.round(typedKeys.reduce((acc, k) => acc + (candidateInput.thptScores[k] ?? 0), 0) * 100) / 100;
+                      const sig = [...typedKeys].sort().join('|');
+                      const rank = c.popularRank ?? 999;
+                      const existing = groupedByTuple.get(sig);
+                      if (!existing) {
+                        groupedByTuple.set(sig, {
+                          code: c.code,
+                          codes: [c.code],
+                          subjects: [...c.subjects],
+                          total,
+                          bestRank: rank,
+                        });
+                      } else {
+                        if (!existing.codes.includes(c.code)) {
+                          if (rank < existing.bestRank) {
+                            existing.code = c.code;
+                            existing.bestRank = rank;
+                            existing.codes.unshift(c.code);
+                          } else {
+                            existing.codes.push(c.code);
+                          }
+                        }
+                      }
+                    }
+                    const ranked = Array.from(groupedByTuple.values())
+                      .sort((a, b) => (b.total !== a.total ? b.total - a.total : a.bestRank - b.bestRank))
                       .slice(0, 3);
 
                     if (ranked.length === 0) return null;
@@ -6194,21 +6222,23 @@ const AdmissionCalculatorView: React.FC<{
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           {ranked.map((item, idx) => (
                             <button
-                              key={item.code}
+                              key={item.codes.join('/')}
                               type="button"
                               onClick={() => {
                                 setSelectedComboCode(item.code);
                                 setSubjectInputMode('combo');
                               }}
                               className={`p-2 rounded border text-left transition-all cursor-pointer ${
-                                selectedComboCode === item.code
+                                item.codes.includes(selectedComboCode)
                                   ? 'bg-[#2563EB]/25 border-[#C6F135] text-white'
                                   : 'bg-[#151824] border-[#2b3042] hover:border-[#3B82F6] text-slate-200'
                               }`}
                             >
-                              <div className="flex items-center justify-between text-xs font-mono">
-                                <span className="font-bold text-[#60A5FA]">#{idx + 1} · {item.code}</span>
-                                <span className="font-bold text-[#C6F135]">{item.total.toFixed(2)}đ</span>
+                              <div className="flex items-center justify-between text-xs font-mono gap-1">
+                                <span className="font-bold text-[#60A5FA] truncate" title={item.codes.join(' / ')}>
+                                  #{idx + 1} · {item.codes.join(' / ')}
+                                </span>
+                                <span className="font-bold text-[#C6F135] shrink-0">{item.total.toFixed(2)}đ</span>
                               </div>
                               <div className="text-[10px] text-slate-300 truncate mt-0.5">
                                 {item.subjects.join(' + ')}

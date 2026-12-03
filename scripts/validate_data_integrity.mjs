@@ -15,14 +15,46 @@ function ok(msg) {
   console.log(`PASS: ${msg}`);
 }
 
-// 1. Validate verifiedAdmissionDatabase.ts
+// 1. Validate verifiedAdmissionDatabase.ts (src/ & data/ synced)
 const combosFile = fs.readFileSync(path.join(nxRoot, 'src/data/verifiedAdmissionDatabase.ts'), 'utf8');
+const dataCombosFile = fs.readFileSync(path.join(nxRoot, 'data/verifiedAdmissionDatabase.ts'), 'utf8');
 const combosMatch = combosFile.match(/export const VERIFIED_COMBINATIONS_219[^=]*=\s*(\[[\s\S]*?\n\]);/);
+const dataCombosMatch = dataCombosFile.match(/export const VERIFIED_COMBINATIONS_219[^=]*=\s*(\[[\s\S]*?\n\]);/);
+let validComboCodeSet = new Set();
 if (!combosMatch) {
   fail('Could not parse VERIFIED_COMBINATIONS_219');
 } else {
   const combos = eval('(' + combosMatch[1] + ')');
   ok(`Loaded ${combos.length} combinations`);
+
+  if (!dataCombosMatch || dataCombosMatch[1] !== combosMatch[1]) {
+    fail('data/verifiedAdmissionDatabase.ts is out of sync with src/data/verifiedAdmissionDatabase.ts');
+  } else if (dataCombosFile.includes("from '../services/scoringEngine'")) {
+    fail("data/verifiedAdmissionDatabase.ts still has broken relative import '../services/scoringEngine'");
+  } else {
+    ok('data/verifiedAdmissionDatabase.ts 100% synced with src/ & relative import fixed');
+  }
+
+  // Strict unique code check (blocks duplicate CA3/CA4 forever)
+  const seenCodes = new Set();
+  const dupCodes = [];
+  for (const c of combos) {
+    if (seenCodes.has(c.code)) dupCodes.push(c.code);
+    else seenCodes.add(c.code);
+  }
+  validComboCodeSet = seenCodes;
+  if (dupCodes.length > 0) {
+    fail(`Duplicate combination codes detected: ${dupCodes.join(', ')}`);
+  } else if (combos.length !== 350) {
+    fail(`Expected 350 unique combinations (345 MOET + 5 special CA1-CA4 & Q00), got ${combos.length}`);
+  } else {
+    ok(`350 unique combination codes verified (345 MOET + 5 special CA1-CA4 & Q00, zero duplicates)`);
+  }
+
+  // Ensure deprecated/fabricated codes are absent
+  const forbiddenCodes = ['A19', 'A20', 'B06', 'B09', 'S02'].filter(code => seenCodes.has(code));
+  if (forbiddenCodes.length > 0) fail(`Forbidden/non-MOET codes still present: ${forbiddenCodes.join(', ')}`);
+  else ok('Zero fabricated/non-MOET codes (A19, A20, B06, B09, S02) in catalog');
 
   const ALLOWED_CATS = new Set(['KHTN_KY_THUAT', 'GDPT_MOI', 'XA_HOI_NGOAI_NGU', 'NANG_KHIEU_KHAC']);
   const missingCat = combos.filter(c => !ALLOWED_CATS.has(c.category));
@@ -35,26 +67,74 @@ if (!combosMatch) {
   if (badSpell.length > 0) fail(`Spelling drift (Vật lí/Địa lí) in: ${badSpell.map(c => c.code).join(',')}`);
   else ok('100% combinations use normalized spelling (Vật lý / Địa lý)');
 
-  const sigMap = new Map();
+  // Official MOET alias allowlist (24 academic pairs + 9 aptitude pairs)
+  const OFFICIAL_ALIAS_PAIRS = new Set([
+    // 24 academic alias pairs (B08/D08 + 23 GDCD<->GDKT&PL pairs)
+    'B08|D08',
+    'C14|X01', 'A10|X05', 'A11|X09', 'B04|X13', 'A08|X17', 'A09|X21',
+    'D84|X25', 'D86|X29', 'D87|X33', 'D89|X37', 'D85|X41', 'D88|X45',
+    'C16|X58', 'C17|X62', 'C18|X66', 'C19|X70', 'C20|X74',
+    'D66|X78', 'D68|X82', 'D70|X86', 'D71|X90', 'D67|X94', 'D69|X98',
+    // 9 official MOET aptitude alias pairs
+    'H06|V04',
+    'M14|R15', 'M17|R00', 'M18|R07', 'M19|R08', 'M22|R11', 'M23|R12',
+    'T03|T07', 'T04|T10',
+  ]);
+  const sigGroups = new Map();
   for (const c of combos) {
     const sig = (c.subjects || [])
-      .map(s => s.replace(/^NK Mầm non$/i, 'Năng khiếu Mầm non').toLowerCase().trim())
+      .map(s =>
+        s
+          .replace(/^GDKT&PL\s*\(GDCD\)$/i, 'GDKT&PL')
+          .replace(/^NK Mầm non$/i, 'Năng khiếu Mầm non')
+          .toLowerCase()
+          .trim()
+      )
       .sort()
       .join('|');
-    if (sigMap.has(sig)) {
-      fail(`Duplicate 3-subject set: ${c.code} duplicates ${sigMap.get(sig)} (${sig})`);
-    } else {
-      sigMap.set(sig, c.code);
+    if (!sigGroups.has(sig)) sigGroups.set(sig, []);
+    sigGroups.get(sig).push(c.code);
+  }
+  const unexpectedDups = [];
+  for (const [sig, codes] of sigGroups.entries()) {
+    if (codes.length <= 1) continue;
+    const pairKey = [...codes].sort().join('|');
+    if (!OFFICIAL_ALIAS_PAIRS.has(pairKey)) {
+      unexpectedDups.push(`${pairKey} (${sig})`);
     }
   }
-  ok(`Zero duplicate subject combinations (${sigMap.size} unique subject tuples)`);
+  if (unexpectedDups.length > 0) {
+    fail(`Unexpected duplicate 3-subject tuples outside official MOET alias allowlist: ${unexpectedDups.join('; ')}`);
+  } else {
+    ok(`Zero unexpected subject-tuple duplicates (${sigGroups.size} distinct tuples, all 33 shared pairs match official MOET alias allowlist)`);
+  }
+
+  // Verify all 23 bidirectional GDCD <-> GDKT&PL equivalentCode links
+  const comboByCode = new Map(combos.map(c => [c.code, c]));
+  const EQUIV_23 = [
+    ['C14', 'X01'], ['A10', 'X05'], ['A11', 'X09'], ['B04', 'X13'], ['A08', 'X17'], ['A09', 'X21'],
+    ['D84', 'X25'], ['D86', 'X29'], ['D87', 'X33'], ['D89', 'X37'], ['D85', 'X41'], ['D88', 'X45'],
+    ['C16', 'X58'], ['C17', 'X62'], ['C18', 'X66'], ['C19', 'X70'], ['C20', 'X74'],
+    ['D66', 'X78'], ['D68', 'X82'], ['D70', 'X86'], ['D71', 'X90'], ['D67', 'X94'], ['D69', 'X98'],
+  ];
+  const badEquiv = [];
+  for (const [oldC, newC] of EQUIV_23) {
+    const o = comboByCode.get(oldC);
+    const n = comboByCode.get(newC);
+    if (!o || !n || o.gdpt2018Transition?.equivalentCode !== newC || n.gdpt2018Transition?.equivalentCode !== oldC) {
+      badEquiv.push(`${oldC}<->${newC}`);
+    }
+  }
+  if (badEquiv.length > 0) fail(`Broken GDCD<->GDKT&PL equivalentCode links: ${badEquiv.join(', ')}`);
+  else ok('All 23 bidirectional GDCD <-> GDKT&PL equivalentCode links verified accurate');
 
   const legacyCount = combos.filter(c => c.isLegacy2006 === true).length;
   const unflaggedKhtnKhxh = combos.filter(
     c => !c.isLegacy2006 && (c.subjects || []).some(s => /^(KHTN|KHXH|Khoa học tự nhiên|Khoa học xã hội)$/i.test(s.trim()))
   );
   if (unflaggedKhtnKhxh.length > 0) fail(`Unflagged legacy 2006 KHTN/KHXH combos: ${unflaggedKhtnKhxh.map(c => c.code).join(',')}`);
-  else ok(`All ${legacyCount} KHTN/KHXH legacy 2006 combinations explicitly flagged isLegacy2006=true`);
+  else if (legacyCount !== 43) fail(`Expected 43 legacy 2006 KHTN/KHXH combos, got ${legacyCount}`);
+  else ok(`All ${legacyCount} KHTN/KHXH legacy 2006 combinations explicitly flagged isLegacy2006=true (${combos.length - legacyCount} active)`);
 
   const gdcdStillLegacy = combos.filter(
     c => c.isLegacy2006 === true && !(c.subjects || []).some(s => /^(KHTN|KHXH|Khoa học tự nhiên|Khoa học xã hội)$/i.test(s.trim()))
@@ -62,12 +142,12 @@ if (!combosMatch) {
   if (gdcdStillLegacy.length > 0) fail(`GDCD->GDKT&PL transition combos wrongly flagged isLegacy2006=true: ${gdcdStillLegacy.map(c => c.code).join(',')}`);
   else ok('All GDCD -> GDKT&PL transition combinations accurately classified under GDPT 2018');
 
-  const missingCa = ['CA1', 'CA2', 'CA3', 'CA4'].filter(code => {
-    const item = combos.find(c => c.code === code);
+  const missingSpecial = ['CA1', 'CA2', 'CA3', 'CA4', 'Q00'].filter(code => {
+    const item = comboByCode.get(code);
     return !item || item.isLegacy2006 === true;
   });
-  if (missingCa.length > 0) fail(`CA1-CA4 invalid or marked legacy 2006: ${missingCa.join(',')}`);
-  else ok('All 4 Bộ Công an exam combinations (CA1-CA4) active for 2026');
+  if (missingSpecial.length > 0) fail(`Special exam codes CA1-CA4/Q00 invalid or marked legacy 2006: ${missingSpecial.join(',')}`);
+  else ok('All 5 special assessment codes (CA1-CA4 Bộ Công an + Q00 HSA ĐHQGHN) active');
 }
 
 // 2. Validate auditedMajorScoringDatabase.ts
@@ -92,13 +172,26 @@ if (!scoringMatch) {
     ok(`Zero duplicate record_ids across all ${db.length} scoring records`);
   }
 
-  // Verify JSON export is synced with TS DB and BKA has no duplicate THPT program codes
+  // Verify JSON export is synced with TS DB, data/ JSON synced, and zero orphan combinations
   const jsonDb = JSON.parse(fs.readFileSync(path.join(nxRoot, 'src/data/audited_dist/05_major_method_scoring.json'), 'utf8'));
+  const dataJsonDb = JSON.parse(fs.readFileSync(path.join(nxRoot, 'data/audited_dist/05_major_method_scoring.json'), 'utf8'));
   const jsonIds = new Set(jsonDb.map(r => r.record_id));
-  if (jsonDb.length !== db.length || jsonIds.size !== jsonDb.length) {
-    fail(`05_major_method_scoring.json out of sync or has duplicates (${jsonDb.length} rows, ${jsonIds.size} unique vs TS ${db.length})`);
+  if (jsonDb.length !== db.length || jsonIds.size !== jsonDb.length || dataJsonDb.length !== jsonDb.length) {
+    fail(`05_major_method_scoring.json out of sync or has duplicates (${jsonDb.length} rows, ${jsonIds.size} unique, data=${dataJsonDb.length} vs TS ${db.length})`);
   } else {
-    ok(`05_major_method_scoring.json synced with TS DB (${jsonDb.length} unique records)`);
+    ok(`05_major_method_scoring.json synced with TS DB & data/ (${jsonDb.length} unique records)`);
+  }
+
+  const orphanCombos = new Set();
+  for (const r of jsonDb) {
+    for (const c of (r.subject_combinations || [])) {
+      if (validComboCodeSet.size > 0 && !validComboCodeSet.has(c)) orphanCombos.add(`${r.record_id}:${c}`);
+    }
+  }
+  if (orphanCombos.size > 0) {
+    fail(`Orphan combination codes in 05_major_method_scoring.json not found in VERIFIED_COMBINATIONS_219: ${[...orphanCombos].slice(0, 10).join(', ')}`);
+  } else {
+    ok(`Zero orphan combination codes across all ${jsonDb.length} scoring records (A19 migrated to X07)`);
   }
 
   const bkaThptCodes = db
@@ -1345,7 +1438,7 @@ try {
       admissionYear: 2027
     }, 'THANG_30', 30, 'A00');
     const x74Res = engineMod.resolveCombinationSubjects('X74', {
-      thptScores: { literature: 7.5, history: 7, civics: 8 },
+      thptScores: { literature: 7.5, geography: 7, civics: 8 },
       transcriptAvg6HK: {},
       priorityRegionCode: 'KV3',
       priorityObjectCode: 'NONE',
@@ -1394,7 +1487,7 @@ try {
     if (
       Math.abs(f07C01.rawScore - 25.13) > 0.02 ||
       !f07Tuple.isCalculated || Math.abs(f07Tuple.rawScore - 24.75) > 0.02 ||
-      x74Res.allSubjects.map(s => s.field).join(',') !== 'literature,history,civics' ||
+      x74Res.allSubjects.map(s => s.field).join(',') !== 'literature,geography,civics' ||
       f22Single.isCalculated !== false ||
       f01MedFloor.eligibilityStatus.moetSpecialFloorValue !== 22.0 ||
       f01MedFloor.eligibilityStatus.passedMoetSpecialFloor !== false ||
@@ -1403,7 +1496,61 @@ try {
     ) {
       fail(`#83 adversarial guard failed: f07C01=${f07C01.rawScore}, f07Tuple=${f07Tuple.isCalculated}/${f07Tuple.rawScore}, x74=${x74Res.allSubjects.map(s=>s.field).join(',')}, f22Single=${f22Single.isCalculated}, f01Med=${f01MedFloor.eligibilityStatus.moetSpecialFloorValue}/${f01MedFloor.eligibilityStatus.passedMoetSpecialFloor}, f36A00=${f36A00.isCalculated}/${f36A00.rawScore}, blurCount=${blurCount}`);
     } else {
-      ok(`#83 adversarial edge-case guards pass: F07 C01/tuple, X74 alias, F22 single-SPT guard, F01 Y khoa 22.0 floor, F36 A00, backdrop-blur=${blurCount} <= 2`);
+      ok(`#83 adversarial edge-case guards pass: F07 C01/tuple, X74 (literature,geography,civics), F22 single-SPT guard, F01 Y khoa 22.0 floor, F36 A00, backdrop-blur=${blurCount} <= 2`);
+    }
+
+    // =========================================================================
+    // #84 REGRESSION GUARDS: Subject matching (Địa lý, Hình họa, Hòa thanh, Văn hóa XH, Xướng âm), X03/X04/X70/X74
+    // =========================================================================
+    const inspectorSrc = fs.readFileSync(path.join(nxRoot, 'src/components/UniversityScoringInspector.tsx'), 'utf8');
+    const idxDiaInspect = inspectorSrc.indexOf("lower.includes('địa");
+    const idxVatLyInspect = inspectorSrc.indexOf("lower.includes('vật lý')");
+    const hasBareLyInspect = inspectorSrc.includes("lower.includes('lý')");
+
+    const idHinhHoa = searchMod.getCanonicalSubjectId('Vẽ Hình họa');
+    const idHoaThanh = searchMod.getCanonicalSubjectId('Hòa thanh');
+    const idVanHoaXH = searchMod.getCanonicalSubjectId('Văn hóa xã hội');
+    const idTiengHan = searchMod.getCanonicalSubjectId('Tiếng Hàn');
+    const tokHinhHoa = searchMod.extractSubjectTokensFromQuery('Vẽ Hình họa Hòa thanh');
+    const tokVanHoa = searchMod.extractSubjectTokensFromQuery('Văn hóa xã hội');
+    const tokDiaLy = searchMod.extractSubjectTokensFromQuery('Địa lý');
+
+    const emptyInput84 = {
+      thptScores: {},
+      transcriptAvg6HK: {},
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027,
+    };
+    const x03Fields = engineMod.resolveCombinationSubjects('X03', emptyInput84).allSubjects.map(s => s.field).join(',');
+    const x04Fields = engineMod.resolveCombinationSubjects('X04', emptyInput84).allSubjects.map(s => s.field).join(',');
+    const x70Fields = engineMod.resolveCombinationSubjects('X70', emptyInput84).allSubjects.map(s => s.field).join(',');
+    const n01Fields = engineMod.resolveCombinationSubjects('N01', emptyInput84).allSubjects.map(s => s.field).join(',');
+    const n08Fields = engineMod.resolveCombinationSubjects('N08', emptyInput84).allSubjects.map(s => s.field).join(',');
+    const r04Fields = engineMod.resolveCombinationSubjects('R04', emptyInput84).allSubjects.map(s => s.field).join(',');
+
+    if (
+      idxDiaInspect === -1 || idxVatLyInspect === -1 || idxDiaInspect > idxVatLyInspect || hasBareLyInspect ||
+      idHinhHoa !== 'my_thuat' ||
+      idHoaThanh !== 'am_nhac' ||
+      idVanHoaXH !== 'bao_chi' ||
+      idTiengHan !== 'tieng_han' ||
+      tokHinhHoa.includes('hoa_hoc') ||
+      tokVanHoa.includes('ngu_van') ||
+      tokDiaLy.includes('vat_ly') ||
+      x03Fields !== 'math,literature,technology' ||
+      x04Fields !== 'math,literature,technology' ||
+      x70Fields !== 'literature,history,civics' ||
+      n01Fields !== 'literature,performanceArt10,performanceArt10' ||
+      n08Fields !== 'literature,performanceArt10,performanceArt10' ||
+      r04Fields !== 'literature,performanceArt10,performanceArt10'
+    ) {
+      fail(`#84 regression failed: inspectDia=${idxDiaInspect}/${idxVatLyInspect}/bareLy=${hasBareLyInspect}, ids=${idHinhHoa}/${idHoaThanh}/${idVanHoaXH}/${idTiengHan}, toks=${tokHinhHoa.join(',')}|${tokVanHoa.join(',')}|${tokDiaLy.join(',')}, fields=${x03Fields}|${x04Fields}|${x70Fields}|${n01Fields}|${n08Fields}|${r04Fields}`);
+    } else {
+      ok('#84 subject-matching & X03/X04/X70/N01/N08/R04 regression guards pass: Địa lý!=physics, Hình họa/Hòa thanh!=hoa_hoc, Văn hóa XH!=ngu_van, Xướng âm!=math');
     }
   }
 } catch (err) {

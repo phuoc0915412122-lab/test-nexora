@@ -63,7 +63,7 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
   const routeOptions = useMemo(
     () => [
       { id: 'home', route: '/', label: '01. Cố Vấn & Lộ Trình Chọn Nghề', desc: 'Chọn khối lớp 10–12, Holland, Tính cách, Giá trị nghề & Xuất E-Portfolio', icon: BookOpen },
-      { id: 'to-hop', route: '/to-hop', label: '02. Tra Cứu 204 Tổ Hợp Xét Tuyển', desc: 'Lọc theo môn học, địa điểm, GDPT 2018 mới & tổ hợp cũ 2006', icon: Layers },
+      { id: 'to-hop', route: '/to-hop', label: `02. Tra Cứu ${VERIFIED_COMBINATIONS_219.length} Tổ Hợp Xét Tuyển`, desc: 'Lọc theo môn học, địa điểm, GDPT 2018 mới & tổ hợp cũ 2006', icon: Layers },
       { id: 'truong', route: '/truong', label: '03. Hồ Sơ 300 Trường Đại Học & Đời Sống SV', desc: 'Học phí từng ngành × kỳ, đánh giá thi cử, video YouTube & Đề án 2027', icon: Building2 },
       { id: 'lich-thi', route: '/lich-thi', label: '04. Lịch Thi ĐGNL / V-SAT & Hồ Sơ 2027', desc: 'Mốc nộp hồ sơ Bộ GD&ĐT, checklist giấy tờ, sơ tuyển CA-QĐ', icon: Calendar },
       { id: 'thi-truong', route: '/thi-truong', label: '05. Thị Trường Lao Động & Phân Luồng Sau THPT', desc: 'Cầu nối 11 môn THPT → Nghề, lương thực tế, Cao đẳng thực hành & Liên thông', icon: Compass },
@@ -229,7 +229,7 @@ export const BlueprintCommandPalette: React.FC<BlueprintCommandPaletteProps> = (
               { id: 'all' as const, label: 'Tất cả' },
               { id: 'majors' as const, label: 'Ngành & Nghề' },
               { id: 'unis' as const, label: '300 Trường ĐH' },
-              { id: 'combos' as const, label: '204 Tổ hợp' },
+              { id: 'combos' as const, label: `${VERIFIED_COMBINATIONS_219.length} Tổ hợp` },
               { id: 'routes' as const, label: 'Chức năng' }
             ].map((tab) => (
               <button

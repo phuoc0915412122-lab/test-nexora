@@ -1559,7 +1559,7 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
     return dataCombos.length > 0 ? dataCombos : [...new Set<string>(currentMajor.admissionsCombos || [])].sort();
   }, [currentMajor]);
 
-  // Evaluated Combinations Scores for the Selected Major (dynamically derived from all 204 VERIFIED_COMBINATIONS_219)
+  // Evaluated Combinations Scores for the Selected Major (dynamically derived from all VERIFIED_COMBINATIONS_219)
   const evaluatedCombos = useMemo(() => {
     if (!currentMajor) return [];
     const combos = validCombosForMajor;
@@ -1616,9 +1616,8 @@ export const Scientific4TabPortal: React.FC<Scientific4TabPortalProps> = ({
         COMBO_MAP[item.code.toUpperCase()] = mappedKeys;
       }
     }
-    // Explicit aliases not in 204 deduplicated list & S00 distinct aptitude pair
-    COMBO_MAP['D08'] = ['math', 'biology', 'english'];
-    COMBO_MAP['X74'] = ['literature', 'history', 'economicLegal'];
+    // Explicit overrides for canonical X74 (Ngữ văn, Địa lý, GDKT&PL) & S00 distinct aptitude pair
+    COMBO_MAP['X74'] = ['literature', 'geography', 'economicLegal'];
     COMBO_MAP['S00'] = ['literature', 'apt_dienXuat', 'apt_dienXuat2'];
 
     const allSubjectScores: Record<string, number | ''> = { ...scores, ...aptitudeScores };

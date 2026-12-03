@@ -155,18 +155,43 @@ export const UniversityScoringInspector: React.FC<UniversityScoringInspectorProp
     return subs.map((subName: string, index: number) => {
       const lower = subName.toLowerCase();
       let key = 'math';
-      if (lower.includes('toán')) key = 'math';
-      else if (lower.includes('lý') || lower.includes('vật lí') || lower.includes('vật lý')) key = 'physics';
+      if (
+        lower.includes('vẽ') ||
+        lower.includes('hình họa') ||
+        lower.includes('trang trí') ||
+        lower.includes('mỹ thuật') ||
+        lower.includes('năng khiếu') ||
+        /\bnk\b/.test(lower) ||
+        lower.includes('âm nhạc') ||
+        lower.includes('xướng âm') ||
+        lower.includes('hòa thanh') ||
+        lower.includes('chỉ huy') ||
+        lower.includes('nhạc cụ') ||
+        lower.includes('ghi âm') ||
+        lower.includes('đọc diễn cảm') ||
+        lower.includes('hát') ||
+        lower.includes('múa') ||
+        lower.includes('biểu diễn') ||
+        lower.includes('báo chí') ||
+        lower.includes('truyền thông') ||
+        lower.includes('quay phim') ||
+        lower.includes('sân khấu') ||
+        lower.includes('tdtt') ||
+        lower.includes('thể thao') ||
+        lower.includes('văn hóa xã hội')
+      ) {
+        key = 'drawing';
+      } else if (lower.includes('địa lý') || lower.includes('địa lí') || lower.includes('địa')) key = 'geography';
+      else if (lower.includes('vật lý') || lower.includes('vật lí')) key = 'physics';
+      else if (lower.includes('toán')) key = 'math';
       else if (lower.includes('hóa')) key = 'chemistry';
       else if (lower.includes('sinh')) key = 'biology';
-      else if (lower.includes('văn') || lower.includes('ngữ văn')) key = 'literature';
+      else if (!lower.includes('văn hóa') && (lower.includes('ngữ văn') || lower === 'văn' || lower.includes('văn'))) key = 'literature';
       else if (lower.includes('anh') || lower.includes('ngoại ngữ') || lower.includes('tiếng')) key = 'english';
       else if (lower.includes('sử') || lower.includes('lịch sử')) key = 'history';
-      else if (lower.includes('địa')) key = 'geography';
       else if (lower.includes('tin') || lower.includes('tin học')) key = 'informatics';
       else if (lower.includes('công nghệ')) key = 'technology';
-      else if (lower.includes('công dân') || lower.includes('gdcd') || lower.includes('gdkt')) key = 'civics';
-      else if (lower.includes('vẽ') || lower.includes('mỹ thuật') || lower.includes('năng khiếu')) key = 'drawing';
+      else if (lower.includes('công dân') || lower.includes('gdcd') || lower.includes('gdkt') || lower.includes('kinh tế') || lower.includes('pháp luật')) key = 'civics';
       else {
         // Fallback for 3 distinct slots
         key = index === 0 ? 'math' : index === 1 ? 'literature' : 'english';

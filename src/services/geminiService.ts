@@ -1,6 +1,6 @@
 import seedData from '../data/seed_data.json';
 import { LearnerProfile, AIAnalysisRecommendation } from '../types';
-import { VERIFIED_PROGRAMS_DATABASE } from '../data/verifiedAdmissionDatabase';
+import { VERIFIED_PROGRAMS_DATABASE, VERIFIED_COMBINATIONS_219 } from '../data/verifiedAdmissionDatabase';
 import { retrieveRelevantWebData } from './knowledgeRetriever';
 import {
   CAREER_CATALOG,
@@ -885,7 +885,7 @@ Bạn đang quan tâm đến ngành học nào hoặc đang băn khoăn về v�
     return `Chào bạn, mình xin chia sẻ rất thành thật và thẳng thắn với bạn thế này nhé:
 
 1. **Về câu trả lời và kết quả có phải "AI generate" không?**
-   - Khi bạn gửi câu hỏi, hệ thống gửi trực tiếp câu hỏi đến mô hình AI (Google Gemini hoặc Groq Llama) để **tạo sinh (generate) trực tiếp theo thời gian thực**, kết hợp với dữ liệu đối soát thực tế từ cơ sở dữ liệu (điểm chuẩn 300 trường đại học, 219 tổ hợp và thống kê việc làm từ 1.500 CV).
+   - Khi bạn gửi câu hỏi, hệ thống gửi trực tiếp câu hỏi đến mô hình AI (Google Gemini hoặc Groq Llama) để **tạo sinh (generate) trực tiếp theo thời gian thực**, kết hợp với dữ liệu đối soát thực tế từ cơ sở dữ liệu (điểm chuẩn 300 trường đại học, ${VERIFIED_COMBINATIONS_219.length} tổ hợp xét tuyển và thống kê việc làm từ 1.500 CV).
    - Trước đó, các câu trả lời bị dập theo khuôn mẫu cứng nhắc ("MODE SUPREME", "Ma trận đối soát", các gạch ngang dài...), khiến bạn cảm thấy nó giống như văn bản mẫu soạn sẵn và quá sặc mùi robot. Mình đã loại bỏ hoàn toàn các từ ngữ máy móc này để trò chuyện tự nhiên, gần gũi như một người cố vấn ngoài đời thật.
 
 2. **Hoạt động như một chatbot thông thường**:
@@ -944,7 +944,7 @@ Bạn dự kiến xét nhóm ngành Công an nào (An ninh, Cảnh sát, An ninh
 
   // Trích xuất điểm số (nếu người dùng hỏi kiểu "25.5 điểm", "26 điểm", "24 điểm")
   const scoreMatch = q.match(/(\d{2}(?:[.,]\d{1,2})?)\s*(?:điểm|đ\b|khối)/i) || q.match(/điểm\s*(?:khoảng|tầm|dự kiến)?\s*(\d{2}(?:[.,]\d{1,2})?)/i);
-  const comboMatch = q.match(/\b([abcdxvhmtrs][0-9]{2}|ca[1-4]|k01|dd2)\b/i);
+  const comboMatch = q.match(/\b([abcdhkmnqrstvxy][0-9]{2}|ca[1-4]|dd[0-2]|dh[1-5])\b/i);
 
   if (scoreMatch) {
     const score = parseFloat(scoreMatch[1].replace(',', '.'));

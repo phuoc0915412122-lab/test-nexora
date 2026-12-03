@@ -274,9 +274,9 @@ Bạn đang nghiêng về khối nào, hoặc đã nhắm sẵn ngành và tổ 
     const norm = normalizeViText(userText);
     const validComboSet = new Set(VERIFIED_COMBINATIONS_219.map((c) => c.code.toUpperCase()));
 
-    // 1. ALWAYS PARSE VALIDATED COMBINATION(S): A00-A18, B00-B09, C00-C20, D01-D98, X01-X28, N00-N09, H, V, K01, CA1-CA4
+    // 1. ALWAYS PARSE VALIDATED COMBINATION(S): A-Y, DD0-DD2, DH1-DH5, K00-K02, CA1-CA4, Q00
     const comboMatches = Array.from(
-      userText.matchAll(/\b([ABCDHMNTRSVX][0-9]{2}|CA[1-4]|K01|DD2)\b/gi)
+      userText.matchAll(/\b([ABCDHKMNQRSTVXY][0-9]{2}|CA[1-4]|DD[0-2]|DH[1-5])\b/gi)
     )
       .map((m) => m[1].toUpperCase())
       .filter((code) => validComboSet.has(code));
