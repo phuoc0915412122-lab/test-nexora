@@ -3081,7 +3081,7 @@ const MajorsExplorerView: React.FC<{
 
           <div className="text-[11px] font-mono text-[#888888] flex items-center justify-between">
             <span>Hiển thị <strong className="text-[#C6F135]">{filteredMajors.length}</strong> / {allAuditedMajors.length} ngành đào tạo kiểm toán</span>
-            <span>Năm tuyển sinh: 2026</span>
+            <span>Năm tuyển sinh: {ACTIVE_SEASON_YEAR}</span>
           </div>
 
           <div className="space-y-3">
@@ -5283,8 +5283,8 @@ function createEmptyCalculatorInput(): ComprehensiveCandidateInput {
     priorityObjectCode: 'NONE',
     rawIncentiveBonus: 0,
     aspirationOrder: 1,
-    graduationYear: 2026,
-    admissionYear: 2026,
+    graduationYear: ACTIVE_SEASON_YEAR,
+    admissionYear: ACTIVE_SEASON_YEAR,
     gender: 'NAM',
     candRegion: 'BAC',
     passedCandPreliminary: true

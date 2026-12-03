@@ -235,7 +235,7 @@ export const CompileIntroPreloader: React.FC<CompileIntroPreloaderProps> = ({
           <button
             type="button"
             onClick={toggleMute}
-            className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#161920]/90 hover:bg-[#1E232E] border border-white/25 text-[#F3F4F6] flex items-center gap-1.5 backdrop-blur-sm transition-colors cursor-pointer"
+            className="min-h-[40px] px-3.5 py-2 rounded-full bg-[#161920]/95 hover:bg-[#1E232E] border border-white/25 text-[#F3F4F6] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {isMuted ? (
               <>

@@ -672,6 +672,8 @@ export function resolveCombinationSubjects(
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Vật lí', physN, 'physics'), makeSub('Tin học', infoN, 'informatics'));
       case 'X26':
         return buildTuple(makeSub('Toán', mathN, 'math'), makeSub('Tin học', infoN, 'informatics'), makeSub('Tiếng Anh', engN, 'english'));
+      case 'X74':
+        return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Lịch sử', histN, 'history'), makeSub('GDKT&PL', civicsN, 'civics'));
       case 'H00':
         return buildTuple(makeSub('Ngữ văn', litN, 'literature'), makeSub('Năng khiếu Hình họa', artN, 'artDrawing10'), makeSub('Năng khiếu Trang trí màu', artN, 'artDrawing10'));
       case 'V00':
@@ -981,9 +983,11 @@ export function executeAdmissionsCalculation(
       ? 'V00'
       : fid === 'F24_ART_PERF_30'
         ? 'N00'
-        : fid === 'F05_THPT_W2_40' && engN !== null && litN !== null && mathN !== null && physN === null
-          ? 'D01'
-          : 'A00');
+        : fid === 'F36_YDS_CCNN_30'
+          ? 'B00'
+          : fid === 'F05_THPT_W2_40' && engN !== null && litN !== null && mathN !== null && physN === null
+            ? 'D01'
+            : 'A00');
   const resolvedCombo = resolveCombinationSubjects(effectiveComboCode, input);
   const m1 = resolvedCombo.sub1.score;
   const m2 = resolvedCombo.sub2.score;
@@ -1055,11 +1059,19 @@ export function executeAdmissionsCalculation(
       nativeScale = 'THANG_30';
       scaleMax = 30;
       usedThptComboCheck = true;
-      if (mathN === null) markMissing('Toán THPT');
-      const m2Val = resolvedCombo.sub2.name.toLowerCase().includes('toán') ? phys : m2;
-      const m3Val = resolvedCombo.sub3.name.toLowerCase().includes('toán') ? (chemN ?? engN ?? 0) : m3;
-      if (!resolvedCombo.hasAllSubjects) markMissing('Đủ 3 môn tổ hợp');
-      rawScore = Math.round(((math * 2 + m2Val + m3Val) * 0.75) * 100) / 100;
+      const mathSub07 = resolvedCombo.allSubjects.find((s) => s.field === 'math');
+      if (mathSub07) {
+        if (!mathSub07.entered) markMissing('Toán THPT');
+        if (!resolvedCombo.hasAllSubjects) markMissing('Đủ 3 môn tổ hợp');
+        const otherSum = resolvedCombo.allSubjects
+          .filter((s) => s !== mathSub07)
+          .reduce((acc, s) => acc + s.score, 0);
+        rawScore = Math.round(((mathSub07.score * 2 + otherSum) * 0.75) * 100) / 100;
+      } else {
+        if (mathN === null) markMissing('Toán THPT');
+        if (!resolvedCombo.hasAllSubjects) markMissing('Đủ 3 môn tổ hợp');
+        rawScore = Math.round(((math * 2 + m2 + m3) * 0.75) * 100) / 100;
+      }
       notes.push('Môn Toán nhân đôi [(Toán × 2 + Môn 2 + Môn 3) × 3/4] quy về thang 30.');
       break;
     }
@@ -1479,9 +1491,58 @@ export function executeAdmissionsCalculation(
     case 'F22_SPH_SPT_W2_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
-      const sptMap22 = input.sptScores as Record<string, number | null | undefined> | undefined;
-      const sptMc = numOrNull(sptMap22?.[resolvedCombo.sub1.field]) ?? numOrNull(input.sptScores?.literature) ?? numOrNull(input.sptScores?.math) ?? numOrNull(input.sptScores?.english);
-      const sptSub2 = numOrNull(sptMap22?.[resolvedCombo.sub2.field]) ?? numOrNull(input.sptScores?.english) ?? histN ?? physN ?? engN;
+      const sptMap22 = (input.sptScores || {}) as Record<string, number | null | undefined>;
+      const sptKeysOrder = [
+        resolvedCombo.sub1.field,
+        'literature',
+        'math',
+        'english',
+        'physics',
+        'chemistry'
+      ];
+      let mcKey: string | null = null;
+      let sptMc: number | null = null;
+      for (const k of sptKeysOrder) {
+        const v = numOrNull(sptMap22[k]);
+        if (v !== null) {
+          mcKey = k;
+          sptMc = v;
+          break;
+        }
+      }
+      const sub2KeysOrder = [
+        resolvedCombo.sub2.field,
+        resolvedCombo.sub3.field,
+        'english',
+        'math',
+        'literature',
+        'physics',
+        'chemistry'
+      ].filter((k) => k !== mcKey);
+      let sptSub2: number | null = null;
+      for (const k of sub2KeysOrder) {
+        const v = numOrNull(sptMap22[k]);
+        if (v !== null) {
+          sptSub2 = v;
+          break;
+        }
+      }
+      if (sptSub2 === null) {
+        const thptFallbackMap: Record<string, number | null> = {
+          history: histN,
+          physics: physN,
+          english: engN,
+          chemistry: chemN,
+          literature: litN,
+          math: mathN
+        };
+        for (const k of [resolvedCombo.sub2.field, 'history', 'physics', 'english']) {
+          if (k !== mcKey && thptFallbackMap[k] !== null && thptFallbackMap[k] !== undefined) {
+            sptSub2 = thptFallbackMap[k];
+            break;
+          }
+        }
+      }
       if (sptMc === null || sptSub2 === null) markMissing('Điểm SPT môn chính (×2) & môn kết hợp (×1)');
       // ĐHSP Hà Nội SPT: 2 môn (Môn chính × 2 + Môn 2 × 1) có điểm tối đa đúng 30.0 (không nhân 0.75)
       rawScore = Math.round(((sptMc ?? 0) * 2 + (sptSub2 ?? 0)) * 100) / 100;
@@ -1686,14 +1747,16 @@ export function executeAdmissionsCalculation(
     }
 
     // -------------------------------------------------------------------------
-    // F36: YDS Y Khoa Kết hợp IELTS (Sàn 2026: 22.0 / 20.0 / 18.0 + sync eligibilityStatus)
+    // F36: YDS Y Dược Kết hợp IELTS (đọc đúng tổ hợp B00/A00/B08 + Sàn 2026: 22.0 / 20.0 / 18.0)
     // -------------------------------------------------------------------------
     case 'F36_YDS_CCNN_30': {
       nativeScale = 'THANG_30';
       scaleMax = 30;
       usedThptComboCheck = true;
-      if (mathN === null || chemN === null || bioN === null) markMissing('Điểm Toán, Hóa, Sinh (B00)');
-      rawScore = math + chem + bio;
+      if (!resolvedCombo.hasAllSubjects) {
+        markMissing(`Điểm 3 môn tổ hợp ${effectiveComboCode} (${resolvedCombo.allSubjects.map((s) => s.name).join(', ')})`);
+      }
+      rawScore = comb3Sum;
       moetSpecialFloorValue = resolveMoet2026SpecialFloor(input.majorNameHint, fid) ?? 22.0;
       if (ieltsVal === null || ieltsVal < 6.0) {
         passedAspirationLimit = false;
@@ -1888,6 +1951,9 @@ export function executeAdmissionsCalculation(
   }
 
   // 3. Ngưỡng sàn sức khỏe & sư phạm (đối chiếu trên điểm thô 3 môn KV3 chưa cộng ưu tiên/điểm thưởng theo quy chế Bộ GD&ĐT)
+  if (moetSpecialFloorValue === null && usedThptComboCheck && scaleMax === 30 && input.majorNameHint) {
+    moetSpecialFloorValue = resolveMoet2026SpecialFloor(input.majorNameHint, fid);
+  }
   if (hasRequiredInputs && moetSpecialFloorValue && rawScore < moetSpecialFloorValue) {
     passedMoetSpecialFloor = false;
     failureReasons.push(`Tổng điểm thô 3 môn KV3 (${Number(rawScore.toFixed(2))}) thấp hơn ngưỡng bảo đảm chất lượng đầu vào 2026 của Bộ GD&ĐT (${moetSpecialFloorValue})`);

@@ -1321,6 +1321,90 @@ try {
     } else {
       ok('#83 multi-campus, legal & UI checks pass: FPT HN vs Cần Thơ separated, TT 74/2026 & NĐ 60/2025 & 8-block NĐ 238 ceilings wired, zero yds.edu.vn / "Plotting route"');
     }
+
+    // #83 adversarial edge-case guards (F07 C01/comboTuple, X74 alias, F22 no-double-count, F01 Y khoa floor, F36 A00, backdrop-blur <= 2)
+    const f07C01 = engineMod.executeAdmissionsCalculation('F07_MATH_DOUBLE_30', 'BKA', {
+      thptScores: { math: 9, physics: 8, literature: 7.5 },
+      transcriptAvg6HK: {},
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_30', 30, 'C01');
+    const f07Tuple = engineMod.executeAdmissionsCalculation('F07_MATH_DOUBLE_30', 'BKA', {
+      thptScores: {},
+      transcriptAvg6HK: {},
+      comboSubjectScores: [9, 8, 7],
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_30', 30, 'A00');
+    const x74Res = engineMod.resolveCombinationSubjects('X74', {
+      thptScores: { literature: 7.5, history: 7, civics: 8 },
+      transcriptAvg6HK: {},
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    });
+    const f22Single = engineMod.executeAdmissionsCalculation('F22_SPH_SPT_W2_30', 'SPH', {
+      thptScores: {},
+      transcriptAvg6HK: {},
+      sptScores: { english: 8.5 },
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_30', 30, 'D01');
+    const f01MedFloor = engineMod.executeAdmissionsCalculation('F01_THPT_111_30', 'YHB', {
+      thptScores: { math: 7, chemistry: 6.5, biology: 6.5 },
+      transcriptAvg6HK: {},
+      majorNameHint: 'Y khoa',
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_30', 30, 'B00');
+    const f36A00 = engineMod.executeAdmissionsCalculation('F36_YDS_CCNN_30', 'YDS', {
+      thptScores: { math: 9, physics: 8.5, chemistry: 8.5 },
+      transcriptAvg6HK: {},
+      majorNameHint: 'Dược học',
+      ieltsScore: 7.0,
+      priorityRegionCode: 'KV3',
+      priorityObjectCode: 'NONE',
+      rawIncentiveBonus: 0,
+      aspirationOrder: 1,
+      graduationYear: 2027,
+      admissionYear: 2027
+    }, 'THANG_30', 30, 'A00');
+    const blurCount = fs.readdirSync(path.join(nxRoot, 'src/components'))
+      .filter(f => f.endsWith('.tsx'))
+      .reduce((acc, f) => acc + ((fs.readFileSync(path.join(nxRoot, 'src/components', f), 'utf8').match(/backdrop-blur/g) || []).length), 0);
+    if (
+      Math.abs(f07C01.rawScore - 25.13) > 0.02 ||
+      !f07Tuple.isCalculated || Math.abs(f07Tuple.rawScore - 24.75) > 0.02 ||
+      x74Res.allSubjects.map(s => s.field).join(',') !== 'literature,history,civics' ||
+      f22Single.isCalculated !== false ||
+      f01MedFloor.eligibilityStatus.moetSpecialFloorValue !== 22.0 ||
+      f01MedFloor.eligibilityStatus.passedMoetSpecialFloor !== false ||
+      !f36A00.isCalculated || Math.abs(f36A00.rawScore - 26.0) > 0.02 ||
+      blurCount > 2
+    ) {
+      fail(`#83 adversarial guard failed: f07C01=${f07C01.rawScore}, f07Tuple=${f07Tuple.isCalculated}/${f07Tuple.rawScore}, x74=${x74Res.allSubjects.map(s=>s.field).join(',')}, f22Single=${f22Single.isCalculated}, f01Med=${f01MedFloor.eligibilityStatus.moetSpecialFloorValue}/${f01MedFloor.eligibilityStatus.passedMoetSpecialFloor}, f36A00=${f36A00.isCalculated}/${f36A00.rawScore}, blurCount=${blurCount}`);
+    } else {
+      ok(`#83 adversarial edge-case guards pass: F07 C01/tuple, X74 alias, F22 single-SPT guard, F01 Y khoa 22.0 floor, F36 A00, backdrop-blur=${blurCount} <= 2`);
+    }
   }
 } catch (err) {
   fail(`ESBuild runtime audit error: ${err?.message || err}`);

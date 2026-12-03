@@ -28,6 +28,7 @@ export const MajorPixelReveal: React.FC<MajorPixelRevealProps> = ({
   return (
     <motion.div
       key={revealKey}
+      layout="position"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{

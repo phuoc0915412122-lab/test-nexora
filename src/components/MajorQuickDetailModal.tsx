@@ -69,7 +69,7 @@ export const MajorQuickDetailModal: React.FC<MajorQuickDetailModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-          className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[130] flex items-center justify-center p-3 sm:p-4 bg-black/80"
           onClick={onClose}
         >
           <motion.div

@@ -2666,15 +2666,17 @@ export async function requestGeminiUniversityRecommendations(params: {
 
   const resolveOwnershipLabel = (inst?: any): string => {
     if (!inst) return 'Đại học chính quy';
-    if (inst.primary_sector === 'CONG_AN_QUAN_DOI') return 'Công an / Quân đội';
-    if (['RMU', 'BUV', 'VGU', 'UST', 'FUV', 'BAV'].includes(inst.institution_code) || /quốc tế|rmit|anh quốc|fulbright|việt đức/i.test(inst.official_name || '')) {
+    if (inst.primary_sector === 'CONG_AN_QUAN_DOI' || inst.ownership_type === 'Công an / Quân đội') {
+      return 'Công an / Quân đội';
+    }
+    if (inst.ownership_type === 'Quốc tế' || ['RMU', 'BUV', 'VGU', 'VJU', 'UST', 'FUV'].includes(inst.institution_code)) {
       return 'Quốc tế';
     }
     if (inst.institution_status === 'PRIVATE' || inst.ownership_type === 'PRIVATE' || inst.ownership_type === 'Tư thục') {
       return 'Tư thục';
     }
     if (inst.institution_status === 'VNU_MEMBER') return 'Công lập (ĐHQG)';
-    return 'Công lập';
+    return inst.ownership_type || 'Công lập';
   };
 
   const institutionMap = new Map(
@@ -2867,13 +2869,10 @@ export async function requestGeminiUniversityRecommendations(params: {
 
       // Expand multi-campus networks into distinct first-class campuses
       const allCampuses = getCampusesForInstitution(inst.institution_code);
-      const matchedCampuses: CampusProfileEntry[] = allCampuses.length > 0
-        ? (activeLocationTokens.length > 0
-            ? resolveCampusesForLocationFilter(inst.institution_code, activeLocationTokens)
-            : allCampuses)
-        : [];
-
-      if (matchedCampuses.length > 0) {
+      if (allCampuses.length > 0) {
+        const matchedCampuses: CampusProfileEntry[] = activeLocationTokens.length > 0
+          ? resolveCampusesForLocationFilter(inst.institution_code, activeLocationTokens)
+          : allCampuses;
         for (const campus of matchedCampuses) {
           const campusRegion = getRegionFromProvinceCity(campus.province);
           const campusTuition = isFreeMajor ? 0 : campus.tuitionMidpointMln;

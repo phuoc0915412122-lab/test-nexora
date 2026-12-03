@@ -865,6 +865,28 @@ html.light [class*="bg-[#1E3A5F]"] .text-white {
   color: #FFFFFF !important;
 }
 
+/* Override translucent accent tints (bg-*-600/15, /20, /25, /30) so Light Mode never puts #FFFFFF text on pale tints */
+html.light [class*="bg-blue-600/"].text-white,
+html.light [class*="bg-blue-600/"] .text-white,
+html.light [class*="bg-blue-700/"].text-white,
+html.light [class*="bg-blue-700/"] .text-white,
+html.light [class*="bg-emerald-600/"].text-white,
+html.light [class*="bg-emerald-600/"] .text-white,
+html.light [class*="bg-cyan-600/"].text-white,
+html.light [class*="bg-cyan-600/"] .text-white,
+html.light [class*="bg-rose-600/"].text-white,
+html.light [class*="bg-rose-600/"] .text-white,
+html.light [class*="bg-red-600/"].text-white,
+html.light [class*="bg-red-600/"] .text-white,
+html.light [class*="bg-amber-600/"].text-white,
+html.light [class*="bg-amber-600/"] .text-white,
+html.light [class*="bg-indigo-600/"].text-white,
+html.light [class*="bg-indigo-600/"] .text-white,
+html.light [class*="bg-purple-600/"].text-white,
+html.light [class*="bg-purple-600/"] .text-white {
+  color: #1E3A5F !important;
+}
+
 html.light [class*="text-slate-200"],
 html.light [class*="text-slate-300"],
 html.light [class*="text-[#D8DFEB]"],
